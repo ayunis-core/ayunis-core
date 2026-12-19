@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { DECK_REFERENCE } from '@ayunis/artifact-sandbox/reference';
+import { FeatureFlag } from 'src/config/feature-flag';
 import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
 import { DeckArtifact } from 'src/domain/artifacts/domain/artifact.entity';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import {
   PromptSlot,
@@ -32,6 +35,7 @@ export class SlideDecksCapability implements RunCapability {
 
   constructor(
     private readonly artifactToolAssembler: ArtifactToolAssemblerService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
   ) {}
 
   /** A thread with a deck keeps the tools that change it. */
@@ -44,13 +48,18 @@ export class SlideDecksCapability implements RunCapability {
 
   /**
    * `inspect_data` and `check_artifact` are shared with the interactive
-   * views; a run that already offers them gets them only once.
+   * views; a run that already offers them gets them only once. With the
+   * org's flag off nothing is offered, not even for a deck the thread has.
    */
   async contribute(
     context: RunCapabilityContext,
     state: CapabilityAssemblyState,
   ): Promise<CapabilityContribution> {
     if (!context.model.canUseTools) return {};
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(context.orgId),
+    );
+    if (!flags[FeatureFlag.SlideDecks].enabled) return {};
     const offered = (name: string) =>
       state.reservedToolNames.has(name) && !state.loadableToolNames.has(name);
     const tools = (

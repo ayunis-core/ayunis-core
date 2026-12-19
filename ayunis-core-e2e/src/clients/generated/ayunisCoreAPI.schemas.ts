@@ -31,6 +31,8 @@ export interface FeatureTogglesResponseDto {
   oparlEnabled: boolean;
   /** The independently deployed Excel add-in surface is available */
   excelAddinEnabled: boolean;
+  /** The assistant can create and change presentations */
+  slideDecksEnabled: boolean;
 }
 
 export interface CreateOrgRequestDto {
@@ -8477,6 +8479,7 @@ export const SettableFeatureFlag = {
   oparlEnabled: 'oparlEnabled',
   excelAddinEnabled: 'excelAddinEnabled',
   readAloudEnabled: 'readAloudEnabled',
+  slideDecksEnabled: 'slideDecksEnabled',
 } as const;
 
 export interface PlatformFeatureFlagResponseDto {

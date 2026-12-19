@@ -18717,6 +18717,11 @@
             "type": "boolean",
             "description": "The independently deployed Excel add-in surface is available",
             "default": false
+          },
+          "slideDecksEnabled": {
+            "type": "boolean",
+            "description": "The assistant can create and change presentations",
+            "default": false
           }
         },
         "required": [
@@ -18728,7 +18733,8 @@
           "memoryEnabled",
           "connectorsEnabled",
           "oparlEnabled",
-          "excelAddinEnabled"
+          "excelAddinEnabled",
+          "slideDecksEnabled"
         ]
       },
       "CreateOrgRequestDto": {
@@ -32633,7 +32639,8 @@
           "connectorsEnabled",
           "oparlEnabled",
           "excelAddinEnabled",
-          "readAloudEnabled"
+          "readAloudEnabled",
+          "slideDecksEnabled"
         ]
       },
       "OrgFeatureFlagResponseDto": {

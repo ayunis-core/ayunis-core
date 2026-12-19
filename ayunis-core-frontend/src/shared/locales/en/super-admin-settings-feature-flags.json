@@ -11,7 +11,8 @@
     "connectorsEnabled": "Connections",
     "oparlEnabled": "Council information (OParl)",
     "excelAddinEnabled": "Excel add-in",
-    "readAloudEnabled": "Read aloud"
+    "readAloudEnabled": "Read aloud",
+    "slideDecksEnabled": "Presentations"
   },
   "setting": {
     "default": "Default",

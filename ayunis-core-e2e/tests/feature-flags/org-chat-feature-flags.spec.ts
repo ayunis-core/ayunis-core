@@ -18,13 +18,15 @@ import {
 } from '../../src/clients/api/oparl.client';
 import { createRecording } from '../../src/clients/api/recordings.client';
 import { requestThreadCreation } from '../../src/clients/api/threads.client';
+import { reportToolGroups } from '../../src/clients/api/tool-groups.client';
 import { setOrgFeatureFlag } from '../../src/clients/database.client';
 import { createApiContext } from '../../src/factories/api-context.factory';
 import { createOrg, type OrgContext } from '../../src/factories/org.factory';
 import { expect, test } from '../../src/fixtures/test';
 
-// Same database, served by the backend that leaves FEATURE_RECORDINGS_ENABLED
-// and FEATURE_MEMORY_ENABLED unset, so the org settings decide, and sets
+// Same database, served by the backend that leaves FEATURE_RECORDINGS_ENABLED,
+// FEATURE_MEMORY_ENABLED and FEATURE_SLIDE_DECKS_ENABLED unset, so the org
+// settings decide, and sets
 // FEATURE_OPARL_ENABLED=false (see .github/workflows/e2e-tests.yml).
 const flagsApiUrl =
   process.env.E2E_RECORDINGS_DISABLED_API_URL ??
@@ -68,6 +70,11 @@ async function chatFeatures({ org, api, modelId }: FlagsOrg) {
     flagsApiUrl,
   );
   const { stage } = await getOnboardingStage(api, flagsApiUrl);
+  const { groups } = await reportToolGroups(
+    api,
+    await createChat(api),
+    flagsApiUrl,
+  );
   const recordingList = await chat(
     api,
     await createChat(api),
@@ -80,6 +87,8 @@ async function chatFeatures({ org, api, modelId }: FlagsOrg) {
     recordingTools: recordingList !== 'recording-list::unavailable',
     recordingChat: recordingChat.status(),
     onboarding: stage !== null,
+    slideDecks: groups.includes('slide_decks'),
+    dashboards: groups.includes('interactive_artifacts'),
     oparl: await callOparlTool(
       api,
       await createChat(api),
@@ -90,7 +99,7 @@ async function chatFeatures({ org, api, modelId }: FlagsOrg) {
   };
 }
 
-test('Memory and Recordings switched on for one org reach the chats and onboarding of that org only, while server config keeps OParl off for it', async () => {
+test('Memory, Recordings and slide decks switched on for one org reach the chats and onboarding of that org only, while server config keeps OParl off for it and dashboards stay on for both', async () => {
   test.setTimeout(180_000);
   const orgA = await chatReadyOrg('a');
   const orgB = await chatReadyOrg('b');
@@ -99,12 +108,19 @@ test('Memory and Recordings switched on for one org reach the chats and onboardi
     recordingTools: false,
     recordingChat: 404,
     onboarding: false,
+    slideDecks: false,
+    dashboards: true,
     oparl: OPARL_TOOL_NOT_OFFERED,
   };
   try {
     expect(await chatFeatures(orgA)).toEqual(closed);
 
-    for (const flag of ['recordingsEnabled', 'memoryEnabled', 'oparlEnabled']) {
+    for (const flag of [
+      'recordingsEnabled',
+      'memoryEnabled',
+      'slideDecksEnabled',
+      'oparlEnabled',
+    ]) {
       await setOrgFeatureFlag(orgA.org.orgId, flag, true);
     }
 
@@ -113,6 +129,8 @@ test('Memory and Recordings switched on for one org reach the chats and onboardi
       recordingTools: true,
       recordingChat: 201,
       onboarding: true,
+      slideDecks: true,
+      dashboards: true,
       oparl: OPARL_TOOL_NOT_OFFERED,
     });
     expect(await chatFeatures(orgB)).toEqual(closed);

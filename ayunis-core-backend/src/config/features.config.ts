@@ -56,6 +56,10 @@ const SETTABLE_FEATURE_ENV: Record<
     variable: 'FEATURE_READ_ALOUD_ENABLED',
     builtInDefault: false,
   },
+  [FeatureFlag.SlideDecks]: {
+    variable: 'FEATURE_SLIDE_DECKS_ENABLED',
+    builtInDefault: false,
+  },
 };
 
 export const parseServerFeatureSetting = (

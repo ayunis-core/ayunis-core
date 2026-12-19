@@ -61,4 +61,10 @@ export class FeatureTogglesResponseDto {
     default: false,
   })
   excelAddinEnabled: boolean;
+
+  @ApiProperty({
+    description: 'The assistant can create and change presentations',
+    default: false,
+  })
+  slideDecksEnabled: boolean;
 }

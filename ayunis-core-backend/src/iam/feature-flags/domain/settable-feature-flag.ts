@@ -13,6 +13,7 @@ export const SETTABLE_FEATURE_FLAGS = [
   FeatureFlag.Oparl,
   FeatureFlag.ExcelAddin,
   FeatureFlag.ReadAloud,
+  FeatureFlag.SlideDecks,
 ] as const;
 
 export type SettableFeatureFlag = (typeof SETTABLE_FEATURE_FLAGS)[number];
