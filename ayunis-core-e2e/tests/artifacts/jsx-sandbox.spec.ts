@@ -36,6 +36,30 @@ const PROBE_SOURCE = `function App() {
   );
 }`;
 
+// Every module the sandbox offers: the Ayunis kit, a chart, an icon and a diagram.
+const KIT_SOURCE = `import { Bar, BarChart } from "recharts";
+import { Users } from "lucide-react";
+import { ReactFlow } from "@xyflow/react";
+import { ChartContainer, KpiCard } from "@ayunis/ui";
+
+const data = [{ month: "Jan", visits: 3 }, { month: "Feb", visits: 5 }];
+const nodes = [
+  { id: "a", position: { x: 0, y: 0 }, data: { label: "Application" } },
+  { id: "b", position: { x: 200, y: 0 }, data: { label: "Decision" } },
+];
+
+export default function App() {
+  return (
+    <div className="space-y-4 p-4">
+      <div data-testid="kpi"><KpiCard title="Visits" value="1,240" change="+6 %" trend="up" icon={Users} /></div>
+      <ChartContainer config={{ visits: { label: "Visits", color: "var(--chart-1)" } }} className="h-40 w-80">
+        <BarChart data={data}><Bar dataKey="visits" fill="var(--color-visits)" isAnimationActive={false} /></BarChart>
+      </ChartContainer>
+      <div className="h-48"><ReactFlow nodes={nodes} edges={[{ id: "e", source: "a", target: "b" }]} fitView /></div>
+    </div>
+  );
+}`;
+
 /** Requests the preview and the frames inside it send to other hosts. */
 function watchForeignPreviewRequests(page: Page): string[] {
   const foreign: string[] = [];
@@ -128,4 +152,38 @@ test("keeps a JSX artifact away from the app, the network and other sites", asyn
   expect(await navigation).toBe("blocked by frame-src");
 
   expect(foreignRequests).toEqual([]);
+});
+
+test("renders the Ayunis kit, charts, icons and diagrams and follows the app's dark mode", async ({
+  page,
+  api,
+}) => {
+  const foreignRequests = watchForeignPreviewRequests(page);
+  const policyViolations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) {
+      policyViolations.push(message.text());
+    }
+  });
+  await page.emulateMedia({ colorScheme: "light" });
+
+  const preview = await openJsxArtifact(page, api, "Kit", KIT_SOURCE);
+  await expect(preview.getByTestId("kpi")).toContainText("1,240");
+  await expect(preview.locator(".recharts-bar-rectangle")).toHaveCount(2);
+  await expect(preview.locator(".react-flow__node")).toHaveCount(2);
+  const card = preview.locator('[data-testid="kpi"] [data-slot="card"]');
+  const lightBackground = await card.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(preview.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(card).not.toHaveCSS("background-color", lightBackground);
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(preview.locator("html")).not.toHaveClass(/\bdark\b/);
+  await expect(card).toHaveCSS("background-color", lightBackground);
+
+  expect(foreignRequests).toEqual([]);
+  expect(policyViolations).toEqual([]);
 });

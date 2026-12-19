@@ -2,15 +2,30 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   buildSandboxSrcdoc,
+  SandboxMessageType,
   sandboxWindow,
+  type ColorScheme,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
 import { cn } from '@ayunis/ui/lib/cn';
+import { useTheme } from '@/features/theme';
 
 interface JsxRendererProps {
   readonly source: string;
   readonly className?: string;
   readonly iframeRef?: React.RefObject<HTMLIFrameElement | null>;
+}
+
+function postColorScheme(
+  preview: HTMLIFrameElement | null,
+  scheme: ColorScheme,
+): void {
+  // Sandboxed srcdoc iframes have a null origin, so '*' is the only usable target.
+  // eslint-disable-next-line sonarjs/post-message -- srcdoc sandbox has null origin; no specific target origin exists
+  sandboxWindow(preview)?.postMessage(
+    { type: SandboxMessageType.ColorScheme, scheme },
+    '*',
+  );
 }
 
 export function JsxRenderer({
@@ -22,26 +37,35 @@ export function JsxRenderer({
   const internalRef = useRef<HTMLIFrameElement>(null);
   const iframeRef = externalRef ?? internalRef;
   const [error, setError] = useState<string | null>(null);
+  const { resolvedTheme } = useTheme();
 
-  // Reset stale errors during render when the source changes (e.g. switching
-  // artifact versions) so the previous version's error doesn't flash on the
-  // new iframe while it boots. Using React's recommended "state-from-props"
-  // pattern rather than a setState-in-effect, which would trigger an extra
-  // render pass.
-  const [lastSource, setLastSource] = useState(source);
-  if (lastSource !== source) {
-    setLastSource(source);
+  // A new source mounts a new sandbox, which starts in the current mode;
+  // later mode changes reach the running sandbox by message instead of
+  // reloading it. Resetting the error here, during render, keeps the previous
+  // version's error from flashing on the new iframe while it boots.
+  const [mounted, setMounted] = useState({ source, scheme: resolvedTheme });
+  if (mounted.source !== source) {
+    setMounted({ source, scheme: resolvedTheme });
     setError(null);
   }
 
   const srcdoc = useMemo(
     () =>
       buildSandboxSrcdoc({
-        source,
+        source: mounted.source,
         runtimeUrl: new URL(runtimeUrl, window.location.href).href,
+        colorScheme: mounted.scheme,
       }),
-    [source],
+    [mounted],
   );
+
+  // A change while the sandbox is still starting may not reach it, so the
+  // current mode is sent again when it reports ready.
+  const schemeRef = useRef(resolvedTheme);
+  useEffect(() => {
+    schemeRef.current = resolvedTheme;
+    postColorScheme(iframeRef.current, resolvedTheme);
+  }, [iframeRef, resolvedTheme]);
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -50,11 +74,15 @@ export function JsxRenderer({
       if (event.origin !== 'null') return;
       if (event.source !== sandboxWindow(iframeRef.current)) return;
       const data = event.data as { type?: string; message?: string };
-      if (data.type === 'jsx-error' && typeof data.message === 'string') {
+      if (
+        data.type === SandboxMessageType.Error &&
+        typeof data.message === 'string'
+      ) {
         setError(data.message);
       }
-      if (data.type === 'jsx-ready') {
+      if (data.type === SandboxMessageType.Ready) {
         setError(null);
+        postColorScheme(iframeRef.current, schemeRef.current);
       }
     };
     window.addEventListener('message', handler);
@@ -65,7 +93,7 @@ export function JsxRenderer({
     <div className={cn('flex h-full flex-col', className)}>
       <iframe
         ref={iframeRef}
-        key={source}
+        key={mounted.source}
         title={t('jsx.sandboxTitle')}
         sandbox="allow-scripts"
         srcDoc={srcdoc}

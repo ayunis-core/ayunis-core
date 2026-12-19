@@ -2,9 +2,10 @@
 
 `@ayunis/artifact-sandbox` is the runtime that renders a JSX artifact inside
 the preview iframe. Vite builds it into one classic script,
-`dist/artifact-sandbox.js`, bundling React, sucrase, `@tailwindcss/browser`
-and html-to-image. The app serves that file itself: the frontend imports it
-with `?url` and nothing is loaded from a CDN.
+`dist/artifact-sandbox.js`, bundling React, sucrase, `@tailwindcss/browser`,
+html-to-image and the libraries an artifact may import. The app serves that
+file itself: the frontend imports it with `?url` and nothing is loaded from a
+CDN.
 
 - `./srcdoc` builds the preview iframe's document: a script-less wrapper with
   `frame-src 'none'` around a second sandboxed frame. A frame's navigation is
@@ -18,14 +19,32 @@ with `?url` and nothing is loaded from a CDN.
 - `./runtime` reads the data island, compiles the source with sucrase (`jsx`
   and `imports`), runs it as an inline `<script>`, and mounts the default
   export or, for older artifacts, a top-level `App`. `require` resolves only
-  `react`; other imports fail with an error that names the allowed modules.
+  `react`, `recharts`, `lucide-react`, `@xyflow/react` (React Flow 12, the API
+  models know) and `@ayunis/ui`; other imports fail with an error that names
+  the allowed modules. A stylesheet import of an allowed library resolves to
+  nothing, because its CSS is already loaded.
+- `@ayunis/ui` here is the kit in `src/kit/`: a curated re-export of
+  `packages/ui` components plus `KpiCard`. `packages/ui` itself is unchanged.
+- Styles: `src/styles/sandbox.css` is compiled at build time (Tailwind with
+  the `packages/ui` theme, the kit's classes and React Flow's CSS in the Ayunis
+  tokens) and inlined into the script. `@tailwindcss/browser` gets the same
+  theme and compiles only the classes the artifact writes. The preview starts
+  in the app's light or dark mode (a class on the inner `<html>`) and follows
+  later changes through `jsx-color-scheme` messages.
 - Before the code runs, the runtime removes the WebRTC constructors, which no
   CSP directive covers in shipping browsers, and adds a second policy that lets
   only the artifact's own inline script run. Frames the code creates inherit
   that policy, so they cannot run script with fresh WebRTC constructors.
 - The runtime talks to the app through `postMessage` addressed to the app's
   origin: `jsx-ready` after the first commit, `jsx-error` with a message, and
-  `export-png-result` in answer to `export-png`.
+  `export-png-result` in answer to `export-png`. It accepts `export-png` and
+  `jsx-color-scheme` only from the app's origin.
+- `./reference` is a dependency-free entry for the backend: the allowed
+  modules and the model's reference text with a dashboard and a diagram
+  example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
+  runs only `build:reference`). `src/reference-examples.test.ts` compiles and
+  renders every example and fails when one imports a name the kit or a
+  library doesn't export.
 
 The preview iframe must be `sandbox="allow-scripts"` without
 `allow-same-origin`. The app shell's `frame-src` (backend `serve-surfaces.ts`)

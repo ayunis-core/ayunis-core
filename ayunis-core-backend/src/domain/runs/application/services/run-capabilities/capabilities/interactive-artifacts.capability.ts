@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { JSX_ARTIFACT_REFERENCE } from '@ayunis/artifact-sandbox/reference';
 import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
 import { JsxArtifact } from 'src/domain/artifacts/domain/artifact.entity';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
@@ -45,6 +46,7 @@ export class InteractiveArtifactsCapability implements RunCapability {
       tools,
       sections: [
         { slot: PromptSlot.TOOL_USAGE, content: INTERACTIVE_ARTIFACT_USAGE },
+        { slot: PromptSlot.TOOL_USAGE, content: JSX_ARTIFACT_REFERENCE },
       ],
     };
   }

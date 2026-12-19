@@ -1,0 +1,47 @@
+/* Compiled at build time: the theme, the kit's classes and React Flow's CSS.
+   @tailwindcss/browser adds the classes the artifact's own code uses. */
+@import 'tailwindcss';
+@import '@ayunis/ui/styles.css';
+@import '@xyflow/react/dist/style.css' layer(components);
+
+@source '../kit';
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* React Flow in the Ayunis theme; the tokens switch with dark mode. */
+@layer components {
+  .react-flow {
+    --xy-background-color: transparent;
+    --xy-background-pattern-dots-color: var(--ui-label-3);
+    --xy-background-pattern-lines-color: var(--ui-hairline);
+    --xy-background-pattern-cross-color: var(--ui-hairline-strong);
+    --xy-node-color: var(--card-foreground);
+    --xy-node-background-color: var(--card);
+    --xy-node-border: 1px solid var(--ui-hairline-strong);
+    --xy-node-border-radius: calc(var(--radius) - 2px);
+    --xy-node-boxshadow-hover: var(--ui-shadow-sm);
+    --xy-node-boxshadow-selected: 0 0 0 2px var(--ring);
+    --xy-node-group-background-color: var(--ui-fill);
+    --xy-edge-stroke: var(--ui-label-3);
+    --xy-edge-stroke-selected: var(--primary);
+    --xy-connectionline-stroke: var(--primary);
+    --xy-handle-background-color: var(--primary);
+    --xy-handle-border-color: var(--card);
+    --xy-edge-label-background-color: var(--card);
+    --xy-edge-label-color: var(--card-foreground);
+    --xy-minimap-background-color: var(--card);
+    --xy-minimap-node-background-color: var(--ui-fill-3);
+    --xy-minimap-mask-background-color: var(--ui-fill);
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--ui-surface-hover);
+    --xy-controls-button-color: var(--card-foreground);
+    --xy-controls-button-color-hover: var(--primary);
+    --xy-controls-button-border-color: var(--border);
+    --xy-controls-box-shadow: var(--ui-shadow-sm);
+    --xy-selection-background-color: var(--ui-accent-softer);
+    --xy-selection-border: 1px dotted var(--primary);
+    --xy-attribution-background-color: transparent;
+  }
+}

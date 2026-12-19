@@ -1,9 +1,15 @@
-import { SANDBOX_FRAME_TEST_ID, SOURCE_ELEMENT_ID } from './protocol';
+import {
+  SANDBOX_FRAME_TEST_ID,
+  SOURCE_ELEMENT_ID,
+  type ColorScheme,
+} from './protocol';
 
 interface SandboxDocumentInput {
   readonly source: string;
   /** Absolute URL of the built runtime script, served by the app itself. */
   readonly runtimeUrl: string;
+  /** The app's mode when the preview starts; later changes arrive by message. */
+  readonly colorScheme: ColorScheme;
 }
 
 /**
@@ -34,10 +40,14 @@ function contentSecurityPolicy(appOrigin: string): string {
   ].join('; ');
 }
 
-function sandboxDocument({ source, runtimeUrl }: SandboxDocumentInput): string {
+function sandboxDocument({
+  source,
+  runtimeUrl,
+  colorScheme,
+}: SandboxDocumentInput): string {
   const runtime = new URL(runtimeUrl);
   return `<!doctype html>
-<html>
+<html class="${colorScheme === 'dark' ? 'dark' : 'light'}">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(runtime.origin)}" />
@@ -88,3 +98,5 @@ export function sandboxWindow(
   if (!wrapper || wrapper.length === 0) return null;
   return wrapper.frames[0] ?? null;
 }
+
+export { SandboxMessageType, type ColorScheme } from './protocol';

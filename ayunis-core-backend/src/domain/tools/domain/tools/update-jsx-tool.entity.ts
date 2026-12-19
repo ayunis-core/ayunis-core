@@ -18,7 +18,7 @@ const updateJsxToolParameters = {
     content: {
       type: 'string' as const,
       description:
-        'The full updated JSX source. Provide the complete component, not just the changes. Same constraints as create_jsx: no imports, no network, must define an App component.',
+        'The full updated source. Provide the complete module, not just the changes. Same rules as create_jsx: follow the JSX artifact reference, `export default` the component and import only the modules it lists.',
     },
     expected_version: {
       type: 'integer' as const,

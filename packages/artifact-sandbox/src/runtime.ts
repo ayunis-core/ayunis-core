@@ -11,11 +11,11 @@ import {
   describeError,
   type ParentChannel,
 } from './messages';
-import { asEsModule, createRequire } from './modules';
+import { LIBRARIES } from './libraries';
+import { createRequire } from './modules';
 import { mountComponent } from './mount';
 import { SOURCE_ELEMENT_ID } from './protocol';
-
-const MODULES = { react: asEsModule(React) };
+import { followColorScheme, installStyles } from './theme';
 
 function readSource(): string {
   const island = document.getElementById(SOURCE_ELEMENT_ID);
@@ -23,6 +23,7 @@ function readSource(): string {
 }
 
 function prepareDocument(): HTMLElement {
+  installStyles();
   const style = document.createElement('style');
   style.textContent = BASE_STYLES;
   document.head.appendChild(style);
@@ -45,10 +46,11 @@ async function start(channel: ParentChannel): Promise<void> {
   disableWebRtc(window);
   const container = prepareDocument();
   listenForPngExport(channel);
+  followColorScheme(channel);
   try {
     const code = compileModule(readSource());
     const evaluated = await evaluateModule(code, {
-      require: createRequire(MODULES),
+      require: createRequire(LIBRARIES),
       React,
     });
     const component = resolveComponent(evaluated.exports, evaluated.app);

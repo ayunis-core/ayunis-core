@@ -1,0 +1,54 @@
+import { DASHBOARD_EXAMPLE, DIAGRAM_EXAMPLE } from './examples';
+
+/** The modules a JSX artifact may import; the runtime resolves exactly these. */
+export const ALLOWED_MODULES = [
+  'react',
+  'recharts',
+  'lucide-react',
+  '@xyflow/react',
+  '@ayunis/ui',
+] as const;
+
+export type AllowedModule = (typeof ALLOWED_MODULES)[number];
+
+export const REFERENCE_EXAMPLES: Readonly<Record<string, string>> = {
+  dashboard: DASHBOARD_EXAMPLE,
+  diagram: DIAGRAM_EXAMPLE,
+};
+
+/** How to write a JSX artifact, for the model's system prompt. */
+export const JSX_ARTIFACT_REFERENCE = `<jsx_artifact_reference>
+A JSX artifact is one React module whose \`export default\` component fills the preview panel. The panel follows the app's light or dark mode.
+
+Only these imports exist (no other packages, CSS, fonts, images or network):
+- react
+- recharts: charts, inside ChartContainer
+- lucide-react: icons
+- @xyflow/react (React Flow 12): diagrams users can pan, zoom and drag; never set nodesDraggable={false}, and use onNodeClick for details. CSS is loaded; give its parent a height, e.g. h-screen.
+- @ayunis/ui: the Ayunis kit
+
+Style with Tailwind and the theme tokens (bg-background, bg-card, bg-muted, text-foreground, text-muted-foreground, bg-primary, text-primary, border, text-destructive) and chart colors var(--chart-1) to var(--chart-5). Don't hard-code colors (no hex values or palette classes like blue-500); tokens switch with dark mode.
+
+Kit:
+- Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter
+- KpiCard: title, value, change ("+12 %"), trend up|down|flat, tone positive|negative|neutral (default from trend; set it when a rise is bad), description, icon (lucide)
+- Badge variant default|secondary|outline|destructive
+- Button variant default|outline|secondary|ghost|destructive, size default|sm|lg|icon
+- Tabs defaultValue|value+onValueChange; TabsList, TabsTrigger value, TabsContent value
+- Select value+onValueChange; SelectTrigger, SelectValue placeholder, SelectContent, SelectItem value
+- Table, TableHeader, TableBody, TableFooter, TableRow, TableHead align, TableCell, TableCaption
+- Progress value 0-100; Separator; Tooltip, TooltipTrigger asChild, TooltipContent
+- ChartContainer config={{ key: { label, color: 'var(--chart-1)' } }} className="h-64 w-full" around one recharts chart; each series uses var(--color-<its config key>). ChartTooltip content={<ChartTooltipContent />}, ChartLegend content={<ChartLegendContent />}
+
+For a single chart, use bar_chart, line_chart or pie_chart instead; for a static flowchart, create_diagram (Mermaid).
+
+Dashboard example:
+\`\`\`jsx
+${DASHBOARD_EXAMPLE}
+\`\`\`
+
+Diagram example:
+\`\`\`jsx
+${DIAGRAM_EXAMPLE}
+\`\`\`
+</jsx_artifact_reference>`;

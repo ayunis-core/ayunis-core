@@ -93,6 +93,7 @@ jobs:
             packages/provider-ollama/dist
             packages/provider-openai/dist
             packages/spreadsheet-format/dist
+            packages/artifact-sandbox/dist
           if-no-files-found: error
           retention-days: 1
 

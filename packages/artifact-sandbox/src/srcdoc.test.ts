@@ -23,7 +23,11 @@ function policyDirectives(doc: Document): Map<string, string> {
 
 function build(source: string) {
   const wrapper = parse(
-    buildSandboxSrcdoc({ source, runtimeUrl: RUNTIME_URL }),
+    buildSandboxSrcdoc({
+      source,
+      runtimeUrl: RUNTIME_URL,
+      colorScheme: 'light',
+    }),
   );
   const frame = wrapper.querySelector(
     `iframe[data-testid="${SANDBOX_FRAME_TEST_ID}"]`,
