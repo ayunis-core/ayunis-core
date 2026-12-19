@@ -63,6 +63,7 @@ export class ReadJsxToolHandler extends ToolExecutionHandler {
       startLine,
       numLines,
       limits: this.config.sourceGetText,
+      includeDatasets: true,
     });
   }
 

@@ -9,6 +9,8 @@ export class ArtifactVersion {
   public readonly content: string;
   public readonly authorType: AuthorType;
   public readonly authorId: UUID | null;
+  /** The datasets of the artifact this version reads (JSX artifacts). */
+  public readonly datasetNames: string[];
   public readonly createdAt: Date;
 
   constructor(params: {
@@ -18,6 +20,7 @@ export class ArtifactVersion {
     content: string;
     authorType: AuthorType;
     authorId?: UUID | null;
+    datasetNames?: string[];
     createdAt?: Date;
   }) {
     this.id = params.id ?? randomUUID();
@@ -26,6 +29,7 @@ export class ArtifactVersion {
     this.content = params.content;
     this.authorType = params.authorType;
     this.authorId = params.authorId ?? null;
+    this.datasetNames = params.datasetNames ?? [];
     this.createdAt = params.createdAt ?? new Date();
   }
 }

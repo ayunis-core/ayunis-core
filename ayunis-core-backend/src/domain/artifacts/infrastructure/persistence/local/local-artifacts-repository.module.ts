@@ -1,14 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ArtifactRecord } from './schema/artifact.record';
-import { DocumentArtifactRecord } from './schema/document-artifact.record';
-import { DiagramArtifactRecord } from './schema/diagram-artifact.record';
-import { SpreadsheetArtifactRecord } from './schema/spreadsheet-artifact.record';
-import { JsxArtifactRecord } from './schema/jsx-artifact.record';
-import { ArtifactVersionRecord } from './schema/artifact-version.record';
+import { ArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact.record';
+import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/document-artifact.record';
+import { DiagramArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/diagram-artifact.record';
+import { SpreadsheetArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/spreadsheet-artifact.record';
+import { JsxArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/jsx-artifact.record';
+import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
+import { ArtifactDatasetRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-dataset.record';
 import { LocalArtifactsRepository } from './local-artifacts.repository';
-import { ArtifactMapper } from './mappers/artifact.mapper';
-import { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
+import { LocalArtifactDatasetsRepository } from './local-artifact-datasets.repository';
+import { ArtifactMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact.mapper';
+import { ArtifactVersionMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-version.mapper';
+import { ArtifactDatasetMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-dataset.mapper';
 
 @Module({
   imports: [
@@ -19,9 +22,16 @@ import { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
       SpreadsheetArtifactRecord,
       JsxArtifactRecord,
       ArtifactVersionRecord,
+      ArtifactDatasetRecord,
     ]),
   ],
-  providers: [LocalArtifactsRepository, ArtifactMapper, ArtifactVersionMapper],
-  exports: [LocalArtifactsRepository],
+  providers: [
+    LocalArtifactsRepository,
+    LocalArtifactDatasetsRepository,
+    ArtifactMapper,
+    ArtifactVersionMapper,
+    ArtifactDatasetMapper,
+  ],
+  exports: [LocalArtifactsRepository, LocalArtifactDatasetsRepository],
 })
 export class LocalArtifactsRepositoryModule {}

@@ -38,6 +38,7 @@ import { CreateJsxToolHandler } from 'src/domain/tools/application/services/hand
 import { UpdateJsxToolHandler } from 'src/domain/tools/application/services/handlers/update-jsx-tool.handler';
 import { EditJsxToolHandler } from 'src/domain/tools/application/services/handlers/edit-jsx-tool.handler';
 import { ReadJsxToolHandler } from 'src/domain/tools/application/services/handlers/read-jsx-tool.handler';
+import { InspectDataToolHandler } from 'src/domain/tools/application/services/handlers/inspect-data-tool.handler';
 import { MarketplaceSearchToolHandler } from 'src/domain/tools/application/services/handlers/marketplace-search-tool.handler';
 import { SendNotificationToolHandler } from 'src/domain/tools/application/services/handlers/send-notification-tool.handler';
 import { AddAnonymizationExceptionToolHandler } from 'src/domain/tools/application/services/handlers/add-anonymization-exception-tool.handler';
@@ -80,6 +81,7 @@ import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.ent
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { ReadJsxTool } from 'src/domain/tools/domain/tools/read-jsx-tool.entity';
+import { InspectDataTool } from 'src/domain/tools/domain/tools/inspect-data-tool.entity';
 import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace-search-tool.entity';
 import { SendNotificationTool } from 'src/domain/tools/domain/tools/send-notification-tool.entity';
 import { AddAnonymizationExceptionTool } from 'src/domain/tools/domain/tools/add-anonymization-exception-tool.entity';
@@ -129,6 +131,7 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [UpdateJsxTool, UpdateJsxToolHandler],
   [EditJsxTool, EditJsxToolHandler],
   [ReadJsxTool, ReadJsxToolHandler],
+  [InspectDataTool, InspectDataToolHandler],
   [MarketplaceSearchTool, MarketplaceSearchToolHandler],
   [SendNotificationTool, SendNotificationToolHandler],
   [AddAnonymizationExceptionTool, AddAnonymizationExceptionToolHandler],

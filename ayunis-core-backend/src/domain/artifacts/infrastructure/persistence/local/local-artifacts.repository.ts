@@ -1,5 +1,5 @@
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import type { EntityManager, FindOperator } from 'typeorm';
+import type { EntityManager, FindOperator, UpdateResult } from 'typeorm';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,11 +14,13 @@ import { ArtifactVersionConflictError } from 'src/domain/artifacts/application/a
 import { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
-import { ArtifactRecord } from './schema/artifact.record';
-import { DocumentArtifactRecord } from './schema/document-artifact.record';
-import { ArtifactVersionRecord } from './schema/artifact-version.record';
-import { ArtifactMapper } from './mappers/artifact.mapper';
-import { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
+import { ArtifactDatasetChanges } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import { ArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact.record';
+import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/document-artifact.record';
+import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
+import { ArtifactMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact.mapper';
+import { ArtifactVersionMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-version.mapper';
+import { LocalArtifactDatasetsRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifact-datasets.repository';
 import { isUniqueConstraintViolation } from 'src/common/util/unique-constraint.util';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 
@@ -36,6 +38,7 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
     private readonly artifactMapper: ArtifactMapper,
     private readonly versionMapper: ArtifactVersionMapper,
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+    private readonly datasetsRepository: LocalArtifactDatasetsRepository,
   ) {
     super();
   }
@@ -144,6 +147,39 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
     return record ? this.artifactMapper.toDomain(record) : null;
   }
 
+  async findWithCurrentVersionByIds(
+    ids: readonly UUID[],
+    userId: UUID,
+  ): Promise<Artifact[]> {
+    if (ids.length === 0) return [];
+    const records = await this.artifactRepo
+      .createQueryBuilder('artifact')
+      .innerJoin('artifact.thread', 'thread')
+      .leftJoinAndSelect(
+        'artifact.versions',
+        'version',
+        'version.versionNumber = artifact.currentVersionNumber',
+      )
+      .where('artifact.id IN (:...ids)', { ids })
+      .andWhere('artifact.userId = :userId', { userId })
+      .andWhere(personalOrMemberWorkspaceSql('thread."workspaceId"'), {
+        workspaceMemberId: userId,
+      })
+      .getMany();
+    return records.map((record) => this.artifactMapper.toDomain(record));
+  }
+
+  async findVersionDatasetNames(
+    artifactId: UUID,
+    versionNumber: number,
+  ): Promise<string[] | null> {
+    const record = await this.versionRepo.findOne({
+      select: { id: true, datasetNames: true },
+      where: { artifactId, versionNumber },
+    });
+    return record ? (record.datasetNames ?? []) : null;
+  }
+
   async addVersion(version: ArtifactVersion): Promise<ArtifactVersion> {
     this.logger.log(
       {
@@ -182,6 +218,7 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
     version: ArtifactVersion;
     expectedCurrentVersionNumber: number;
     letterheadId?: UUID | null;
+    datasetChanges?: ArtifactDatasetChanges;
   }): Promise<ArtifactVersion> {
     const { version, expectedCurrentVersionNumber, letterheadId } = params;
 
@@ -192,32 +229,21 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
       const saved = await this.versionRepo.save(record);
       const createdVersion = this.versionMapper.toDomain(saved);
 
-      const result =
-        letterheadId === undefined
-          ? await this.artifactRepo.update(
-              {
-                id: version.artifactId,
-                currentVersionNumber: expectedCurrentVersionNumber,
-              },
-              {
-                currentVersionNumber: version.versionNumber,
-                updatedAt: new Date(),
-              },
-            )
-          : await this.documentArtifactRepo.update(
-              {
-                id: version.artifactId,
-                currentVersionNumber: expectedCurrentVersionNumber,
-              },
-              {
-                currentVersionNumber: version.versionNumber,
-                letterheadId,
-                updatedAt: new Date(),
-              },
-            );
+      const result = await this.moveCurrentVersion(
+        version,
+        expectedCurrentVersionNumber,
+        letterheadId,
+      );
 
       if (result.affected !== 1) {
         throw new ArtifactVersionConflictError(version.artifactId);
+      }
+
+      if (params.datasetChanges) {
+        await this.datasetsRepository.applyChanges(
+          version.artifactId,
+          params.datasetChanges,
+        );
       }
 
       return createdVersion;
@@ -227,6 +253,24 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
       }
       throw error;
     }
+  }
+
+  private moveCurrentVersion(
+    version: ArtifactVersion,
+    expectedCurrentVersionNumber: number,
+    letterheadId: UUID | null | undefined,
+  ): Promise<UpdateResult> {
+    const where = {
+      id: version.artifactId,
+      currentVersionNumber: expectedCurrentVersionNumber,
+    };
+    const pointer = {
+      currentVersionNumber: version.versionNumber,
+      updatedAt: new Date(),
+    };
+    return letterheadId === undefined
+      ? this.artifactRepo.update(where, pointer)
+      : this.documentArtifactRepo.update(where, { ...pointer, letterheadId });
   }
 
   private logVersionUpdate(params: {
@@ -257,11 +301,15 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
  * `workspace_members."workspaceId"`.
  */
 function personalOrMemberWorkspace(userId: UUID): FindOperator<UUID> {
-  return Raw(
-    (column) => `(${column} IS NULL OR ${column} IN (
+  return Raw((column) => personalOrMemberWorkspaceSql(column), {
+    workspaceMemberId: userId,
+  }) as FindOperator<UUID>;
+}
+
+/** Binds the user as `:workspaceMemberId`. */
+function personalOrMemberWorkspaceSql(column: string): string {
+  return `(${column} IS NULL OR ${column} IN (
       SELECT member."workspaceId" FROM workspace_members member
       WHERE member."userId" = :workspaceMemberId
-    ))`,
-    { workspaceMemberId: userId },
-  ) as FindOperator<UUID>;
+    ))`;
 }

@@ -4,8 +4,12 @@ import { ArtifactsRepository } from './application/ports/artifacts-repository.po
 import { SpreadsheetExportPort } from './application/ports/spreadsheet-export.port';
 import { LocalArtifactsRepositoryModule } from './infrastructure/persistence/local/local-artifacts-repository.module';
 import { LocalArtifactsRepository } from './infrastructure/persistence/local/local-artifacts.repository';
+import { ArtifactDatasetsRepository } from './application/ports/artifact-datasets-repository.port';
+import { LocalArtifactDatasetsRepository } from './infrastructure/persistence/local/local-artifact-datasets.repository';
+import { ArtifactDatasetBindingService } from './application/services/artifact-dataset-binding.service';
 import { XlsxSpreadsheetExportService } from 'src/domain/artifacts/infrastructure/adapters/export/xlsx-spreadsheet-export.service';
 import { ArtifactDtoMapper } from './presenters/http/mappers/artifact-dto.mapper';
+import { ArtifactDataDtoMapper } from './presenters/http/mappers/artifact-data-dto.mapper';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { DocumentsModule } from 'src/domain/documents/documents.module';
 import { LetterheadsModule } from 'src/domain/letterheads/letterheads.module';
@@ -22,6 +26,8 @@ import { FindArtifactWithVersionsUseCase } from './application/use-cases/find-ar
 import { RevertArtifactUseCase } from './application/use-cases/revert-artifact/revert-artifact.use-case';
 import { ExportArtifactUseCase } from './application/use-cases/export-artifact/export-artifact.use-case';
 import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits-to-artifact/apply-edits-to-artifact.use-case';
+import { FindArtifactDataUseCase } from './application/use-cases/find-artifact-data/find-artifact-data.use-case';
+import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-spreadsheet-values/find-spreadsheet-values.use-case';
 
 @Module({
   imports: [
@@ -40,6 +46,10 @@ import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits
       useExisting: LocalArtifactsRepository,
     },
     {
+      provide: ArtifactDatasetsRepository,
+      useExisting: LocalArtifactDatasetsRepository,
+    },
+    {
       provide: SpreadsheetExportPort,
       useClass: XlsxSpreadsheetExportService,
     },
@@ -52,8 +62,12 @@ import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits
     FindArtifactWithVersionsUseCase,
     RevertArtifactUseCase,
     ExportArtifactUseCase,
+    FindArtifactDataUseCase,
+    FindSpreadsheetValuesUseCase,
+    ArtifactDatasetBindingService,
     // Mappers
     ArtifactDtoMapper,
+    ArtifactDataDtoMapper,
   ],
   exports: [
     FindArtifactsByThreadUseCase,
@@ -62,6 +76,7 @@ import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits
     CreateArtifactUseCase,
     UpdateArtifactUseCase,
     ApplyEditsToArtifactUseCase,
+    FindSpreadsheetValuesUseCase,
   ],
 })
 export class ArtifactsModule {}

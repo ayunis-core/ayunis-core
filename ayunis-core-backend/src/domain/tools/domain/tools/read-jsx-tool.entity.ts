@@ -39,7 +39,7 @@ export class ReadJsxTool extends Tool {
         'Read the current source code and version of an existing JSX artifact. Use it before editing a JSX artifact whose current code is not in the conversation.',
       descriptionLong:
         'Use read_jsx to get the exact current source of a JSX artifact, for example when earlier messages were summarized or after a version conflict. ' +
-        'Every page includes the current version — pass it as expected_version to edit_jsx or update_jsx. ' +
+        'Every page includes the current version — pass it as expected_version to edit_jsx or update_jsx — and the names of the datasets it reads. ' +
         'Use nextPage.startLine from a truncated result to read the next page. ' +
         'read_jsx only reads JSX artifacts.',
       parameters: readJsxToolParameters,

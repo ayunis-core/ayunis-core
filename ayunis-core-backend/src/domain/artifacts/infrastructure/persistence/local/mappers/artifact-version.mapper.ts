@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
-import { ArtifactVersionRecord } from '../schema/artifact-version.record';
+import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
 
 @Injectable()
 export class ArtifactVersionMapper {
@@ -12,6 +12,7 @@ export class ArtifactVersionMapper {
       content: record.content,
       authorType: record.authorType,
       authorId: record.authorId,
+      datasetNames: record.datasetNames ?? [],
       createdAt: record.createdAt,
     });
   }
@@ -24,6 +25,8 @@ export class ArtifactVersionMapper {
     record.content = domain.content;
     record.authorType = domain.authorType;
     record.authorId = domain.authorId;
+    record.datasetNames =
+      domain.datasetNames.length > 0 ? domain.datasetNames : null;
     return record;
   }
 }

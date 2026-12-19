@@ -32,6 +32,7 @@ import { FindArtifactsByWorkspaceUseCase } from 'src/domain/artifacts/applicatio
 import { FindArtifactWithVersionsUseCase } from 'src/domain/artifacts/application/use-cases/find-artifact-with-versions/find-artifact-with-versions.use-case';
 import { RevertArtifactUseCase } from 'src/domain/artifacts/application/use-cases/revert-artifact/revert-artifact.use-case';
 import { ExportArtifactUseCase } from 'src/domain/artifacts/application/use-cases/export-artifact/export-artifact.use-case';
+import { FindArtifactDataUseCase } from 'src/domain/artifacts/application/use-cases/find-artifact-data/find-artifact-data.use-case';
 
 import { CreateArtifactCommand } from 'src/domain/artifacts/application/use-cases/create-artifact/create-artifact.command';
 import { UpdateArtifactCommand } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.command';
@@ -40,6 +41,7 @@ import { FindArtifactsByWorkspaceQuery } from 'src/domain/artifacts/application/
 import { FindArtifactWithVersionsQuery } from 'src/domain/artifacts/application/use-cases/find-artifact-with-versions/find-artifact-with-versions.query';
 import { RevertArtifactCommand } from 'src/domain/artifacts/application/use-cases/revert-artifact/revert-artifact.command';
 import { ExportArtifactCommand } from 'src/domain/artifacts/application/use-cases/export-artifact/export-artifact.command';
+import { FindArtifactDataQuery } from 'src/domain/artifacts/application/use-cases/find-artifact-data/find-artifact-data.query';
 
 import { CreateArtifactDto } from './dtos/create-artifact.dto';
 import { UpdateArtifactDto } from './dtos/update-artifact.dto';
@@ -52,6 +54,9 @@ import {
 } from './dtos/artifact-response.dto';
 import { ArtifactListResponseDto } from './dtos/artifact-list-response.dto';
 import { ArtifactDtoMapper } from './mappers/artifact-dto.mapper';
+import { FindArtifactDataQueryDto } from 'src/domain/artifacts/presenters/http/dtos/find-artifact-data-query.dto';
+import { ArtifactDataResponseDto } from 'src/domain/artifacts/presenters/http/dtos/artifact-data-response.dto';
+import { ArtifactDataDtoMapper } from 'src/domain/artifacts/presenters/http/mappers/artifact-data-dto.mapper';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 
@@ -69,7 +74,9 @@ export class ArtifactsController {
     private readonly findArtifactWithVersionsUseCase: FindArtifactWithVersionsUseCase,
     private readonly revertArtifactUseCase: RevertArtifactUseCase,
     private readonly exportArtifactUseCase: ExportArtifactUseCase,
+    private readonly findArtifactDataUseCase: FindArtifactDataUseCase,
     private readonly artifactDtoMapper: ArtifactDtoMapper,
+    private readonly artifactDataDtoMapper: ArtifactDataDtoMapper,
   ) {}
 
   @Post()
@@ -155,6 +162,37 @@ export class ArtifactsController {
       new FindArtifactWithVersionsQuery({ artifactId: id }),
     );
     return this.artifactDtoMapper.toDto(artifact);
+  }
+
+  @Get(':id/data')
+  @ApiOperation({
+    summary: 'Get the datasets a version of a JSX artifact reads',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The UUID of the JSX artifact',
+    type: 'string',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'The datasets of the version; linked spreadsheets the viewer cannot open are unavailable',
+    type: ArtifactDataResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Artifact or version not found' })
+  async findData(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Query() query: FindArtifactDataQueryDto,
+  ): Promise<ArtifactDataResponseDto> {
+    this.logger.log({ artifactId: id, version: query.version }, 'findData');
+    const data = await this.findArtifactDataUseCase.execute(
+      new FindArtifactDataQuery({
+        artifactId: id,
+        versionNumber: query.version,
+      }),
+    );
+    return this.artifactDataDtoMapper.toDto(data);
   }
 
   @Get('thread/:threadId')

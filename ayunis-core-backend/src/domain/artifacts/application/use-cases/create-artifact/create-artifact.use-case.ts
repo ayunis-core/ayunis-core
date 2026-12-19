@@ -24,6 +24,8 @@ import { UnexpectedArtifactError } from 'src/domain/artifacts/application/artifa
 import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
 import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
+import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
 
 @Injectable()
 export class CreateArtifactUseCase {
@@ -34,6 +36,8 @@ export class CreateArtifactUseCase {
     private readonly contextService: ContextService,
     private readonly findThreadUseCase: FindThreadUseCase,
     private readonly findLetterheadUseCase: FindLetterheadUseCase,
+    private readonly datasetBinding: ArtifactDatasetBindingService,
+    private readonly datasetsRepository: ArtifactDatasetsRepository,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedArtifactError)
@@ -53,9 +57,13 @@ export class CreateArtifactUseCase {
       );
     }
 
-    const createdArtifact = await this.artifactsRepository.create(
-      this.buildArtifact(command, userId),
+    const artifact = this.buildArtifact(command, userId);
+    const datasets = await this.datasetBinding.prepareForNewArtifact(
+      artifact,
+      userId,
+      { bindings: command.datasets },
     );
+    const createdArtifact = await this.artifactsRepository.create(artifact);
 
     const version = new ArtifactVersion({
       artifactId: createdArtifact.id,
@@ -63,9 +71,16 @@ export class CreateArtifactUseCase {
       content,
       authorType: command.authorType,
       authorId: command.authorType === AuthorType.USER ? userId : null,
+      datasetNames: datasets.datasetNames,
     });
 
     await this.artifactsRepository.addVersion(version);
+    if (datasets.changes) {
+      await this.datasetsRepository.applyChanges(
+        createdArtifact.id,
+        datasets.changes,
+      );
+    }
 
     return this.withVersion(createdArtifact, version);
   }

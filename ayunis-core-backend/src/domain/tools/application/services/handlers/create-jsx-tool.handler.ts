@@ -9,12 +9,19 @@ import { CreateArtifactUseCase } from 'src/domain/artifacts/application/use-case
 import { CreateArtifactCommand } from 'src/domain/artifacts/application/use-cases/create-artifact/create-artifact.command';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
+import {
+  describeBindings,
+  JsxDatasetBindingsService,
+} from 'src/domain/tools/application/services/jsx-dataset-bindings.service';
 
 @Injectable()
 export class CreateJsxToolHandler extends ToolExecutionHandler {
   private readonly logger = new Logger(CreateJsxToolHandler.name);
 
-  constructor(private readonly createArtifactUseCase: CreateArtifactUseCase) {
+  constructor(
+    private readonly createArtifactUseCase: CreateArtifactUseCase,
+    private readonly datasetBindings: JsxDatasetBindingsService,
+  ) {
     super();
   }
 
@@ -28,6 +35,11 @@ export class CreateJsxToolHandler extends ToolExecutionHandler {
 
     try {
       const validatedInput = tool.validateParams(input);
+      const datasets = await this.datasetBindings.resolve({
+        toolName: tool.name,
+        threadId: context.threadId,
+        datasets: validatedInput.datasets,
+      });
 
       const artifact = await this.createArtifactUseCase.execute(
         new CreateArtifactCommand({
@@ -36,10 +48,11 @@ export class CreateJsxToolHandler extends ToolExecutionHandler {
           title: validatedInput.title,
           content: validatedInput.content,
           authorType: AuthorType.ASSISTANT,
+          datasets,
         }),
       );
 
-      return `JSX artifact created successfully. Artifact ID: ${artifact.id}, version: ${artifact.currentVersionNumber}`;
+      return `JSX artifact created successfully. Artifact ID: ${artifact.id}, version: ${artifact.currentVersionNumber}.${describeBindings(datasets, undefined)}`;
     } catch (error) {
       if (error instanceof ToolExecutionFailedError) {
         throw error;

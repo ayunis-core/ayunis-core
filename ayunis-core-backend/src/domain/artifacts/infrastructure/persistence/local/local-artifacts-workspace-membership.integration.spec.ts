@@ -7,6 +7,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { LocalArtifactsRepository } from './local-artifacts.repository';
+import type { LocalArtifactDatasetsRepository } from './local-artifact-datasets.repository';
 import type { ArtifactMapper } from './mappers/artifact.mapper';
 import type { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
 import { ArtifactRecord } from './schema/artifact.record';
@@ -121,6 +122,7 @@ describe('Workspace chat artifacts require current membership (PostgreSQL)', () 
       {
         tx: undefined,
       } as unknown as TransactionHost<TransactionalAdapterTypeOrm>,
+      {} as LocalArtifactDatasetsRepository,
     );
   }, 30_000);
 
@@ -242,5 +244,57 @@ describe('Workspace chat artifacts require current membership (PostgreSQL)', () 
     expect(await reads(creator, personalArtifact, personalChat)).toEqual(
       reachable,
     );
+  });
+
+  /**
+   * Linked spreadsheets are resolved with the viewer's own access, through
+   * the same rule: removed from the workspace first, added back second.
+   */
+  describe('linked artifacts resolved for a viewer', () => {
+    async function linked(userId: UUID, ids: UUID[]): Promise<UUID[]> {
+      const found = await artifacts.findWithCurrentVersionByIds(ids, userId);
+      return found.map((item) => item.id).sort((a, b) => a.localeCompare(b));
+    }
+
+    it('never resolves another user’s artifact for a viewer', async () => {
+      expect(
+        await linked(colleague, [workspaceArtifact, personalArtifact]),
+      ).toEqual([]);
+    });
+
+    it('drops a workspace chat artifact while the viewer is not a member and resolves it again after rejoining', async () => {
+      await leave(creator);
+      expect(
+        await linked(creator, [workspaceArtifact, personalArtifact]),
+      ).toEqual([personalArtifact]);
+
+      await join(creator);
+
+      expect(
+        await linked(creator, [workspaceArtifact, personalArtifact]),
+      ).toEqual(
+        [workspaceArtifact, personalArtifact].sort((a, b) =>
+          a.localeCompare(b),
+        ),
+      );
+    });
+
+    it('loads only the current version of each artifact', async () => {
+      await db.getRepository(versionSchema).insert({
+        id: randomUUID(),
+        artifactId: personalArtifact,
+        versionNumber: 2,
+      });
+      await db
+        .getRepository(artifactSchema)
+        .update({ id: personalArtifact }, { currentVersionNumber: 2 });
+
+      const [found] = await artifacts.findWithCurrentVersionByIds(
+        [personalArtifact],
+        creator,
+      );
+
+      expect(found.versions.map((v) => v.versionNumber)).toEqual([2]);
+    });
   });
 });

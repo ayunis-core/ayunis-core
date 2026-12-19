@@ -162,6 +162,7 @@
         "oparl_read_file": "Read council document",
         "oparl_list": "Listed council information",
         "code_execution": "Calculated",
+        "inspect_data": "Inspected data",
         "http": "Made HTTP request",
         "use_tool": "Used {{tool}}",
         "create_file": "Created file",

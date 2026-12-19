@@ -53,11 +53,13 @@ import type {
   ApiKeyUsageControllerGetApiKeyUsageParams,
   ApiKeyUsageResponseDto,
   AppAlertResponseDto,
+  ArtifactDataResponseDto,
   ArtifactListResponseDto,
   ArtifactResponseDto,
   ArtifactVersionResponseDto,
   ArtifactsControllerExportParams,
   ArtifactsControllerFindByWorkspaceParams,
+  ArtifactsControllerFindDataParams,
   AssignThreadWorkspaceDto,
   BulkAddTeamMembersDto,
   CSVDataSourceResponseDto,
@@ -39885,6 +39887,107 @@ export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awai
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getRecordingTemplateDefaultsControllerFindEffectiveQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get the datasets a version of a JSX artifact reads
+ */
+export const artifactsControllerFindData = (
+    id: string,
+    params?: ArtifactsControllerFindDataParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ArtifactDataResponseDto>(
+      {url: `/artifacts/${id}/data`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getArtifactsControllerFindDataQueryKey = (id: string,
+    params?: ArtifactsControllerFindDataParams,) => {
+    return [
+    `/artifacts/${id}/data`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getArtifactsControllerFindDataQueryOptions = <TData = Awaited<ReturnType<typeof artifactsControllerFindData>>, TError = void>(id: string,
+    params?: ArtifactsControllerFindDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getArtifactsControllerFindDataQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof artifactsControllerFindData>>> = ({ signal }) => artifactsControllerFindData(id,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ArtifactsControllerFindDataQueryResult = NonNullable<Awaited<ReturnType<typeof artifactsControllerFindData>>>
+export type ArtifactsControllerFindDataQueryError = void
+
+
+export function useArtifactsControllerFindData<TData = Awaited<ReturnType<typeof artifactsControllerFindData>>, TError = void>(
+ id: string,
+    params: undefined |  ArtifactsControllerFindDataParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof artifactsControllerFindData>>,
+          TError,
+          Awaited<ReturnType<typeof artifactsControllerFindData>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useArtifactsControllerFindData<TData = Awaited<ReturnType<typeof artifactsControllerFindData>>, TError = void>(
+ id: string,
+    params?: ArtifactsControllerFindDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof artifactsControllerFindData>>,
+          TError,
+          Awaited<ReturnType<typeof artifactsControllerFindData>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useArtifactsControllerFindData<TData = Awaited<ReturnType<typeof artifactsControllerFindData>>, TError = void>(
+ id: string,
+    params?: ArtifactsControllerFindDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the datasets a version of a JSX artifact reads
+ */
+
+export function useArtifactsControllerFindData<TData = Awaited<ReturnType<typeof artifactsControllerFindData>>, TError = void>(
+ id: string,
+    params?: ArtifactsControllerFindDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindData>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getArtifactsControllerFindDataQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

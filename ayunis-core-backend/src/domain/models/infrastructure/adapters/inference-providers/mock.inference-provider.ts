@@ -22,6 +22,7 @@ import { mockMemoryResponse } from './mock-memory-response';
 import { mockPastChatsResponse } from './mock-past-chats-response';
 import { mockMarketplaceSearchResponse } from './mock-marketplace-search-response';
 import { mockToolGroupsReport } from './mock-load-tools-response';
+import { mockScriptedToolCallResponse } from './mock-scripted-tool-call-response';
 import {
   mockNotifyRoutineResponse,
   mockQuoteNotificationResponse,
@@ -51,7 +52,8 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * summary, a recording search, list or turn listing, a recording's speaker
  * name suggestion (recognized by its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
- * marketplace search, the loadable tool groups); a recording summary
+ * marketplace search, the loadable tool groups, a call of any tool with
+ * given arguments); a recording summary
  * starts with a title line;
  * a routine task's trigger ends the routine run, optionally after sending
  * a notification. A trigger whose tool is not offered yet first loads every
@@ -166,7 +168,8 @@ function mockExternalToolResponse(
     mockMemoryResponse(request, userText) ??
     mockPastChatsResponse(request, userText) ??
     mockMarketplaceSearchResponse(request, userText) ??
-    mockToolGroupsReport(request, userText)
+    mockToolGroupsReport(request, userText) ??
+    mockScriptedToolCallResponse(request, userText)
   );
 }
 

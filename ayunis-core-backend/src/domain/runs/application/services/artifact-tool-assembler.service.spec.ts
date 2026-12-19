@@ -195,6 +195,7 @@ describe('ArtifactToolAssemblerService', () => {
             content: '{}',
             authorType: AuthorType.USER,
             authorId: mockUserId,
+            datasetNames: [],
             createdAt: new Date(),
           },
         ],

@@ -38,6 +38,9 @@ export class ArtifactVersionRecord {
   @Column({ type: 'uuid', nullable: true })
   authorId: UUID | null;
 
+  @Column({ type: 'jsonb', nullable: true })
+  datasetNames: string[] | null;
+
   @CreateDateColumn()
   createdAt: Date;
 }

@@ -82,6 +82,7 @@ export class RevertArtifactUseCase {
         content,
         authorType: AuthorType.USER,
         authorId: userId,
+        datasetNames: targetVersion.datasetNames,
       }),
     };
   }

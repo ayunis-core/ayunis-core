@@ -16,6 +16,10 @@ import {
   validateJsxToolInput,
 } from 'src/domain/tools/application/util/jsx-tool-errors.util';
 import { UUID } from 'crypto';
+import {
+  describeBindings,
+  JsxDatasetBindingsService,
+} from 'src/domain/tools/application/services/jsx-dataset-bindings.service';
 
 @Injectable()
 export class EditJsxToolHandler extends ToolExecutionHandler {
@@ -23,6 +27,7 @@ export class EditJsxToolHandler extends ToolExecutionHandler {
 
   constructor(
     private readonly applyEditsToArtifactUseCase: ApplyEditsToArtifactUseCase,
+    private readonly datasetBindings: JsxDatasetBindingsService,
   ) {
     super();
   }
@@ -32,15 +37,21 @@ export class EditJsxToolHandler extends ToolExecutionHandler {
     input: Record<string, unknown>;
     context: ToolExecutionContext;
   }): Promise<string> {
-    const { tool, input } = params;
+    const { tool, input, context } = params;
     this.logger.log('Executing edit_jsx tool');
 
     const validatedInput = validateJsxToolInput(tool, input);
+    assertSomethingToChange(validatedInput, tool.name);
     try {
       const edits = validatedInput.edits.map((edit) => ({
         oldText: edit.old_text,
         newText: edit.new_text,
       }));
+      const datasets = await this.datasetBindings.resolve({
+        toolName: tool.name,
+        threadId: context.threadId,
+        datasets: validatedInput.datasets,
+      });
 
       const version = await this.applyEditsToArtifactUseCase.execute(
         new ApplyEditsToArtifactCommand({
@@ -49,11 +60,13 @@ export class EditJsxToolHandler extends ToolExecutionHandler {
           authorType: AuthorType.ASSISTANT,
           expectedVersionNumber: validatedInput.expected_version,
           expectedType: ArtifactType.JSX,
+          datasets,
+          removeDatasets: validatedInput.remove_datasets,
         }),
       );
 
       const editWord = edits.length === 1 ? 'edit' : 'edits';
-      return `JSX artifact edited successfully. Applied ${edits.length} ${editWord} to artifact ID: ${validatedInput.artifact_id}, now at version: ${version.versionNumber}`;
+      return `JSX artifact edited successfully. Applied ${edits.length} ${editWord} to artifact ID: ${validatedInput.artifact_id}, now at version: ${version.versionNumber}.${describeBindings(datasets, validatedInput.remove_datasets)}`;
     } catch (error) {
       throw this.toToolError(error, tool.name);
     }
@@ -63,6 +76,7 @@ export class EditJsxToolHandler extends ToolExecutionHandler {
     error: unknown,
     toolName: string,
   ): ToolExecutionFailedError {
+    if (error instanceof ToolExecutionFailedError) return error;
     if (error instanceof ArtifactExpectedVersionMismatchError) {
       return jsxVersionConflictError(toolName, error);
     }
@@ -80,6 +94,28 @@ export class EditJsxToolHandler extends ToolExecutionHandler {
       toolName,
       message: error instanceof Error ? error.message : 'Unknown error',
       exposeToLLM: false,
+    });
+  }
+}
+
+function assertSomethingToChange(
+  input: {
+    edits: unknown[];
+    datasets?: unknown[];
+    remove_datasets?: unknown[];
+  },
+  toolName: string,
+): void {
+  const changes =
+    input.edits.length +
+    (input.datasets?.length ?? 0) +
+    (input.remove_datasets?.length ?? 0);
+  if (changes === 0) {
+    throw new ToolExecutionFailedError({
+      toolName,
+      message:
+        'Nothing to change: pass at least one edit, or datasets or remove_datasets.',
+      exposeToLLM: true,
     });
   }
 }

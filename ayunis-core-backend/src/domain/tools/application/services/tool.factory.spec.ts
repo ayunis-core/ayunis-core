@@ -207,6 +207,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.UPDATE_JSX);
       expect(types).toContain(ToolType.EDIT_JSX);
       expect(types).toContain(ToolType.READ_JSX);
+      expect(types).toContain(ToolType.INSPECT_DATA);
       expect(types).toContain(ToolType.MARKETPLACE_SEARCH);
       expect(types).toContain(ToolType.INSTALL_MARKETPLACE_SKILL);
       expect(types).toContain(ToolType.GET_MEMORY);
@@ -219,7 +220,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
       expect(types).toContain(ToolType.LOAD_TOOLS);
 
-      expect(types).toHaveLength(65);
+      expect(types).toHaveLength(66);
     });
   });
 });

@@ -10,12 +10,17 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactVersionConflictError } from 'src/domain/artifacts/application/artifacts.errors';
-import { LocalArtifactsRepository } from './local-artifacts.repository';
-import { ArtifactRecord } from './schema/artifact.record';
-import { DocumentArtifactRecord } from './schema/document-artifact.record';
-import { ArtifactVersionRecord } from './schema/artifact-version.record';
-import { ArtifactMapper } from './mappers/artifact.mapper';
-import { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
+import { ArtifactDataset } from 'src/domain/artifacts/domain/artifact-dataset.entity';
+import { ArtifactDatasetOrigin } from 'src/domain/artifacts/domain/value-objects/artifact-dataset-origin.enum';
+import { LocalArtifactsRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifacts.repository';
+import { LocalArtifactDatasetsRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifact-datasets.repository';
+import { ArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact.record';
+import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/document-artifact.record';
+import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
+import { ArtifactDatasetRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-dataset.record';
+import { ArtifactMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact.mapper';
+import { ArtifactVersionMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-version.mapper';
+import { ArtifactDatasetMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-dataset.mapper';
 
 const artifactSchema = new EntitySchema<
   ArtifactRecord & Pick<DocumentArtifactRecord, 'letterheadId'>
@@ -47,8 +52,28 @@ const versionSchema = new EntitySchema<ArtifactVersionRecord>({
     content: { type: String },
     authorType: { type: String },
     authorId: { type: 'uuid', nullable: true },
+    datasetNames: { type: 'jsonb', nullable: true },
     createdAt: { type: 'timestamp', createDate: true },
   },
+});
+const datasetSchema = new EntitySchema<ArtifactDatasetRecord>({
+  name: 'ArtifactDatasetRecord',
+  target: ArtifactDatasetRecord,
+  tableName: 'artifact_datasets',
+  columns: {
+    id: { type: 'varchar', primary: true },
+    artifactId: { type: 'varchar' },
+    name: { type: 'varchar' },
+    origin: { type: 'varchar' },
+    columns: { type: 'jsonb', nullable: true },
+    rows: { type: 'jsonb', nullable: true },
+    spreadsheetArtifactId: { type: 'varchar', nullable: true },
+    rowCount: { type: 'integer', nullable: true },
+    sizeBytes: { type: 'integer' },
+    createdAt: { type: 'timestamp', createDate: true },
+    updatedAt: { type: 'timestamp', updateDate: true },
+  },
+  uniques: [{ columns: ['artifactId', 'name'] }],
 });
 
 describe('Artifact version transaction', () => {
@@ -63,7 +88,7 @@ describe('Artifact version transaction', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [artifactSchema, documentSchema, versionSchema],
+      entities: [artifactSchema, documentSchema, versionSchema, datasetSchema],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -90,7 +115,9 @@ describe('Artifact version transaction', () => {
     const module = await Test.createTestingModule({
       providers: [
         LocalArtifactsRepository,
+        LocalArtifactDatasetsRepository,
         ArtifactVersionMapper,
+        ArtifactDatasetMapper,
         { provide: ArtifactMapper, useValue: {} },
         {
           provide: getRepositoryToken(ArtifactRecord),
@@ -103,6 +130,10 @@ describe('Artifact version transaction', () => {
         {
           provide: getRepositoryToken(ArtifactVersionRecord),
           useValue: db.getRepository(ArtifactVersionRecord),
+        },
+        {
+          provide: getRepositoryToken(ArtifactDatasetRecord),
+          useValue: db.getRepository(ArtifactDatasetRecord),
         },
         { provide: TransactionHost, useValue: txHost },
       ],
@@ -199,5 +230,112 @@ describe('Artifact version transaction', () => {
     expect(
       await db.getRepository(ArtifactVersionRecord).countBy({ artifactId }),
     ).toBe(0);
+  });
+
+  describe('datasets', () => {
+    function dataset(name: string, rows: (string | number)[][]) {
+      return ArtifactDataset.copy({
+        artifactId,
+        name,
+        origin: ArtifactDatasetOrigin.INLINE,
+        columns: ['Standort', 'Wartezeit'],
+        rows,
+      });
+    }
+
+    async function storedDatasets() {
+      return db.getRepository(ArtifactDatasetRecord).find({
+        where: { artifactId },
+        order: { name: 'ASC' },
+      });
+    }
+
+    async function bindInitialDataset(): Promise<void> {
+      await repository.addVersionAndUpdateArtifact({
+        version: version(),
+        expectedCurrentVersionNumber: 1,
+        datasetChanges: {
+          upserts: [dataset('alt', [['Rathaus', 12]])],
+          removals: [],
+        },
+      });
+    }
+
+    it('writes dataset replacements and removals with the version', async () => {
+      await bindInitialDataset();
+
+      await repository.addVersionAndUpdateArtifact({
+        version: new ArtifactVersion({
+          artifactId,
+          versionNumber: 3,
+          content: 'export default function App() {}',
+          authorType: AuthorType.ASSISTANT,
+          datasetNames: ['wartezeiten'],
+        }),
+        expectedCurrentVersionNumber: 2,
+        datasetChanges: {
+          upserts: [dataset('wartezeiten', [['Bürgerbüro Nord', 7]])],
+          removals: ['alt'],
+        },
+      });
+
+      expect(await storedDatasets()).toEqual([
+        expect.objectContaining({
+          name: 'wartezeiten',
+          rows: [['Bürgerbüro Nord', 7]],
+        }),
+      ]);
+      expect(
+        await db
+          .getRepository(ArtifactVersionRecord)
+          .findOneBy({ artifactId, versionNumber: 3 }),
+      ).toMatchObject({ datasetNames: ['wartezeiten'] });
+    });
+
+    it('replaces the dataset of the same name instead of adding a second one', async () => {
+      await bindInitialDataset();
+
+      await repository.addVersionAndUpdateArtifact({
+        version: new ArtifactVersion({
+          artifactId,
+          versionNumber: 3,
+          content: 'export default function App() {}',
+          authorType: AuthorType.ASSISTANT,
+        }),
+        expectedCurrentVersionNumber: 2,
+        datasetChanges: {
+          upserts: [dataset('alt', [['Rathaus', 9]])],
+          removals: [],
+        },
+      });
+
+      expect(await storedDatasets()).toEqual([
+        expect.objectContaining({ name: 'alt', rows: [['Rathaus', 9]] }),
+      ]);
+    });
+
+    it('keeps the datasets unchanged when the version write conflicts', async () => {
+      await bindInitialDataset();
+
+      await expect(
+        repository.addVersionAndUpdateArtifact({
+          version: new ArtifactVersion({
+            artifactId,
+            versionNumber: 3,
+            content: 'export default function App() {}',
+            authorType: AuthorType.ASSISTANT,
+          }),
+          expectedCurrentVersionNumber: 1,
+          datasetChanges: {
+            upserts: [dataset('neu', [['Rathaus', 1]])],
+            removals: ['alt'],
+          },
+        }),
+      ).rejects.toBeInstanceOf(ArtifactVersionConflictError);
+
+      expect(await storedDatasets()).toEqual([
+        expect.objectContaining({ name: 'alt', rows: [['Rathaus', 12]] }),
+      ]);
+    });
   });
 });
