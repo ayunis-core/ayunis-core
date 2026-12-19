@@ -185,6 +185,47 @@ describe('ContextBudgetHookFactory', () => {
     ]);
   });
 
+  it('counts tool result images against the provider image limit and drops them before the latest user images', () => {
+    const messages: Message[] = [
+      userWithImages('user', 4),
+      {
+        role: 'assistant',
+        content: [{ type: 'tool_use', id: 'c1', name: 'check', input: {} }],
+      },
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'c1',
+            toolName: 'check',
+            result: 'Rendered',
+            images: Array.from({ length: 6 }, (_, index) => ({
+              type: 'image' as const,
+              data: `tool-${index}`,
+              mediaType: 'image/png',
+            })),
+          },
+        ],
+      },
+    ];
+
+    const trimmed = getTransform(buildHook(100_000), {
+      tokenEstimator: fixedEstimator(1),
+      maxImagesPerRequest: 8,
+    })(messages);
+
+    const note =
+      '[image omitted: the model accepts at most 8 images per request]';
+    expect(trimmed[0]).toEqual(messages[0]);
+    expect(trimmed[2].content[0]).toMatchObject({
+      result: `Rendered\n${note}\n${note}`,
+      images: ['tool-2', 'tool-3', 'tool-4', 'tool-5'].map((data) =>
+        expect.objectContaining({ data }),
+      ),
+    });
+  });
+
   it('rejects a latest message with more images than the provider accepts instead of dropping them', () => {
     expect(() =>
       getTransform(buildHook(100_000), {

@@ -7,9 +7,11 @@ import type {
 } from '@mistralai/mistralai/models/components';
 
 import type {
+  ImageContent,
   Message,
   MessageContent,
   ToolChoice,
+  ToolResultContent,
   ToolSchema,
   ToolNameCodec,
 } from '@ayunis/inference';
@@ -105,10 +107,7 @@ const convertUser = (
         parts.push({ type: 'text', text: c.text });
       }
     } else if (c.type === 'image') {
-      parts.push({
-        type: 'image_url',
-        imageUrl: { url: `data:${c.mediaType};base64,${c.data}` },
-      });
+      parts.push(convertImage(c));
     }
   }
   return { role: 'user', content: parts };
@@ -154,10 +153,30 @@ const convertToolResults = (
     .map((c) => ({
       role: 'tool',
       toolCallId: c.toolCallId,
-      // Mistral tool messages have no structured error field, so fold the
-      // runtime's isError flag into the content the model sees.
-      content: c.isError ? `Error: ${c.result}` : c.result,
+      content: convertToolResultContent(c),
     }));
+
+// The wire field is a string or a chunk list, so the return type is
+// necessarily mixed.
+/* eslint-disable sonarjs/function-return-type */
+const convertToolResultContent = (
+  content: ToolResultContent,
+): string | ContentChunk[] => {
+  // Mistral tool messages have no structured error field, so fold the
+  // runtime's isError flag into the content the model sees.
+  const text = content.isError ? `Error: ${content.result}` : content.result;
+  if (!content.images?.length) return text;
+  return [
+    ...(text ? [{ type: 'text' as const, text }] : []),
+    ...content.images.map(convertImage),
+  ];
+};
+/* eslint-enable sonarjs/function-return-type */
+
+const convertImage = (image: ImageContent): ContentChunk => ({
+  type: 'image_url',
+  imageUrl: { url: `data:${image.mediaType};base64,${image.data}` },
+});
 
 const joinText = (content: readonly MessageContent[]): string =>
   content

@@ -1,5 +1,11 @@
 import type { UUID } from 'crypto';
-import { run, RunContext, type Hook } from '@ayunis/agent-runtime';
+import {
+  run,
+  RunContext,
+  type Hook,
+  type Message,
+  type ModelProvider,
+} from '@ayunis/agent-runtime';
 import { Injectable } from '@nestjs/common';
 import { UnmaskedTermsService } from 'src/domain/runs/application/services/unmasked-terms.service';
 import { ResolveModelProviderQuery } from 'src/domain/models/application/use-cases/resolve-model-provider/resolve-model-provider.query';
@@ -14,6 +20,7 @@ import { ToolUsageHookFactory } from 'src/domain/runs/application/services/agent
 import { UsageHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/usage-hook.factory';
 import { RuntimeHistoryMaterializer } from 'src/domain/runs/application/services/agent-runtime/runtime-history-materializer.service';
 import { compactedHistory } from 'src/domain/runs/application/util/agent-runtime/compacted-history.util';
+import { attachToolResultImages } from 'src/domain/runs/application/util/agent-runtime/attach-tool-result-images.util';
 import { RuntimeModelRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-model.registry';
 import { RUN_RETRY_CONFIG } from 'src/domain/runs/application/util/agent-runtime/run-retry-config.util';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -46,25 +53,10 @@ export class RunAssemblyService {
     onMessagePersisted: (messageId: UUID) => void,
     signal?: AbortSignal,
   ): Promise<AssembledRun> {
-    const historyMessages = await this.unmaskedTermsService.revealUnmaskedTerms(
-      compactedHistory(prepared.thread),
-      prepared.thread.id,
-      prepared.isAnonymous,
-    );
     const provider = await this.resolveModelProviderUseCase.execute(
       new ResolveModelProviderQuery(prepared.model),
     );
-    const messages = await this.runtimeHistoryMaterializer.materialize({
-      messages: historyMessages,
-      orgId: prepared.orgId,
-      backendTools: prepared.backendTools,
-      request: {
-        instructions: prepared.instructions,
-        tools: prepared.tools,
-        model: prepared.model,
-        tokenEstimator: provider.tokenEstimator,
-      },
-    });
+    const messages = await this.materializeHistory(prepared, provider);
     const context = RunContext.create({
       orgId: prepared.orgId,
       userId: prepared.userId,
@@ -88,6 +80,29 @@ export class RunAssemblyService {
       }),
       models,
     };
+  }
+
+  private async materializeHistory(
+    prepared: PreparedRun,
+    provider: ModelProvider,
+  ): Promise<Message[]> {
+    const historyMessages = await this.unmaskedTermsService.revealUnmaskedTerms(
+      compactedHistory(prepared.thread),
+      prepared.thread.id,
+      prepared.isAnonymous,
+    );
+    const history = await this.runtimeHistoryMaterializer.materialize({
+      messages: historyMessages,
+      orgId: prepared.orgId,
+      backendTools: prepared.backendTools,
+      request: {
+        instructions: prepared.instructions,
+        tools: prepared.tools,
+        model: prepared.model,
+        tokenEstimator: provider.tokenEstimator,
+      },
+    });
+    return attachToolResultImages(history, prepared.toolResultImages);
   }
 
   private buildHooks(

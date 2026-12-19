@@ -124,8 +124,10 @@ export class ToolConfigDto {
  * - Include files in 'images' field
  * - Include JSON fields as form fields
  *
- * For tool results (no files):
+ * For tool results:
  * - Can send as application/json or multipart/form-data
+ * - Images in the 'images' field go to the model with the result in the
+ *   continuing run only; the thread stores the text alone
  */
 @ApiExtraModels(TextInput, ToolResultInput, ToolCallDecisionDto)
 export class SendMessageDto {

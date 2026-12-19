@@ -15,6 +15,7 @@ import type {
   ToolSchema,
   ToolNameCodec,
 } from '@ayunis/inference';
+import { collectToolResultImages } from '@ayunis/inference';
 
 import { normalizeSchemaForGemini } from './normalize-schema';
 
@@ -81,6 +82,10 @@ export const buildConfig = (input: {
  * back so thinking-model turns replay correctly; each tool result becomes a
  * `functionResponse` part. Messages that produce no parts are dropped — Gemini
  * rejects empty content.
+ *
+ * Only Gemini 3 and later read images nested in a `functionResponse`, so
+ * images of tool results follow the function responses as inline parts of the
+ * same user turn, which every vision model reads.
  */
 export const convertMessages = (
   messages: readonly Message[],
@@ -106,7 +111,10 @@ const convertMessage = (
     case 'tool_result':
       return {
         role: 'user',
-        parts: convertToolResults(message.content, codec),
+        parts: [
+          ...convertToolResults(message.content, codec),
+          ...convertToolResultImages(message.content),
+        ],
       };
     case 'system':
       return { role: 'user', parts: convertSystem(message.content) };
@@ -170,6 +178,14 @@ const convertToolResults = (
         response: { result: c.result },
       },
     }));
+
+const convertToolResultImages = (content: readonly MessageContent[]): Part[] =>
+  collectToolResultImages(content).flatMap(({ label, images }) => [
+    { text: label },
+    ...images.map((image) => ({
+      inlineData: { mimeType: image.mediaType, data: image.data },
+    })),
+  ]);
 
 const convertSystem = (content: readonly MessageContent[]): Part[] =>
   content

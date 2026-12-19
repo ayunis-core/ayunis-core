@@ -163,6 +163,40 @@ describe('convertResponseInput', () => {
     ]);
   });
 
+  it('sends tool result images in the function_call_output', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'call_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+        ],
+      },
+    ];
+
+    expect(convertResponseInput(messages, passthrough)).toEqual([
+      {
+        type: 'function_call_output',
+        call_id: 'call_1',
+        output: [
+          { type: 'input_text', text: 'Rendered without errors' },
+          {
+            type: 'input_image',
+            detail: 'high',
+            image_url: 'data:image/png;base64,aGVsbG8=',
+          },
+        ],
+      },
+    ]);
+  });
+
   it('replays encrypted reasoning before its function call', () => {
     const reasoning = {
       id: 'rs_123',

@@ -78,6 +78,10 @@ import { ToolCallConfirmationService } from 'src/domain/runs/application/service
 import { PersonalContextAccessService } from 'src/domain/runs/application/services/personal-context-access.service';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
 import { AnswerRegenerationService } from 'src/domain/runs/application/services/answer-regeneration.service';
+import { ToolResultImagesService } from 'src/domain/runs/application/services/tool-result-images.service';
+import { PrepareImagesForInferenceUseCase } from 'src/domain/messages/application/use-cases/prepare-images-for-inference/prepare-images-for-inference.use-case';
+import { ImageUploadNormalizer } from 'src/domain/messages/application/services/image-upload-normalizer.service';
+import type { NormalizableImage } from 'src/domain/messages/application/ports/image-normalizer.port';
 import { FeatureFlag } from 'src/config/feature-flag';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import type { AllowMcpToolUseCase } from 'src/domain/mcp/application/use-cases/allow-mcp-tool/allow-mcp-tool.use-case';
@@ -536,6 +540,13 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
       paidCalls.admitPaidCall,
       { execute: deleteMessages } as never,
       { execute: jest.fn().mockResolvedValue(undefined) } as never,
+    ),
+    new ToolResultImagesService(
+      new PrepareImagesForInferenceUseCase(
+        new ImageUploadNormalizer({
+          normalize: (image: NormalizableImage) => Promise.resolve(image),
+        }),
+      ),
     ),
   );
 
@@ -3246,6 +3257,7 @@ describe('ExecuteRunUseCase', () => {
       backendTools: BackendTool[],
       turns: readonly (readonly ProviderChunk[])[],
       executeTool = jest.fn(),
+      options: HarnessOptions = {},
     ) {
       const toolResultCollector = new ToolResultCollectorService(
         { execute: executeTool } as never,
@@ -3254,6 +3266,7 @@ describe('ExecuteRunUseCase', () => {
         { emitAsync: jest.fn().mockResolvedValue([]) } as never,
       );
       const harness = buildHarness({
+        ...options,
         backendTools,
         backendToolAdapter: realBackendToolAdapter(executeTool),
         toolResultCollector,
@@ -3353,6 +3366,116 @@ describe('ExecuteRunUseCase', () => {
             result: mailJson,
           }),
         ],
+      });
+    });
+
+    describe('with images', () => {
+      const png = Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        Buffer.from('screenshot'),
+      ]);
+      const sentImage = {
+        type: 'image',
+        data: png.toString('base64'),
+        mediaType: 'image/png',
+      };
+
+      function postedWithImage(releaseUploads = jest.fn()) {
+        return new ExecuteRunCommand({
+          profile: { id: 'chat' },
+          threadId,
+          input: new RunToolResultInput(
+            'read-1',
+            ToolType.OUTLOOK_READ_EMAIL,
+            mailJson,
+            [{ buffer: Buffer.from(png), contentType: 'image/png' }],
+            releaseUploads,
+          ),
+        });
+      }
+
+      async function continueWithImage(options: HarnessOptions) {
+        const harness = buildClientResultHarness(
+          [new OutlookReadEmailTool()],
+          [
+            toolCallTurn({
+              id: 'read-1',
+              name: ToolType.OUTLOOK_READ_EMAIL,
+              input: {},
+            }),
+            textTurn('Der Screenshot zeigt den Antrag.'),
+            textTurn('Gern.'),
+          ],
+          jest.fn(),
+          options,
+        );
+        await threadOf(harness.findThread);
+        await drain(await harness.useCase.execute(userCommand()));
+        const releaseUploads = jest.fn();
+        await drain(
+          await harness.useCase.execute(postedWithImage(releaseUploads)),
+        );
+        return { ...harness, releaseUploads };
+      }
+
+      const imagesSent = (request: ProviderRequest): unknown[] =>
+        request.messages.flatMap((message) =>
+          message.content.flatMap((content) => {
+            if (content.type === 'image') return [content];
+            return content.type === 'tool_result' ? (content.images ?? []) : [];
+          }),
+        );
+
+      it('gives the continuing run the images but stores only the text, so a later run sends none', async () => {
+        const { useCase, provider, createSeedToolResult, releaseUploads } =
+          await continueWithImage({ canVision: true });
+
+        expect(provider.requests[1].messages.at(-1)).toEqual({
+          role: 'tool_result',
+          content: [
+            expect.objectContaining({
+              toolCallId: 'read-1',
+              result: mailJson,
+              images: [sentImage],
+            }),
+          ],
+        });
+        expect(releaseUploads).toHaveBeenCalled();
+        const stored = (
+          createSeedToolResult.mock.calls[0][0] as { content: object[] }
+        ).content;
+        expect(stored).toEqual([
+          new ToolResultMessageContent(
+            'read-1',
+            ToolType.OUTLOOK_READ_EMAIL,
+            mailJson,
+          ),
+        ]);
+
+        await drain(await useCase.execute(userCommand()));
+
+        expect(provider.requests).toHaveLength(3);
+        expect(imagesSent(provider.requests[2])).toEqual([]);
+      });
+
+      it('drops the images for a model without vision and still answers', async () => {
+        const { provider, releaseUploads } = await continueWithImage({
+          canVision: false,
+        });
+
+        expect(provider.requests).toHaveLength(2);
+        expect(imagesSent(provider.requests[1])).toEqual([]);
+        expect(releaseUploads).toHaveBeenCalled();
+      });
+
+      it('drops the images in an anonymous chat, which cannot anonymize them', async () => {
+        const { provider } = await continueWithImage({
+          canVision: true,
+          anonymous: true,
+        });
+
+        expect(provider.requests).toHaveLength(2);
+        expect(imagesSent(provider.requests[1])).toEqual([]);
       });
     });
 

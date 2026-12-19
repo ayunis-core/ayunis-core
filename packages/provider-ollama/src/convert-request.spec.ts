@@ -108,6 +108,41 @@ describe('convertMessages', () => {
     expect(result).toEqual([{ role: 'tool', content: 'sunny' }]);
   });
 
+  it('sends tool result images in one user message after the tool messages', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'call_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+          {
+            type: 'tool_result',
+            toolCallId: 'call_2',
+            toolName: 'search',
+            result: 'ok',
+          },
+        ],
+      },
+    ];
+
+    expect(convertMessages('', messages)).toEqual([
+      { role: 'tool', content: 'Rendered without errors' },
+      { role: 'tool', content: 'ok' },
+      {
+        role: 'user',
+        content: 'Images returned by the check_artifact tool call call_1:',
+        images: ['aGVsbG8='],
+      },
+    ]);
+  });
+
   it('drops user turns with neither text nor images', () => {
     const result = convertMessages('', [{ role: 'user', content: [] }]);
     expect(result).toHaveLength(0);

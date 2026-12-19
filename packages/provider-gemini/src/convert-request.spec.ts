@@ -219,6 +219,55 @@ describe('convertMessages', () => {
     ]);
   });
 
+  it('sends tool result images as inline parts after the function responses', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'call_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+          {
+            type: 'tool_result',
+            toolCallId: 'call_2',
+            toolName: 'search',
+            result: 'ok',
+          },
+        ],
+      },
+    ];
+
+    expect(convertMessages(messages)).toEqual([
+      {
+        role: 'user',
+        parts: [
+          {
+            functionResponse: {
+              id: 'call_1',
+              name: 'check_artifact',
+              response: { result: 'Rendered without errors' },
+            },
+          },
+          {
+            functionResponse: {
+              id: 'call_2',
+              name: 'search',
+              response: { result: 'ok' },
+            },
+          },
+          { text: 'Images returned by the check_artifact tool call call_1:' },
+          { inlineData: { mimeType: 'image/png', data: 'aGVsbG8=' } },
+        ],
+      },
+    ]);
+  });
+
   it('maps an in-thread system message to a user turn', () => {
     const messages: Message[] = [
       { role: 'system', content: [{ type: 'text', text: 'Context' }] },

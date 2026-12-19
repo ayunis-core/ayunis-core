@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
-import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
+import { releaseInputImages } from 'src/domain/runs/domain/run-input.entity';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import type { ActiveThreadRun } from 'src/domain/runs/application/util/active-thread-run.util';
 import { ExecuteRunAndSetTitleUseCase } from 'src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.use-case';
@@ -37,7 +37,7 @@ export class SendMessageUseCase {
         (signal) => this.runEvents(command, signal),
       );
     } catch (error) {
-      if (command.input instanceof RunUserInput) command.input.releaseImages();
+      releaseInputImages(command.input);
       throw error;
     }
   }
@@ -58,7 +58,7 @@ export class SendMessageUseCase {
     } finally {
       // The run releases its images once they are persisted; this covers
       // failures before it got that far.
-      if (command.input instanceof RunUserInput) command.input.releaseImages();
+      releaseInputImages(command.input);
     }
   }
 }

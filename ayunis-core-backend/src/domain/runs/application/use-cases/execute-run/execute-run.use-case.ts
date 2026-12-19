@@ -32,6 +32,7 @@ import {
   RunToolContinuationInput,
   RunToolDecisionsInput,
   RunToolResultInput,
+  releaseInputImages,
   type RunInput,
 } from 'src/domain/runs/domain/run-input.entity';
 import {
@@ -48,6 +49,7 @@ import { ThreadCompactionRecorder } from 'src/domain/runs/application/services/t
 import { ThreadRunLock } from 'src/domain/runs/application/services/thread-run-lock.service';
 import { RunTelemetryService } from 'src/domain/runs/application/services/run-telemetry.service';
 import { ToolResultCollectorService } from 'src/domain/runs/application/services/tool-result-collector.service';
+import { ToolResultImagesService } from 'src/domain/runs/application/services/tool-result-images.service';
 import {
   ToolCallConfirmationService,
   answerWithoutRunning,
@@ -70,6 +72,7 @@ import { shouldPreserveTranscript } from 'src/domain/runs/application/util/rejec
 import { toRunError } from 'src/domain/runs/application/util/to-run-error.util';
 import { openThreadRun } from 'src/domain/runs/application/util/open-thread-run.util';
 import { prepareToolResultInput } from 'src/domain/runs/application/util/prepare-tool-result-input.util';
+import { validateUserInput } from 'src/domain/runs/application/util/validate-user-input.util';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
 import { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
 import { RunProfileAssembler } from 'src/domain/runs/application/services/run-profiles/run-profile-assembler.service';
@@ -99,6 +102,7 @@ export class ExecuteRunUseCase {
     private readonly toolCallConfirmationService: ToolCallConfirmationService,
     private readonly threadCompactionRecorder: ThreadCompactionRecorder,
     private readonly answerRegeneration: AnswerRegenerationService,
+    private readonly toolResultImages: ToolResultImagesService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRunError)
@@ -241,7 +245,7 @@ export class ExecuteRunUseCase {
     const ownedMessageIds = new Set<UUID>();
     const own: OwnMessage = (messageId) => ownedMessageIds.add(messageId);
     if (signal?.aborted) {
-      if (input instanceof RunUserInput) input.releaseImages();
+      releaseInputImages(input);
       return 'aborted';
     }
     try {
@@ -259,7 +263,11 @@ export class ExecuteRunUseCase {
       yield* seeded.messages;
       yield* integrationWarningItems(prepared.integrationWarnings);
       yield* integrationWarningItems(seeded.integrationWarnings);
-      const outcome = yield* this.streamRuntime(prepared, own, signal);
+      const outcome = yield* this.streamRuntime(
+        { ...prepared, toolResultImages: seeded.toolResultImages },
+        own,
+        signal,
+      );
       cleanupRequired = cleanupRequired && outcome === 'aborted';
       return outcome;
     } catch (error) {
@@ -310,7 +318,7 @@ export class ExecuteRunUseCase {
       if (error instanceof ThreadPiiMaskThreadMissingError) return null;
       throw error;
     } finally {
-      if (input instanceof RunUserInput) input.releaseImages();
+      releaseInputImages(input);
     }
   }
 
@@ -340,7 +348,7 @@ export class ExecuteRunUseCase {
     input: RunUserInput,
     own: OwnMessage,
   ): Promise<SeededInput | null> {
-    const hasText = this.validateUserInput(prepared, input);
+    const hasText = validateUserInput(prepared, input);
     let text = input.text;
     let masks: ThreadPiiMask[] | null = null;
     if (hasText && prepared.isAnonymous) {
@@ -371,26 +379,6 @@ export class ExecuteRunUseCase {
       messages: [...rejections, message],
       masks,
     };
-  }
-
-  private validateUserInput(
-    prepared: PreparedRun,
-    input: RunUserInput,
-  ): boolean {
-    const hasText = !!input.text && input.text.trim().length > 0;
-    const hasImages = input.pendingImages.length > 0;
-    const hasSkillInstructions = !!prepared.skillInstructions?.trim();
-    if (!hasText && !hasImages && !hasSkillInstructions) {
-      throw new RunInvalidInputError(
-        'Message must contain non-empty text, at least one image, or skill instructions',
-      );
-    }
-    if (hasImages && !prepared.model.canVision) {
-      throw new RunInvalidInputError(
-        'The selected model does not support image inputs',
-      );
-    }
-    return hasText;
   }
 
   private async rejectCallsAwaitingConfirmation(
@@ -448,6 +436,11 @@ export class ExecuteRunUseCase {
             (text) => this.anonymizeUserText(prepared, text),
           )
         : { input, masks: null };
+    // Before anything is stored, so an unreadable image stores no result.
+    const toolResultImages = await this.toolResultImages.prepare(
+      prepared,
+      safeInput.input,
+    );
     const { contents, piiMasks, integrationWarnings } =
       await this.toolResultCollectorService.collectToolResults({
         thread: prepared.thread,
@@ -468,6 +461,7 @@ export class ExecuteRunUseCase {
       messages: [message],
       masks: piiMasks ?? safeInput.masks,
       integrationWarnings,
+      toolResultImages,
     };
   }
 

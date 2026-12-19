@@ -42,13 +42,45 @@ export class RunRegenerateInput extends RunInput {}
 /** Answers the unanswered tool calls of the thread's last assistant turn. */
 export abstract class RunToolContinuationInput extends RunInput {}
 
+/**
+ * A client result for one call. Its images reach the model only in the run
+ * that continues with it; the thread stores the text alone.
+ */
 export class RunToolResultInput extends RunToolContinuationInput {
   constructor(
     public readonly toolId: string,
     public readonly toolName: string,
     public readonly result: string,
+    public readonly pendingImages: ImageUploadData[] = [],
+    private readonly onImagesReleased?: () => void,
   ) {
     super();
+  }
+
+  /** The same images for another call and text; releasing either frees them. */
+  withResult(
+    toolId: string,
+    toolName: string,
+    result: string,
+  ): RunToolResultInput {
+    return new RunToolResultInput(
+      toolId,
+      toolName,
+      result,
+      this.pendingImages,
+      this.onImagesReleased,
+    );
+  }
+
+  releaseImages(): void {
+    this.pendingImages.length = 0;
+    this.onImagesReleased?.();
+  }
+}
+
+export function releaseInputImages(input: RunInput): void {
+  if (input instanceof RunUserInput || input instanceof RunToolResultInput) {
+    input.releaseImages();
   }
 }
 

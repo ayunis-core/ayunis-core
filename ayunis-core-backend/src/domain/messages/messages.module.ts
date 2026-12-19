@@ -14,9 +14,11 @@ import { DeleteMessagesUseCase } from './application/use-cases/delete-messages/d
 import { EditUserMessageUseCase } from './application/use-cases/edit-user-message/edit-user-message.use-case';
 import { CleanupOrphanedImagesUseCase } from './application/use-cases/cleanup-orphaned-images/cleanup-orphaned-images.use-case';
 import { MapMessagesToInferenceUseCase } from './application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
+import { PrepareImagesForInferenceUseCase } from './application/use-cases/prepare-images-for-inference/prepare-images-for-inference.use-case';
 
 // Services
 import { ImageContentService } from './application/services/image-content.service';
+import { ImageUploadNormalizer } from './application/services/image-upload-normalizer.service';
 
 import { ImageNormalizerPort } from './application/ports/image-normalizer.port';
 import { SharpImageNormalizer } from 'src/domain/messages/infrastructure/adapters/images/sharp-image-normalizer';
@@ -49,8 +51,10 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     EditUserMessageUseCase,
     CleanupOrphanedImagesUseCase,
     MapMessagesToInferenceUseCase,
+    PrepareImagesForInferenceUseCase,
     // Services
     ImageContentService,
+    ImageUploadNormalizer,
     // Tasks
     OrphanedImagesCleanupTask,
   ],
@@ -65,6 +69,7 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     EditUserMessageUseCase,
     CleanupOrphanedImagesUseCase,
     MapMessagesToInferenceUseCase,
+    PrepareImagesForInferenceUseCase,
   ],
 })
 export class MessagesModule {}

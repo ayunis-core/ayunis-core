@@ -4,6 +4,7 @@ import type {
   ResponseFunctionToolCall,
   ResponseInput,
   ResponseInputContent,
+  ResponseInputImage,
   ResponseInputItem,
   ResponseReasoningItem,
   ToolChoiceFunction,
@@ -11,10 +12,12 @@ import type {
 } from 'openai/resources/responses/responses';
 
 import type {
+  ImageContent,
   Message,
   MessageContent,
   ToolChoice,
   ToolNameCodec,
+  ToolResultContent,
   ToolSchema,
 } from '@ayunis/inference';
 import { isRecord } from '@ayunis/inference';
@@ -80,16 +83,16 @@ const convertUserParts = (
       return [{ type: 'input_text', text: item.text }];
     }
     if (item.type === 'image') {
-      return [
-        {
-          type: 'input_image',
-          detail: 'high',
-          image_url: `data:${item.mediaType};base64,${item.data}`,
-        },
-      ];
+      return [convertImage(item)];
     }
     return [];
   });
+
+const convertImage = (image: ImageContent): ResponseInputImage => ({
+  type: 'input_image',
+  detail: 'high',
+  image_url: `data:${image.mediaType};base64,${image.data}`,
+});
 
 const convertAssistant = (
   content: readonly MessageContent[],
@@ -166,8 +169,23 @@ const convertToolResults = (
     .map((item) => ({
       type: 'function_call_output',
       call_id: item.toolCallId,
-      output: item.isError ? `Error: ${item.result}` : item.result,
+      output: convertToolResultOutput(item),
     }));
+
+// The wire field is a string or an item list, so the return type is
+// necessarily mixed.
+/* eslint-disable sonarjs/function-return-type */
+const convertToolResultOutput = (
+  item: ToolResultContent,
+): ResponseInputItem.FunctionCallOutput['output'] => {
+  const text = item.isError ? `Error: ${item.result}` : item.result;
+  if (!item.images?.length) return text;
+  return [
+    ...(text ? [{ type: 'input_text' as const, text }] : []),
+    ...item.images.map(convertImage),
+  ];
+};
+/* eslint-enable sonarjs/function-return-type */
 
 const joinText = (content: readonly MessageContent[]): string =>
   content

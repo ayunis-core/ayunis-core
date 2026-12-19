@@ -188,6 +188,56 @@ describe('convertMessages', () => {
     ]);
   });
 
+  it('sends tool result images in one user message after the tool messages', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'call_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+          {
+            type: 'tool_result',
+            toolCallId: 'call_2',
+            toolName: 'search',
+            result: 'ok',
+          },
+        ],
+      },
+    ];
+
+    expect(convertMessages('', messages)).toEqual([
+      {
+        role: 'tool',
+        tool_call_id: 'call_1',
+        content: 'Rendered without errors',
+      },
+      { role: 'tool', tool_call_id: 'call_2', content: 'ok' },
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'text',
+            text: 'Images returned by the check_artifact tool call call_1:',
+          },
+          {
+            type: 'image_url',
+            image_url: {
+              url: 'data:image/png;base64,aGVsbG8=',
+              detail: 'high',
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
   it('skips an assistant turn with neither text nor tool calls', () => {
     const messages: Message[] = [
       { role: 'user', content: [{ type: 'text', text: 'Hi' }] },

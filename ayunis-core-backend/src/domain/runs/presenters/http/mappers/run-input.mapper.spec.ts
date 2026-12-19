@@ -38,20 +38,33 @@ it('refuses a file record that did not come through the image storage', () => {
   ).toThrow(TypeError);
 });
 
-it('discards unused upload bytes on a tool-result continuation', () => {
-  const bytes = new UploadBytes(Buffer.from('unused photo'));
+it('gives the images posted with a tool result to that result', () => {
+  const buffer = Buffer.from('artifact screenshot');
+  const bytes = new UploadBytes(buffer);
   const file = {
     bytes,
-    mimetype: 'image/jpeg',
+    mimetype: 'image/png',
   } as unknown as Express.Multer.File;
+  const releaseUploads = jest.fn();
   const dto = {
     threadId: randomUUID(),
-    toolResult: { toolId: 'chart', toolName: 'bar_chart', result: '{}' },
+    toolResult: { toolId: 'check-1', toolName: 'check', result: 'ok' },
   } as SendMessageDto;
-  expect(RunInputMapper.toCommand(dto, [file])).toBeInstanceOf(
-    RunToolResultInput,
-  );
+
+  const input = RunInputMapper.toCommand(
+    dto,
+    [file],
+    undefined,
+    releaseUploads,
+  ) as RunToolResultInput;
+
+  expect(input).toBeInstanceOf(RunToolResultInput);
+  expect(input.pendingImages).toEqual([{ buffer, contentType: 'image/png' }]);
   expect(bytes.isEmpty).toBe(true);
+  expect(releaseUploads).not.toHaveBeenCalled();
+  input.releaseImages();
+  expect(input.pendingImages).toEqual([]);
+  expect(releaseUploads).toHaveBeenCalledTimes(1);
 });
 
 it('hands the upload release to the run input, which calls it with the images', () => {
@@ -69,15 +82,5 @@ it('hands the upload release to the run input, which calls it with the images', 
   expect(releaseUploads).not.toHaveBeenCalled();
   input.releaseImages();
   expect(input.pendingImages).toEqual([]);
-  expect(releaseUploads).toHaveBeenCalledTimes(1);
-});
-
-it('releases the uploads at once on a tool-result continuation', () => {
-  const releaseUploads = jest.fn();
-  const dto = {
-    threadId: randomUUID(),
-    toolResult: { toolId: 'chart', toolName: 'bar_chart', result: '{}' },
-  } as SendMessageDto;
-  RunInputMapper.toCommand(dto, [], undefined, releaseUploads);
   expect(releaseUploads).toHaveBeenCalledTimes(1);
 });
