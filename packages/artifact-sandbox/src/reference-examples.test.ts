@@ -3,14 +3,16 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { compileModule } from './compile';
-import { datasetStore } from './data/store';
+import { createDatasetStore, datasetStore } from './data/store';
 import { resolveComponent } from './component';
-import { LIBRARIES } from './libraries';
+import { installLayoutStubs, renderDeck } from './deck/test-support';
+import { DECK_LIBRARIES, LIBRARIES } from './libraries';
 import { createRequire } from './modules';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from './protocol';
 import {
+  DECK_EXAMPLE,
   REFERENCE_EXAMPLES,
-  type AllowedModule,
-  type ReferenceExample,
+  type ReferenceDataset,
 } from './reference';
 
 const NAMED_IMPORT = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g;
@@ -44,17 +46,19 @@ function evaluate(source: string): React.ComponentType {
   return resolveComponent(module.exports, app);
 }
 
-// jsdom lays nothing out; recharts and React Flow only need these to exist.
-beforeAll(() => {
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
-  globalThis.DOMMatrixReadOnly ??= class {
-    m22 = 1;
-  } as unknown as typeof DOMMatrixReadOnly;
-});
+/** The names a source imports that its modules don't export. */
+function missingImports(
+  source: string,
+  libraries: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
+) {
+  return namedImports(source).filter(
+    ({ module, name }) =>
+      !Object.hasOwn(libraries, module) ||
+      !Object.hasOwn(libraries[module], name),
+  );
+}
+
+beforeAll(installLayoutStubs);
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -76,27 +80,26 @@ async function render(source: string) {
   return { errors, container, unmount: () => act(() => root.unmount()) };
 }
 
-function deliver({ datasets }: ReferenceExample, available: boolean): void {
-  datasetStore.receive(
-    datasets.map(({ name, columns, rows }) =>
-      available
-        ? { name, status: 'available', columns, rows }
-        : { name, status: 'unavailable', columns: null, rows: null },
-    ),
+function datasetsAs(datasets: readonly ReferenceDataset[], available: boolean) {
+  return datasets.map(({ name, columns, rows }) =>
+    available
+      ? { name, status: 'available' as const, columns, rows }
+      : { name, status: 'unavailable' as const, columns: null, rows: null },
   );
+}
+
+function deliver(
+  { datasets }: { datasets: readonly ReferenceDataset[] },
+  available: boolean,
+): void {
+  datasetStore.receive(datasetsAs(datasets, available));
 }
 
 describe.each(Object.entries(REFERENCE_EXAMPLES))(
   'the %s example',
   (_name, example) => {
     it('imports only names the sandbox modules export', () => {
-      const missing = namedImports(example.source).filter(
-        ({ module, name }) =>
-          !Object.hasOwn(LIBRARIES, module) ||
-          !Object.hasOwn(LIBRARIES[module as AllowedModule], name),
-      );
-
-      expect(missing).toEqual([]);
+      expect(missingImports(example.source, LIBRARIES)).toEqual([]);
     });
 
     it('compiles and renders its data without an error', async () => {
@@ -122,3 +125,46 @@ describe.each(Object.entries(REFERENCE_EXAMPLES))(
     });
   },
 );
+
+describe('the example deck', () => {
+  it.each(DECK_EXAMPLE.slides)(
+    'imports only names the slide modules export on slide $id',
+    ({ code }) => {
+      expect(missingImports(code, DECK_LIBRARIES)).toEqual([]);
+    },
+  );
+
+  async function renderExampleDeck(available: boolean) {
+    const store = createDatasetStore();
+    const deck = await renderDeck(DECK_EXAMPLE.slides, store);
+    await act(async () => {
+      store.receive(datasetsAs(DECK_EXAMPLE.datasets, available));
+      await Promise.resolve();
+    });
+    return deck;
+  }
+
+  it('renders every slide in deck mode on a 1280 × 720 stage without an error', async () => {
+    const { channel, container, stage } = await renderExampleDeck(true);
+
+    for (const { id } of DECK_EXAMPLE.slides) {
+      expect(stage(id)?.style.width).toBe(`${SLIDE_WIDTH}px`);
+      expect(stage(id)?.style.height).toBe(`${SLIDE_HEIGHT}px`);
+      expect(stage(id)?.textContent).not.toBe('');
+    }
+    expect(container.querySelector('[data-testid="slide-error"]')).toBeNull();
+    expect(channel.postError).not.toHaveBeenCalled();
+    expect(channel.reportReady.mock.calls.map(([, id]) => id)).toEqual(
+      DECK_EXAMPLE.slides.map(({ id }) => id),
+    );
+  });
+
+  it('shows a placeholder instead of the chart when its dataset is unavailable', async () => {
+    const { channel, container } = await renderExampleDeck(false);
+
+    expect(
+      container.querySelectorAll('[data-testid="jsx-data-unavailable"]'),
+    ).toHaveLength(DECK_EXAMPLE.datasets.length);
+    expect(channel.postError).not.toHaveBeenCalled();
+  });
+});

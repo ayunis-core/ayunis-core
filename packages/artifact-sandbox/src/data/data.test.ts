@@ -23,6 +23,7 @@ function channel(): ParentChannel {
   return {
     appOrigin: APP_ORIGIN,
     reportError: vi.fn(),
+    postError: vi.fn(),
     reportReady: vi.fn(),
     reportPng: vi.fn(),
     requestData: vi.fn(),

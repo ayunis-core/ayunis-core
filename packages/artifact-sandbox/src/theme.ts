@@ -2,6 +2,12 @@ import uiStyles from '@ayunis/ui/styles.css?raw';
 import kitStyles from './styles/sandbox.css?inline';
 import type { ParentChannel } from './messages';
 import { SandboxMessageType, type ColorScheme } from './protocol';
+import { SLIDE_COLORS } from './slides/design';
+
+/** `text-slide-primary`, `bg-slide-soft`, …: a slide's design colours as classes. */
+const SLIDE_COLOR_THEME = `@theme inline {\n${SLIDE_COLORS.map(
+  (name) => `  --color-slide-${name}: var(--slide-${name});`,
+).join('\n')}\n}`;
 
 /**
  * The same theme for @tailwindcss/browser, which compiles the classes the
@@ -15,6 +21,9 @@ const BROWSER_TAILWIND_INPUT = [
   '@import "tailwindcss/theme.css" layer(theme);',
   '@import "tailwindcss/utilities.css" layer(utilities);',
   uiStyles.replace(/^@(source|plugin)\b.*$/gm, ''),
+  SLIDE_COLOR_THEME,
+  // As in sandbox.css: dark: variants skip a slide's content.
+  '@custom-variant dark (&:is(.dark *):not(:where(.ayunis-slide-stage *)));',
 ].join('\n');
 
 function createStyle(css: string, type?: string): HTMLStyleElement {

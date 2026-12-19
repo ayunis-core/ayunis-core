@@ -1,5 +1,5 @@
 import type { DatasetStore } from './data/store';
-import { describeError, type ParentChannel } from './messages';
+import { describeError } from './messages';
 
 /**
  * Like render errors (see `mountComponent`), errors before the data arrives
@@ -7,11 +7,11 @@ import { describeError, type ParentChannel } from './messages';
  * component is mounted afresh with the data.
  */
 export function listenForRuntimeErrors(
-  channel: ParentChannel,
+  reportError: (message: string) => void,
   store: DatasetStore,
 ): void {
   const report = (message: string) => {
-    if (store.getSnapshot().loaded) channel.reportError(message);
+    if (store.getSnapshot().loaded) reportError(message);
   };
   window.addEventListener('error', (event) => {
     report(describeError(event.error ?? event.message));

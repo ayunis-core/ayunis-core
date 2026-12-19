@@ -2,23 +2,28 @@ import {
   SANDBOX_FRAME_TEST_ID,
   SOURCE_ELEMENT_ID,
   type ColorScheme,
+  type SandboxSlide,
 } from './protocol';
 
-interface SandboxDocumentInput {
-  readonly source: string;
+/** One JSX module, or a deck: the ordered slides, each on its own stage. */
+type SandboxContent =
+  | { readonly source: string; readonly slides?: never }
+  | { readonly slides: readonly SandboxSlide[]; readonly source?: never };
+
+type SandboxDocumentInput = SandboxContent & {
   /** Absolute URL of the built runtime script, served by the app itself. */
   readonly runtimeUrl: string;
   /** The app's mode when the preview starts; later changes arrive by message. */
   readonly colorScheme: ColorScheme;
   /** The app's language, for the runtime's own texts such as data placeholders. */
   readonly language: string;
-}
+};
 
 /**
  * Escaping every `<` as `\u003c` keeps `</script` and `<!--` out of the data
  * island; `JSON.parse` on the read side restores the exact source.
  */
-function encodeForDataIsland(input: string): string {
+function encodeForDataIsland(input: unknown): string {
   return JSON.stringify(input).replace(/</g, '\\u003c');
 }
 
@@ -42,11 +47,16 @@ function contentSecurityPolicy(appOrigin: string): string {
   ].join('; ');
 }
 
+function islandContent(content: SandboxContent): unknown {
+  if (content.slides === undefined) return content.source;
+  return { slides: content.slides.map(({ id, code }) => ({ id, code })) };
+}
+
 function sandboxDocument({
-  source,
   runtimeUrl,
   colorScheme,
   language,
+  ...content
 }: SandboxDocumentInput): string {
   const runtime = new URL(runtimeUrl);
   return `<!doctype html>
@@ -56,7 +66,7 @@ function sandboxDocument({
 <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(runtime.origin)}" />
 </head>
 <body>
-<script type="application/json" id="${SOURCE_ELEMENT_ID}">${encodeForDataIsland(source)}</script>
+<script type="application/json" id="${SOURCE_ELEMENT_ID}">${encodeForDataIsland(islandContent(content))}</script>
 <script src="${escapeAttribute(runtime.href)}"></script>
 </body>
 </html>`;
@@ -104,6 +114,9 @@ export function sandboxWindow(
 
 export {
   SandboxMessageType,
+  SLIDE_HEIGHT,
+  SLIDE_WIDTH,
   type ColorScheme,
   type SandboxDataset,
+  type SandboxSlide,
 } from './protocol';

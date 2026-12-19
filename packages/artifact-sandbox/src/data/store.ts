@@ -87,5 +87,37 @@ export function createDatasetStore(): DatasetStore {
   };
 }
 
+/**
+ * A view of `store` that keeps its own record of unavailable reads, so each
+ * slide of a deck can name the datasets it read without rows.
+ */
+export function scopeDatasetStore(store: DatasetStore): DatasetStore {
+  const unavailable = new Set<string>();
+  let source: DatasetSnapshot | undefined;
+  let scoped: DatasetSnapshot = LOADING;
+  const getSnapshot = () => {
+    const current = store.getSnapshot();
+    if (current !== source) {
+      source = current;
+      unavailable.clear();
+      scoped = {
+        loaded: current.loaded,
+        get: (name) => {
+          const result = current.get(name);
+          if (result.status === 'unavailable') unavailable.add(name);
+          return result;
+        },
+      };
+    }
+    return scoped;
+  };
+  return {
+    subscribe: store.subscribe,
+    getSnapshot,
+    receive: store.receive,
+    unavailableReads: () => [...unavailable],
+  };
+}
+
 /** The sandbox's one store: the runtime fills it, `useData` reads it. */
 export const datasetStore = createDatasetStore();

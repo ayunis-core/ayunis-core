@@ -1310,6 +1310,9 @@ importers:
       '@xyflow/react':
         specifier: ^12.12.1
         version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      acorn:
+        specifier: ^8.19.0
+        version: 8.19.0
       eslint:
         specifier: ^10.9.1
         version: 10.9.1(jiti@2.7.0)

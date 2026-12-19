@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SANDBOX_FRAME_TEST_ID, SOURCE_ELEMENT_ID } from './protocol';
+import { parseContent } from './content';
+import {
+  SANDBOX_FRAME_TEST_ID,
+  SOURCE_ELEMENT_ID,
+  type SandboxSlide,
+} from './protocol';
 import { buildSandboxSrcdoc, sandboxWindow } from './srcdoc';
 
 const RUNTIME_URL = 'https://app.example/assets/artifact-sandbox-abc.js';
@@ -21,10 +26,12 @@ function policyDirectives(doc: Document): Map<string, string> {
   );
 }
 
-function build(source: string) {
+function build(content: string | readonly SandboxSlide[]) {
   const wrapper = parse(
     buildSandboxSrcdoc({
-      source,
+      ...(typeof content === 'string'
+        ? { source: content }
+        : { slides: content }),
       runtimeUrl: RUNTIME_URL,
       colorScheme: 'light',
       language: 'de',
@@ -47,6 +54,16 @@ describe('buildSandboxSrcdoc', () => {
     const island = build(source).sandbox.getElementById(SOURCE_ELEMENT_ID);
 
     expect(JSON.parse(island?.textContent ?? '')).toBe(source);
+  });
+
+  it('hands a deck its slides in order with their IDs, even when the code contains </script>', () => {
+    const slides = [
+      { id: 'b', code: 'export default () => <p>{"</script>"}</p>;' },
+      { id: 'a', code: 'export default () => <p>two</p>;' },
+    ];
+    const island = build(slides).sandbox.getElementById(SOURCE_ELEMENT_ID);
+
+    expect(parseContent(island?.textContent)).toEqual({ mode: 'deck', slides });
   });
 
   it('loads only the app-served runtime and gives the code no network access', () => {

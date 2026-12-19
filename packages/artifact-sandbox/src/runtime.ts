@@ -2,10 +2,13 @@ import '@tailwindcss/browser';
 import * as React from 'react';
 import { compileModule } from './compile';
 import { resolveComponent } from './component';
+import { readContent } from './content';
 import { listenForData } from './data/listen';
 import { datasetStore } from './data/store';
+import { loadDeck } from './deck/load-deck';
+import { mountDeck } from './deck/mount-deck';
 import { disableWebRtc } from './disable-webrtc';
-import { evaluateModule } from './evaluate';
+import { evaluateModule, evaluateModules } from './evaluate';
 import { listenForPngExport } from './export-png';
 import {
   BASE_STYLES,
@@ -13,17 +16,12 @@ import {
   describeError,
   type ParentChannel,
 } from './messages';
-import { LIBRARIES } from './libraries';
+import { DECK_LIBRARIES, LIBRARIES } from './libraries';
 import { createRequire } from './modules';
 import { mountComponent } from './mount';
 import { listenForRuntimeErrors } from './runtime-errors';
-import { SOURCE_ELEMENT_ID } from './protocol';
+import type { SandboxSlide } from './protocol';
 import { followColorScheme, installStyles } from './theme';
-
-function readSource(): string {
-  const island = document.getElementById(SOURCE_ELEMENT_ID);
-  return island?.textContent ? (JSON.parse(island.textContent) as string) : '';
-}
 
 function prepareDocument(): HTMLElement {
   installStyles();
@@ -36,6 +34,38 @@ function prepareDocument(): HTMLElement {
   return root;
 }
 
+async function startJsx(
+  source: string,
+  channel: ParentChannel,
+  container: HTMLElement,
+): Promise<void> {
+  const code = compileModule(source);
+  const evaluated = await evaluateModule(code, {
+    require: createRequire(LIBRARIES),
+    React,
+  });
+  const component = resolveComponent(evaluated.exports, evaluated.app);
+  listenForRuntimeErrors(channel.reportError, datasetStore);
+  mountComponent(container, component, {
+    store: datasetStore,
+    onReady: () => channel.reportReady(datasetStore.unavailableReads()),
+  });
+}
+
+/** Each slide shows its own errors, so nothing covers the whole deck. */
+async function startDeck(
+  slides: readonly SandboxSlide[],
+  channel: ParentChannel,
+  container: HTMLElement,
+): Promise<void> {
+  const scope = { require: createRequire(DECK_LIBRARIES), React };
+  const deck = await loadDeck(slides, (factories) =>
+    evaluateModules(factories, scope),
+  );
+  listenForRuntimeErrors((message) => channel.postError(message), datasetStore);
+  mountDeck(container, deck, { store: datasetStore, channel });
+}
+
 async function start(channel: ParentChannel): Promise<void> {
   disableWebRtc(window);
   const container = prepareDocument();
@@ -43,17 +73,12 @@ async function start(channel: ParentChannel): Promise<void> {
   followColorScheme(channel);
   listenForData(channel, datasetStore);
   try {
-    const code = compileModule(readSource());
-    const evaluated = await evaluateModule(code, {
-      require: createRequire(LIBRARIES),
-      React,
-    });
-    const component = resolveComponent(evaluated.exports, evaluated.app);
-    listenForRuntimeErrors(channel, datasetStore);
-    mountComponent(container, component, {
-      store: datasetStore,
-      onReady: () => channel.reportReady(datasetStore.unavailableReads()),
-    });
+    const content = readContent();
+    if (content.mode === 'deck') {
+      await startDeck(content.slides, channel, container);
+    } else {
+      await startJsx(content.source, channel, container);
+    }
   } catch (error) {
     channel.reportError(describeError(error));
   }
