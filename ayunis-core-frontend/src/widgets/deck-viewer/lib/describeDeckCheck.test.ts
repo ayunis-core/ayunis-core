@@ -29,6 +29,7 @@ const crowded = (slideId: string): SlideLayout => ({
     beyond: { top: 0, right: 0, bottom: 96, left: 0 },
   },
   overflowing: [],
+  drawn: [],
 });
 
 function deckRender(
@@ -133,5 +134,53 @@ describe('describeDeckCheck', () => {
       '"schule", but the deck has no image of that name',
     );
     expect(problems[1]).toContain('Bound: "rathaus", "logo"');
+  });
+
+  it('lists per slide what becomes an image in PowerPoint, a recharts chart by name and repeated icons once with their count', () => {
+    const result = describeDeckCheck(
+      {
+        title: 'Haushalt 2027',
+        versionNumber: 1,
+        slideCount: 2,
+        selection: {
+          slides: [slide('title', 1), slide('budget', 2)],
+          reason: 'all',
+          unknownIds: [],
+        },
+        datasets: [],
+        images: [],
+        screenshots: false,
+      },
+      {
+        ...deckRender({
+          title: {},
+          budget: {
+            layout: {
+              slideId: 'budget',
+              outside: null,
+              overflowing: [],
+              drawn: [
+                { kind: 'chart', text: null },
+                { kind: 'icon', text: null },
+                { kind: 'icon', text: null },
+                { kind: 'gradient', text: 'Ein Rathaus für alle' },
+              ],
+            },
+          },
+        }),
+        screenshots: [],
+      },
+    );
+
+    const lines = result.split('\n');
+    const heading = lines.findIndex((line) =>
+      line.startsWith('Becomes an image in PowerPoint'),
+    );
+    expect(lines.slice(heading + 1)).toEqual([
+      '- slide 2 (ID budget): a chart drawn with recharts, which SlideChart would keep an editable chart; 2 icons; the gradient behind a box, whose content stays editable ("Ein Rathaus für alle")',
+    ]);
+    expect(lines).toContain(
+      'No problems on slide 1 (ID title), slide 2 (ID budget).',
+    );
   });
 });

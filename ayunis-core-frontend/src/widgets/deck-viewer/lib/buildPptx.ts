@@ -1,5 +1,6 @@
 import type PptxGenJS from 'pptxgenjs';
 import type {
+  ChartObject,
   DescribedColor,
   LineObject,
   PictureObject,
@@ -256,6 +257,136 @@ function addPicture(slide: Slide, picture: PictureObject | RasterObject): void {
   });
 }
 
+type ChartOptions = PptxGenJS.IChartOpts;
+
+function chartText(chart: ChartObject) {
+  return {
+    face: chart.text.fontFace,
+    size: pt(chart.text.fontSize),
+    color: chart.text.color,
+  };
+}
+
+function legendOptions(chart: ChartObject): ChartOptions {
+  const text = chartText(chart);
+  return {
+    showLegend: chart.legend,
+    legendPos: 'b',
+    legendFontFace: text.face,
+    legendFontSize: text.size,
+    legendColor: text.color,
+  };
+}
+
+const LABEL_POSITIONS: Partial<
+  Record<ChartObject['type'], ChartOptions['dataLabelPosition']>
+> = { line: 't', pie: 'outEnd' };
+
+function labelOptions(chart: ChartObject): ChartOptions {
+  const stackedBars = chart.stacked && chart.type !== 'area';
+  return {
+    showValue: chart.labels,
+    showPercent: false,
+    showLabel: false,
+    // pptxgenjs rounds labels to whole numbers by default.
+    dataLabelFormatCode: 'General',
+    dataLabelColor: chart.labelColor,
+    dataLabelFontFace: chart.text.fontFace,
+    dataLabelFontSize: pt(chart.text.fontSize),
+    dataLabelPosition: stackedBars ? 'ctr' : LABEL_POSITIONS[chart.type],
+  };
+}
+
+/**
+ * recharts lists a horizontal bar chart's categories from the top; a
+ * PowerPoint bar chart from the bottom unless the axis is reversed, which
+ * also needs the value axis and its labels moved back to the bottom.
+ * pptxgenjs writes these as given, though its types only name the defaults.
+ */
+const TOP_DOWN = {
+  catAxisOrientation: 'maxMin',
+  catAxisCrossesAt: 'max',
+  valAxisLabelPos: 'nextTo',
+} as unknown as ChartOptions;
+
+// The title of the axis on the left reads upwards, as on the slide;
+// PowerPoint writes that turn as -90°.
+const UPWARDS = -90;
+
+function axisOptions(chart: ChartObject): ChartOptions {
+  const text = chartText(chart);
+  const line = { color: text.color, size: 0.75 };
+  const horizontal = chart.type === 'bar';
+  return {
+    barDir: horizontal ? 'bar' : 'col',
+    barGrouping: chart.stacked ? 'stacked' : undefined,
+    ...(horizontal ? TOP_DOWN : {}),
+    catAxisTitleRotate: horizontal ? UPWARDS : undefined,
+    valAxisTitleRotate: horizontal ? undefined : UPWARDS,
+    catAxisLabelFontFace: text.face,
+    catAxisLabelFontSize: text.size,
+    catAxisLabelColor: text.color,
+    catAxisLineColor: line.color,
+    catAxisLineSize: line.size,
+    showCatAxisTitle: chart.categoryTitle !== null,
+    catAxisTitle: chart.categoryTitle ?? undefined,
+    catAxisTitleFontFace: text.face,
+    catAxisTitleFontSize: text.size,
+    catAxisTitleColor: text.color,
+    valAxisLabelFontFace: text.face,
+    valAxisLabelFontSize: text.size,
+    valAxisLabelColor: text.color,
+    valAxisLineColor: line.color,
+    valAxisLineSize: line.size,
+    showValAxisTitle: chart.valueTitle !== null,
+    valAxisTitle: chart.valueTitle ?? undefined,
+    valAxisTitleFontFace: text.face,
+    valAxisTitleFontSize: text.size,
+    valAxisTitleColor: text.color,
+    valGridLine: { color: chart.gridColor, size: 0.75 },
+    lineSize: 3,
+    // The slide's area charts are translucent.
+    chartColorsOpacity: chart.type === 'area' ? 35 : undefined,
+  };
+}
+
+const CHART_TYPES = {
+  bar: 'bar',
+  column: 'bar',
+  line: 'line',
+  area: 'area',
+  pie: 'pie',
+  doughnut: 'doughnut',
+} as const satisfies Record<ChartObject['type'], `${PptxGenJS.ChartType}`>;
+
+// The slide's doughnut has its hole at 55 % of a radius that is 80 % of the
+// room; PowerPoint sizes the hole against the doughnut itself.
+const DOUGHNUT_HOLE = Math.round((55 / 80) * 100);
+
+function addChart(pptx: PptxGenJS, slide: Slide, chart: ChartObject): void {
+  const pie = chart.type === 'pie' || chart.type === 'doughnut';
+  // pptxgenjs leaves empty category names out of the data sheet, which
+  // shifts the names after them onto the wrong rows.
+  const labels = chart.categories.map((category) => category || ' ');
+  const data = chart.series.map(({ name, values }) => ({
+    name,
+    labels,
+    values: [...values],
+  }));
+  slide.addChart(pptx.ChartType[CHART_TYPES[chart.type]], data, {
+    ...position(chart.box),
+    chartColors: pie
+      ? [...chart.sliceColors]
+      : chart.series.map(({ color }) => color),
+    chartArea: { roundedCorners: false },
+    displayBlanksAs: 'gap',
+    holeSize: chart.type === 'doughnut' ? DOUGHNUT_HOLE : undefined,
+    ...legendOptions(chart),
+    ...labelOptions(chart),
+    ...(pie ? {} : axisOptions(chart)),
+  });
+}
+
 function addSlide(pptx: PptxGenJS, description: SlideDescription): void {
   const slide = pptx.addSlide();
   if (description.background) {
@@ -264,6 +395,7 @@ function addSlide(pptx: PptxGenJS, description: SlideDescription): void {
   for (const object of description.objects) {
     if (object.kind === 'shape') addShape(pptx, slide, object);
     else if (object.kind === 'line') addLine(pptx, slide, object);
+    else if (object.kind === 'chart') addChart(pptx, slide, object);
     else if (object.kind === 'table') {
       addTable(slide, object, description.background ?? WHITE);
     } else addPicture(slide, object);

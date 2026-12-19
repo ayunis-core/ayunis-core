@@ -83,4 +83,41 @@ describe('parseSlideDescription', () => {
       ),
     ).toBeNull();
   });
+
+  it('accepts a chart and refuses one whose font name or colours would write markup into the chart', () => {
+    const chart = {
+      kind: 'chart',
+      box: { x: 64, y: 160, width: 760, height: 420 },
+      type: 'column',
+      categories: ['2025', '2026'],
+      series: [{ name: 'Investitionen', color: '5F55A6', values: [3.6, null] }],
+      sliceColors: [],
+      stacked: false,
+      legend: true,
+      labels: false,
+      categoryTitle: null,
+      valueTitle: 'Mio. €',
+      text: { fontFace: 'Segoe UI', fontSize: 18, color: '6E6E73' },
+      labelColor: '1D1D1F',
+      gridColor: 'D9D9DE',
+    };
+    const withChart = (object: object) => ({
+      slideId: 'a1',
+      background: null,
+      objects: [object],
+    });
+
+    expect(parseSlideDescription(withChart(chart))).toEqual(withChart(chart));
+    expect(
+      parseSlideDescription(
+        withChart({
+          ...chart,
+          text: { ...chart.text, fontFace: 'Arial"/><a:latin typeface="x' },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseSlideDescription(withChart({ ...chart, gridColor: 'D9D9DE"/><x' })),
+    ).toBeNull();
+  });
 });

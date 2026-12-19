@@ -38,7 +38,7 @@ const SYSTEM_FONTS = new Set([
 const FONT_NAME = /^[\p{L}\p{N} _.-]{1,64}$/u;
 
 /** The first font of the stack a PowerPoint can look up by name. */
-function fontFace(stack: string): string {
+export function fontFace(stack: string): string {
   for (const entry of stack.split(',')) {
     const family = entry.trim().replace(/^["']|["']$/g, '');
     const key = family.toLowerCase();

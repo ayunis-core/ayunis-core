@@ -146,8 +146,50 @@ export interface RasterObject {
   readonly src: string;
 }
 
+export type ChartType = 'bar' | 'column' | 'line' | 'area' | 'pie' | 'doughnut';
+
+export interface ChartSeriesDescription {
+  readonly name: string;
+  /** `RRGGBB`. */
+  readonly color: string;
+  /** One per category; null where the row has no number. */
+  readonly values: readonly (number | null)[];
+}
+
+/** A `SlideChart` with its data, as a native PowerPoint chart. */
+export interface ChartObject {
+  readonly kind: 'chart';
+  readonly box: StageBox;
+  /** `bar` runs horizontally, `column` vertically. */
+  readonly type: ChartType;
+  readonly categories: readonly string[];
+  /** Pie and doughnut have one. */
+  readonly series: readonly ChartSeriesDescription[];
+  /** Pie and doughnut: each slice's colour (`RRGGBB`), in category order. */
+  readonly sliceColors: readonly string[];
+  readonly stacked: boolean;
+  readonly legend: boolean;
+  /** Each value written next to its bar, point or slice. */
+  readonly labels: boolean;
+  readonly categoryTitle: string | null;
+  readonly valueTitle: string | null;
+  /** Tick labels, legend and axis titles; colours are `RRGGBB`. */
+  readonly text: {
+    readonly fontFace: string;
+    readonly fontSize: number;
+    readonly color: string;
+  };
+  readonly labelColor: string;
+  readonly gridColor: string;
+}
+
 export type SlideObject =
-  ShapeObject | LineObject | TableObject | PictureObject | RasterObject;
+  | ShapeObject
+  | LineObject
+  | TableObject
+  | PictureObject
+  | RasterObject
+  | ChartObject;
 
 export interface SlideDescription {
   readonly slideId: string;

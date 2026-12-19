@@ -7,6 +7,7 @@ import {
   type SlideBoxOverflow,
   type SlideLayout,
 } from '../protocol';
+import { drawnParts } from './describe/drawn-parts';
 import { SLIDE_ERROR_TEST_ID, slideStages } from './stages';
 
 // Rounding and anti-aliasing move boxes by a pixel or so.
@@ -250,7 +251,7 @@ function measureStage(slideId: string, stage: HTMLElement): SlideLayout {
     texts.length > 0 || graphics > 0
       ? { texts, graphics, beyond: outsideEdges }
       : null;
-  return { slideId, outside, overflowing };
+  return { slideId, outside, overflowing, drawn: drawnParts(stage) };
 }
 
 /** Every slide that rendered; a slide showing its error has no layout. */

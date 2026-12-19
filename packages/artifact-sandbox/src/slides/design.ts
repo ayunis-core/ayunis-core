@@ -96,3 +96,8 @@ function isSlideColor(value: string): value is SlideColor {
 export function slideColor(value: string): string {
   return isSlideColor(value) ? `var(--slide-${value})` : value;
 }
+
+/** The chart colour for a series or slice, repeating after the last. */
+export function chartPaletteColor(index: number): string {
+  return slideColor(CHART_COLORS[index % CHART_COLORS.length]);
+}

@@ -55,7 +55,8 @@ CDN.
 - `@ayunis/slides` (`src/slides/`): `Slide` and the layouts `TitleSlide`,
   `SectionSlide`, `ContentSlide`, `ColumnsSlide` (two or three) and
   `ImageTextSlide`; `SlideChart` (bar, column, line, area, pie, doughnut
-  with recharts, from rows or a `useData` result); `Shape` (rect,
+  with recharts, from rows or a `useData` result, with optional axis titles;
+  pies run clockwise from 12 o'clock, as PowerPoint draws them); `Shape` (rect,
   roundRect, ellipse, line, arrow); `SlideImage` (and `ImageTextSlide`),
   which shows an image bound to the deck by its name (`fit` cover or
   contain), an empty box while the images load and a placeholder naming
@@ -123,7 +124,13 @@ CDN.
   start, the box's size, how far the text reaches past it and whether the
   box clips it), measured in stage pixels; text in SVG (chart labels) and
   hidden text don't count, nor does a box text leaves only upwards or to the
-  left without being clipped.
+  left without being clipped. Each layout also lists the parts the
+  PowerPoint export would draw as pictures (`drawn`, AYC-2634: the export's
+  walk without the drawing, `src/deck/describe/drawn-parts.ts`), by kind (a
+  chart drawn with recharts, a `SlideChart` the export draws, a React
+  Flow diagram, an icon, another SVG, a canvas, embedded content, a box with
+  an effect or one that cuts off its content, a gradient, background image
+  or shadow) and, for boxes, the start of their text.
 - For the PowerPoint export (AYC-2633), `deck-describe` (`{ slideId }`) is
   answered with `deck-describe-result` (`{ slideId, slide }` or
   `{ slideId, error }`, types in `src/slide-description.ts`): the slide's
@@ -140,8 +147,15 @@ CDN.
   padding; images are native pictures (PNG and JPEG as they are, anything
   else redrawn as PNG; `object-fit: cover` as a crop, with their opacity, a
   50 % radius as an ellipse); Shape lines and arrows are lines; a solid box
-  filling the stage first is the slide's background. Everything else (SVG
-  such as icons and charts, `SlideChart` for now, canvas, the
+  filling the stage first is the slide's background. A `SlideChart`
+  (AYC-2634) is a native chart: the kit records each chart's props by its
+  element (`slides/chart-registry.ts`), and the description carries its
+  type, categories, series with their values (numbers and numeric strings,
+  anything else a gap) and colours, stacking, legend, value labels, axis
+  titles, and the design's chart font, text, label and grid colours; one
+  that is faded (a PowerPoint chart has no opacity), without rows or
+  series, or with more than 1000 rows or 50 series is drawn.
+  Everything else (SVG such as icons and recharts charts, canvas, the
   missing-image placeholder, filters, rotation, scaling, clip paths, masks,
   blend modes, text shadows, gradient text, a box that cuts off part of its
   content) is drawn whole as a PNG of its place; a gradient, image
@@ -149,7 +163,7 @@ CDN.
   content, which stays native. The drawing hides
   everything else on the stage with `visibility` and takes one html-to-image
   picture per pass (backgrounds at 1×, the rest at 2×) to cut the parts
-  from. Font names are the first named font of the CSS stack (the default
+  from, leaving the drawing of native charts out of that picture. Font names are the first named font of the CSS stack (the default
   design's stack names "Segoe UI"); the font itself is not decided yet.
 - `./reference` is a dependency-free entry for the backend: the allowed
   modules and the model's reference text with a dashboard (reading a

@@ -108,6 +108,24 @@ export default function Slide() {
   );
 }`;
 
+// A chart drawn with recharts itself and an icon, both pictures in PowerPoint.
+const RAW_CHART_SLIDE = `import { ContentSlide } from "@ayunis/slides";
+import { Landmark } from "lucide-react";
+import { Bar, BarChart, XAxis, YAxis } from "recharts";
+
+const rows = [{ year: "2026", amount: 4.4 }, { year: "2027", amount: 5.2 }];
+
+export default function Slide() {
+  return (
+    <ContentSlide title="Investitionen">
+      <div className="flex gap-8">
+        <Landmark className="size-24 text-slide-primary" />
+        <BarChart width={700} height={400} data={rows}><XAxis dataKey="year" /><YAxis /><Bar dataKey="amount" fill="#5f55a6" /></BarChart>
+      </div>
+    </ContentSlide>
+  );
+}`;
+
 const BUDGET_DATASET = {
   name: 'budget',
   columns: ['year', 'investment', 'operations'],
@@ -181,7 +199,7 @@ test('checks a new deck slide by slide, reports a broken slide and text that doe
   await expect(request).toContainText('Folie kaputt');
 });
 
-test('finds nothing on the reference deck, checks only the slide an edit changed, and sends a model without vision no screenshot', async ({
+test('finds nothing on the reference deck, names what becomes an image in PowerPoint, checks only the slide an edit changed, and sends a model without vision no screenshot', async ({
   page,
   api,
 }) => {
@@ -199,6 +217,7 @@ test('finds nothing on the reference deck, checks only the slide an edit changed
       COLUMNS_SLIDE,
       TABLE_SLIDE,
       CHART_SLIDE,
+      RAW_CHART_SLIDE,
     ],
     datasets: [BUDGET_DATASET],
   });
@@ -211,6 +230,13 @@ test('finds nothing on the reference deck, checks only the slide an edit changed
   );
   expect(first).not.toContain('Problems');
   expect(first).not.toContain('[images:');
+  // Only the last slide has parts PowerPoint shows as pictures; the
+  // SlideChart on slide 5 stays a chart.
+  expect(first).toContain('Becomes an image in PowerPoint');
+  expect(first).toContain(
+    `slide 6 (ID ${ids[5]}): an icon; a chart drawn with recharts`,
+  );
+  expect(first).not.toContain(`slide 5 (ID ${ids[4]}):`);
 
   await callToolInThread(api, chat, 'edit_deck', {
     artifact_id: deckId,
@@ -219,10 +245,11 @@ test('finds nothing on the reference deck, checks only the slide an edit changed
   });
   await page.reload();
   const second = await checkDeck(page, { artifact_id: deckId });
-  expect(second).toContain('the slide version 2 changed, of 5');
+  expect(second).toContain('the slide version 2 changed, of 6');
   expect(second).toContain(`Problems on slide 4 (ID ${ids[3]})`);
-  for (const unchanged of [ids[0], ids[1], ids[2], ids[4]]) {
+  for (const unchanged of [ids[0], ids[1], ids[2], ids[4], ids[5]]) {
     expect(second).not.toContain(unchanged);
   }
+  expect(second).not.toContain('Becomes an image in PowerPoint');
   expect(second).not.toContain('[images:');
 });

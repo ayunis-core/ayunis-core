@@ -148,11 +148,55 @@ const picture = z.object({
 
 const raster = z.object({ kind: z.literal('raster'), box, src: imageData });
 
+// The sandbox's limits on what it rebuilds as a chart.
+const MAX_CHART_CATEGORIES = 1000;
+const MAX_CHART_SERIES = 50;
+
+const hex = z.string().regex(/^[0-9A-F]{6}$/);
+const fontFace = run.shape.fontFace;
+
+const chart = z
+  .object({
+    kind: z.literal('chart'),
+    box,
+    type: z.enum(['bar', 'column', 'line', 'area', 'pie', 'doughnut']),
+    categories: z.array(z.string()).min(1).max(MAX_CHART_CATEGORIES),
+    series: z
+      .array(
+        z.object({
+          name: z.string(),
+          color: hex,
+          values: z.array(z.number().nullable()),
+        }),
+      )
+      .min(1)
+      .max(MAX_CHART_SERIES),
+    sliceColors: z.array(hex).max(MAX_CHART_CATEGORIES),
+    stacked: z.boolean(),
+    legend: z.boolean(),
+    labels: z.boolean(),
+    categoryTitle: z.string().nullable(),
+    valueTitle: z.string().nullable(),
+    text: z.object({ fontFace, fontSize: length.positive(), color: hex }),
+    labelColor: hex,
+    gridColor: hex,
+  })
+  .refine(({ categories, series }) =>
+    series.every(({ values }) => values.length === categories.length),
+  );
+
 const slideDescription = z.object({
   slideId: z.string(),
   background: color.nullable(),
   objects: z.array(
-    z.discriminatedUnion('kind', [shape, lineObject, table, picture, raster]),
+    z.discriminatedUnion('kind', [
+      shape,
+      lineObject,
+      table,
+      picture,
+      raster,
+      chart,
+    ]),
   ),
 });
 

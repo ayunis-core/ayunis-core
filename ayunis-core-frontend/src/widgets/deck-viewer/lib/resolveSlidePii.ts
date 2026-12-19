@@ -1,4 +1,5 @@
 import type {
+  ChartObject,
   SlideDescription,
   SlideObject,
   TextParagraph,
@@ -18,6 +19,21 @@ function resolveParagraphs(
       text: resolvePiiTokens(run.text, masks),
     })),
   }));
+}
+
+function resolveChart(chart: ChartObject, masks: Masks): ChartObject {
+  const resolve = (text: string) => resolvePiiTokens(text, masks);
+  const title = (text: string | null) => (text === null ? null : resolve(text));
+  return {
+    ...chart,
+    categories: chart.categories.map(resolve),
+    series: chart.series.map((series) => ({
+      ...series,
+      name: resolve(series.name),
+    })),
+    categoryTitle: title(chart.categoryTitle),
+    valueTitle: title(chart.valueTitle),
+  };
 }
 
 function resolveObject(object: SlideObject, masks: Masks): SlideObject {
@@ -45,6 +61,8 @@ function resolveObject(object: SlideObject, masks: Masks): SlideObject {
       };
     case 'picture':
       return { ...object, alt: resolvePiiTokens(object.alt, masks) };
+    case 'chart':
+      return resolveChart(object, masks);
     case 'line':
     case 'raster':
       return object;

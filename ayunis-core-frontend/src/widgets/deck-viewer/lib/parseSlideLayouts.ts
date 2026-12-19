@@ -1,13 +1,17 @@
-import type {
-  LayoutEdges,
-  SlideBoxOverflow,
-  SlideLayout,
+import {
+  DRAWN_PART_KINDS,
+  type DrawnPartKind,
+  type LayoutEdges,
+  type SlideBoxOverflow,
+  type SlideDrawnPart,
+  type SlideLayout,
 } from '@ayunis/artifact-sandbox/srcdoc';
 
 // The sandbox runs the model's code, which can post anything: what reaches
 // the model stays small.
 const MAX_TEXTS = 3;
 const MAX_OVERFLOWS = 5;
+const MAX_DRAWN_PARTS = 12;
 const MAX_TEXT_LENGTH = 120;
 
 type Report = Record<string, unknown>;
@@ -70,6 +74,21 @@ function overflow(value: unknown): SlideBoxOverflow | null {
   };
 }
 
+function isDrawnPartKind(value: unknown): value is DrawnPartKind {
+  return (DRAWN_PART_KINDS as readonly unknown[]).includes(value);
+}
+
+function drawnParts(value: unknown): SlideDrawnPart[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .flatMap((part: unknown) =>
+      isReport(part) && isDrawnPartKind(part.kind)
+        ? [{ kind: part.kind, text: text(part.text) }]
+        : [],
+    )
+    .slice(0, MAX_DRAWN_PARTS);
+}
+
 /** The `deck-measure-result` layouts of the slides the check rendered. */
 export function parseSlideLayouts(
   value: unknown,
@@ -90,6 +109,7 @@ export function parseSlideLayouts(
       slideId: item.slideId,
       outside: outside(item.outside),
       overflowing,
+      drawn: drawnParts(item.drawn),
     });
   }
   return layouts;

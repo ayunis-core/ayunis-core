@@ -17,11 +17,15 @@ import {
 import { cn } from '@ayunis/ui/lib/cn';
 import type { DataResult } from '../data/store';
 import { DataPlaceholder } from '../kit/data-state';
-import { CHART_COLORS, slideColor } from './design';
+import {
+  registerChart,
+  type ChartInput,
+  type ChartRow,
+  type ChartSeries,
+  type SlideChartType,
+} from './chart-registry';
+import { chartPaletteColor, slideColor } from './design';
 import { placementStyle, type Placement } from './placement';
-
-export type SlideChartType =
-  'bar' | 'column' | 'line' | 'area' | 'pie' | 'doughnut';
 
 export interface SlideChartSeries {
   /** The row field with the values. */
@@ -31,13 +35,11 @@ export interface SlideChartSeries {
   readonly color?: string;
 }
 
-type Row = Readonly<Record<string, unknown>>;
-
 export interface SlideChartProps extends Placement {
   /** `bar` runs horizontally, `column` vertically. */
   readonly type: SlideChartType;
   /** Rows, or a `useData` result. */
-  readonly data: readonly Row[] | DataResult;
+  readonly data: readonly ChartRow[] | DataResult;
   /** The row field with the category names. */
   readonly category: string;
   /** Value fields; pie and doughnut use the first. */
@@ -47,24 +49,12 @@ export interface SlideChartProps extends Placement {
   readonly legend?: boolean;
   /** Writes each value next to its bar, point or slice. */
   readonly labels?: boolean;
+  /** The title along the category axis; not for pie and doughnut. */
+  readonly categoryTitle?: string;
+  /** The title along the value axis; not for pie and doughnut. */
+  readonly valueTitle?: string;
   readonly className?: string;
   readonly style?: CSSProperties;
-}
-
-interface Series {
-  readonly key: string;
-  readonly label: string;
-  readonly color: string;
-}
-
-interface ChartInput {
-  readonly type: SlideChartType;
-  readonly rows: readonly Row[];
-  readonly category: string;
-  readonly series: readonly Series[];
-  readonly stacked: boolean;
-  readonly legend: boolean;
-  readonly labels: boolean;
 }
 
 const CHART_STYLE: CSSProperties = { width: '100%', height: '100%' };
@@ -78,18 +68,14 @@ const LABEL_STYLE = {
   fontSize: 'var(--slide-small-size)',
 };
 
-function paletteColor(index: number): string {
-  return slideColor(CHART_COLORS[index % CHART_COLORS.length]);
-}
-
-function toSeries(series: SlideChartProps['series']): Series[] {
+function toSeries(series: SlideChartProps['series']): ChartSeries[] {
   return series.map((entry, index) => {
     const { key, label, color } =
       typeof entry === 'string' ? { key: entry } : entry;
     return {
       key,
       label: label ?? key,
-      color: color ? slideColor(color) : paletteColor(index),
+      color: color ? slideColor(color) : chartPaletteColor(index),
     };
   });
 }
@@ -109,7 +95,7 @@ function valueLabels({ type, stacked, labels }: ChartInput, key: string) {
   return <LabelList dataKey={key} position={position} style={LABEL_STYLE} />;
 }
 
-function seriesElement(input: ChartInput, { key, label, color }: Series) {
+function seriesElement(input: ChartInput, { key, label, color }: ChartSeries) {
   const { type, stacked } = input;
   const common = { key, dataKey: key, name: label, isAnimationActive: false };
   if (type === 'line') {
@@ -148,17 +134,49 @@ const CARTESIAN_CHARTS = {
   area: AreaChart,
 } as const;
 
+// Room for an axis title beside the tick labels, in px.
+const TITLE_ROOM = 32;
+const AXIS_HEIGHT = 30;
+
+function xAxisTitle(title: string | null) {
+  if (!title) return {};
+  return {
+    height: AXIS_HEIGHT + TITLE_ROOM,
+    label: { value: title, position: 'insideBottom' as const, style: TICK },
+  };
+}
+
+function yAxisTitle(title: string | null) {
+  if (!title) return {};
+  return {
+    label: {
+      value: title,
+      angle: -90,
+      position: 'left' as const,
+      style: { ...TICK, textAnchor: 'middle' as const },
+    },
+  };
+}
+
 function CartesianSlideChart(input: ChartInput) {
   const { type, rows, category, series, legend } = input;
   const horizontal = type === 'bar';
   const Chart = CARTESIAN_CHARTS[type as keyof typeof CARTESIAN_CHARTS];
+  const [xTitle, yTitle] = horizontal
+    ? [input.valueTitle, input.categoryTitle]
+    : [input.categoryTitle, input.valueTitle];
   return (
     <Chart
       data={[...rows]}
       layout={horizontal ? 'vertical' : 'horizontal'}
       responsive
       style={CHART_STYLE}
-      margin={{ top: 24, right: 32, bottom: 8, left: 8 }}
+      margin={{
+        top: 24,
+        right: 32,
+        bottom: 8,
+        left: yTitle ? 8 + TITLE_ROOM : 8,
+      }}
     >
       <CartesianGrid
         stroke="var(--slide-border)"
@@ -167,13 +185,19 @@ function CartesianSlideChart(input: ChartInput) {
       />
       {horizontal ? (
         <>
-          <XAxis type="number" tick={TICK} />
-          <YAxis type="category" dataKey={category} tick={TICK} width="auto" />
+          <XAxis type="number" tick={TICK} {...xAxisTitle(xTitle)} />
+          <YAxis
+            type="category"
+            dataKey={category}
+            tick={TICK}
+            width="auto"
+            {...yAxisTitle(yTitle)}
+          />
         </>
       ) : (
         <>
-          <XAxis dataKey={category} tick={TICK} />
-          <YAxis tick={TICK} width="auto" />
+          <XAxis dataKey={category} tick={TICK} {...xAxisTitle(xTitle)} />
+          <YAxis tick={TICK} width="auto" {...yAxisTitle(yTitle)} />
         </>
       )}
       {legend && <Legend wrapperStyle={LEGEND_STYLE} />}
@@ -194,7 +218,7 @@ function PieSlideChart({
   const [first] = series;
   const slices = rows.map((row, index) => ({
     ...row,
-    fill: paletteColor(index),
+    fill: chartPaletteColor(index),
   }));
   return (
     <PieChart responsive style={CHART_STYLE}>
@@ -205,6 +229,9 @@ function PieSlideChart({
           nameKey={category}
           innerRadius={type === 'doughnut' ? '55%' : 0}
           outerRadius="80%"
+          // Clockwise from 12 o'clock, as PowerPoint draws the exported chart.
+          startAngle={90}
+          endAngle={-270}
           label={labels ? LABEL_STYLE : false}
           isAnimationActive={false}
         />
@@ -218,20 +245,30 @@ function isDataResult(data: SlideChartProps['data']): data is DataResult {
   return !Array.isArray(data);
 }
 
+function chartInput(
+  props: SlideChartProps,
+  rows: readonly ChartRow[],
+): ChartInput {
+  const { type, category, series, stacked, legend, labels } = props;
+  const pie = type === 'pie' || type === 'doughnut';
+  return {
+    type,
+    rows,
+    category,
+    series: toSeries(series),
+    // Slide code may pass "false" or 1; the chart draws whatever is truthy.
+    stacked: Boolean(stacked),
+    legend: legend == null ? pie || series.length > 1 : Boolean(legend),
+    labels: Boolean(labels),
+    categoryTitle: props.categoryTitle ?? null,
+    valueTitle: props.valueTitle ?? null,
+  };
+}
+
 /** A chart in the deck's design that the PowerPoint export can rebuild natively. */
-export function SlideChart({
-  type,
-  data,
-  category,
-  series,
-  stacked = false,
-  legend,
-  labels = false,
-  className,
-  style,
-  ...placement
-}: SlideChartProps) {
-  const boxStyle = { ...placementStyle(placement), ...style };
+export function SlideChart(props: SlideChartProps) {
+  const { type, data, className, style, x, y, width, height } = props;
+  const boxStyle = { ...placementStyle({ x, y, width, height }), ...style };
   if (isDataResult(data) && data.status !== 'ready') {
     return (
       <div className={className} style={boxStyle}>
@@ -239,18 +276,12 @@ export function SlideChart({
       </div>
     );
   }
+  const rows = isDataResult(data) ? data.rows : data;
+  const input = chartInput(props, rows);
   const pie = type === 'pie' || type === 'doughnut';
-  const input: ChartInput = {
-    type,
-    rows: isDataResult(data) ? data.rows : data,
-    category,
-    series: toSeries(series),
-    stacked,
-    legend: legend ?? (pie || series.length > 1),
-    labels,
-  };
   return (
     <div
+      ref={registerChart(input)}
       data-slide-chart={type}
       className={cn('ayunis-slide-chart', className)}
       style={boxStyle}

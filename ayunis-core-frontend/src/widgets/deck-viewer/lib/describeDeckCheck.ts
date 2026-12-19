@@ -1,8 +1,10 @@
 import type {
+  DrawnPartKind,
   LayoutEdges,
   SandboxDataset,
   SandboxImage,
   SlideBoxOverflow,
+  SlideDrawnPart,
   SlideLayout,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import { errorProblems } from '@/widgets/jsx-artifact-renderer/lib/describeJsxCheck';
@@ -201,7 +203,7 @@ function deckProblems(
     ...(render.measured
       ? []
       : [
-          "The slides' layout could not be measured, so content outside the slides and text that doesn't fit its box were not checked.",
+          "The slides' layout could not be measured, so content outside the slides, text that doesn't fit its box and what becomes an image in PowerPoint were not checked.",
         ]),
   ];
 }
@@ -223,6 +225,82 @@ function slideLines(subject: DeckCheckSubject, render: RenderedDeck): string[] {
   }
   if (fine.length > 0) lines.push(`No problems on ${fine.join(', ')}.`);
   return lines;
+}
+
+/** A part's name, and the name of several when it holds no text. */
+const DRAWN_PART_NAMES: Record<
+  DrawnPartKind,
+  { one: string; many?: (count: number) => string }
+> = {
+  chart: {
+    one: 'a chart drawn with recharts, which SlideChart would keep an editable chart',
+    many: (count) =>
+      `${count} charts drawn with recharts, which SlideChart would keep editable charts`,
+  },
+  slideChart: {
+    one: 'a SlideChart that is faded, has no rows or series, or has more than 1000 rows or 50 series',
+    many: (count) =>
+      `${count} SlideCharts that are faded, have no rows or series, or have more than 1000 rows or 50 series`,
+  },
+  diagram: {
+    one: 'a React Flow diagram',
+    many: (count) => `${count} React Flow diagrams`,
+  },
+  icon: { one: 'an icon', many: (count) => `${count} icons` },
+  drawing: {
+    one: 'an SVG drawing',
+    many: (count) => `${count} SVG drawings`,
+  },
+  canvas: { one: 'a canvas', many: (count) => `${count} canvases` },
+  embed: {
+    one: 'an embedded video, frame or object',
+    many: (count) => `${count} embedded videos, frames or objects`,
+  },
+  filter: { one: 'a box with a filter' },
+  clipPath: { one: 'a box with a clip path' },
+  mask: { one: 'a box with a mask' },
+  blendMode: { one: 'a box with a blend mode' },
+  textShadow: { one: 'text with a shadow' },
+  gradientText: { one: 'gradient text' },
+  transform: { one: 'a rotated or scaled box' },
+  clipped: { one: 'a box that cuts off part of its content' },
+  gradient: { one: 'the gradient behind a box, whose content stays editable' },
+  backgroundImage: {
+    one: 'the background image behind a box, whose content stays editable',
+  },
+  shadow: { one: 'the shadow of a box, whose content stays editable' },
+};
+
+function drawnPartList(parts: readonly SlideDrawnPart[]): string {
+  const counts = new Map<string, { part: SlideDrawnPart; count: number }>();
+  for (const part of parts) {
+    const key = `${part.kind}\n${part.text ?? ''}`;
+    const entry = counts.get(key) ?? { part, count: 0 };
+    counts.set(key, { ...entry, count: entry.count + 1 });
+  }
+  return [...counts.values()]
+    .map(({ part, count }) => {
+      const name = DRAWN_PART_NAMES[part.kind];
+      const named =
+        count > 1 ? (name.many?.(count) ?? `${count} × ${name.one}`) : name.one;
+      return part.text === null ? named : `${named} ("${part.text}")`;
+    })
+    .join('; ');
+}
+
+/** What the export draws as pictures, so the model can keep what matters editable. */
+function drawnLines(subject: DeckCheckSubject, render: RenderedDeck): string[] {
+  const lines = subject.selection.slides.flatMap((slide) => {
+    const drawn = render.slides.get(slide.id)?.layout?.drawn ?? [];
+    return drawn.length > 0
+      ? [`- ${slideName(slide)}: ${drawnPartList(drawn)}`]
+      : [];
+  });
+  if (lines.length === 0) return [];
+  return [
+    "Becomes an image in PowerPoint, where it can't be edited (fine for icons and decoration; where the user will want to edit it, build it from text, lists, tables, Shape and SlideChart instead):",
+    ...lines,
+  ];
 }
 
 function screenshotLines(
@@ -284,6 +362,7 @@ export function describeDeckCheck(
   }
   lines.push(
     ...slideLines(subject, render),
+    ...drawnLines(subject, render),
     ...screenshotLines(subject, render),
   );
   return lines.join('\n');
