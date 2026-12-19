@@ -134,7 +134,10 @@
     "export": {
       "png": "PNG",
       "pngHint": "Diese Folie als PNG herunterladen",
-      "failed": "Export der Folie fehlgeschlagen"
+      "failed": "Export der Folie fehlgeschlagen",
+      "pptx": "PowerPoint",
+      "pptxHint": "Präsentation als PowerPoint herunterladen",
+      "pptxFailed": "Export der Präsentation fehlgeschlagen"
     }
   }
 }

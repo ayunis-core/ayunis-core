@@ -13,6 +13,7 @@ import { useDeckView } from '@/widgets/deck-viewer/lib/useDeckView';
 import { useDeckImages } from '@/widgets/deck-viewer/api/useDeckImages';
 import { DeckExportButton } from './DeckExportButton';
 import { DeckNavigationBar } from './DeckNavigationBar';
+import { DeckPptxExportButton } from './DeckPptxExportButton';
 import { DeckRenderer, type SlideError } from './DeckRenderer';
 
 interface DeckViewerProps {
@@ -102,6 +103,13 @@ export function DeckViewer({
                 slideId={view.currentSlideId}
                 position={view.current + 1}
                 title={artifact.title}
+              />
+              <DeckPptxExportButton
+                key={`pptx-${displayedVersionNumber}`}
+                title={artifact.title}
+                slides={slides}
+                datasets={datasets}
+                images={images}
               />
             </>
           )

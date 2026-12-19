@@ -36,6 +36,7 @@ export function deckChannel() {
     requestData: vi.fn<ParentChannel['requestData']>(),
     reportPng: vi.fn<ParentChannel['reportPng']>(),
     reportLayout: vi.fn<ParentChannel['reportLayout']>(),
+    reportDescription: vi.fn<ParentChannel['reportDescription']>(),
     navigate: vi.fn<ParentChannel['navigate']>(),
   };
 }

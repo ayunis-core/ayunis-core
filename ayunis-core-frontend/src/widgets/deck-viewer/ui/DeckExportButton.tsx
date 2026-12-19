@@ -9,6 +9,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
+import { deckFileName } from '@/widgets/deck-viewer/lib/deckFileName';
 import { pngFromDataUrl } from '@/widgets/jsx-artifact-renderer/lib/checkFrame';
 import { isPngDataUrl } from '@/widgets/jsx-artifact-renderer/lib/isPngDataUrl';
 import { postToSandbox } from '@/widgets/jsx-artifact-renderer/lib/postToSandbox';
@@ -23,10 +24,6 @@ interface DeckExportButtonProps {
   readonly slideId: string | undefined;
   readonly position: number;
   readonly title: string;
-}
-
-function safeTitle(input: string): string {
-  return input.replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'presentation';
 }
 
 interface ExportRequest {
@@ -129,7 +126,7 @@ export function DeckExportButton({
         slideId !== undefined &&
         setPending({
           slideId,
-          fileName: `${safeTitle(title)} ${position}.png`,
+          fileName: `${deckFileName(title)} ${position}.png`,
         })
       }
       title={t('deck.export.pngHint')}

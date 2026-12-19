@@ -8,6 +8,7 @@ import { datasetStore } from './data/store';
 import { listenForImages } from './images/listen';
 import { imageStore } from './images/store';
 import { loadDeck } from './deck/load-deck';
+import { listenForSlideDescribe } from './deck/describe/describe-slide';
 import { listenForSlideMeasure } from './deck/measure-slides';
 import { mountDeck } from './deck/mount-deck';
 import { listenForDeckView } from './deck/view-store';
@@ -71,6 +72,7 @@ async function startDeck(
   );
   listenForRuntimeErrors((message) => channel.postError(message), datasetStore);
   listenForSlideMeasure(channel);
+  listenForSlideDescribe(channel);
   mountDeck(container, deck, {
     store: datasetStore,
     images: imageStore,
