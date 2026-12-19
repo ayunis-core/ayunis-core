@@ -3,13 +3,16 @@ import {
   getArtifactsControllerFindDataQueryKey,
   useArtifactsControllerFindData,
 } from '@ayunis/api-client';
+import type { ArtifactImageDataResponseDto } from '@ayunis/api-client/schemas';
 
 const NO_DATASETS: readonly SandboxDataset[] = [];
+const NO_IMAGES: readonly ArtifactImageDataResponseDto[] = [];
 
 /**
- * The datasets of one JSX version; undefined while they load. Without any
- * data (failed load) every dataset is unavailable and the rest of the
- * dashboard still renders; a failed refresh keeps the data already loaded.
+ * The datasets of one JSX or deck version, and the images a deck holds;
+ * undefined while they load. Without any data (failed load) every dataset
+ * and image is unavailable and the rest still renders; a failed refresh
+ * keeps the data already loaded.
  */
 export function useArtifactData(
   artifactId: string,
@@ -32,6 +35,7 @@ export function useArtifactData(
   );
   return {
     datasets: data?.datasets ?? (isError ? NO_DATASETS : undefined),
+    images: data?.images ?? (isError ? NO_IMAGES : undefined),
     isLoading,
   };
 }

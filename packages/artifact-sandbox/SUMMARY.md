@@ -56,8 +56,10 @@ CDN.
   `SectionSlide`, `ContentSlide`, `ColumnsSlide` (two or three) and
   `ImageTextSlide`; `SlideChart` (bar, column, line, area, pie, doughnut
   with recharts, from rows or a `useData` result); `Shape` (rect,
-  roundRect, ellipse, line, arrow); `SlideImage`, which shows a placeholder
-  until decks can bind images; `useData` and `DataState`. The Ayunis
+  roundRect, ellipse, line, arrow); `SlideImage` (and `ImageTextSlide`),
+  which shows an image bound to the deck by its name (`fit` cover or
+  contain), an empty box while the images load and a placeholder naming
+  it when the deck has none of that name; `useData` and `DataState`. The Ayunis
   default design is one `SlideDesign` (`slides/design.ts`) of colours,
   fonts, sizes and spacing that the stage sets as `--slide-*` variables, so
   another design can replace it. The font is not decided yet; the default
@@ -99,9 +101,16 @@ CDN.
   `slideId`; an error no slide can be named for (a timer, say) comes
   without one, and no error covers the whole deck; each copy of a slide
   (thumbnail and main stage) reports. A JSX artifact's messages have no
-  `slideId`. The deck viewer sends `deck-navigate` (`{ slideId }`,
+  `slideId`. A deck's images arrive as `deck-images` (`{ images: [{ name,
+  src }] }`, `src` a PNG, JPEG or WebP `data:` URL, as the frame's policy
+  only loads those, or null when the image is missing), which the app
+  sends with `jsx-data` in answer to `jsx-data-request`, so
+  `src/images/listen.ts` listens before that request goes out; anything
+  else, SVG included, counts as missing. A slide's `jsx-ready` waits for
+  the images too and names the images it showed none for in
+  `unavailableImages`. The deck viewer sends `deck-navigate` (`{ slideId }`,
   `{ step }` or `{ exit: true }`). It accepts `export-png`,
-  `jsx-color-scheme`, `jsx-data`, `deck-measure` and `deck-view` only
+  `jsx-color-scheme`, `jsx-data`, `deck-images`, `deck-measure` and `deck-view` only
   from the app's origin. `export-png` exports the page at `pixelRatio`
   (default 2); with `maxHeight`, as the app's `check_artifact` asks, the
   image covers at least the viewport, so a failed render shows its error,

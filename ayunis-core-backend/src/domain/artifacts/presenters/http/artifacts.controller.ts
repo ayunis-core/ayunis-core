@@ -21,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { Response } from 'express';
 import { UUID } from 'crypto';
+import { Readable } from 'stream';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
 import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
@@ -33,6 +34,7 @@ import { FindArtifactWithVersionsUseCase } from 'src/domain/artifacts/applicatio
 import { RevertArtifactUseCase } from 'src/domain/artifacts/application/use-cases/revert-artifact/revert-artifact.use-case';
 import { ExportArtifactUseCase } from 'src/domain/artifacts/application/use-cases/export-artifact/export-artifact.use-case';
 import { FindArtifactDataUseCase } from 'src/domain/artifacts/application/use-cases/find-artifact-data/find-artifact-data.use-case';
+import { FindArtifactImageUseCase } from 'src/domain/artifacts/application/use-cases/find-artifact-image/find-artifact-image.use-case';
 
 import { CreateArtifactCommand } from 'src/domain/artifacts/application/use-cases/create-artifact/create-artifact.command';
 import { UpdateArtifactCommand } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.command';
@@ -42,6 +44,7 @@ import { FindArtifactWithVersionsQuery } from 'src/domain/artifacts/application/
 import { RevertArtifactCommand } from 'src/domain/artifacts/application/use-cases/revert-artifact/revert-artifact.command';
 import { ExportArtifactCommand } from 'src/domain/artifacts/application/use-cases/export-artifact/export-artifact.command';
 import { FindArtifactDataQuery } from 'src/domain/artifacts/application/use-cases/find-artifact-data/find-artifact-data.query';
+import { FindArtifactImageQuery } from 'src/domain/artifacts/application/use-cases/find-artifact-image/find-artifact-image.query';
 
 import { CreateArtifactDto } from './dtos/create-artifact.dto';
 import { UpdateArtifactDto } from './dtos/update-artifact.dto';
@@ -75,6 +78,7 @@ export class ArtifactsController {
     private readonly revertArtifactUseCase: RevertArtifactUseCase,
     private readonly exportArtifactUseCase: ExportArtifactUseCase,
     private readonly findArtifactDataUseCase: FindArtifactDataUseCase,
+    private readonly findArtifactImageUseCase: FindArtifactImageUseCase,
     private readonly artifactDtoMapper: ArtifactDtoMapper,
     private readonly artifactDataDtoMapper: ArtifactDataDtoMapper,
   ) {}
@@ -193,6 +197,42 @@ export class ArtifactsController {
       }),
     );
     return this.artifactDataDtoMapper.toDto(data);
+  }
+
+  @Get(':id/images/:name')
+  @ApiOperation({ summary: 'Get an image a deck shows by its name' })
+  @ApiParam({
+    name: 'id',
+    description: 'The UUID of the deck',
+    type: 'string',
+    format: 'uuid',
+  })
+  @ApiParam({ name: 'name', description: 'The name the image is bound to' })
+  @ApiResponse({
+    status: 200,
+    description: 'The image',
+    content: Object.fromEntries(
+      ['image/png', 'image/jpeg', 'image/webp'].map((type) => [
+        type,
+        { schema: { type: 'string', format: 'binary' } },
+      ]),
+    ),
+  })
+  @ApiResponse({ status: 404, description: 'Artifact or image not found' })
+  async findImage(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('name') name: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    this.logger.log({ artifactId: id, imageName: name }, 'findImage');
+    const image = await this.findArtifactImageUseCase.execute(
+      new FindArtifactImageQuery({ artifactId: id, name }),
+    );
+    res.set('X-Content-Type-Options', 'nosniff');
+    return new StreamableFile(image.stream as unknown as Readable, {
+      type: image.contentType,
+      disposition: `inline; filename="${image.filename}"`,
+    });
   }
 
   @Get('thread/:threadId')

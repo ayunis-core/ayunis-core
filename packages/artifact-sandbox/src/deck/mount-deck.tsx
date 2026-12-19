@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { DatasetStore } from '../data/store';
+import type { ImageStore } from '../images/store';
 import type { ParentChannel } from '../messages';
 import { SLIDE_HEIGHT, SLIDE_WIDTH } from '../protocol';
 import {
@@ -70,15 +71,17 @@ export function mountDeck(
   slides: readonly DeckSlide[],
   {
     store,
+    images,
     channel,
     view,
   }: {
     store: DatasetStore;
+    images: ImageStore;
     channel: DeckChannel & Pick<ParentChannel, 'navigate'>;
     view?: DeckViewStore;
   },
 ): void {
-  const entries = slideEntries(slides, { store, channel });
+  const entries = slideEntries(slides, { store, images, channel });
   createRoot(container).render(
     view ? (
       <DeckViewer entries={entries} view={view} navigate={channel.navigate} />

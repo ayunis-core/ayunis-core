@@ -138,6 +138,7 @@ describe('DownloadReferenceImagesUseCase', () => {
     );
     expect(result).toEqual([
       {
+        ref: imageId,
         data: Buffer.from('generated-images/org/thread/image.png'),
         contentType: 'image/png',
       },
@@ -164,10 +165,12 @@ describe('DownloadReferenceImagesUseCase', () => {
 
     expect(result).toEqual([
       {
+        ref: `${message.id}:0`,
         data: Buffer.from(`${orgId}/${threadId}/${message.id}/0.png`),
         contentType: 'image/png',
       },
       {
+        ref: `${message.id}:1`,
         data: Buffer.from(`${orgId}/${threadId}/${message.id}/1.png`),
         contentType: 'image/png',
       },
@@ -251,7 +254,7 @@ describe('DownloadReferenceImagesUseCase', () => {
     expect(downloadObjectUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('should skip images larger than the 10 MB reference limit', async () => {
+  it('should skip images larger than the 10 MB reference limit, keeping each image under its own ref', async () => {
     const message = buildImageMessage(2, new Date('2026-08-01T10:00:00Z'));
     threadsRepository.findOne.mockResolvedValue(buildThread([message]));
     const oversized = Buffer.alloc(10 * 1024 * 1024 + 1);
@@ -264,7 +267,11 @@ describe('DownloadReferenceImagesUseCase', () => {
     );
 
     expect(result).toEqual([
-      { data: Buffer.from('small-image'), contentType: 'image/png' },
+      {
+        ref: `${message.id}:1`,
+        data: Buffer.from('small-image'),
+        contentType: 'image/png',
+      },
     ]);
   });
 

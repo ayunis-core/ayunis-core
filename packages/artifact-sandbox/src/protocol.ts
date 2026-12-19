@@ -43,6 +43,16 @@ export interface SandboxDataset {
   readonly rows: readonly (readonly DatasetCell[])[] | null;
 }
 
+/**
+ * An image of a deck as the app hands it to the sandbox: the bytes as a
+ * `data:` URL, or null when the deck has no image of that name or it could
+ * not be loaded.
+ */
+export interface SandboxImage {
+  readonly name: string;
+  readonly src: string | null;
+}
+
 /** How far something reaches past each edge of a box, in stage pixels. */
 export interface LayoutEdges {
   readonly top: number;
@@ -85,7 +95,9 @@ export interface SlideLayout {
 export const SandboxMessageType = {
   /**
    * From the sandbox once the component rendered with its data:
-   * `{ unavailableDatasets: string[] }`, the names it read without rows.
+   * `{ unavailableDatasets: string[] }`, the names it read without rows. A
+   * deck's slide waits for the images as well and adds
+   * `unavailableImages: string[]`, the names it showed no image for.
    */
   Ready: 'jsx-ready',
   /** From the sandbox: `{ message: string }`. */
@@ -112,11 +124,20 @@ export const SandboxMessageType = {
   DeckNavigate: 'deck-navigate',
   /** From the app: `{ scheme: 'light' | 'dark' }`. */
   ColorScheme: 'jsx-color-scheme',
-  /** From the sandbox once it listens for data; the app answers with `jsx-data`. */
+  /**
+   * From the sandbox once it listens for data; the app answers with
+   * `jsx-data`, and for a deck with `deck-images` too.
+   */
   DataRequest: 'jsx-data-request',
   /**
    * From the app: `{ datasets: SandboxDataset[] }`, the datasets of the shown
    * version, sent again whenever they change. A name not listed is unavailable.
    */
   Data: 'jsx-data',
+  /**
+   * From the app, to a deck: `{ images: SandboxImage[] }`, every image the
+   * deck holds, sent again whenever they change. A name not listed is
+   * unavailable.
+   */
+  Images: 'deck-images',
 } as const;

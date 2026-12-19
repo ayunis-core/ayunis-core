@@ -15,6 +15,10 @@ import {
   describeBindings,
   JsxDatasetBindingsService,
 } from 'src/domain/tools/application/services/jsx-dataset-bindings.service';
+import {
+  DeckImageBindingsService,
+  describeImageBindings,
+} from 'src/domain/tools/application/services/deck-image-bindings.service';
 
 @Injectable()
 export class CreateDeckToolHandler extends ToolExecutionHandler {
@@ -23,6 +27,7 @@ export class CreateDeckToolHandler extends ToolExecutionHandler {
   constructor(
     private readonly createArtifactUseCase: CreateArtifactUseCase,
     private readonly datasetBindings: JsxDatasetBindingsService,
+    private readonly imageBindings: DeckImageBindingsService,
   ) {
     super();
   }
@@ -43,6 +48,11 @@ export class CreateDeckToolHandler extends ToolExecutionHandler {
         threadId: context.threadId,
         datasets: validatedInput.datasets,
       });
+      const images = await this.imageBindings.resolve({
+        toolName: tool.name,
+        threadId: context.threadId,
+        images: validatedInput.images,
+      });
 
       const artifact = await this.createArtifactUseCase.execute(
         new CreateArtifactCommand({
@@ -52,10 +62,11 @@ export class CreateDeckToolHandler extends ToolExecutionHandler {
           content: deck.serialize(),
           authorType: AuthorType.ASSISTANT,
           datasets,
+          images,
         }),
       );
 
-      return `Deck created successfully. Artifact ID: ${artifact.id}, version: ${artifact.currentVersionNumber}. Slide IDs in order: ${deck.slideIds.join(', ')}.${describeBindings(datasets, undefined)}`;
+      return `Deck created successfully. Artifact ID: ${artifact.id}, version: ${artifact.currentVersionNumber}. Slide IDs in order: ${deck.slideIds.join(', ')}.${describeBindings(datasets, undefined)}${describeImageBindings(images, undefined)}`;
     } catch (error) {
       throw toDeckToolError(error, tool.name, this.logger);
     }

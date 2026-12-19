@@ -29,6 +29,32 @@ export const DATASET_ARTIFACT_TYPES: ReadonlySet<ArtifactType> = new Set([
 export const ARTIFACT_DATASET_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 
 /**
+ * Image limits for decks. A deck's viewer loads every bound image when it
+ * opens, and one call reads at most 16 chat images (the threads module's
+ * reference-image limit), so a deck holds no more than that. A single image
+ * is limited like a chat upload.
+ */
+export const ARTIFACT_IMAGE_LIMITS = {
+  maxImages: 16,
+  maxBytes: 10 * 1024 * 1024,
+  maxTotalBytes: 50 * 1024 * 1024,
+} as const;
+
+/** The artifact types whose code shows bound images by name. */
+export const IMAGE_ARTIFACT_TYPES: ReadonlySet<ArtifactType> = new Set([
+  ArtifactType.DECK,
+]);
+
+/** The formats chat images can be read in; no SVG, which can carry script. */
+export const ARTIFACT_IMAGE_CONTENT_TYPES: ReadonlySet<string> = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
+
+export const ARTIFACT_IMAGE_NAME_PATTERN = ARTIFACT_DATASET_NAME_PATTERN;
+
+/**
  * Deck limits. A slide is one 1280 × 720 stage, so its code stays short;
  * `read_deck` returns whole slides, and a tool result holds about 30,000
  * characters.

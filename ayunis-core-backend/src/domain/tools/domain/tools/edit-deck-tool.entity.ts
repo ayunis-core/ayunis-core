@@ -6,6 +6,10 @@ import {
   deckDatasetsParameter,
   jsxRemoveDatasetsParameter,
 } from 'src/domain/tools/domain/tools/jsx-dataset-params';
+import {
+  deckImagesParameter,
+  deckRemoveImagesParameter,
+} from 'src/domain/tools/domain/tools/deck-image-params';
 import { DECK_LIMITS } from 'src/domain/artifacts/domain/artifacts.constants';
 
 const DECK_OPERATION_KINDS = [
@@ -77,6 +81,8 @@ const editDeckToolParameters = {
     },
     datasets: deckDatasetsParameter,
     remove_datasets: jsxRemoveDatasetsParameter,
+    images: deckImagesParameter,
+    remove_images: deckRemoveImagesParameter,
   },
   required: ['artifact_id', 'expected_version', 'operations'],
   additionalProperties: false,
@@ -95,7 +101,7 @@ export class EditDeckTool extends Tool {
         'For a small change in one slide, use an edit operation with old_text copied exactly from the slide; to rewrite a slide, replace it. ' +
         'Put all changes of one request into one call, so they become one version. Either all operations apply or none. ' +
         'If you do not have the current code of a slide in the conversation, for example because earlier messages were summarized, call read_deck with its slide ID first. ' +
-        'To point the slides at new data without changing code, pass datasets (or remove_datasets) and an empty operations list. ' +
+        'To point the slides at new data or other images without changing code, pass datasets or images (or remove_datasets, remove_images) and an empty operations list. ' +
         'The result names the new version and the slides that were added, changed, deleted or moved. edit_deck only changes decks.',
       parameters: editDeckToolParameters,
       type: ToolType.EDIT_DECK,

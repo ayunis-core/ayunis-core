@@ -10,6 +10,7 @@ import { useArtifactData } from '@/widgets/jsx-artifact-renderer/api/useArtifact
 import { shortenSandboxError } from '@/widgets/jsx-artifact-renderer/lib/shortenSandboxError';
 import { parseDeckSlides } from '@/widgets/deck-viewer/lib/parseDeckSlides';
 import { useDeckView } from '@/widgets/deck-viewer/lib/useDeckView';
+import { useDeckImages } from '@/widgets/deck-viewer/api/useDeckImages';
 import { DeckExportButton } from './DeckExportButton';
 import { DeckNavigationBar } from './DeckNavigationBar';
 import { DeckRenderer, type SlideError } from './DeckRenderer';
@@ -65,10 +66,11 @@ export function DeckViewer({
     () => (content === undefined ? null : parseDeckSlides(content)),
     [content],
   );
-  const { datasets } = useArtifactData(
+  const { datasets, images: boundImages } = useArtifactData(
     artifact.id,
     selectedVersion?.versionNumber,
   );
+  const images = useDeckImages(artifact.id, boundImages);
   const view = useDeckView(slides);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const requestFix = useSlideFix(artifact, displayedVersionNumber, fix);
@@ -119,6 +121,7 @@ export function DeckViewer({
             <DeckRenderer
               slides={slides}
               datasets={datasets}
+              images={images}
               view={{
                 slideId: view.currentSlideId ?? null,
                 presenting: view.presenting,

@@ -34,6 +34,17 @@ describe('selectCheckedSlides', () => {
     ]);
   });
 
+  it('checks every slide of a version that changed no slide’s code, since it may have rebound the images or data they show', () => {
+    const selection = selectCheckedSlides(v1, v1, undefined);
+
+    expect(selection.reason).toBe('unchanged');
+    expect(selection.slides.map(({ id }) => id)).toEqual([
+      'title',
+      'budget',
+      'outlook',
+    ]);
+  });
+
   it('checks an added slide as changed', () => {
     const v2 = [...v1, { id: 'contact', code: 'contact v1' }];
 

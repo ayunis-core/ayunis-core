@@ -14,6 +14,9 @@ export enum ArtifactErrorCode {
   ARTIFACT_DATASETS_NOT_SUPPORTED = 'ARTIFACT_DATASETS_NOT_SUPPORTED',
   ARTIFACT_DATASET_NOT_FOUND = 'ARTIFACT_DATASET_NOT_FOUND',
   ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND = 'ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND',
+  ARTIFACT_IMAGES_NOT_SUPPORTED = 'ARTIFACT_IMAGES_NOT_SUPPORTED',
+  ARTIFACT_IMAGE_NOT_BOUND = 'ARTIFACT_IMAGE_NOT_BOUND',
+  ARTIFACT_IMAGE_NOT_FOUND = 'ARTIFACT_IMAGE_NOT_FOUND',
   ARTIFACT_UNEXPECTED = 'ARTIFACT_UNEXPECTED',
 }
 
@@ -183,6 +186,46 @@ export class ArtifactLinkedSpreadsheetNotFoundError extends ArtifactError {
       ArtifactErrorCode.ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND,
       404,
       { spreadsheetArtifactId, ...metadata },
+    );
+  }
+}
+
+export class ArtifactImagesNotSupportedError extends ArtifactError {
+  constructor(artifactType: string, metadata?: ErrorMetadata) {
+    super(
+      `Images can only be bound to decks, not to ${artifactType} artifacts`,
+      ArtifactErrorCode.ARTIFACT_IMAGES_NOT_SUPPORTED,
+      400,
+      { artifactType, ...metadata },
+    );
+  }
+}
+
+/** A write names an image to remove that the deck doesn't have. */
+export class ArtifactImageNotBoundError extends ArtifactError {
+  constructor(
+    artifactId: string,
+    name: string,
+    boundNames: readonly string[],
+    metadata?: ErrorMetadata,
+  ) {
+    const bound = boundNames.length > 0 ? boundNames.join(', ') : 'none';
+    super(
+      `Deck '${artifactId}' has no image named "${name}". Its images: ${bound}`,
+      ArtifactErrorCode.ARTIFACT_IMAGE_NOT_BOUND,
+      400,
+      { artifactId, imageName: name, ...metadata },
+    );
+  }
+}
+
+export class ArtifactImageNotFoundError extends ArtifactError {
+  constructor(artifactId: string, name: string, metadata?: ErrorMetadata) {
+    super(
+      `Artifact '${artifactId}' has no image named "${name}"`,
+      ArtifactErrorCode.ARTIFACT_IMAGE_NOT_FOUND,
+      404,
+      { artifactId, imageName: name, ...metadata },
     );
   }
 }

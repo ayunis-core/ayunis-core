@@ -18,6 +18,8 @@ import { CreateArtifactCommand } from './create-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
 import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
+import { ArtifactImageBindingService } from 'src/domain/artifacts/application/services/artifact-image-binding.service';
+import { ArtifactImagesRepository } from 'src/domain/artifacts/application/ports/artifact-images-repository.port';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
@@ -86,6 +88,23 @@ describe('CreateArtifactUseCase', () => {
             findByNames: jest.fn().mockResolvedValue([]),
             applyChanges: jest.fn(),
           },
+        },
+        {
+          provide: ArtifactImageBindingService,
+          useValue: {
+            stage: jest.fn().mockResolvedValue({ upserts: [], removals: [] }),
+            commit: jest.fn(
+              (
+                _artifactId: string,
+                _staged: unknown,
+                write: (prepare: () => Promise<undefined>) => unknown,
+              ) => write(() => Promise.resolve(undefined)),
+            ),
+          },
+        },
+        {
+          provide: ArtifactImagesRepository,
+          useValue: { applyChanges: jest.fn() },
         },
         { provide: ContextService, useValue: mockContextService },
         { provide: FindThreadUseCase, useValue: mockFindThreadUseCase },
@@ -215,6 +234,23 @@ describe('CreateArtifactUseCase', () => {
             findByNames: jest.fn().mockResolvedValue([]),
             applyChanges: jest.fn(),
           },
+        },
+        {
+          provide: ArtifactImageBindingService,
+          useValue: {
+            stage: jest.fn().mockResolvedValue({ upserts: [], removals: [] }),
+            commit: jest.fn(
+              (
+                _artifactId: string,
+                _staged: unknown,
+                write: (prepare: () => Promise<undefined>) => unknown,
+              ) => write(() => Promise.resolve(undefined)),
+            ),
+          },
+        },
+        {
+          provide: ArtifactImagesRepository,
+          useValue: { applyChanges: jest.fn() },
         },
         { provide: ContextService, useValue: mockContextService },
         { provide: FindThreadUseCase, useValue: findThreadUseCase },

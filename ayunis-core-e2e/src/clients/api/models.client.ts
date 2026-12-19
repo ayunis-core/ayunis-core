@@ -410,3 +410,19 @@ export async function permitEmbeddingModel(api: APIRequestContext): Promise<void
     );
   }
 }
+
+/** Permits the first configured image model unless the organization has one. */
+export async function permitImageModel(api: APIRequestContext): Promise<void> {
+  const candidates = await getConfiguredImageCandidates(api);
+  if (candidates.some((candidate) => candidate.permittedModelId)) return;
+  const candidate = candidates[0];
+  if (!candidate) {
+    throw new Error(
+      'No configured image candidate; start the stack with AZURE_OPENAI_API_KEY=e2e-dummy',
+    );
+  }
+  await generatedApi.modelsControllerCreatePermittedModel(
+    { modelId: candidate.modelId },
+    { api },
+  );
+}

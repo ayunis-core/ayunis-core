@@ -2,6 +2,7 @@ import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
+import { ArtifactImagesRepository } from 'src/domain/artifacts/application/ports/artifact-images-repository.port';
 import {
   ArtifactNotFoundError,
   ArtifactTypeMismatchError,
@@ -12,19 +13,24 @@ import {
   type ArtifactData,
   type ArtifactDatasetData,
   ArtifactDatasetStatus,
+  type ArtifactImageData,
 } from 'src/domain/artifacts/application/models/artifact-data.model';
 import { evaluateSpreadsheetValues } from 'src/domain/artifacts/application/util/spreadsheet-values.util';
 import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import type { ArtifactDataset } from 'src/domain/artifacts/domain/artifact-dataset.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
-import { DATASET_ARTIFACT_TYPES } from 'src/domain/artifacts/domain/artifacts.constants';
+import {
+  DATASET_ARTIFACT_TYPES,
+  IMAGE_ARTIFACT_TYPES,
+} from 'src/domain/artifacts/domain/artifacts.constants';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { FindArtifactDataQuery } from './find-artifact-data.query';
 
 /**
- * The datasets a version of a JSX artifact or a deck reads. Access to the
+ * The datasets a version of a JSX artifact or a deck reads, and the images
+ * a deck holds. Access to the
  * artifact is checked first; each linked spreadsheet is then read with the
  * viewer's own access, so a spreadsheet the viewer cannot open, or one that
  * was deleted, is reported as unavailable without failing the other datasets.
@@ -36,6 +42,7 @@ export class FindArtifactDataUseCase {
   constructor(
     private readonly artifactsRepository: ArtifactsRepository,
     private readonly datasetsRepository: ArtifactDatasetsRepository,
+    private readonly imagesRepository: ArtifactImagesRepository,
     private readonly contextService: ContextService,
   ) {}
 
@@ -84,7 +91,19 @@ export class FindArtifactDataUseCase {
       datasets: names.map((name) =>
         this.toData(name, datasetsByName.get(name), spreadsheets),
       ),
+      images: await this.findImages(artifact),
     };
+  }
+
+  private async findImages(artifact: Artifact): Promise<ArtifactImageData[]> {
+    if (!IMAGE_ARTIFACT_TYPES.has(artifact.type)) return [];
+    const images = await this.imagesRepository.findByArtifactId(artifact.id);
+    return images.map(({ id, name, contentType, sizeBytes }) => ({
+      id,
+      name,
+      contentType,
+      sizeBytes,
+    }));
   }
 
   private async findLinkedSpreadsheets(

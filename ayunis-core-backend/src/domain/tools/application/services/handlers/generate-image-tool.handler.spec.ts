@@ -558,6 +558,7 @@ describe('GenerateImageToolHandler', () => {
     setupHappyPath();
     const messageId = randomUUID();
     const reference = {
+      ref: `${randomUUID()}:0`,
       data: Buffer.from('uploaded-scan'),
       contentType: 'image/png',
     };
@@ -589,7 +590,11 @@ describe('GenerateImageToolHandler', () => {
     setupHappyPath();
     const messageId = randomUUID();
     mockDownloadReferenceImages.execute.mockResolvedValue([
-      { data: Buffer.from('uploaded-scan'), contentType: 'image/png' },
+      {
+        ref: `${randomUUID()}:0`,
+        data: Buffer.from('uploaded-scan'),
+        contentType: 'image/png',
+      },
     ]);
 
     await handler.execute({
@@ -609,6 +614,7 @@ describe('GenerateImageToolHandler', () => {
     setupHappyPath();
     const generatedId = randomUUID();
     const reference = {
+      ref: randomUUID(),
       data: Buffer.from('previously-generated'),
       contentType: 'image/png',
     };
@@ -721,7 +727,11 @@ describe('GenerateImageToolHandler', () => {
   it('should resolve reference images before consuming the quota', async () => {
     setupHappyPath();
     mockDownloadReferenceImages.execute.mockResolvedValue([
-      { data: Buffer.from('uploaded-scan'), contentType: 'image/png' },
+      {
+        ref: `${randomUUID()}:0`,
+        data: Buffer.from('uploaded-scan'),
+        contentType: 'image/png',
+      },
     ]);
 
     await handler.execute({

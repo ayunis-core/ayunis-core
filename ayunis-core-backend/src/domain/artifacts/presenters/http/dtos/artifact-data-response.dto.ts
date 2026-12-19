@@ -51,9 +51,30 @@ export class ArtifactDatasetDataResponseDto {
   rows: ArtifactDatasetCell[][] | null;
 }
 
+export class ArtifactImageDataResponseDto {
+  @ApiProperty({
+    description:
+      'Changes whenever the name is bound to another image, so clients can cache the bytes by it',
+    format: 'uuid',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'The name the slides show the image by',
+    example: 'townHall',
+  })
+  name: string;
+
+  @ApiProperty({ example: 'image/jpeg' })
+  contentType: string;
+
+  @ApiProperty({ example: 524288 })
+  sizeBytes: number;
+}
+
 export class ArtifactDataResponseDto {
   @ApiProperty({
-    description: 'The JSX artifact',
+    description: 'The JSX artifact or deck',
     format: 'uuid',
   })
   artifactId: string;
@@ -69,4 +90,11 @@ export class ArtifactDataResponseDto {
     type: [ArtifactDatasetDataResponseDto],
   })
   datasets: ArtifactDatasetDataResponseDto[];
+
+  @ApiProperty({
+    description:
+      'The images a deck holds, fetched one by one from GET /artifacts/:id/images/:name; they belong to the deck, not to a version. Empty for JSX artifacts.',
+    type: [ArtifactImageDataResponseDto],
+  })
+  images: ArtifactImageDataResponseDto[];
 }

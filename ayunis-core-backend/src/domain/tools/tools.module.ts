@@ -27,6 +27,7 @@ import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { AuthorizedCsvSourceResolverService } from 'src/domain/tools/application/services/authorized-csv-source-resolver.service';
 import { JsxDatasetBindingsService } from 'src/domain/tools/application/services/jsx-dataset-bindings.service';
+import { DeckImageBindingsService } from 'src/domain/tools/application/services/deck-image-bindings.service';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { MemoryModule } from 'src/domain/memory/memory.module';
@@ -65,6 +66,7 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     ToolHandlerRegistry,
     AuthorizedCsvSourceResolverService,
     JsxDatasetBindingsService,
+    DeckImageBindingsService,
     McpFileHandoverService,
     ...TOOL_HANDLER_PROVIDERS,
     TOOL_HANDLER_ENTRIES_PROVIDER,

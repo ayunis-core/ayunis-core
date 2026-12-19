@@ -17,6 +17,7 @@ const fine: SlideCheckRender = {
   rendered: true,
   errors: [],
   unavailableReads: [],
+  unavailableImages: [],
   layout: null,
 };
 
@@ -73,6 +74,7 @@ describe('describeDeckCheck', () => {
         slideCount: 3,
         selection: { slides, reason: 'all', unknownIds: [] },
         datasets: [],
+        images: [],
         screenshots: false,
       },
       {
@@ -94,5 +96,42 @@ describe('describeDeckCheck', () => {
     const end = lines.indexOf('Problems on slide 3 (ID end):');
     expect(lines[end + 1]).toContain('ReferenceError: x is not defined');
     expect(lines).toContain('No problems on slide 1 (ID title).');
+  });
+
+  it('tells an image the deck has no binding for apart from one that could not be loaded', () => {
+    const result = describeDeckCheck(
+      {
+        title: 'Haushalt 2027',
+        versionNumber: 3,
+        slideCount: 1,
+        selection: {
+          slides: [slide('schulen', 1)],
+          reason: 'all',
+          unknownIds: [],
+        },
+        datasets: [],
+        images: [
+          { name: 'rathaus', src: null },
+          { name: 'logo', src: 'data:image/png;base64,AAAA' },
+        ],
+        screenshots: false,
+      },
+      {
+        ...deckRender({
+          schulen: { unavailableImages: ['rathaus', 'schule'] },
+        }),
+        screenshots: [],
+      },
+    );
+
+    const lines = result.split('\n');
+    const problems = lines.slice(
+      lines.indexOf('Problems on slide 1 (ID schulen):') + 1,
+    );
+    expect(problems[0]).toContain('"rathaus", which could not be loaded');
+    expect(problems[1]).toContain(
+      '"schule", but the deck has no image of that name',
+    );
+    expect(problems[1]).toContain('Bound: "rathaus", "logo"');
   });
 });

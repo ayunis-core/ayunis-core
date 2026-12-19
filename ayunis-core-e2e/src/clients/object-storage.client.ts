@@ -16,8 +16,8 @@ const sha256 = (value: string) => createHash('sha256').update(value).digest('hex
 const hmac = (key: Buffer | string, value: string) =>
   createHmac('sha256', key).update(value).digest();
 
-/** Whether an object exists, asked with a SigV4-signed HEAD request. */
-export async function objectExists(key: string): Promise<boolean> {
+/** A SigV4-signed request without a body for one object. */
+function signedRequest(method: 'HEAD' | 'DELETE', key: string) {
   const { url, accessKey, secretKey, bucket } = storage();
   const host = new URL(url).host;
   const path = `/${bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
@@ -26,7 +26,7 @@ export async function objectExists(key: string): Promise<boolean> {
   const scope = `${day}/us-east-1/s3/aws4_request`;
   const payloadHash = sha256('');
   const canonicalRequest = [
-    'HEAD',
+    method,
     path,
     '',
     `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`,
@@ -46,15 +46,26 @@ export async function objectExists(key: string): Promise<boolean> {
   const signature = createHmac('sha256', signingKey)
     .update(stringToSign)
     .digest('hex');
-  const response = await fetch(`${url}${path}`, {
-    method: 'HEAD',
+  return fetch(`${url}${path}`, {
+    method,
     headers: {
       'x-amz-content-sha256': payloadHash,
       'x-amz-date': amzDate,
       authorization: `AWS4-HMAC-SHA256 Credential=${accessKey}/${scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=${signature}`,
     },
   });
+}
+
+/** Whether an object exists, asked with a SigV4-signed HEAD request. */
+export async function objectExists(key: string): Promise<boolean> {
+  const response = await signedRequest('HEAD', key);
   if (response.status === 404) return false;
   if (!response.ok) throw new Error(`Object storage answered ${response.status}`);
   return true;
+}
+
+/** Removes an object behind the app's back, as a cleanup job would. */
+export async function deleteObject(key: string): Promise<void> {
+  const response = await signedRequest('DELETE', key);
+  if (!response.ok) throw new Error(`Object storage answered ${response.status}`);
 }

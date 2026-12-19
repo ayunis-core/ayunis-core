@@ -1,5 +1,6 @@
 import type { ArtifactResponseDto } from '@ayunis/api-client/schemas';
-import { fetchCheckedDatasets } from '@/widgets/jsx-artifact-renderer/api/fetchJsxCheckInputs';
+import { fetchCheckedData } from '@/widgets/jsx-artifact-renderer/api/fetchJsxCheckInputs';
+import { fetchDeckImages } from '@/widgets/deck-viewer/api/fetchDeckImages';
 import { renderWhileVisible } from '@/widgets/jsx-artifact-renderer/lib/renderWhileVisible';
 import {
   textOutcome,
@@ -48,10 +49,7 @@ function selectSlides(
     return { selection, slideCount: slides.length };
   }
   return {
-    problem:
-      selection.reason === 'changed'
-        ? `Version ${versionNumber} of "${artifact.title}" changed no slide's code; it only deleted or moved slides. Pass slide_ids to check particular slides.`
-        : `Version ${versionNumber} of "${artifact.title}" has none of the slides you asked for. Its slide IDs are in your latest create_deck, edit_deck or read_deck result.`,
+    problem: `Version ${versionNumber} of "${artifact.title}" has none of the slides you asked for. Its slide IDs are in your latest create_deck, edit_deck or read_deck result.`,
   };
 }
 
@@ -77,16 +75,16 @@ export async function checkDeckArtifact(
   const selected = selectSlides(artifact, versionNumber, request.slideIds);
   if ('problem' in selected) return textOutcome(selected.problem);
   const { selection, slideCount } = selected;
-  const datasets = await fetchCheckedDatasets(
-    artifact.id,
-    versionNumber,
-    signal,
-  );
+  const data = await fetchCheckedData(artifact.id, versionNumber, signal);
+  const images = data
+    ? await fetchDeckImages(artifact.id, data.images, signal)
+    : null;
   const render = await renderWhileVisible(
     (attempt) =>
       renderDeckCheck({
         slides: selection.slides,
-        datasets: datasets ?? [],
+        datasets: data?.datasets ?? [],
+        images: images ?? [],
         colorScheme: context.colorScheme,
         language: context.language,
         screenshotOrder: context.screenshot
@@ -102,7 +100,8 @@ export async function checkDeckArtifact(
       versionNumber,
       slideCount,
       selection,
-      datasets,
+      datasets: data?.datasets ?? null,
+      images,
       screenshots: context.screenshot,
     },
     render,

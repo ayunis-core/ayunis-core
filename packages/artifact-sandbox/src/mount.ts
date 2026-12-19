@@ -27,12 +27,18 @@ class HoldErrors extends Component<
   }
 }
 
+/** Whatever the component waits for before it counts as rendered. */
+export interface LoadState {
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly getSnapshot: () => { readonly loaded: boolean };
+}
+
 export function ReadySignal({
   store,
   onReady,
   children,
 }: {
-  readonly store: DatasetStore;
+  readonly store: LoadState;
   readonly onReady: () => void;
   readonly children?: ReactNode;
 }) {

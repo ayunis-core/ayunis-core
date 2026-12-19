@@ -15,12 +15,14 @@ import { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { ArtifactDatasetChanges } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import { ArtifactImageChanges } from 'src/domain/artifacts/application/models/artifact-image-binding.model';
 import { ArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact.record';
 import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/document-artifact.record';
 import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
 import { ArtifactMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact.mapper';
 import { ArtifactVersionMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-version.mapper';
 import { LocalArtifactDatasetsRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifact-datasets.repository';
+import { LocalArtifactImagesRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifact-images.repository';
 import { isUniqueConstraintViolation } from 'src/common/util/unique-constraint.util';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 
@@ -39,6 +41,7 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
     private readonly versionMapper: ArtifactVersionMapper,
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
     private readonly datasetsRepository: LocalArtifactDatasetsRepository,
+    private readonly imagesRepository: LocalArtifactImagesRepository,
   ) {
     super();
   }
@@ -219,6 +222,7 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
     expectedCurrentVersionNumber: number;
     letterheadId?: UUID | null;
     datasetChanges?: ArtifactDatasetChanges;
+    imageChanges?: ArtifactImageChanges;
   }): Promise<ArtifactVersion> {
     const { version, expectedCurrentVersionNumber, letterheadId } = params;
 
@@ -243,6 +247,12 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
         await this.datasetsRepository.applyChanges(
           version.artifactId,
           params.datasetChanges,
+        );
+      }
+      if (params.imageChanges) {
+        await this.imagesRepository.applyChanges(
+          version.artifactId,
+          params.imageChanges,
         );
       }
 

@@ -6,8 +6,10 @@ import {
 } from 'react';
 import { scopeDatasetStore, type DatasetStore } from '../data/store';
 import { DatasetStoreContext } from '../data/use-data';
+import { scopeImageStore, type ImageStore } from '../images/store';
+import { ImageStoreContext } from '../images/use-image';
 import { describeError, type ParentChannel } from '../messages';
-import { ReadySignal } from '../mount';
+import { ReadySignal, type LoadState } from '../mount';
 import { SLIDE_HEIGHT, SLIDE_WIDTH } from '../protocol';
 import { AYUNIS_DESIGN, designVariables } from '../slides/design';
 import { SLIDE_ERROR_TEST_ID } from './stages';
@@ -22,6 +24,10 @@ export interface SlideEntry {
   readonly slide: DeckSlide;
   /** Records the datasets this slide read without rows. */
   readonly store: DatasetStore;
+  /** Records the images this slide showed none for. */
+  readonly images: ImageStore;
+  /** Loaded once both the datasets and the images arrived. */
+  readonly data: LoadState;
   readonly onReady: () => void;
   readonly onError: (message: string) => void;
 }
@@ -78,16 +84,18 @@ class SlideBoundary extends Component<
 }
 
 function SlideContent({ entry }: { readonly entry: SlideEntry }) {
-  const { slide, store, onReady, onError } = entry;
+  const { slide, store, images, data, onReady, onError } = entry;
   if ('error' in slide) return <SlideError message={slide.error} />;
   const SlideComponent = slide.component;
   return (
     <DatasetStoreContext.Provider value={store}>
-      <SlideBoundary onError={onError}>
-        <ReadySignal store={store} onReady={onReady}>
-          <SlideComponent />
-        </ReadySignal>
-      </SlideBoundary>
+      <ImageStoreContext.Provider value={images}>
+        <SlideBoundary onError={onError}>
+          <ReadySignal store={data} onReady={onReady}>
+            <SlideComponent />
+          </ReadySignal>
+        </SlideBoundary>
+      </ImageStoreContext.Provider>
     </DatasetStoreContext.Provider>
   );
 }
@@ -121,18 +129,50 @@ export function SlideStage({
  */
 export function slideEntries(
   slides: readonly DeckSlide[],
-  { store, channel }: { store: DatasetStore; channel: DeckChannel },
+  {
+    store,
+    images,
+    channel,
+  }: { store: DatasetStore; images: ImageStore; channel: DeckChannel },
 ): SlideEntry[] {
   for (const slide of slides) {
     if ('error' in slide) channel.postError(slide.error, slide.id);
   }
+  const data = bothLoaded(store, images);
   return slides.map((slide): SlideEntry => {
     const scoped = scopeDatasetStore(store);
+    const scopedImages = scopeImageStore(images);
     return {
       slide,
       store: scoped,
-      onReady: () => channel.reportReady(scoped.unavailableReads(), slide.id),
+      images: scopedImages,
+      data,
+      onReady: () =>
+        channel.reportReady(
+          {
+            datasets: scoped.unavailableReads(),
+            images: scopedImages.unavailableReads(),
+          },
+          slide.id,
+        ),
       onError: (message) => channel.postError(message, slide.id),
     };
   });
+}
+
+/** A slide counts as rendered once it had its datasets and its images. */
+function bothLoaded(store: DatasetStore, images: ImageStore): LoadState {
+  return {
+    subscribe: (listener) => {
+      const stopData = store.subscribe(listener);
+      const stopImages = images.subscribe(listener);
+      return () => {
+        stopData();
+        stopImages();
+      };
+    },
+    getSnapshot: () => ({
+      loaded: store.getSnapshot().loaded && images.getSnapshot().loaded,
+    }),
+  };
 }

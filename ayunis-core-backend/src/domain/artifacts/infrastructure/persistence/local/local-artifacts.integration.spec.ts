@@ -21,6 +21,10 @@ import { ArtifactDatasetRecord } from 'src/domain/artifacts/infrastructure/persi
 import { ArtifactMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact.mapper';
 import { ArtifactVersionMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-version.mapper';
 import { ArtifactDatasetMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-dataset.mapper';
+import { ArtifactImage } from 'src/domain/artifacts/domain/artifact-image.entity';
+import { LocalArtifactImagesRepository } from 'src/domain/artifacts/infrastructure/persistence/local/local-artifact-images.repository';
+import { ArtifactImageRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-image.record';
+import { ArtifactImageMapper } from 'src/domain/artifacts/infrastructure/persistence/local/mappers/artifact-image.mapper';
 
 const artifactSchema = new EntitySchema<
   ArtifactRecord & Pick<DocumentArtifactRecord, 'letterheadId'>
@@ -75,6 +79,22 @@ const datasetSchema = new EntitySchema<ArtifactDatasetRecord>({
   },
   uniques: [{ columns: ['artifactId', 'name'] }],
 });
+const imageSchema = new EntitySchema<ArtifactImageRecord>({
+  name: 'ArtifactImageRecord',
+  target: ArtifactImageRecord,
+  tableName: 'artifact_images',
+  columns: {
+    id: { type: 'varchar', primary: true },
+    artifactId: { type: 'varchar' },
+    name: { type: 'varchar' },
+    contentType: { type: 'varchar' },
+    sizeBytes: { type: 'integer' },
+    storageKey: { type: 'varchar' },
+    createdAt: { type: 'timestamp', createDate: true },
+    updatedAt: { type: 'timestamp', updateDate: true },
+  },
+  uniques: [{ columns: ['artifactId', 'name'] }],
+});
 
 describe('Artifact version transaction', () => {
   let db: DataSource;
@@ -88,7 +108,13 @@ describe('Artifact version transaction', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [artifactSchema, documentSchema, versionSchema, datasetSchema],
+      entities: [
+        artifactSchema,
+        documentSchema,
+        versionSchema,
+        datasetSchema,
+        imageSchema,
+      ],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -116,8 +142,10 @@ describe('Artifact version transaction', () => {
       providers: [
         LocalArtifactsRepository,
         LocalArtifactDatasetsRepository,
+        LocalArtifactImagesRepository,
         ArtifactVersionMapper,
         ArtifactDatasetMapper,
+        ArtifactImageMapper,
         { provide: ArtifactMapper, useValue: {} },
         {
           provide: getRepositoryToken(ArtifactRecord),
@@ -134,6 +162,10 @@ describe('Artifact version transaction', () => {
         {
           provide: getRepositoryToken(ArtifactDatasetRecord),
           useValue: db.getRepository(ArtifactDatasetRecord),
+        },
+        {
+          provide: getRepositoryToken(ArtifactImageRecord),
+          useValue: db.getRepository(ArtifactImageRecord),
         },
         { provide: TransactionHost, useValue: txHost },
       ],
@@ -336,6 +368,82 @@ describe('Artifact version transaction', () => {
       expect(await storedDatasets()).toEqual([
         expect.objectContaining({ name: 'alt', rows: [['Rathaus', 12]] }),
       ]);
+    });
+  });
+
+  describe('images', () => {
+    function image(name: string): ArtifactImage {
+      return ArtifactImage.create({
+        orgId: randomUUID(),
+        threadId: randomUUID(),
+        artifactId,
+        name,
+        contentType: 'image/png',
+        sizeBytes: 1024,
+      });
+    }
+
+    function storedImages() {
+      return db.getRepository(ArtifactImageRecord).find({
+        where: { artifactId },
+        order: { name: 'ASC' },
+      });
+    }
+
+    function nextVersion(versionNumber: number): ArtifactVersion {
+      return new ArtifactVersion({
+        artifactId,
+        versionNumber,
+        content: '{"slides":[]}',
+        authorType: AuthorType.ASSISTANT,
+      });
+    }
+
+    async function bindInitialImages(): Promise<ArtifactImage[]> {
+      const images = [image('logo'), image('rathaus')];
+      await repository.addVersionAndUpdateArtifact({
+        version: version(),
+        expectedCurrentVersionNumber: 1,
+        imageChanges: { upserts: images, removals: [] },
+      });
+      return images;
+    }
+
+    it('replaces an image under a new ID and removes images with the version, so clients see the bytes changed', async () => {
+      const [logo] = await bindInitialImages();
+      const replacement = image('logo');
+
+      await repository.addVersionAndUpdateArtifact({
+        version: nextVersion(3),
+        expectedCurrentVersionNumber: 2,
+        imageChanges: { upserts: [replacement], removals: ['rathaus'] },
+      });
+
+      const stored = await storedImages();
+      expect(stored).toEqual([
+        expect.objectContaining({
+          id: replacement.id,
+          name: 'logo',
+          storageKey: replacement.storageKey,
+        }),
+      ]);
+      expect(stored[0].id).not.toBe(logo.id);
+    });
+
+    it('keeps the images unchanged when the version write conflicts', async () => {
+      const initial = await bindInitialImages();
+
+      await expect(
+        repository.addVersionAndUpdateArtifact({
+          version: nextVersion(3),
+          expectedCurrentVersionNumber: 1,
+          imageChanges: { upserts: [image('logo')], removals: ['rathaus'] },
+        }),
+      ).rejects.toBeInstanceOf(ArtifactVersionConflictError);
+
+      expect((await storedImages()).map((stored) => stored.id)).toEqual(
+        initial.map((stored) => stored.id),
+      );
     });
   });
 });
