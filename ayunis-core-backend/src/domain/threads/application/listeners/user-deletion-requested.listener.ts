@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
+import type { UUID } from 'crypto';
 import { UserDeletionRequestedEvent } from 'src/iam/users/application/events/user-deletion-requested.event';
 import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
@@ -41,10 +42,9 @@ export class ThreadsUserDeletionRequestedListener {
   async handleUserDeletionRequested(
     event: UserDeletionRequestedEvent,
   ): Promise<void> {
+    let threadIds: UUID[];
     try {
-      const threadIds = await this.threadsRepository.findAllIdsByUserId(
-        event.userId,
-      );
+      threadIds = await this.threadsRepository.findAllIdsByUserId(event.userId);
 
       if (threadIds.length === 0) {
         return;
@@ -75,15 +75,16 @@ export class ThreadsUserDeletionRequestedListener {
       return;
     }
     // Deferred separately: a failing source lookup must not cost the purge.
-    await this.deferSourceDeletion(event);
+    await this.deferSourceDeletion(event, threadIds);
   }
 
   private async deferSourceDeletion(
     event: UserDeletionRequestedEvent,
+    threadIds: UUID[],
   ): Promise<void> {
     try {
       const sourceIds =
-        await this.threadsRepository.findDirectSourceIdsByUserId(event.userId);
+        await this.threadsRepository.findDirectSourceIdsByThreadIds(threadIds);
       if (sourceIds.length === 0) return;
       this.logger.log(
         { userId: event.userId, sourceCount: sourceIds.length },

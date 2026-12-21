@@ -238,4 +238,44 @@ describe('Thread assignment transaction', () => {
     );
     expect(await assignmentCount()).toBe(1);
   });
+
+  it("finds only the given chats' uploaded sources, never a skill's", async () => {
+    const otherThreadId = randomUUID();
+    const untouchedThreadId = randomUUID();
+    await db.getRepository(ThreadRecord).insert([
+      { id: otherThreadId, userId: ownerId },
+      { id: untouchedThreadId, userId: ownerId },
+    ]);
+    const uploaded = randomUUID();
+    const uploadedToOther = randomUUID();
+    const sharedWithUntouched = randomUUID();
+    await db.getRepository(ThreadSourceAssignmentRecord).insert([
+      { id: randomUUID(), threadId, sourceId: uploaded },
+      { id: randomUUID(), threadId, sourceId: sharedWithUntouched },
+      {
+        id: randomUUID(),
+        threadId,
+        sourceId: randomUUID(),
+        originSkillId: randomUUID(),
+      },
+      { id: randomUUID(), threadId: otherThreadId, sourceId: uploadedToOther },
+      {
+        id: randomUUID(),
+        threadId: untouchedThreadId,
+        sourceId: sharedWithUntouched,
+      },
+      { id: randomUUID(), threadId: untouchedThreadId, sourceId: randomUUID() },
+    ]);
+
+    const found = await repository.findDirectSourceIdsByThreadIds([
+      threadId,
+      otherThreadId,
+    ]);
+
+    expect(found).toHaveLength(3);
+    expect(found).toEqual(
+      expect.arrayContaining([uploaded, sharedWithUntouched, uploadedToOther]),
+    );
+    expect(await repository.findDirectSourceIdsByThreadIds([])).toEqual([]);
+  });
 });
