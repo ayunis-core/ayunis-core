@@ -2,7 +2,12 @@
 // the app boots; require() mirrors how it is consumed there.
 import { brotliCompressSync, brotliDecompressSync } from 'node:zlib';
 import createHttpError from 'http-errors';
-import { DelayedError, WaitingChildrenError } from 'bullmq';
+import {
+  DelayedError,
+  UnrecoverableError,
+  WaitingChildrenError,
+  WaitingError,
+} from 'bullmq';
 import { errors as undiciErrors } from 'undici';
 import { JobRetryScheduledError } from 'src/common/queue/bullmq-job.helpers';
 import { MarketplaceUnavailableError } from 'src/domain/marketplace/application/marketplace.errors';
@@ -213,6 +218,7 @@ const ERROR_SAMPLES: Record<string, () => Error> = {
     new JobRetryScheduledError(new Error('upstream failed')),
   'bullmq-moved-to-delayed': () => new DelayedError(),
   'bullmq-moved-to-waiting-children': () => new WaitingChildrenError(),
+  'bullmq-moved-to-wait': () => new WaitingError(),
   'marketplace-unavailable': () => new MarketplaceUnavailableError(),
   'oversized-request-body': () =>
     createHttpError(413, 'request entity too large', {
@@ -451,6 +457,15 @@ describe('SUPPRESSIONS registry', () => {
         'PROVIDER_UNAVAILABLE_TIMEOUT_OPENAI',
       );
       expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(classified));
+    });
+    // Incident #1194: the document-processing consumer's slot yield.
+    it('suppresses a moved-to-wait yield but keeps worker failures reportable', () => {
+      const finalFailure = new TypeError('Cannot read properties of undefined');
+      const settledEarly = new UnrecoverableError('OCR returned no pages');
+
+      expect(ignoredErrorTypes).toContain(exceptionTypeOf(new WaitingError()));
+      expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(finalFailure));
+      expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(settledEarly));
     });
   });
 
