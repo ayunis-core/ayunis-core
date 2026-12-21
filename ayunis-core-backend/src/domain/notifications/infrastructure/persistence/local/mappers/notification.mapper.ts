@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { assertNever } from 'src/common/util/assert-never';
 import {
   IntegrationNotification,
+  KnowledgeBaseNotification,
   type Notification,
   RoutineNotification,
   SkillNotification,
@@ -17,6 +18,7 @@ import { NotificationSubject } from 'src/domain/notifications/domain/notificatio
 import type { RoutineNotificationType } from 'src/domain/notifications/domain/notification.entity';
 import {
   IntegrationNotificationRecord,
+  KnowledgeBaseNotificationRecord,
   type NotificationRecord,
   RoutineNotificationRecord,
   SkillNotificationRecord,
@@ -30,7 +32,8 @@ type NotificationRow = NotificationRecord &
       Pick<WorkspaceNotificationRecord, 'workspaceId'> &
       Pick<SkillNotificationRecord, 'skillId'> &
       Pick<TeamNotificationRecord, 'teamId'> &
-      Pick<IntegrationNotificationRecord, 'mcpIntegrationId'>
+      Pick<IntegrationNotificationRecord, 'mcpIntegrationId'> &
+      Pick<KnowledgeBaseNotificationRecord, 'knowledgeBaseId'>
   >;
 
 /**
@@ -79,6 +82,11 @@ export class NotificationMapper {
           ...common,
           mcpIntegrationId: requiredLink(record, record.mcpIntegrationId),
         });
+      case NotificationSubject.KNOWLEDGE_BASE:
+        return new KnowledgeBaseNotification({
+          ...common,
+          knowledgeBaseId: requiredLink(record, record.knowledgeBaseId),
+        });
       default:
         return assertNever(record.subject);
     }
@@ -125,6 +133,11 @@ export class NotificationMapper {
     if (domain instanceof IntegrationNotification) {
       return Object.assign(new IntegrationNotificationRecord(), {
         mcpIntegrationId: domain.mcpIntegrationId,
+      });
+    }
+    if (domain instanceof KnowledgeBaseNotification) {
+      return Object.assign(new KnowledgeBaseNotificationRecord(), {
+        knowledgeBaseId: domain.knowledgeBaseId,
       });
     }
     throw new Error(`Unknown notification subject: ${domain.subject}`);

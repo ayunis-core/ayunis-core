@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
+  Brain,
   CalendarClock,
   FolderOpen,
   MessagesSquare,
@@ -129,6 +130,7 @@ function NotificationActions({ notification }: Readonly<NotificationProps>) {
       <SkillAction notification={notification} />
       <TeamAction notification={notification} />
       <IntegrationsAction notification={notification} />
+      <KnowledgeBaseAction notification={notification} />
     </div>
   );
 }
@@ -197,6 +199,26 @@ function SkillAction({ notification }: Readonly<NotificationProps>) {
       <Link to="/skills/$id" params={{ id: notification.skillId }}>
         <Sparkles />
         {t('detail.openSkill')}
+      </Link>
+    </Button>
+  );
+}
+
+function KnowledgeBaseAction({ notification }: Readonly<NotificationProps>) {
+  const { t } = useTranslation('inbox');
+  if (!notification.knowledgeBaseId) return null;
+  return (
+    <Button
+      asChild
+      variant="outline"
+      data-testid="notification-open-knowledge-base"
+    >
+      <Link
+        to="/knowledge-bases/$id"
+        params={{ id: notification.knowledgeBaseId }}
+      >
+        <Brain />
+        {t('detail.openKnowledgeBase')}
       </Link>
     </Button>
   );

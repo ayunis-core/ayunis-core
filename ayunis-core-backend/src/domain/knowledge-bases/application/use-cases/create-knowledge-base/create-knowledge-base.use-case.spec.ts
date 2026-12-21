@@ -11,6 +11,7 @@ import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/
 import { CreateKnowledgeBaseCommand } from './create-knowledge-base.command';
 import { CreateKnowledgeBaseUseCase } from './create-knowledge-base.use-case';
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
+import { KnowledgeBaseMadeAvailableNotifier } from 'src/domain/knowledge-bases/application/services/knowledge-base-made-available-notifier.service';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
@@ -48,10 +49,15 @@ async function setup() {
     execute: jest.fn(),
   } as unknown as jest.Mocked<AssertWorkspaceWriteAccessUseCase>;
   const writeAccess = { requireCreate: jest.fn() };
+  const availableNotifier = { notify: jest.fn() };
   const module = await Test.createTestingModule({
     providers: [
       CreateKnowledgeBaseUseCase,
       { provide: KnowledgeBaseAccessService, useValue: writeAccess },
+      {
+        provide: KnowledgeBaseMadeAvailableNotifier,
+        useValue: availableNotifier,
+      },
       { provide: KnowledgeBaseRepository, useValue: repository },
       { provide: ContextService, useValue: context },
       {
@@ -65,6 +71,7 @@ async function setup() {
     repository,
     workspaceWriteAccess,
     writeAccess,
+    availableNotifier,
   };
 }
 

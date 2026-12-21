@@ -12,6 +12,7 @@ import { validNotificationText } from 'src/domain/notifications/application/util
 import { assertNever } from 'src/common/util/assert-never';
 import {
   IntegrationNotification,
+  KnowledgeBaseNotification,
   type Notification,
   RoutineNotification,
   SkillNotification,
@@ -129,6 +130,11 @@ function organizationNotification(
       return new IntegrationNotification({
         ...recipient,
         mcpIntegrationId: subject.mcpIntegrationId,
+      });
+    case NotificationSubject.KNOWLEDGE_BASE:
+      return new KnowledgeBaseNotification({
+        ...recipient,
+        knowledgeBaseId: subject.knowledgeBaseId,
       });
     default:
       return assertNever(subject);

@@ -7,6 +7,7 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import {
   IntegrationNotification,
+  KnowledgeBaseNotification,
   type Notification,
   RoutineNotification,
   SkillNotification,
@@ -26,6 +27,8 @@ export const TEST_SKILL_ID = '99999999-9999-4999-8999-999999999999' as UUID;
 export const TEST_TEAM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' as UUID;
 export const TEST_MCP_INTEGRATION_ID =
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' as UUID;
+export const TEST_KNOWLEDGE_BASE_ID =
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc' as UUID;
 
 /** A routine's finding, the most common notification. */
 export function aNotification(
@@ -114,6 +117,24 @@ export function anIntegrationNotification(
   });
 }
 
+export function aKnowledgeBaseNotification(
+  overrides: Partial<
+    ConstructorParameters<typeof KnowledgeBaseNotification>[0]
+  > = {},
+): KnowledgeBaseNotification {
+  return new KnowledgeBaseNotification({
+    id: TEST_NOTIFICATION_ID,
+    userId: TEST_USER_ID,
+    orgId: TEST_ORG_ID,
+    headline: 'Neue Wissenssammlung für Sie verfügbar',
+    subheadline: 'Satzungen und Verordnungen',
+    body: 'Ihre Organisation hat die Wissenssammlung „Satzungen und Verordnungen“ für Sie hinzugefügt.',
+    knowledgeBaseId: TEST_KNOWLEDGE_BASE_ID,
+    createdAt: new Date('2026-11-07T06:35:00.000Z'),
+    ...overrides,
+  });
+}
+
 export function createMockNotificationsRepository(): jest.Mocked<NotificationsRepository> {
   return {
     createMany: jest.fn().mockResolvedValue(undefined),
@@ -136,5 +157,6 @@ export function createMockNotificationsRepository(): jest.Mocked<NotificationsRe
     deleteByUserIdAndWorkspaceId: jest.fn().mockResolvedValue(0),
     deleteByUserIdAboutTeam: jest.fn().mockResolvedValue(0),
     deleteBySkillIdAndUserIds: jest.fn().mockResolvedValue(0),
+    deleteByKnowledgeBaseIdAndUserIds: jest.fn().mockResolvedValue(0),
   };
 }
