@@ -185,7 +185,8 @@
     "map": {
       "loading": "Karte wird vorbereitet…",
       "invalid": "Diese Karte kann nicht angezeigt werden, da ihre Daten leer oder ungültig sind.",
-      "ariaLabel": "Interaktive Karte: {{title}}"
+      "ariaLabel": "Interaktive Karte: {{title}}",
+      "webglUnavailable": "Diese Karte kann nicht angezeigt werden, da Ihr Browser WebGL2 nicht unterstützt. Möglicherweise hilft es, die Hardwarebeschleunigung in den Browsereinstellungen zu aktivieren oder einen anderen Browser zu verwenden."
     },
     "tools": {
       "outlook__read_email": "E-Mail lesen",
