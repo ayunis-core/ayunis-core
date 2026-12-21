@@ -1,5 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
@@ -8,7 +10,7 @@ import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/Ful
 import { CreateWorkspaceDialog } from '@/widgets/create-workspace-dialog';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 import type { Workspace } from '@/features/workspaces';
-import { PaginationWidget } from '@/widgets/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
 import { WorkspacesContent } from './WorkspacesContent';
@@ -27,6 +29,7 @@ export default function WorkspacesPage({
   currentPage,
   chatStarter,
 }: Readonly<WorkspacesPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('workspaces');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -86,11 +89,16 @@ export default function WorkspacesPage({
         contentArea={
           <div className="space-y-4">
             <WorkspacesContent workspaces={workspaces} />
-            <PaginationWidget
+            <PaginationControls
+              className="mt-6"
               currentPage={currentPage}
               totalPages={Math.ceil((pagination.total ?? 0) / pagination.limit)}
-              to="/workspaces"
-              buildSearchParams={(page) => ({ page })}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link to="/workspaces" search={{ page }}>
+                  {children}
+                </Link>
+              )}
             />
           </div>
         }

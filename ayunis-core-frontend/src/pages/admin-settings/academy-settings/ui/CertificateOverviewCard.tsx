@@ -1,5 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Card,
   CardContent,
@@ -7,13 +9,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
-import { SearchPagination } from '@/widgets/pagination';
 import type {
   CertificateValidityStatus,
   OrgCertificateStatusResponseDto,
   PaginationDto,
 } from '@ayunis/api-client/schemas';
 import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { useDownloadMemberCertificate } from '@/pages/admin-settings/academy-settings/api/useDownloadMemberCertificate';
 import { useRemoveMemberExternalTraining } from '@/pages/admin-settings/academy-settings/api/useRemoveMemberExternalTraining';
 import { CertificateOverviewFilters } from './CertificateOverviewFilters';
@@ -38,6 +40,7 @@ export function CertificateOverviewCard({
   search,
   status,
 }: Readonly<CertificateOverviewCardProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('admin-settings-academy');
   const totalPages = Math.ceil((pagination.total ?? 0) / pagination.limit);
   const { downloadCertificate, downloadingUserId } =
@@ -70,15 +73,20 @@ export function CertificateOverviewCard({
           member={trainingMember}
           onClose={() => setTrainingMember(null)}
         />
-        {totalPages > 1 && (
-          <SearchPagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            to="/admin-settings/academy"
-            search={search}
-            extraSearchParams={{ status }}
-          />
-        )}
+        <PaginationControls
+          className="mt-6"
+          currentPage={currentPage}
+          totalPages={totalPages}
+          labels={paginationLabels}
+          renderLink={(page, children) => (
+            <Link
+              to="/admin-settings/academy"
+              search={{ page, search: search || undefined, status }}
+            >
+              {children}
+            </Link>
+          )}
+        />
       </CardContent>
     </Card>
   );

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Plug } from 'lucide-react';
 import { SettingsLayout } from '@/pages/settings/settings-layout';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
@@ -25,7 +26,7 @@ import {
   canDisconnectOAuth,
   resolveIntegrationOAuthAction,
 } from '@/pages/settings/integrations-settings/lib/resolve-integration-oauth-action';
-import { PaginationWidget } from '@/widgets/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { paginateItems } from '@/shared/lib/paginate-items';
 
 const INTEGRATIONS_PAGE_SIZE = 10;
@@ -162,6 +163,7 @@ function PaginatedIntegrations({
   onDisconnect: (integration: McpIntegrationResponseDto) => void;
   isOAuthPending: boolean;
 }>) {
+  const paginationLabels = usePaginationLabels();
   const navigate = useNavigate({ from: '/settings/integrations' });
   const { pageItems, currentPage, totalPages } = paginateItems(
     integrations,
@@ -186,11 +188,16 @@ function PaginatedIntegrations({
           isOAuthPending={isOAuthPending}
         />
       ))}
-      <PaginationWidget
+      <PaginationControls
+        className="mt-6"
         currentPage={currentPage}
         totalPages={totalPages}
-        to="/settings/integrations"
-        buildSearchParams={(targetPage) => ({ page: targetPage })}
+        labels={paginationLabels}
+        renderLink={(page, children) => (
+          <Link to="/settings/integrations" search={{ page }}>
+            {children}
+          </Link>
+        )}
       />
     </div>
   );

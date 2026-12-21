@@ -50,7 +50,7 @@ export function useNotifications(
 
   return {
     notifications: data?.data ?? [],
-    total: data?.pagination.total ?? 0,
+    total: data?.pagination.total,
     isLoading,
     error,
   };

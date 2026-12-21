@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Card,
   CardContent,
@@ -19,10 +21,10 @@ import type {
   UserResponseDtoRole,
   PaginationDto,
 } from '@ayunis/api-client';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { formatDate } from '@/shared/lib/format-date';
 import CreateUserDialog from './CreateUserDialog';
 import SuperAdminUsersSearch from './SuperAdminUsersSearch';
-import SuperAdminUsersPagination from './SuperAdminUsersPagination';
 import { SuperAdminUserActions } from '@/widgets/super-admin-user-actions';
 import { UserLockStatus } from '@/widgets/user-lock-status';
 import { BulkInviteDialog } from '@/features/bulk-user-invite';
@@ -52,6 +54,7 @@ export default function UsersTable({
   sort,
   onSort,
 }: Readonly<UsersTableProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('super-admin-settings-org');
   const { t: tUsers } = useTranslation('admin-settings-users');
   const [bulkInviteOpen, setBulkInviteOpen] = useState(false);
@@ -175,11 +178,25 @@ export default function UsersTable({
                 ))}
               </TableBody>
             </Table>
-            <SuperAdminUsersPagination
+            <PaginationControls
+              className="mt-6"
               currentPage={currentPage}
               totalPages={totalPages}
-              search={search}
-              orgId={orgId}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link
+                  to="/super-admin-settings/orgs/$id"
+                  params={{ id: orgId }}
+                  search={(previous) => ({
+                    ...previous,
+                    tab: 'users',
+                    usersSearch: search,
+                    usersPage: page,
+                  })}
+                >
+                  {children}
+                </Link>
+              )}
             />
           </>
         )}

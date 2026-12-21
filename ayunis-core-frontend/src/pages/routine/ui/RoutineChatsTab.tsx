@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { EmptyState } from '@/widgets/empty-state';
-import { PaginationWidget } from '@/widgets/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { ChatListItem } from '@/shared/ui/chat-list-item';
 import { useRoutineChats } from '@/pages/routine/api/useRoutineChats';
 import { ROUTINE_ITEMS_PER_PAGE } from '@/pages/routine/model/constants';
@@ -14,6 +16,7 @@ export function RoutineChatsTab({
   routineId,
   page,
 }: Readonly<RoutineChatsTabProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('routines');
   const { t: tChats } = useTranslation('chats');
   const { chats, total, isLoading } = useRoutineChats(routineId, page);
@@ -41,12 +44,20 @@ export function RoutineChatsTab({
           />
         ))}
       </div>
-      <PaginationWidget
+      <PaginationControls
+        className="mt-6"
         currentPage={page}
         totalPages={Math.ceil(total / ROUTINE_ITEMS_PER_PAGE)}
-        to="/routines/$routineId"
-        params={{ routineId }}
-        buildSearchParams={(targetPage) => ({ tab: 'chats', page: targetPage })}
+        labels={paginationLabels}
+        renderLink={(page, children) => (
+          <Link
+            to="/routines/$routineId"
+            params={{ routineId }}
+            search={{ tab: 'chats', page }}
+          >
+            {children}
+          </Link>
+        )}
       />
     </div>
   );

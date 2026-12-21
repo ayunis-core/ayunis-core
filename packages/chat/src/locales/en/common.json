@@ -169,6 +169,7 @@
   },
   "common": {
     "pagination": {
+      "navigation": "Pagination",
       "previous": "Previous",
       "next": "Next"
     },

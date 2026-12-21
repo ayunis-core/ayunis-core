@@ -1,17 +1,17 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 import ExportMembersButton from './ExportMembersButton';
 import InviteMenuButton from './InviteMenuButton';
 import InvitesSection from './InvitesSection';
 import InvitesSearch from './InvitesSearch';
-import InvitesPagination from './InvitesPagination';
 import UsersSection from './UsersSection';
 import UsersSearch from './UsersSearch';
-import UsersPagination from './UsersPagination';
 import type { Invite } from '@/pages/admin-settings/users-settings/model/openapi';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import type {
   InvitesSortField,
   OrgUsersSortField,
@@ -45,6 +45,7 @@ export default function UsersSettingsPage({
   usersSort,
   invitesSort,
 }: Readonly<UsersSettingsPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('admin-settings-layout');
   const navigate = useNavigate({ from: '/admin-settings/users' });
   const total = pagination?.total ?? 0;
@@ -87,10 +88,24 @@ export default function UsersSettingsPage({
             }
             searchSlot={<InvitesSearch search={invitesSearch} />}
             paginationSlot={
-              <InvitesPagination
+              <PaginationControls
+                className="mt-6"
                 currentPage={invitesCurrentPage}
                 totalPages={invitesTotalPages}
-                search={invitesSearch}
+                labels={paginationLabels}
+                renderLink={(page, children) => (
+                  <Link
+                    from="/admin-settings/users"
+                    to="."
+                    search={(previous) => ({
+                      ...previous,
+                      invitesSearch,
+                      invitesPage: page,
+                    })}
+                  >
+                    {children}
+                  </Link>
+                )}
               />
             }
           />
@@ -106,11 +121,19 @@ export default function UsersSettingsPage({
           }
           searchSlot={<UsersSearch search={search} />}
           paginationSlot={
-            <UsersPagination
+            <PaginationControls
+              className="mt-6"
               currentPage={currentPage}
               totalPages={totalPages}
-              search={search}
-              sort={usersSort}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link
+                  to="/admin-settings/users"
+                  search={{ ...usersSort, search: search || undefined, page }}
+                >
+                  {children}
+                </Link>
+              )}
             />
           }
         />

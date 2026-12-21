@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { EmptyState } from '@/widgets/empty-state';
-import { PaginationWidget } from '@/widgets/pagination';
 import { NotificationListItem } from '@/features/notifications';
 import { useRoutineNotifications } from '@/pages/routine/api/useRoutineNotifications';
 import { ROUTINE_ITEMS_PER_PAGE } from '@/pages/routine/model/constants';
@@ -14,6 +16,7 @@ export function RoutineNotificationsTab({
   routineId,
   page,
 }: Readonly<RoutineNotificationsTabProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('routines');
   const { notifications, total, isLoading } = useRoutineNotifications(
     routineId,
@@ -39,15 +42,20 @@ export function RoutineNotificationsTab({
           />
         ))}
       </div>
-      <PaginationWidget
+      <PaginationControls
+        className="mt-6"
         currentPage={page}
         totalPages={Math.ceil(total / ROUTINE_ITEMS_PER_PAGE)}
-        to="/routines/$routineId"
-        params={{ routineId }}
-        buildSearchParams={(targetPage) => ({
-          tab: 'notifications',
-          page: targetPage,
-        })}
+        labels={paginationLabels}
+        renderLink={(page, children) => (
+          <Link
+            to="/routines/$routineId"
+            params={{ routineId }}
+            search={{ tab: 'notifications', page }}
+          >
+            {children}
+          </Link>
+        )}
       />
     </div>
   );

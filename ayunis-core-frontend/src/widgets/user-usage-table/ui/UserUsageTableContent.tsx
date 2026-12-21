@@ -1,5 +1,6 @@
 import type { UserUsageDto } from '@ayunis/api-client/schemas';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Table,
   TableBody,
@@ -16,8 +17,8 @@ import {
   CardTitle,
   CardContent,
 } from '@ayunis/ui/components/card';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { UserUsageTableRow } from './UserUsageTableRow';
-import { UserUsageTablePagination } from './UserUsageTablePagination';
 
 interface UserUsageTableContentProps {
   users: UserUsageDto[];
@@ -37,6 +38,7 @@ export function UserUsageTableContent({
   description,
 }: Readonly<UserUsageTableContentProps>) {
   const { t } = useTranslation('admin-settings-usage');
+  const labels = usePaginationLabels();
 
   return (
     <Card>
@@ -73,10 +75,12 @@ export function UserUsageTableContent({
           </TableBody>
         </Table>
 
-        <UserUsageTablePagination
-          currentPage={currentPage}
+        <PaginationControls
+          className="mt-6"
+          labels={labels}
+          currentPage={currentPage + 1}
           totalPages={totalPages}
-          onPageChange={onPageChange}
+          onPageChange={(page) => onPageChange(page - 1)}
         />
       </CardContent>
     </Card>

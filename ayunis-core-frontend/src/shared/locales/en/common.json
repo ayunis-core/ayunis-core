@@ -149,6 +149,7 @@
     },
     "helpLink": "Help",
     "pagination": {
+      "navigation": "Pagination",
       "previous": "Previous",
       "next": "Next"
     },

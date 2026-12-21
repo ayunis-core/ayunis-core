@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@ayunis/ui/components/button";
+import { PaginationControls } from "@ayunis/ui/blocks/pagination";
 import {
   Table,
   TableBody,
@@ -73,37 +73,30 @@ function ChangeTable({ cells }: Readonly<{ cells: readonly CellChange[] }>) {
 
 function ChangePages({ cells }: Readonly<{ cells: readonly CellChange[] }>) {
   const { t } = useTranslation("excel");
-  const [offset, setOffset] = useState(0);
+  const { t: tCommon } = useTranslation("common");
+  const [page, setPage] = useState(1);
+  const offset = (page - 1) * CHANGES_PER_PAGE;
   const end = Math.min(offset + CHANGES_PER_PAGE, cells.length);
   return (
     <>
       <ChangeTable cells={cells.slice(offset, end)} />
       {cells.length > CHANGES_PER_PAGE && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-2 text-center">
           <p aria-live="polite" className="text-xs text-muted-foreground">
             {t(`${KEYS}.page`, { start: offset + 1, end, total: cells.length })}
           </p>
-          <div className="flex gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={offset === 0}
-              onClick={() => setOffset(offset - CHANGES_PER_PAGE)}
-            >
-              {t(`${KEYS}.previous`)}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              data-testid="excel-source-preview-next"
-              disabled={end === cells.length}
-              onClick={() => setOffset(end)}
-            >
-              {t(`${KEYS}.next`)}
-            </Button>
-          </div>
+          <PaginationControls
+            compact
+            currentPage={page}
+            totalPages={Math.ceil(cells.length / CHANGES_PER_PAGE)}
+            onPageChange={setPage}
+            testId="excel-source-preview"
+            labels={{
+              navigation: tCommon("common.pagination.navigation"),
+              previous: t(`${KEYS}.previous`),
+              next: t(`${KEYS}.next`),
+            }}
+          />
         </div>
       )}
     </>

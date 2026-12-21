@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { useWorkspaceKnowledgeBases } from '@/pages/workspace/api/useWorkspaceKnowledgeBases';
 import { SkillKnowledgeBasesCard } from '@/widgets/skill-knowledge-bases-card';
-import { WorkspaceContextPagination } from './WorkspaceContextList';
-import { CONTEXT_PAGE_SIZE, pageTotal } from './WorkspaceContextList.model';
+import {
+  CONTEXT_PAGE_SIZE,
+  contextPageCount,
+} from './WorkspaceContextList.model';
 
 export function WorkspaceSkillKnowledgeBases({
   workspaceId,
@@ -18,6 +22,7 @@ export function WorkspaceSkillKnowledgeBases({
   disabled: boolean;
   onToggle: (id: string) => void;
 }>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('skill');
   const [page, setPage] = useState(1);
   const { knowledgeBases, pagination, isError } = useWorkspaceKnowledgeBases(
@@ -35,9 +40,11 @@ export function WorkspaceSkillKnowledgeBases({
         disabled={disabled}
         onToggle={onToggle}
       />
-      <WorkspaceContextPagination
-        page={page}
-        total={pageTotal(pagination)}
+      <PaginationControls
+        className="pt-2"
+        labels={paginationLabels}
+        currentPage={page}
+        totalPages={contextPageCount(pagination)}
         testId="workspace-skill-knowledge-bases"
         onPageChange={setPage}
       />
