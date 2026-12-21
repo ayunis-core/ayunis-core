@@ -217,4 +217,44 @@ describe('LocalInvitesRepository expired invite renewal', () => {
     const invites = await repository.findExpiredPendingByOrg(orgId, now);
     expect(invites.map((invite) => invite.id)).toEqual([renewedId]);
   });
+
+  it('deletes pending invites expired before the cutoff in every organization, but never accepted ones', async () => {
+    const cutoff = new Date('2026-05-15T12:00:00Z');
+    const staleId = await insertInvite({
+      email: 'stale@example.com',
+      expiresAt: expired,
+      teamIds: [teamId],
+    });
+    await insertInvite({
+      email: 'foreign@example.com',
+      orgId: otherOrgId,
+      expiresAt: expired,
+    });
+    const recentlyExpiredId = await insertInvite({
+      email: 'recent@example.com',
+      expiresAt: new Date('2026-05-20T12:00:00Z'),
+    });
+    const validId = await insertInvite({
+      email: 'valid@example.com',
+      expiresAt: valid,
+    });
+    const acceptedId = await insertInvite({
+      email: 'accepted@example.com',
+      expiresAt: expired,
+      acceptedAt: expired,
+    });
+
+    const deleted = await repository.deletePendingExpiredBefore(cutoff);
+
+    expect(deleted).toBe(2);
+    const remaining = await dataSource.getRepository(InviteRecord).find();
+    expect(remaining.map((invite) => invite.id)).toEqual(
+      expect.arrayContaining([recentlyExpiredId, validId, acceptedId]),
+    );
+    expect(remaining).toHaveLength(3);
+    const inviteTeams = await dataSource
+      .getRepository(InviteTeamRecord)
+      .findBy({ inviteId: staleId });
+    expect(inviteTeams).toEqual([]);
+  });
 });

@@ -40,4 +40,5 @@ export abstract class InvitesRepository {
   /** Returns the ids of the invites that were still pending and got deleted. */
   abstract deletePendingByIds(ids: UUID[]): Promise<UUID[]>;
   abstract deleteAllPendingByOrg(orgId: UUID): Promise<number>;
+  abstract deletePendingExpiredBefore(cutoff: Date): Promise<number>;
 }
