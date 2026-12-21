@@ -37,6 +37,10 @@ import { FindPendingInviteByEmailAndOrgUseCase } from 'src/iam/invites/applicati
 import { AcceptPendingInviteUseCase } from 'src/iam/invites/application/use-cases/accept-pending-invite/accept-pending-invite.use-case';
 import { BulkInviteTeamResolverService } from 'src/iam/invites/application/services/bulk-invite-team-resolver.service';
 import { InviteCreatedEventPublisher } from 'src/iam/invites/application/services/invite-created-event-publisher.service';
+import { DeleteExpiredInvitesUseCase } from 'src/iam/invites/application/use-cases/delete-expired-invites/delete-expired-invites.use-case';
+
+// Tasks
+import { ExpiredInvitesCleanupTask } from 'src/iam/invites/infrastructure/tasks/expired-invites-cleanup.task';
 
 // Presenters
 import { InvitesController } from './presenters/http/invites.controller';
@@ -104,6 +108,10 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     GetInviteByTokenUseCase,
     SendInvitationEmailUseCase,
     DeleteInviteByEmailUseCase,
+    DeleteExpiredInvitesUseCase,
+
+    // Tasks
+    ExpiredInvitesCleanupTask,
   ],
   controllers: [
     InvitesController,

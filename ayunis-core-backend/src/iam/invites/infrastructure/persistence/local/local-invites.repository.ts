@@ -296,4 +296,15 @@ export class LocalInvitesRepository implements InvitesRepository {
     );
     return deletedCount;
   }
+
+  async deletePendingExpiredBefore(cutoff: Date): Promise<number> {
+    this.logger.log({ cutoff }, 'deletePendingExpiredBefore');
+
+    const result = await this.invites.delete({
+      acceptedAt: IsNull(),
+      expiresAt: LessThan(cutoff),
+    });
+
+    return result.affected ?? 0;
+  }
 }
