@@ -12,7 +12,7 @@ describe('ThreadsUserDeletionRequestedListener', () => {
   let listener: ThreadsUserDeletionRequestedListener;
   let threadsRepository: {
     findAllIdsByUserId: jest.Mock;
-    findDirectSourceIdsByUserId: jest.Mock;
+    findDirectSourceIdsByThreadIds: jest.Mock;
   };
   let purgeStoragePrefixesUseCase: { execute: jest.Mock };
   let deleteUnreferencedSourcesUseCase: { execute: jest.Mock };
@@ -23,7 +23,7 @@ describe('ThreadsUserDeletionRequestedListener', () => {
   beforeEach(async () => {
     threadsRepository = {
       findAllIdsByUserId: jest.fn().mockResolvedValue([]),
-      findDirectSourceIdsByUserId: jest.fn().mockResolvedValue([]),
+      findDirectSourceIdsByThreadIds: jest.fn().mockResolvedValue([]),
     };
     purgeStoragePrefixesUseCase = {
       execute: jest.fn().mockResolvedValue({ deletedCount: 0, failedCount: 0 }),
@@ -84,7 +84,7 @@ describe('ThreadsUserDeletionRequestedListener', () => {
     const sourceA = '00000000-0000-0000-0000-0000000000b1' as UUID;
     const sourceB = '00000000-0000-0000-0000-0000000000b2' as UUID;
     threadsRepository.findAllIdsByUserId.mockResolvedValue([threadA]);
-    threadsRepository.findDirectSourceIdsByUserId.mockResolvedValue([
+    threadsRepository.findDirectSourceIdsByThreadIds.mockResolvedValue([
       sourceA,
       sourceB,
     ]);
@@ -117,7 +117,7 @@ describe('ThreadsUserDeletionRequestedListener', () => {
   it('still defers the prefix purge when the source lookup fails', async () => {
     const threadA = '00000000-0000-0000-0000-0000000000a1' as UUID;
     threadsRepository.findAllIdsByUserId.mockResolvedValue([threadA]);
-    threadsRepository.findDirectSourceIdsByUserId.mockRejectedValue(
+    threadsRepository.findDirectSourceIdsByThreadIds.mockRejectedValue(
       new Error('db down'),
     );
     const event = new UserDeletionRequestedEvent(userId, orgId);

@@ -363,12 +363,12 @@ export class LocalThreadAssignmentsRepository {
       .execute();
   }
 
-  async findDirectSourceIdsByUserId(userId: UUID): Promise<UUID[]> {
+  async findDirectSourceIdsByThreadIds(threadIds: UUID[]): Promise<UUID[]> {
+    if (threadIds.length === 0) return [];
     const rows = await this.threadSourceAssignmentRepository
       .createQueryBuilder('assignment')
-      .innerJoin('assignment.thread', 'thread')
       .select('DISTINCT assignment.sourceId', 'sourceId')
-      .where('thread.userId = :userId', { userId })
+      .where('assignment.threadId = ANY(:threadIds)', { threadIds })
       .andWhere('assignment.originSkillId IS NULL')
       .getRawMany<{ sourceId: UUID }>();
     return rows.map((row) => row.sourceId);

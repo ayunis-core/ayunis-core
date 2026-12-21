@@ -404,8 +404,8 @@ export class LocalThreadsRepository extends ThreadsRepository {
     return rows.map((row) => row.id);
   }
 
-  async findDirectSourceIdsByUserId(userId: UUID): Promise<UUID[]> {
-    return this.assignments.findDirectSourceIdsByUserId(userId);
+  async findDirectSourceIdsByThreadIds(threadIds: UUID[]): Promise<UUID[]> {
+    return this.assignments.findDirectSourceIdsByThreadIds(threadIds);
   }
 
   async findAllIdsByWorkspaceId(workspaceId: UUID): Promise<UUID[]> {
