@@ -1,18 +1,58 @@
-import { deleteSlotData } from "./dev-slots-cleanup.mjs";
-import { restartSlot, startSlot } from "./dev-slots-lifecycle.mjs";
+import type {
+  IncomingHttpHeaders,
+  OutgoingHttpHeaders,
+} from "node:http";
+
+import { deleteSlotData } from "./dev-slots-cleanup.ts";
+import { restartSlot, startSlot } from "./dev-slots-lifecycle.ts";
 import {
   findAvailableSlots,
   readSlotLogs,
   releaseSlotClaim,
   stopAllSlots,
   stopSlot,
-} from "./dev-slots-lib.mjs";
+  type SlotRecord,
+} from "./dev-slots-lib.ts";
 import {
   discoverSlotsWithRemoval,
   removeWorktree,
-} from "./dev-slots-worktree.mjs";
+} from "./dev-slots-worktree.ts";
 
-function json(response, status, body) {
+/** The subset of `http.IncomingMessage` the handler reads. */
+export interface SlotsRequest {
+  method?: string | undefined;
+  url?: string | undefined;
+  headers: IncomingHttpHeaders;
+}
+
+/** The subset of `http.ServerResponse` the handler writes. */
+export interface SlotsResponse {
+  writeHead(status: number, headers?: OutgoingHttpHeaders): unknown;
+  end(body: string): unknown;
+}
+
+export type SlotsHandler = (
+  request: SlotsRequest,
+  response: SlotsResponse,
+) => Promise<void>;
+
+export interface SlotsHandlerOptions {
+  repoDir: string;
+  token: string;
+  renderPage: (token: string) => string;
+  discover?: (repoDir: string) => Promise<SlotRecord[]>;
+  stop?: typeof stopSlot;
+  stopAll?: typeof stopAllSlots;
+  release?: typeof releaseSlotClaim;
+  deleteData?: typeof deleteSlotData;
+  remove?: typeof removeWorktree;
+  start?: typeof startSlot;
+  restart?: typeof restartSlot;
+  available?: typeof findAvailableSlots;
+  logs?: typeof readSlotLogs;
+}
+
+function json(response: SlotsResponse, status: number, body: unknown) {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
@@ -20,11 +60,11 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-function routeId(pathname, action) {
+function routeId(pathname: string, action: string): string | undefined {
   return pathname.match(new RegExp(`^/api/slots/([^/]+)/${action}$`))?.[1];
 }
 
-function isLoopbackHost(host) {
+function isLoopbackHost(host: string | undefined): boolean {
   try {
     const hostname = new URL(`http://${host}`).hostname;
     return hostname === "127.0.0.1" || hostname === "localhost";
@@ -47,7 +87,7 @@ export function createSlotsHandler({
   restart = restartSlot,
   available = findAvailableSlots,
   logs = readSlotLogs,
-}) {
+}: SlotsHandlerOptions): SlotsHandler {
   return async (request, response) => {
     try {
       if (!isLoopbackHost(request.headers.host)) {
@@ -56,7 +96,7 @@ export function createSlotsHandler({
         });
         return;
       }
-      const url = new URL(request.url, "http://127.0.0.1");
+      const url = new URL(String(request.url), "http://127.0.0.1");
       if (
         url.pathname.startsWith("/api/") &&
         request.headers["x-dev-slots-token"] !== token
@@ -145,7 +185,9 @@ export function createSlotsHandler({
       }
       json(response, 404, { error: "Not found." });
     } catch (error) {
-      json(response, 409, { error: error.message });
+      json(response, 409, {
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   };
 }

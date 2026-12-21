@@ -61,6 +61,9 @@ importers:
 
   .:
     devDependencies:
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -69,13 +72,16 @@ importers:
         version: 6.34.0
       madge:
         specifier: ^8.0.0
-        version: 8.0.0(typescript@5.9.3)
+        version: 8.0.0(typescript@6.0.3)
       markdownlint-cli2:
         specifier: ^0.23.0
         version: 0.23.0
       postcss:
         specifier: ^8.5.29
         version: 8.5.35
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
 
   apps/excel:
     dependencies:
@@ -26194,25 +26200,6 @@ snapshots:
   luxon@3.7.2: {}
 
   lz-string@1.5.0: {}
-
-  madge@8.0.0(typescript@5.9.3):
-    dependencies:
-      chalk: 4.1.2
-      commander: 7.2.0
-      commondir: 1.0.1
-      debug: 4.4.3
-      dependency-tree: 11.5.0
-      ora: 5.4.1
-      pluralize: 8.0.0
-      pretty-ms: 7.0.1
-      rc: 1.2.8
-      stream-to-array: 2.3.0
-      ts-graphviz: 2.1.6
-      walkdir: 0.4.1
-    optionalDependencies:
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - supports-color
 
   madge@8.0.0(typescript@6.0.3):
     dependencies:

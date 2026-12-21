@@ -1,5 +1,13 @@
 import path from "node:path";
 
+import type { RunCommand, SlotRecord } from "./dev-slots-lib.ts";
+
+export interface ComposeDownOptions {
+  record: Pick<SlotRecord, "worktree" | "slot">;
+  run: RunCommand;
+  deleteVolumes?: boolean;
+}
+
 const portBases = {
   POSTGRES_HOST_PORT: 5432,
   MINIO_HOST_PORT: 9000,
@@ -12,7 +20,7 @@ const portBases = {
   GOTENBERG_HOST_PORT: 3100,
 };
 
-function slotEnvironment(slot) {
+function slotEnvironment(slot: number): Record<string, string> {
   const offset = slot * 10;
   return {
     ...Object.fromEntries(
@@ -24,7 +32,11 @@ function slotEnvironment(slot) {
   };
 }
 
-export function composeDown({ record, run, deleteVolumes = false }) {
+export function composeDown({
+  record,
+  run,
+  deleteVolumes = false,
+}: ComposeDownOptions): Promise<string> {
   const args = [
     "compose",
     "-f",

@@ -1,43 +1,70 @@
 import path from "node:path";
 
-import { composeDown } from "./dev-slots-compose.mjs";
-import { listListeningPorts, runCommand, slotPorts } from "./dev-slots-lib.mjs";
+import { composeDown } from "./dev-slots-compose.ts";
+import {
+  listListeningPorts,
+  runCommand,
+  slotPorts,
+  type RunCommand,
+  type SlotRecord,
+} from "./dev-slots-lib.ts";
 
-const modeFlags = {
+export interface StartSlotOptions {
+  id: string;
+  targetSlot: number;
+  /** Untrusted input; validated by `requestedMode`. */
+  mode: string;
+  records: SlotRecord[];
+  run?: RunCommand;
+  ensureAvailable?: (slot: number) => Promise<void>;
+}
+
+export interface RestartSlotOptions {
+  id: string;
+  mode: string;
+  records: SlotRecord[];
+  run?: RunCommand;
+}
+
+const modeFlags: Record<string, string[] | undefined> = {
   standard: [],
   e2e: ["--e2e"],
   anonymisation: ["--with-anonymisation"],
 };
 
-const servicesStopped = (detail) =>
+const servicesStopped = (detail: string | undefined) =>
   /Backend:\s+stopped/i.test(detail ?? "") &&
   /Frontend:\s+stopped/i.test(detail ?? "");
 
-const unmanagedListener = (detail) =>
+const unmanagedListener = (detail: string | undefined) =>
   /occupied by unmanaged PID/i.test(detail ?? "");
 
-const hasManagedService = (detail) =>
+const hasManagedService = (detail: string | undefined) =>
   /(Backend|Frontend):\s+(running|unhealthy)/i.test(detail ?? "");
 
-const hasLocalUnmanagedProcess = (record) =>
+const hasLocalUnmanagedProcess = (record: SlotRecord) =>
   record.diagnostics?.some(
     ({ owner }) => owner.worktree === record.worktree,
   ) ?? false;
 
-function requestedMode(mode) {
+function requestedMode(mode: string): string[] {
   const flags = modeFlags[mode];
   if (!flags) throw new Error("Unknown start mode.");
   return flags;
 }
 
-function requestedSlot(targetSlot) {
+function requestedSlot(targetSlot: number): number {
   if (!Number.isInteger(targetSlot) || targetSlot < 2 || targetSlot > 99) {
     throw new Error("Slot must be an integer between 2 and 99.");
   }
   return targetSlot;
 }
 
-async function ensureSlotAvailable(targetSlot, records, run) {
+async function ensureSlotAvailable(
+  targetSlot: number,
+  records: Pick<SlotRecord, "slot">[],
+  run: RunCommand,
+): Promise<void> {
   const targetPorts = new Set(slotPorts(targetSlot));
   const overlappingClaim = records.find(({ slot }) =>
     slotPorts(slot).some((port) => targetPorts.has(port)),
@@ -73,7 +100,7 @@ export async function startSlot({
       records.filter((candidate) => candidate.id !== id),
       run,
     ),
-}) {
+}: StartSlotOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record)
     throw new Error("Slot owner no longer exists. Refresh and try again.");
@@ -102,7 +129,12 @@ export async function startSlot({
   });
 }
 
-export async function restartSlot({ id, mode, records, run = runCommand }) {
+export async function restartSlot({
+  id,
+  mode,
+  records,
+  run = runCommand,
+}: RestartSlotOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record)
     throw new Error("Slot owner no longer exists. Refresh and try again.");

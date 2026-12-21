@@ -1,12 +1,23 @@
-import { runCommand } from "./dev-slots-lib.mjs";
-import { composeDown } from "./dev-slots-compose.mjs";
+import {
+  runCommand,
+  type RunCommand,
+  type SlotRecord,
+} from "./dev-slots-lib.ts";
+import { composeDown } from "./dev-slots-compose.ts";
+
+export interface DeleteSlotDataOptions {
+  id: string;
+  confirmation: string | null;
+  records: SlotRecord[];
+  run?: RunCommand;
+}
 
 export async function deleteSlotData({
   id,
   confirmation,
   records,
   run = runCommand,
-}) {
+}: DeleteSlotDataOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record) throw new Error("Slot owner no longer exists. Refresh and try again.");
   if (!record.deleteDataAllowed) {

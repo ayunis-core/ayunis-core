@@ -5,13 +5,65 @@ import {
   buildSlotRecords,
   parseWorktrees,
   runCommand,
-} from "./dev-slots-lib.mjs";
+  type RunCommand,
+  type SlotRecord,
+  type SlotRecordBase,
+  type SlotRemovalState,
+} from "./dev-slots-lib.ts";
 
-const stoppedServices = (detail) =>
+export type RemovalProtection = "dashboard" | "primary" | null;
+
+export interface AllowedRemoval {
+  removeWorktreeAllowed: true;
+  removeWorktreeBlockedReason: null;
+  upstream: string | null;
+}
+
+export interface BlockedRemoval {
+  removeWorktreeAllowed: false;
+  removeWorktreeBlockedReason: string;
+  upstream: string | null;
+}
+
+export type RemovalInspection = AllowedRemoval | BlockedRemoval;
+
+/** A slot record as seen by the removal checks (protection is optional). */
+export type RemovalCandidate = SlotRecordBase &
+  Pick<SlotRemovalState, "removalProtection">;
+
+export interface InspectWorktreeRemovalOptions {
+  record: RemovalCandidate;
+  repoDir: string;
+  primaryWorktree?: string;
+  run: RunCommand;
+}
+
+export interface RemoveWorktreeOptions {
+  id: string;
+  confirmation: string | null;
+  records: SlotRecord[];
+  repoDir: string;
+  run?: RunCommand;
+  inspect?: (
+    options: InspectWorktreeRemovalOptions,
+  ) => Promise<RemovalInspection>;
+  readSlot?: (worktree: string) => Promise<number>;
+}
+
+interface PublishedBranch {
+  upstream: string;
+  removeWorktreeBlockedReason?: undefined;
+}
+
+const stoppedServices = (detail: string | undefined) =>
   /Backend:\s+stopped/i.test(detail ?? "") &&
   /Frontend:\s+stopped/i.test(detail ?? "");
 
-function staticBlockReason(record, repoDir, primaryWorktree) {
+function staticBlockReason(
+  record: RemovalCandidate,
+  repoDir: string,
+  primaryWorktree: string | undefined,
+): string | null {
   if (record.worktree === repoDir || record.removalProtection === "dashboard") {
     return "This worktree is serving the dashboard.";
   }
@@ -36,9 +88,12 @@ function staticBlockReason(record, repoDir, primaryWorktree) {
   return null;
 }
 
-async function slotResources(record, run) {
+async function slotResources(
+  record: RemovalCandidate,
+  run: RunCommand,
+): Promise<string[]> {
   const label = `label=com.docker.compose.project=ayunis-dev-${record.slot}`;
-  const resources = [];
+  const resources: string[] = [];
   for (const kind of ["container", "volume", "network"]) {
     const quietFlag = kind === "container" ? "-aq" : "-q";
     const output = await run("docker", [
@@ -53,14 +108,20 @@ async function slotResources(record, run) {
   return resources;
 }
 
-const blockedRemoval = (reason, upstream = null) => ({
+const blockedRemoval = (
+  reason: string,
+  upstream: string | null = null,
+): BlockedRemoval => ({
   removeWorktreeAllowed: false,
   removeWorktreeBlockedReason: reason,
   upstream,
 });
 
-async function inspectPublishedBranch(record, run) {
-  let upstream;
+async function inspectPublishedBranch(
+  record: RemovalCandidate,
+  run: RunCommand,
+): Promise<BlockedRemoval | PublishedBranch> {
+  let upstream: string;
   try {
     upstream = await run(
       "git",
@@ -83,7 +144,11 @@ async function inspectPublishedBranch(record, run) {
     : { upstream };
 }
 
-async function inspectSlotResources(record, upstream, run) {
+async function inspectSlotResources(
+  record: RemovalCandidate,
+  upstream: string | null,
+  run: RunCommand,
+): Promise<BlockedRemoval | null> {
   try {
     return (await slotResources(record, run)).length
       ? blockedRemoval("Delete slot data first.", upstream)
@@ -98,7 +163,7 @@ export async function inspectWorktreeRemoval({
   repoDir,
   primaryWorktree,
   run,
-}) {
+}: InspectWorktreeRemovalOptions): Promise<RemovalInspection> {
   const blocked = staticBlockReason(record, repoDir, primaryWorktree);
   if (blocked) return blockedRemoval(blocked);
   const publication = await inspectPublishedBranch(record, run);
@@ -124,7 +189,7 @@ export async function removeWorktree({
     Number(
       (await readFile(path.join(worktree, ".dev", "slot"), "utf8")).trim(),
     ),
-}) {
+}: RemoveWorktreeOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record)
     throw new Error("Slot owner no longer exists. Refresh and try again.");
@@ -146,14 +211,21 @@ export async function removeWorktree({
   return `Removed worktree ${record.worktree}. The branch was preserved.`;
 }
 
-function removalProtection(worktree, repoDir, primaryWorktree) {
+function removalProtection(
+  worktree: string,
+  repoDir: string,
+  primaryWorktree: string,
+): RemovalProtection {
   if (path.resolve(worktree) === path.resolve(repoDir)) return "dashboard";
   if (path.resolve(worktree) === path.resolve(primaryWorktree))
     return "primary";
   return null;
 }
 
-export async function discoverSlotsWithRemoval(repoDir, run = runCommand) {
+export async function discoverSlotsWithRemoval(
+  repoDir: string,
+  run: RunCommand = runCommand,
+): Promise<SlotRecord[]> {
   const output = await run("git", ["worktree", "list", "--porcelain"], {
     cwd: repoDir,
   });
