@@ -59,7 +59,7 @@ describe('queue sampler lifecycle', () => {
     expect(new Set(gauges.map((gauge) => gauge.queue))).toEqual(
       new Set(queues.map((queue) => queue.name)),
     );
-    expect(gauges).toHaveLength(49);
+    expect(gauges).toHaveLength(56);
   });
 
   it('one unavailable queue does not suppress the other queues or future samples', async () => {
@@ -67,9 +67,9 @@ describe('queue sampler lifecycle', () => {
       new Error('Redis unavailable'),
     );
     await service.sample();
-    expect(gauges).toHaveLength(42);
+    expect(gauges).toHaveLength(48);
     await service.sample();
-    expect(gauges).toHaveLength(91);
+    expect(gauges).toHaveLength(104);
   });
 
   it('skips overlapping ticks until the prior sample settles', async () => {
@@ -84,6 +84,6 @@ describe('queue sampler lifecycle', () => {
     expect(gauges).toHaveLength(0);
     release({ waiting: 0, active: 0, delayed: 0, completed: 0, failed: 0 });
     await first;
-    expect(gauges).toHaveLength(49);
+    expect(gauges).toHaveLength(56);
   });
 });

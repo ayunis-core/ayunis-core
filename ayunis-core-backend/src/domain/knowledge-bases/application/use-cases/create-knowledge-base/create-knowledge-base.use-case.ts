@@ -14,6 +14,7 @@ import type { UUID } from 'crypto';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
+import { KnowledgeBaseMadeAvailableNotifier } from 'src/domain/knowledge-bases/application/services/knowledge-base-made-available-notifier.service';
 
 @Injectable()
 export class CreateKnowledgeBaseUseCase {
@@ -25,15 +26,26 @@ export class CreateKnowledgeBaseUseCase {
     private readonly workspaceWriteAccess: AssertWorkspaceWriteAccessUseCase,
     private readonly context: ContextService,
     private readonly writeAccess: KnowledgeBaseAccessService,
+    private readonly availableNotifier: KnowledgeBaseMadeAvailableNotifier,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseError)
-  @Transactional()
   async execute(command: CreateKnowledgeBaseCommand): Promise<KnowledgeBase> {
     this.logger.log(
       { name: command.name, ownerType: command.owner.type },
       'Creating knowledge base',
     );
+    const created = await this.persist(command);
+    await this.availableNotifier.notify(created);
+    return created;
+  }
+
+  // Notifications are sent after the commit: a failed insert would abort the
+  // transaction and take the knowledge base with it.
+  @Transactional()
+  private async persist(
+    command: CreateKnowledgeBaseCommand,
+  ): Promise<KnowledgeBase> {
     const { userId, orgId } = getRequiredUserContext(this.context);
 
     if (command.owner.type === 'workspace') {

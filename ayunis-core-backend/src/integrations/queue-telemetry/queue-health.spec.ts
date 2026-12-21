@@ -29,7 +29,8 @@ describe('queue health', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     queue.getJobCounts.mockResolvedValue({
-      waiting: 2,
+      waiting: 1,
+      prioritized: 1,
       active: 1,
       delayed: 3,
       completed: 4,
@@ -37,10 +38,11 @@ describe('queue health', () => {
     });
   });
 
-  it('exports inventory and the oldest timestamp even behind the FIFO head', async () => {
+  it('exports inventory, the prioritized share of the waiting jobs and the oldest timestamp even behind the FIFO head', async () => {
     await sampleQueueHealth(queue as unknown as Queue, metrics, 11000);
     expect(gauges).toEqual({
       bullmq_jobs_waiting: 2,
+      bullmq_jobs_prioritized: 1,
       bullmq_jobs_active: 1,
       bullmq_jobs_delayed: 3,
       bullmq_jobs_completed: 4,

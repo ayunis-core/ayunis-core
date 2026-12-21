@@ -73,6 +73,7 @@ describeRedis('queue health against real Redis', () => {
       await sampleQueueHealth(queue, metrics, now);
 
       expect(gauges.bullmq_jobs_waiting).toBe(2);
+      expect(gauges.bullmq_jobs_prioritized).toBe(1);
       expect(gauges.bullmq_oldest_waiting_age_seconds).toBe(900);
     } finally {
       for (const job of jobs) await job.remove();

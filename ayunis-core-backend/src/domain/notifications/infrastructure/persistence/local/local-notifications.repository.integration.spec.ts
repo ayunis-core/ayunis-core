@@ -7,6 +7,7 @@ import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adap
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import {
+  aKnowledgeBaseNotification,
   aNotification,
   anIntegrationNotification,
   aSkillNotification,
@@ -15,6 +16,7 @@ import {
 } from 'src/domain/notifications/testing/notification.fixtures';
 import {
   IntegrationNotification,
+  KnowledgeBaseNotification,
   type Notification,
   RoutineNotification,
   SkillNotification,
@@ -22,6 +24,7 @@ import {
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
+import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
@@ -29,6 +32,7 @@ import { LocalNotificationsRepository } from './local-notifications.repository';
 import { NotificationMapper } from './mappers/notification.mapper';
 import {
   IntegrationNotificationRecord,
+  KnowledgeBaseNotificationRecord,
   NotificationRecord,
   RoutineNotificationRecord,
   SkillNotificationRecord,
@@ -37,7 +41,8 @@ import {
 } from './schema/notification.record';
 
 // The tables without their foreign keys, so the test needs no users, orgs,
-// routines, threads, workspaces, skills, teams or integrations.
+// routines, threads, workspaces, skills, teams, integrations or knowledge
+// bases.
 const notificationSchema = new EntitySchema<NotificationRecord>({
   name: 'NotificationRecord',
   target: NotificationRecord,
@@ -109,11 +114,33 @@ const integrationNotificationSchema =
     columns: { mcpIntegrationId: { type: 'uuid', nullable: true } },
   });
 
-// Only what the team cleanup reads: which team owns a skill.
+const knowledgeBaseNotificationSchema =
+  new EntitySchema<KnowledgeBaseNotificationRecord>({
+    name: 'KnowledgeBaseNotificationRecord',
+    target: KnowledgeBaseNotificationRecord,
+    type: 'entity-child',
+    discriminatorValue: NotificationSubject.KNOWLEDGE_BASE,
+    columns: { knowledgeBaseId: { type: 'uuid', nullable: true } },
+  });
+
+// Only what the team cleanup reads: which team owns a skill or a knowledge
+// base.
 const skillSchema = new EntitySchema<Pick<SkillRecord, 'id' | 'teamId'>>({
   name: 'SkillRecord',
   target: SkillRecord,
   tableName: 'skills',
+  columns: {
+    id: { type: 'uuid', primary: true },
+    teamId: { type: 'uuid', nullable: true },
+  },
+});
+
+const knowledgeBaseSchema = new EntitySchema<
+  Pick<KnowledgeBaseRecord, 'id' | 'teamId'>
+>({
+  name: 'KnowledgeBaseRecord',
+  target: KnowledgeBaseRecord,
+  tableName: 'knowledge_bases',
   columns: {
     id: { type: 'uuid', primary: true },
     teamId: { type: 'uuid', nullable: true },
@@ -142,7 +169,9 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
         skillNotificationSchema,
         teamNotificationSchema,
         integrationNotificationSchema,
+        knowledgeBaseNotificationSchema,
         skillSchema,
+        knowledgeBaseSchema,
       ],
       migrations: [],
       migrationsRun: false,
@@ -163,6 +192,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   beforeEach(async () => {
     await db.getRepository(NotificationRecord).clear();
     await db.getRepository(SkillRecord).clear();
+    await db.getRepository(KnowledgeBaseRecord).clear();
   });
 
   afterAll(async () => {
@@ -254,7 +284,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       });
     });
 
-    it('reads back skill, team and integration notifications with their link, also after reading them', async () => {
+    it('reads back skill, team, integration and knowledge base notifications with their link, also after reading them', async () => {
       const skill = await stored(
         aSkillNotification({ id: randomUUID(), userId: owner, orgId: org }),
       );
@@ -269,12 +299,20 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
         }),
       );
 
+      const knowledgeBase = await stored(
+        aKnowledgeBaseNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+        }),
+      );
+
       const { data } = await repository.findPageByUserId(owner, {
         limit: 10,
         offset: 0,
       });
       const read = await Promise.all(
-        [skill, team, integration].map(({ id }) =>
+        [skill, team, integration, knowledgeBase].map(({ id }) =>
           repository.markRead(owner, id, new Date()),
         ),
       );
@@ -296,6 +334,11 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
               constructor: IntegrationNotification,
               type: NotificationType.ORGANIZATION,
               mcpIntegrationId: integration.mcpIntegrationId,
+            }),
+            expect.objectContaining({
+              constructor: KnowledgeBaseNotification,
+              type: NotificationType.ORGANIZATION,
+              knowledgeBaseId: knowledgeBase.knowledgeBaseId,
             }),
           ]),
         );
@@ -704,7 +747,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   });
 
   describe('deleteByUserIdAboutTeam', () => {
-    it("deletes only the user's notifications about the team and the skills it owns now", async () => {
+    it("deletes only the user's notifications about the team and the skills and knowledge bases it owns now", async () => {
       const teamId = randomUUID();
       const otherTeamId = randomUUID();
       const teamSkillId = randomUUID();
@@ -714,6 +757,14 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
         { id: teamSkillId, teamId },
         { id: otherTeamSkillId, teamId: otherTeamId },
         { id: orgSkillId, teamId: null },
+      ]);
+      const teamKnowledgeBaseId = randomUUID();
+      const otherTeamKnowledgeBaseId = randomUUID();
+      const orgKnowledgeBaseId = randomUUID();
+      await db.getRepository(KnowledgeBaseRecord).insert([
+        { id: teamKnowledgeBaseId, teamId },
+        { id: otherTeamKnowledgeBaseId, teamId: otherTeamId },
+        { id: orgKnowledgeBaseId, teamId: null },
       ]);
       const about = (
         notification: Notification & { id: UUID },
@@ -727,6 +778,12 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       const removed = [
         await about(aTeamNotification({ ...ids(), teamId })),
         await about(aSkillNotification({ ...ids(), skillId: teamSkillId })),
+        await about(
+          aKnowledgeBaseNotification({
+            ...ids(),
+            knowledgeBaseId: teamKnowledgeBaseId,
+          }),
+        ),
       ];
       const kept = [
         await about(aTeamNotification({ ...ids(), teamId: otherTeamId })),
@@ -734,6 +791,24 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
           aSkillNotification({ ...ids(), skillId: otherTeamSkillId }),
         ),
         await about(aSkillNotification({ ...ids(), skillId: orgSkillId })),
+        await about(
+          aKnowledgeBaseNotification({
+            ...ids(),
+            knowledgeBaseId: otherTeamKnowledgeBaseId,
+          }),
+        ),
+        await about(
+          aKnowledgeBaseNotification({
+            ...ids(),
+            knowledgeBaseId: orgKnowledgeBaseId,
+          }),
+        ),
+        await about(
+          aKnowledgeBaseNotification({
+            ...ids({ userId: otherUser }),
+            knowledgeBaseId: teamKnowledgeBaseId,
+          }),
+        ),
         await about(
           aTeamNotification({ ...ids({ userId: otherUser }), teamId }),
         ),
@@ -786,6 +861,44 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       const remaining = await db.getRepository(NotificationRecord).find();
       expect(remaining.map(({ id }) => id).sort(byId)).toEqual(
         [stillAllowed.id, otherSkill.id].sort(byId),
+      );
+    });
+  });
+
+  describe('deleteByKnowledgeBaseIdAndUserIds', () => {
+    it("deletes the given users' notifications about the knowledge base and no others", async () => {
+      const knowledgeBaseId = randomUUID();
+      const third = randomUUID();
+      const about = (userId: UUID, overrides = {}) =>
+        stored(
+          aKnowledgeBaseNotification({
+            id: randomUUID(),
+            userId,
+            orgId: org,
+            knowledgeBaseId,
+            ...overrides,
+          }),
+        );
+      await about(owner);
+      await about(otherUser);
+      const stillAllowed = await about(third);
+      const otherKnowledgeBase = await about(owner, {
+        knowledgeBaseId: randomUUID(),
+      });
+
+      await expect(
+        repository.deleteByKnowledgeBaseIdAndUserIds(knowledgeBaseId, [
+          owner,
+          otherUser,
+        ]),
+      ).resolves.toBe(2);
+      await expect(
+        repository.deleteByKnowledgeBaseIdAndUserIds(knowledgeBaseId, []),
+      ).resolves.toBe(0);
+
+      const remaining = await db.getRepository(NotificationRecord).find();
+      expect(remaining.map(({ id }) => id).sort(byId)).toEqual(
+        [stillAllowed.id, otherKnowledgeBase.id].sort(byId),
       );
     });
   });

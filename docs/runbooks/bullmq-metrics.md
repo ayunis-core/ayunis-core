@@ -57,6 +57,9 @@ appsignal-cli dashboards show --app ayunis-core --environment staging --id 6acf4
   inventory. Completed/failed jobs have bounded retention (100/200); these are
   not cumulative throughput/failure totals. Waiting includes paused jobs and
   jobs queued with a priority (background document uploads, AYC-2581).
+- `bullmq_jobs_prioritized`: the part of `bullmq_jobs_waiting` queued with a
+  priority. On `document-processing` these are the background uploads; waiting
+  minus prioritized is the interactive (chat upload) backlog (AYC-2656).
 - `bullmq_oldest_waiting_age_seconds`: original enqueue age of the oldest
   waiting/paused/prioritized job, including previous processing attempts and retry backoff.
   Empty queues emit zero. Normal Redis reads examine at most 100 IDs/timestamps
@@ -73,14 +76,20 @@ appsignal-cli dashboards show --app ayunis-core --environment staging --id 6acf4
   upload delay rather than the latest backoff alone.
 - `bullmq_processing_seconds`: elapsed consumer duration per attempt, including
   skipped jobs and failures. Neither duration changes processing timeouts.
+- `document-processing` reports both durations twice: once tagged with the
+  queue only, the series the alerts read, and once also tagged `priority`
+  (`interactive` or `background`), so chat uploads and background uploads can
+  be compared apart (AYC-2656). Jobs queued without a priority count as
+  `interactive`, as the consumer treats them.
 - `bullmq_retry_count` and `bullmq_terminal_failure_count`: classified attempt
   outcomes, emitted by the executing consumer. Expected permanent failures count
   as terminal even when BullMQ records the job as completed to suppress error
   incidents. Errors before classification are counted without duplication.
 
-Metric tags contain only the queue. Processed-job trace tags include queue,
-one-based attempt, wait/processing seconds, UUID job ID, and UUID source ID or
-upload ID. Upload ID links spreadsheet batches to their source IDs in protected
+Metric tags contain only the queue, plus `priority` on the second
+`document-processing` duration series. Processed-job trace tags include queue,
+priority (document jobs), one-based attempt, wait/processing seconds, UUID job
+ID, and UUID source ID or upload ID. Upload ID links spreadsheet batches to their source IDs in protected
 queue inspection. Filename, URL, user/org identity, storage paths, credentials,
 document text, and raw error messages are not added by this instrumentation.
 

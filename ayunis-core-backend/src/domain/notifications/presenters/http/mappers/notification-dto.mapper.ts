@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
 import {
   IntegrationNotification,
+  KnowledgeBaseNotification,
   type Notification,
   RoutineNotification,
   SkillNotification,
@@ -43,6 +44,7 @@ export class NotificationDtoMapper {
     | 'skillId'
     | 'teamId'
     | 'mcpIntegrationId'
+    | 'knowledgeBaseId'
   > {
     const routine = notification instanceof RoutineNotification;
     return {
@@ -59,6 +61,10 @@ export class NotificationDtoMapper {
       mcpIntegrationId:
         notification instanceof IntegrationNotification
           ? notification.mcpIntegrationId
+          : null,
+      knowledgeBaseId:
+        notification instanceof KnowledgeBaseNotification
+          ? notification.knowledgeBaseId
           : null,
     };
   }

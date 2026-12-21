@@ -185,7 +185,8 @@
     "map": {
       "loading": "Preparing map…",
       "invalid": "This map cannot be displayed because its data is empty or invalid.",
-      "ariaLabel": "Interactive map: {{title}}"
+      "ariaLabel": "Interactive map: {{title}}",
+      "webglUnavailable": "This map cannot be displayed because your browser does not support WebGL2. Enabling hardware acceleration in your browser settings or using another browser may help."
     },
     "tools": {
       "outlook__read_email": "Read the email",

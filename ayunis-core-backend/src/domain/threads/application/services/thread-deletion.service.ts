@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
 import { runDeferredCleanup } from 'src/common/events/run-deferred-cleanup';
+import { DeleteUnreferencedSourcesCommand } from 'src/domain/sources/application/use-cases/delete-unreferenced-sources/delete-unreferenced-sources.command';
+import { DeleteUnreferencedSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-unreferenced-sources/delete-unreferenced-sources.use-case';
 import { PurgeStoragePrefixesCommand } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.command';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
 import { ThreadDeletionRequestedEvent } from 'src/domain/threads/application/events/thread-deletion-requested.event';
@@ -18,6 +20,7 @@ export class ThreadDeletionService {
   constructor(
     private readonly threadsRepository: ThreadsRepository,
     private readonly purgeStoragePrefixesUseCase: PurgeStoragePrefixesUseCase,
+    private readonly deleteUnreferencedSourcesUseCase: DeleteUnreferencedSourcesUseCase,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -35,9 +38,36 @@ export class ThreadDeletionService {
       ThreadDeletionRequestedEvent.EVENT_NAME,
       event,
     );
+    await this.deferSourceDeletion(event);
 
     await this.threadsRepository.delete(threadId, userId);
     await runDeferredCleanup(event.takeCleanupTasks(), this.logger);
+  }
+
+  // Resolved before the delete, whose cascade drops the assignment rows that
+  // are the only link from the thread to its sources. A source attached
+  // between this lookup and the delete is left to the orphaned-sources sweep.
+  // Sources another thread, skill or knowledge base still references are kept.
+  private async deferSourceDeletion(
+    event: ThreadDeletionRequestedEvent,
+  ): Promise<void> {
+    try {
+      const sourceIds =
+        await this.threadsRepository.findDirectSourceIdsByThreadIds([
+          event.threadId,
+        ]);
+      if (sourceIds.length === 0) return;
+      event.deferCleanup('delete thread sources', async () => {
+        await this.deleteUnreferencedSourcesUseCase.execute(
+          new DeleteUnreferencedSourcesCommand(sourceIds, event.orgId),
+        );
+      });
+    } catch (error) {
+      this.logger.error(
+        { threadId: event.threadId, err: error as Error },
+        'Failed to resolve sources for deleted thread',
+      );
+    }
   }
 
   // MinIO blobs (message images, generated images) live outside the DB

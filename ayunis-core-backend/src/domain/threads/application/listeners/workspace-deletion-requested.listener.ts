@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
+import { DeleteUnreferencedSourcesCommand } from 'src/domain/sources/application/use-cases/delete-unreferenced-sources/delete-unreferenced-sources.command';
+import { DeleteUnreferencedSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-unreferenced-sources/delete-unreferenced-sources.use-case';
 import { FavoriteReferenceType } from 'src/domain/favorites/domain/value-objects/favorite-reference-type.enum';
 import { RemoveFavoriteReferenceCommand } from 'src/domain/favorites/application/use-cases/remove-favorite-reference/remove-favorite-reference.command';
 import { RemoveFavoriteReferenceUseCase } from 'src/domain/favorites/application/use-cases/remove-favorite-reference/remove-favorite-reference.use-case';
@@ -10,20 +12,23 @@ import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.
 import { WorkspaceDeletionRequestedEvent } from 'src/domain/workspaces/application/events/workspace-deletion-requested.event';
 
 /**
- * Cleans up object-storage (MinIO) assets owned by a workspace's threads when
- * the workspace is being deleted. The thread rows themselves (and their
- * messages, artifacts and generated-image records) are removed by the
- * `threads.workspaceId` FK cascade; only the blobs and pinned-thread
- * favorite rows need explicit cleanup because favorites have no FK to threads.
+ * Cleans up what the `threads.workspaceId` FK cascade cannot reach when a
+ * workspace is being deleted. The thread rows themselves (and their messages,
+ * artifacts, generated-image records and source assignments) go with the
+ * cascade; the object-storage (MinIO) blobs, the pinned-thread favorite rows
+ * and the sources uploaded into the threads need explicit cleanup because
+ * none of them has an FK to threads.
  *
  * Thread ids are resolved here, before the row delete, while the thread rows
  * still exist; the blobs are then purged by key prefix, which needs no rows —
  * so the purge itself is deferred until after the row delete succeeds. The
  * deferred task re-checks which of the snapshotted threads still exist: a
  * chat moved out of the workspace between the snapshot and the delete
- * survives the cascade and must keep its blobs and favorites. Failures are
- * logged, never thrown, so a lookup error cannot block the workspace
- * deletion.
+ * survives the cascade and must keep its blobs and favorites. Its sources
+ * need no such check: its surviving assignments keep them referenced. A
+ * source attached after the snapshot is left to the orphaned-sources sweep.
+ * Failures are logged, never thrown, so a lookup error cannot block the
+ * workspace deletion.
  */
 @Injectable()
 export class ThreadsWorkspaceDeletionRequestedListener {
@@ -35,14 +40,16 @@ export class ThreadsWorkspaceDeletionRequestedListener {
     private readonly threadsRepository: ThreadsRepository,
     private readonly purgeStoragePrefixesUseCase: PurgeStoragePrefixesUseCase,
     private readonly removeFavoriteReferenceUseCase: RemoveFavoriteReferenceUseCase,
+    private readonly deleteUnreferencedSourcesUseCase: DeleteUnreferencedSourcesUseCase,
   ) {}
 
   @OnEvent(WorkspaceDeletionRequestedEvent.EVENT_NAME)
   async handleWorkspaceDeletionRequested(
     event: WorkspaceDeletionRequestedEvent,
   ): Promise<void> {
+    let threadIds: UUID[];
     try {
-      const threadIds = await this.threadsRepository.findAllIdsByWorkspaceId(
+      threadIds = await this.threadsRepository.findAllIdsByWorkspaceId(
         event.workspaceId,
       );
 
@@ -68,6 +75,30 @@ export class ThreadsWorkspaceDeletionRequestedListener {
           err: error as Error,
         },
         'Failed to resolve thread storage for deleted workspace',
+      );
+      return;
+    }
+    // Deferred separately: a failing source lookup must not cost the purge.
+    await this.deferSourceDeletion(event, threadIds);
+  }
+
+  private async deferSourceDeletion(
+    event: WorkspaceDeletionRequestedEvent,
+    threadIds: UUID[],
+  ): Promise<void> {
+    try {
+      const sourceIds =
+        await this.threadsRepository.findDirectSourceIdsByThreadIds(threadIds);
+      if (sourceIds.length === 0) return;
+      event.deferCleanup('delete workspace thread sources', async () => {
+        await this.deleteUnreferencedSourcesUseCase.execute(
+          new DeleteUnreferencedSourcesCommand(sourceIds, event.orgId),
+        );
+      });
+    } catch (error) {
+      this.logger.error(
+        { workspaceId: event.workspaceId, err: error as Error },
+        'Failed to resolve thread sources for deleted workspace',
       );
     }
   }

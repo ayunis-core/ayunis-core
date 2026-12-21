@@ -24,6 +24,9 @@ import { PreviewKnowledgeBaseOwnerChangeUseCase } from 'src/domain/knowledge-bas
 import { KnowledgeBaseOwnerController } from 'src/domain/knowledge-bases/presenters/http/knowledge-base-owner.controller';
 import { SkillsModule } from 'src/domain/skills/skills.module';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
+import { NotificationsModule } from 'src/domain/notifications/notifications.module';
+import { UsersModule } from 'src/iam/users/users.module';
+import { KnowledgeBaseMadeAvailableNotifier } from 'src/domain/knowledge-bases/application/services/knowledge-base-made-available-notifier.service';
 
 // Use Cases
 import { CreateKnowledgeBaseUseCase } from './application/use-cases/create-knowledge-base/create-knowledge-base.use-case';
@@ -60,6 +63,8 @@ import { KnowledgeBaseDtoMapper } from './presenters/http/mappers/knowledge-base
     PermissionsModule,
     TeamsApplicationModule,
     StorageModule,
+    NotificationsModule,
+    UsersModule,
     forwardRef(() => SkillsModule),
     forwardRef(() => ThreadsModule),
     forwardRef(() => WorkspacesModule),
@@ -73,6 +78,7 @@ import { KnowledgeBaseDtoMapper } from './presenters/http/mappers/knowledge-base
     KnowledgeBaseAccessService,
     FindKnowledgeBasesByIdsUseCase,
     KnowledgeBaseOwnerChangeService,
+    KnowledgeBaseMadeAvailableNotifier,
     ChangeKnowledgeBaseOwnerUseCase,
     PreviewKnowledgeBaseOwnerChangeUseCase,
     // Use Cases
