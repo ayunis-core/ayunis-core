@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@ayunis/ui/components/button';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { artifactsControllerExport } from '@ayunis/api-client';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { usePdfDocument, usePdfPageCanvas } from '@/shared/lib/pdf-preview';
@@ -38,31 +37,16 @@ function PdfPreviewPages({ pdf }: Readonly<{ pdf: PDFDocumentProxy }>) {
   return (
     <div className="flex min-h-0 flex-col gap-2">
       <PdfPreviewPage key={page} pdf={pdf} page={page} />
-      {pdf.numPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label={t('preview.previousPage')}
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeft aria-hidden="true" />
-          </Button>
-          <span className="text-sm">
-            {t('preview.pageCount', { page, total: pdf.numPages })}
-          </span>
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label={t('preview.nextPage')}
-            disabled={page >= pdf.numPages}
-            onClick={() => setPage(page + 1)}
-          >
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </div>
-      )}
+      <PaginationControls
+        currentPage={page}
+        totalPages={pdf.numPages}
+        labels={{
+          navigation: t('preview.pageCount', { page, total: pdf.numPages }),
+          previous: t('preview.previousPage'),
+          next: t('preview.nextPage'),
+        }}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

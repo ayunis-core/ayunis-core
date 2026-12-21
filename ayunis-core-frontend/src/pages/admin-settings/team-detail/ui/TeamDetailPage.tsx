@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
 import { Users } from 'lucide-react';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 import {
   Card,
@@ -24,7 +26,6 @@ import type {
   PaginatedTeamMembers,
 } from '@/pages/admin-settings/team-detail/model/types';
 import { TeamPermissionGate, useAuthorization } from '@/features/permissions';
-import { PaginationWidget } from '@/widgets/pagination';
 
 interface TeamDetailPageProps {
   team: TeamDetail;
@@ -64,6 +65,7 @@ export function TeamDetailPage({
   team,
   membersResponse,
 }: Readonly<TeamDetailPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('admin-settings-teams');
   const [addMemberDialogOpen, setAddMemberDialogOpen] = useState(false);
   const { hasRole } = useAuthorization();
@@ -111,12 +113,20 @@ export function TeamDetailPage({
           </CardHeader>
           <CardContent>
             <TeamMembersList teamId={team.id} members={membersResponse.data} />
-            <PaginationWidget
+            <PaginationControls
+              className="mt-6"
               currentPage={currentPage}
               totalPages={totalPages}
-              to="/admin-settings/teams/$id"
-              params={{ id: team.id }}
-              buildSearchParams={(page) => ({ page })}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link
+                  to="/admin-settings/teams/$id"
+                  params={{ id: team.id }}
+                  search={{ page }}
+                >
+                  {children}
+                </Link>
+              )}
             />
           </CardContent>
         </Card>

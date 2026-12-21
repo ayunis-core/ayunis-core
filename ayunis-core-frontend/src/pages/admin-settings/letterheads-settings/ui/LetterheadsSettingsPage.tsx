@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Pencil, Trash2, ChevronRight } from 'lucide-react';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Item,
@@ -35,8 +36,8 @@ import { DocumentDefaultsCard } from './DocumentDefaultsCard';
 import { useLetterheads } from '@/pages/admin-settings/letterheads-settings/api/useLetterheads';
 import { useDeleteLetterhead } from '@/pages/admin-settings/letterheads-settings/api/useDeleteLetterhead';
 import type { LetterheadResponseDto } from '@ayunis/api-client/schemas';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { paginateItems } from '@/shared/lib/paginate-items';
-import { PaginationWidget } from '@/widgets/pagination';
 
 const LETTERHEADS_PAGE_SIZE = 10;
 
@@ -49,6 +50,7 @@ export function LetterheadsSettingsPage({
   page,
   createdLetterheadId,
 }: Readonly<LetterheadsSettingsPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('admin-settings-letterheads');
   const { letterheads, isLoading, error } = useLetterheads();
   const navigate = useNavigate({ from: '/admin-settings/letterheads/' });
@@ -177,11 +179,17 @@ export function LetterheadsSettingsPage({
                     </ItemActions>
                   </Item>
                 ))}
-                <PaginationWidget
+                <PaginationControls
+                  className="mt-6"
+                  testId="letterheads-pagination"
                   currentPage={currentPage}
                   totalPages={totalPages}
-                  to="/admin-settings/letterheads"
-                  buildSearchParams={(targetPage) => ({ page: targetPage })}
+                  labels={paginationLabels}
+                  renderLink={(page, children) => (
+                    <Link to="/admin-settings/letterheads" search={{ page }}>
+                      {children}
+                    </Link>
+                  )}
                 />
               </div>
             )}

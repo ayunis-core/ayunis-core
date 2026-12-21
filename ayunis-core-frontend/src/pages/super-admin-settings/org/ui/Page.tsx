@@ -19,6 +19,7 @@ import UsageTab from './UsageTab';
 import SsoSection from './SsoSection';
 import SubscriptionsTab from './SubscriptionsTab';
 import type { SubscriptionHistoryItem } from '@/pages/super-admin-settings/org/model/types';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Tabs,
   TabsList,
@@ -26,12 +27,12 @@ import {
   TabsContent,
 } from '@ayunis/ui/components/tabs';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useCallback } from 'react';
 import SuperAdminInvitesSection from './SuperAdminInvitesSection';
 import SuperAdminInvitesSearch from './SuperAdminInvitesSearch';
-import SuperAdminInvitesPagination from './SuperAdminInvitesPagination';
 import type { InvitesSortField, OrgUsersSortField } from '@ayunis/api-client';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import type { TableSort } from '@/shared/lib/table-sort';
 
 interface SuperAdminSettingsOrgPageProps {
@@ -80,6 +81,7 @@ export default function SuperAdminSettingsOrgPage({
   trial,
   initialTab = 'org',
 }: Readonly<SuperAdminSettingsOrgPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('super-admin-settings-org');
   const { t: tLayout } = useTranslation('super-admin-settings-layout');
   const navigate = useNavigate({ from: '/super-admin-settings/orgs/$id' });
@@ -193,11 +195,25 @@ export default function SuperAdminSettingsOrgPage({
                 />
               }
               paginationSlot={
-                <SuperAdminInvitesPagination
+                <PaginationControls
+                  className="mt-6"
                   currentPage={invitesCurrentPage}
                   totalPages={invitesTotalPages}
-                  search={invitesSearch}
-                  orgId={org.id}
+                  labels={paginationLabels}
+                  renderLink={(page, children) => (
+                    <Link
+                      to="/super-admin-settings/orgs/$id"
+                      params={{ id: org.id }}
+                      search={(previous) => ({
+                        ...previous,
+                        tab: 'users',
+                        invitesSearch,
+                        invitesPage: page,
+                      })}
+                    >
+                      {children}
+                    </Link>
+                  )}
                 />
               }
             />

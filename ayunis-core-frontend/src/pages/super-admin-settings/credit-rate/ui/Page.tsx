@@ -6,6 +6,7 @@ import type {
   CreditRateOrgResponseDto,
   CreditRateOverviewResponseDto,
 } from '@ayunis/api-client';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Card,
   CardContent,
@@ -21,8 +22,8 @@ import {
   ItemSeparator,
   ItemTitle,
 } from '@ayunis/ui/components/item';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import SuperAdminSettingsLayout from '@/pages/super-admin-settings/super-admin-settings-layout';
-import { SearchPagination } from '@/widgets/pagination';
 
 interface CreditRatePageProps {
   creditRate: CreditRateOverviewResponseDto;
@@ -37,6 +38,7 @@ export default function CreditRatePage({
   currentPage,
   totalPages,
 }: Readonly<CreditRatePageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t, i18n } = useTranslation('super-admin-settings-credit-rates');
 
   return (
@@ -95,11 +97,20 @@ export default function CreditRatePage({
             )}
           </CardContent>
         </Card>
-        <SearchPagination
+        <PaginationControls
+          className="mt-6"
           currentPage={currentPage}
           totalPages={totalPages}
-          to="/super-admin-settings/credit-rates/$id"
-          params={{ id: creditRate.id }}
+          labels={paginationLabels}
+          renderLink={(page, children) => (
+            <Link
+              to="/super-admin-settings/credit-rates/$id"
+              params={{ id: creditRate.id }}
+              search={{ page }}
+            >
+              {children}
+            </Link>
+          )}
         />
       </div>
     </SuperAdminSettingsLayout>

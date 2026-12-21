@@ -1,3 +1,4 @@
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Card,
   CardContent,
@@ -13,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@ayunis/ui/components/table';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { SuperAdminUserActions } from '@/widgets/super-admin-user-actions';
 import type {
@@ -21,9 +22,9 @@ import type {
   SuperAdminUserListItemResponseDto,
   SuperAdminUsersSortField,
 } from '@ayunis/api-client';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import type { TableSort } from '@/shared/lib/table-sort';
 import { SortableTableHead } from '@/shared/ui/sortable-table-head';
-import { UsersPagination } from './UsersPagination';
 import { UsersSearch } from './UsersSearch';
 import { UserLockStatus } from '@/widgets/user-lock-status';
 
@@ -51,6 +52,7 @@ export function UsersTable({
   currentPage,
   sort,
 }: Readonly<UsersTableProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('super-admin-settings-users');
   const navigate = useNavigate({ from: '/super-admin-settings/users/' });
   const total = pagination?.total ?? 0;
@@ -134,11 +136,19 @@ export function UsersTable({
                 ))}
               </TableBody>
             </Table>
-            <UsersPagination
+            <PaginationControls
+              className="mt-6"
               currentPage={currentPage}
               totalPages={totalPages}
-              search={search}
-              sort={sort}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link
+                  to="/super-admin-settings/users"
+                  search={{ ...sort, search: search || undefined, page }}
+                >
+                  {children}
+                </Link>
+              )}
             />
           </>
         )}

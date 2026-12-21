@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
 import { Pin, Sparkles, Trash2 } from 'lucide-react';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
 import { Switch } from '@ayunis/ui/components/switch';
@@ -12,12 +13,13 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import { useWorkspaceSkills } from '@/pages/workspace/api/useWorkspaceSkills';
 import type { SkillResponseDto } from '@ayunis/api-client/schemas';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { SkillListItem } from '@/shared/ui/skill-list-item';
+import { WorkspaceContextEmpty } from './WorkspaceContextList';
 import {
-  WorkspaceContextEmpty,
-  WorkspaceContextPagination,
-} from './WorkspaceContextList';
-import { CONTEXT_PAGE_SIZE, pageTotal } from './WorkspaceContextList.model';
+  CONTEXT_PAGE_SIZE,
+  contextPageCount,
+} from './WorkspaceContextList.model';
 import { useWorkspaceContextActions } from '@/pages/workspace/api/useWorkspaceContextActions';
 import { SkillCreateDialog } from '@/widgets/resource-create-dialog';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
@@ -26,6 +28,7 @@ export function WorkspaceSkillsTab({
   workspaceId,
   canManage,
 }: Readonly<{ workspaceId: string; canManage: boolean }>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('workspace');
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -37,6 +40,9 @@ export function WorkspaceSkillsTab({
     workspaceId,
     listParams,
   );
+  // A later page emptied by deletes keeps only the pager, which links back.
+  const isEmpty =
+    !isLoading && skills.length === 0 && (page === 1 || !pagination);
   const actions = useWorkspaceContextActions(workspaceId);
 
   const addButton = (
@@ -60,7 +66,7 @@ export function WorkspaceSkillsTab({
     <section className="space-y-3">
       {canManage ? <div className="flex justify-end">{addButton}</div> : null}
       {isLoading ? <p>{t('context.addDialog.loading')}</p> : null}
-      {!isLoading && skills.length === 0 ? (
+      {isEmpty ? (
         <WorkspaceContextEmpty
           icon={<Sparkles />}
           title={t('context.skills.emptyTitle')}
@@ -96,9 +102,11 @@ export function WorkspaceSkillsTab({
           ))}
         </ItemGroup>
       ) : null}
-      <WorkspaceContextPagination
-        page={page}
-        total={pageTotal(pagination)}
+      <PaginationControls
+        className="pt-2"
+        labels={paginationLabels}
+        currentPage={page}
+        totalPages={contextPageCount(pagination)}
         testId="workspace-skills-pagination"
         onPageChange={setPage}
       />

@@ -1,11 +1,12 @@
+import { Link, useNavigate } from '@tanstack/react-router';
 import OrgLifecycleFilter from './OrgLifecycleFilter';
 import OrgLifecycleSummary from './OrgLifecycleSummary';
 import { useTranslation } from 'react-i18next';
 import SuperAdminSettingsLayout from '@/pages/super-admin-settings/super-admin-settings-layout';
 import CreateOrgDialog from './CreateOrgDialog';
 import OrgsTable from './OrgsTable';
-import OrgsPagination from './OrgsPagination';
 import OrgsSearch from './OrgsSearch';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import type {
   SuperAdminOrgOverviewResponseDto,
   PaginationDto,
@@ -13,8 +14,8 @@ import type {
   OrgLifecycleFilter as OrgLifecycleFilterValue,
   OrgsSortField,
 } from '@ayunis/api-client';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import type { TableSort } from '@/shared/lib/table-sort';
-import { useNavigate } from '@tanstack/react-router';
 
 interface SuperAdminOrgsPageProps {
   orgs: SuperAdminOrgOverviewResponseDto[];
@@ -35,6 +36,7 @@ export default function SuperAdminOrgsPage({
   currentPage,
   sort,
 }: Readonly<SuperAdminOrgsPageProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('super-admin-settings-layout');
   const navigate = useNavigate({ from: '/super-admin-settings/orgs/' });
   const total = pagination?.total ?? 0;
@@ -67,12 +69,24 @@ export default function SuperAdminOrgsPage({
             </div>
           }
         />
-        <OrgsPagination
+        <PaginationControls
+          className="mt-6"
           currentPage={currentPage}
           totalPages={totalPages}
-          search={search}
-          lifecycle={lifecycle}
-          sort={sort}
+          labels={paginationLabels}
+          renderLink={(page, children) => (
+            <Link
+              to="/super-admin-settings/orgs"
+              search={{
+                ...sort,
+                search: search || undefined,
+                orgLifecycle: lifecycle,
+                page,
+              }}
+            >
+              {children}
+            </Link>
+          )}
         />
       </div>
     </SuperAdminSettingsLayout>

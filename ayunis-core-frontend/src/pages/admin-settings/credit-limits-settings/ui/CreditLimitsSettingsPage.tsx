@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Tabs, TabsList, TabsTrigger } from '@ayunis/ui/components/tabs';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { SearchField } from '@/shared/ui/search-field';
 import {
   Card,
@@ -8,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
-import { PaginationWidget } from '@/widgets/pagination';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
 import { CreditLimitBudget } from '@/widgets/credit-limit-context/ui/CreditLimitBudget';
 import { CreditLimitState } from '@/widgets/credit-limit-context/ui/CreditLimitState';
@@ -46,6 +47,7 @@ export default function CreditLimitsSettingsPage({
 function CreditLimitDirectory({
   filters,
 }: Readonly<{ filters: CreditLimitSearch }>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('admin-settings-credit-limits');
   const navigate = useNavigate();
   const directory = useCreditLimitDirectory(filters, true);
@@ -105,11 +107,19 @@ function CreditLimitDirectory({
             onRetry={directory.retry}
           />
           {!directory.isPending && !directory.isError && (
-            <PaginationWidget
+            <PaginationControls
+              className="mt-6"
               currentPage={filters.page}
               totalPages={Math.ceil(directory.total / CREDIT_LIMIT_PAGE_SIZE)}
-              to="/admin-settings/credit-limits"
-              buildSearchParams={(page) => ({ ...filters, page })}
+              labels={paginationLabels}
+              renderLink={(page, children) => (
+                <Link
+                  to="/admin-settings/credit-limits"
+                  search={{ ...filters, page }}
+                >
+                  {children}
+                </Link>
+              )}
             />
           )}
         </CardContent>

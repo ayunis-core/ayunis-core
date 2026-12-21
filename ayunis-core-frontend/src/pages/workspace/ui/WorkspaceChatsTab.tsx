@@ -1,5 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare, Trash2 } from 'lucide-react';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Empty,
@@ -15,7 +17,7 @@ import {
   useToggleFavorite,
 } from '@/features/favorites';
 import { useConfirmation } from '@/widgets/confirmation-modal';
-import { SearchPagination } from '@/widgets/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { ChatListItem } from '@/shared/ui/chat-list-item';
 import { PinButton } from '@/shared/ui/pin-button';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
@@ -37,6 +39,7 @@ export function WorkspaceChatsTab({
   chatPagination,
   onDeleteChat,
 }: Readonly<WorkspaceChatsTabProps>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('workspace');
   const { t: tChats } = useTranslation('chats');
   const { confirm } = useConfirmation();
@@ -80,12 +83,20 @@ export function WorkspaceChatsTab({
       {sortedChats.map((chat) => (
         <WorkspaceChatRow key={chat.id} chat={chat} onDelete={handleDelete} />
       ))}
-      <SearchPagination
+      <PaginationControls
+        className="mt-6"
         currentPage={chatPage}
         totalPages={totalPages}
-        to="/workspaces/$workspaceId"
-        params={{ workspaceId }}
-        search={chatSearch}
+        labels={paginationLabels}
+        renderLink={(page, children) => (
+          <Link
+            to="/workspaces/$workspaceId"
+            params={{ workspaceId }}
+            search={{ search: chatSearch || undefined, page }}
+          >
+            {children}
+          </Link>
+        )}
       />
     </div>
   );

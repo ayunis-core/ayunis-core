@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle } from 'lucide-react';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import type {
   ChatFavorites,
@@ -11,7 +12,6 @@ import type {
 import {
   HistoryRow,
   ChatHistory,
-  ChatHistoryPagination,
   ChatHistoryEmptyState,
   ChatHistoryError,
   ChatHistoryLoading,
@@ -137,6 +137,7 @@ type ListProps = PagesProps & {
 };
 
 function HistoryList(props: ListProps) {
+  const { t } = useTranslation('common');
   const { config, lifecycle, chats } = props;
   const deletion = useDeleteHistoryChat(config, lifecycle);
   return (
@@ -158,10 +159,18 @@ function HistoryList(props: ListProps) {
         />
       }
       pagination={
-        <ChatHistoryPagination
+        <PaginationControls
+          compact={config.layout === 'narrow'}
+          className="mt-6"
+          testId="chat-history"
+          labels={{
+            navigation: t('common.pagination.navigation'),
+            previous: t('common.pagination.previous'),
+            next: t('common.pagination.next'),
+          }}
           currentPage={props.page}
           totalPages={props.pageCount}
-          onPage={props.onPage}
+          onPageChange={props.onPage}
         />
       }
     />
