@@ -223,7 +223,7 @@ jobs:
             git fetch -q --depth=50 origin "$BASE_REF"
             BASE_SHA="$(git merge-base FETCH_HEAD HEAD)"
           fi
-          relevant='^(ayunis-core-backend/(src/|package\.json$|nest-cli\.json$)|ayunis-core-frontend/(src/|public/|index\.html$|package\.json$|tsconfig[^/]*\.json$|vite\.config\.)|apps/|ayunis-core-e2e/|packages/(agent-runtime|inference|provider-[^/]+|ui|api-client|chat|office-addin|spreadsheet-format|artifact-sandbox)/|package\.json$|pnpm-workspace\.yaml$|pnpm-lock\.yaml$|\.github/workflows/e2e-tests\.yml$|\.github/actions/(setup-node-pnpm|start-minio|install-apt-packages)/action\.yml$)'
+          relevant='^(ayunis-core-backend/(src/|package\.json$|nest-cli\.json$)|ayunis-core-frontend/(src/|public/|index\.html$|package\.json$|tsconfig[^/]*\.json$|vite\.config\.)|apps/|ayunis-core-e2e/|packages/(backend/(agent-runtime|inference|provider-[^/]+)|frontend/(ui|api-client|chat|office-addin)|shared/(spreadsheet-format|artifact-sandbox))/|package\.json$|pnpm-workspace\.yaml$|pnpm-lock\.yaml$|\.github/workflows/e2e-tests\.yml$|\.github/actions/(setup-node-pnpm|start-minio|install-apt-packages)/action\.yml$)'
           changed="$(git diff --name-only --no-renames "$BASE_SHA" HEAD)"
           printf '%s\n' "$changed"
           release_files='^(\.release-please-manifest\.json|CHANGELOG\.md|ayunis-core-backend/package\.json)$'
