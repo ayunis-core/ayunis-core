@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import type { McpIntegration } from '@/pages/admin-settings/integrations-settings/model/types';
 import { IntegrationCard } from './integration-card';
 import { IntegrationsEmptyState } from './integrations-empty-state';
 import { useToggleIntegration } from '@/pages/admin-settings/integrations-settings/api/useToggleIntegration';
 import { useValidateIntegration } from '@/pages/admin-settings/integrations-settings/api/useValidateIntegration';
-import { PaginationWidget } from '@/widgets/pagination';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { paginateItems } from '@/shared/lib/paginate-items';
 import {
   INTEGRATIONS_PAGE_SIZE,
@@ -28,6 +29,7 @@ export function IntegrationsList({
   onEdit,
   onDelete,
 }: Readonly<IntegrationsListProps>) {
+  const paginationLabels = usePaginationLabels();
   const { toggleIntegration, togglingIds } = useToggleIntegration();
   const { validateIntegration, validatingIds } = useValidateIntegration();
   const navigate = useNavigate({ from: '/admin-settings/integrations/' });
@@ -72,11 +74,16 @@ export function IntegrationsList({
           isValidating={validatingIds.has(integration.id)}
         />
       ))}
-      <PaginationWidget
+      <PaginationControls
+        className="mt-6"
         currentPage={currentPage}
         totalPages={totalPages}
-        to="/admin-settings/integrations"
-        buildSearchParams={(targetPage) => ({ page: targetPage })}
+        labels={paginationLabels}
+        renderLink={(page, children) => (
+          <Link to="/admin-settings/integrations" search={{ page }}>
+            {children}
+          </Link>
+        )}
       />
     </div>
   );

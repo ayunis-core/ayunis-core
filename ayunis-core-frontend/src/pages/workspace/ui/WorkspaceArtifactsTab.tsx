@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FileText } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import {
   Alert,
   AlertDescription,
@@ -16,16 +17,18 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import { useArtifactsControllerFindByWorkspace } from '@ayunis/api-client/endpoints';
-import { CONTEXT_PAGE_SIZE, pageTotal } from './WorkspaceContextList.model';
 import {
-  WorkspaceContextEmpty,
-  WorkspaceContextPagination,
-} from './WorkspaceContextList';
+  CONTEXT_PAGE_SIZE,
+  contextPageCount,
+} from './WorkspaceContextList.model';
+import { WorkspaceContextEmpty } from './WorkspaceContextList';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { getWorkspaceArtifactRoute } from '@/pages/workspace/lib/workspace-artifact-route';
 
 export function WorkspaceArtifactsTab({
   workspaceId,
 }: Readonly<{ workspaceId: string }>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('workspace');
   const [page, setPage] = useState(1);
   const params = {
@@ -96,9 +99,11 @@ export function WorkspaceArtifactsTab({
           })}
         </ItemGroup>
       ) : null}
-      <WorkspaceContextPagination
-        page={page}
-        total={pageTotal(data?.pagination)}
+      <PaginationControls
+        className="pt-2"
+        labels={paginationLabels}
+        currentPage={page}
+        totalPages={contextPageCount(data?.pagination)}
         testId="workspace-artifacts-pagination"
         onPageChange={setPage}
       />

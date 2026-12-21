@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
 import { Database, Trash2 } from 'lucide-react';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
 import {
@@ -11,12 +12,13 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import { useWorkspaceKnowledgeBases } from '@/pages/workspace/api/useWorkspaceKnowledgeBases';
 import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
 import { KnowledgeBaseListItem } from '@/shared/ui/knowledge-base-list-item';
+import { WorkspaceContextEmpty } from './WorkspaceContextList';
 import {
-  WorkspaceContextEmpty,
-  WorkspaceContextPagination,
-} from './WorkspaceContextList';
-import { CONTEXT_PAGE_SIZE, pageTotal } from './WorkspaceContextList.model';
+  CONTEXT_PAGE_SIZE,
+  contextPageCount,
+} from './WorkspaceContextList.model';
 import { useWorkspaceKnowledgeBaseActions } from '@/pages/workspace/api/useWorkspaceKnowledgeBaseActions';
 import { KnowledgeBaseCreateDialog } from '@/widgets/resource-create-dialog';
 import { KnowledgeBaseActivationToggle } from '@/widgets/knowledge-base-activation-toggle';
@@ -26,6 +28,7 @@ export function WorkspaceKnowledgeTab({
   workspaceId,
   canManage,
 }: Readonly<{ workspaceId: string; canManage: boolean }>) {
+  const paginationLabels = usePaginationLabels();
   const { t } = useTranslation('workspace');
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -37,6 +40,9 @@ export function WorkspaceKnowledgeTab({
     workspaceId,
     listParams,
   );
+  // A later page emptied by deletes keeps only the pager, which links back.
+  const isEmpty =
+    !isLoading && knowledgeBases.length === 0 && (page === 1 || !pagination);
   const {
     createKnowledgeBase,
     deleteKnowledgeBase,
@@ -68,7 +74,7 @@ export function WorkspaceKnowledgeTab({
         <div className="flex justify-end">{createButton}</div>
       ) : null}
       {isLoading ? <p>{t('context.addDialog.loading')}</p> : null}
-      {!isLoading && knowledgeBases.length === 0 ? (
+      {isEmpty ? (
         <WorkspaceContextEmpty
           icon={<Database />}
           title={t('context.knowledge.emptyTitle')}
@@ -117,9 +123,11 @@ export function WorkspaceKnowledgeTab({
           ))}
         </ItemGroup>
       ) : null}
-      <WorkspaceContextPagination
-        page={page}
-        total={pageTotal(pagination)}
+      <PaginationControls
+        className="pt-2"
+        labels={paginationLabels}
+        currentPage={page}
+        totalPages={contextPageCount(pagination)}
         testId="workspace-knowledge-pagination"
         onPageChange={setPage}
       />

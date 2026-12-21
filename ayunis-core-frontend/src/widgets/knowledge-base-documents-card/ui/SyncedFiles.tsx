@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@ayunis/ui/components/button';
+import { PaginationControls } from '@ayunis/ui/blocks/pagination';
 import { ItemGroup } from '@ayunis/ui/components/item';
 import type { KnowledgeBaseDocumentResponseDto } from '@ayunis/api-client/schemas';
 import { paginateItems } from '@/shared/lib/paginate-items';
@@ -20,6 +19,7 @@ export function SyncedFiles({
   isRemoving: boolean;
 }>) {
   const { t } = useTranslation('knowledge-bases');
+  const { t: tCommon } = useTranslation('common');
   const [page, setPage] = useState(1);
   const { pageItems, currentPage, totalPages } = paginateItems(
     files,
@@ -43,32 +43,26 @@ export function SyncedFiles({
       </ItemGroup>
       {totalPages > 1 && (
         <div
-          className="flex items-center justify-end gap-2 px-4 py-2 text-sm text-muted-foreground"
+          className="space-y-2 px-4 py-2 text-center"
           data-testid="synced-location-files-pagination"
         >
-          {t('detail.syncedLocations.filesRange', {
-            first,
-            last: first + pageItems.length - 1,
-            total: files.length,
-          })}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('detail.syncedLocations.previousFiles')}
-            disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('detail.syncedLocations.nextFiles')}
-            disabled={currentPage === totalPages}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            {t('detail.syncedLocations.filesRange', {
+              first,
+              last: first + pageItems.length - 1,
+              total: files.length,
+            })}
+          </p>
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            labels={{
+              navigation: tCommon('common.pagination.navigation'),
+              previous: t('detail.syncedLocations.previousFiles'),
+              next: t('detail.syncedLocations.nextFiles'),
+            }}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </>

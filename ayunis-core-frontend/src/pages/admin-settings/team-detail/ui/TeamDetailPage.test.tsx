@@ -1,4 +1,10 @@
 import type { ReactNode } from 'react';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterContextProvider,
+} from '@tanstack/react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TeamDetailPage } from './TeamDetailPage';
@@ -32,21 +38,6 @@ vi.mock('@/widgets/onboarding', () => ({
   OnboardingTourTarget: ({ children }: { children: ReactNode }) => children,
   TOUR_TARGET: {},
 }));
-vi.mock('@/widgets/pagination', () => ({
-  PaginationWidget: ({
-    currentPage,
-    totalPages,
-  }: {
-    currentPage: number;
-    totalPages: number;
-  }) => (
-    <div
-      data-testid="team-members-pagination"
-      data-current-page={currentPage}
-      data-total-pages={totalPages}
-    />
-  ),
-}));
 vi.mock('./TeamMembersList', () => ({
   TeamMembersList: () => <p>Team members</p>,
 }));
@@ -54,22 +45,18 @@ vi.mock('./AddTeamMemberDialog', () => ({ AddTeamMemberDialog: () => null }));
 vi.mock('./TeamCreditLimitCard', () => ({
   TeamCreditLimitCard: () => <button>Credit limit</button>,
 }));
-vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    to,
-    params,
-    children,
-    ...rest
-  }: {
-    to: string;
-    params: { id: string };
-    children: ReactNode;
-  }) => (
-    <a href={to.replace('$id', params.id)} {...rest}>
-      {children}
-    </a>
-  ),
-}));
+
+function TeamRouter({ children }: Readonly<{ children: ReactNode }>) {
+  const router = createRouter({
+    routeTree: createRootRoute(),
+    history: createMemoryHistory({
+      initialEntries: ['/admin-settings/teams/team-id'],
+    }),
+  });
+  return (
+    <RouterContextProvider router={router}>{children}</RouterContextProvider>
+  );
+}
 
 const props = {
   team: {
@@ -89,7 +76,7 @@ beforeEach(() => {
 
 describe('team policy shortcuts', () => {
   it('links to centralized policies instead of exposing policy tabs', () => {
-    render(<TeamDetailPage {...props} />);
+    render(<TeamDetailPage {...props} />, { wrapper: TeamRouter });
     expect(screen.getByTestId('team-manage-models').getAttribute('href')).toBe(
       '/admin-settings/models/teams/team-id',
     );
@@ -100,7 +87,7 @@ describe('team policy shortcuts', () => {
 
   it('keeps membership management but hides policy links for non-admins', () => {
     state.isAdmin = false;
-    render(<TeamDetailPage {...props} />);
+    render(<TeamDetailPage {...props} />, { wrapper: TeamRouter });
     expect(screen.getByText('Team members')).toBeTruthy();
     expect(screen.queryByTestId('team-manage-models')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Credit limit' })).toBeNull();
@@ -115,10 +102,14 @@ describe('team policy shortcuts', () => {
           pagination: { limit: 50, offset: 50, total: 111 },
         }}
       />,
+      { wrapper: TeamRouter },
     );
 
-    const pagination = screen.getByTestId('team-members-pagination');
-    expect(pagination.getAttribute('data-current-page')).toBe('2');
-    expect(pagination.getAttribute('data-total-pages')).toBe('3');
+    expect(
+      screen.getByRole('link', { current: 'page' }).getAttribute('href'),
+    ).toBe('/admin-settings/teams/team-id?page=2');
+    expect(screen.getByRole('link', { name: '3' }).getAttribute('href')).toBe(
+      '/admin-settings/teams/team-id?page=3',
+    );
   });
 });

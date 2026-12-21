@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Trash } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Trash } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Empty,
@@ -18,58 +17,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@ayunis/ui/components/item';
-
-export const CONTEXT_PAGE_SIZE = 20;
-
-export function WorkspaceContextPagination({
-  page,
-  total,
-  limit = CONTEXT_PAGE_SIZE,
-  testId,
-  onPageChange,
-}: Readonly<{
-  page: number;
-  total: number;
-  limit?: number;
-  testId: string;
-  onPageChange: (page: number) => void;
-}>) {
-  const { t } = useTranslation('common');
-  const totalPages = Math.ceil(total / limit);
-  if (totalPages <= 1) return null;
-
-  return (
-    <div className="flex items-center justify-end gap-2 pt-2">
-      <Button
-        variant="outline"
-        size="sm"
-        data-testid={`${testId}-previous`}
-        disabled={page === 1}
-        aria-label={t('common.pagination.previous')}
-        onClick={() => onPageChange(page - 1)}
-      >
-        <ChevronLeft />
-        <span className="hidden sm:inline">
-          {t('common.pagination.previous')}
-        </span>
-      </Button>
-      <span className="text-sm text-muted-foreground" aria-live="polite">
-        {page} / {totalPages}
-      </span>
-      <Button
-        variant="outline"
-        size="sm"
-        data-testid={`${testId}-next`}
-        disabled={page === totalPages}
-        aria-label={t('common.pagination.next')}
-        onClick={() => onPageChange(page + 1)}
-      >
-        <span className="hidden sm:inline">{t('common.pagination.next')}</span>
-        <ChevronRight />
-      </Button>
-    </div>
-  );
-}
 
 export function WorkspaceContextItem({
   icon,

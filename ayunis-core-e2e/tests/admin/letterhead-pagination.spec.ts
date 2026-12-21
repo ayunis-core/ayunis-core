@@ -57,7 +57,7 @@ test('paginates letterheads across creation, navigation, and deletion', async ({
     await expect(rows.last()).toContainText(
       expectedNames[fullPages * pageSize - 1],
     );
-    const next = page.getByRole('link', { name: 'Go to next page' });
+    const next = page.getByTestId('letterheads-pagination-next');
     await expect(next).toHaveCount(Number(fullPages > 1));
 
     const newName = `${namePrefix} newest`;

@@ -1,6 +1,5 @@
 export { ChatHistory } from '#/widgets/history-list/ui/ChatHistory.tsx';
 export { ChatHistoryEntry } from '#/widgets/history-list/ui/ChatHistoryEntry.tsx';
-export { ChatHistoryPagination } from '#/widgets/history-list/ui/ChatHistoryPagination.tsx';
 export {
   ChatHistoryEmptyState,
   ChatHistoryError,
