@@ -228,6 +228,7 @@ function EmailField({
               placeholder={t('login.emailPlaceholder')}
               type="email"
               autoComplete="username"
+              autoFocus
               data-testid="email"
               className={readOnly ? 'bg-muted' : undefined}
               readOnly={readOnly}
@@ -323,6 +324,7 @@ function PasswordField({
             <PasswordInput
               placeholder={t('login.passwordPlaceholder')}
               autoComplete="current-password"
+              autoFocus
               data-testid="password"
               {...field}
             />
