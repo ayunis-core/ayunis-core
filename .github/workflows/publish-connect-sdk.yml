@@ -5,7 +5,7 @@ on:
     branches: [codex/ayc-1239-internal-openapi]
     tags: ['connect-sdk-v*']
     paths:
-      - 'packages/shared/core-connect-sdk/**'
+      - 'packages/backend/core-connect-sdk/**'
       - 'openapi/core-connect.openapi.json'
       - '.github/workflows/publish-connect-sdk.yml'
       - 'pnpm-lock.yaml'
@@ -42,12 +42,12 @@ jobs:
       - run: pnpm --filter core-backend contracts:openapi
       - run: pnpm --filter @ayunis-core/connect-sdk generate
       - name: Verify generated inputs and output
-        run: git diff --exit-code -- openapi/core-connect.openapi.json packages/shared/core-connect-sdk/fixtures/ packages/shared/core-connect-sdk/src/client/generated.ts
+        run: git diff --exit-code -- openapi/core-connect.openapi.json packages/backend/core-connect-sdk/fixtures/ packages/backend/core-connect-sdk/src/client/generated.ts
       - name: Select immutable release version
         id: version
         shell: bash
         run: |
-          base_version=$(node -p "require('./packages/shared/core-connect-sdk/package.json').version")
+          base_version=$(node -p "require('./packages/backend/core-connect-sdk/package.json').version")
           if [[ "$GITHUB_REF" == refs/tags/connect-sdk-v* ]]; then
             version=${GITHUB_REF_NAME#connect-sdk-v}
             test "$version" = "$base_version"
@@ -56,7 +56,7 @@ jobs:
             version="$base_version-preview.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
             tag=next
           fi
-          npm --prefix packages/shared/core-connect-sdk version "$version" --no-git-tag-version --ignore-scripts --allow-same-version
+          npm --prefix packages/backend/core-connect-sdk version "$version" --no-git-tag-version --ignore-scripts --allow-same-version
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: pnpm --filter @ayunis-core/connect-sdk pack --pack-destination "$RUNNER_TEMP/connect-sdk"

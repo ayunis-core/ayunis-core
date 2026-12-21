@@ -27,7 +27,7 @@ describe('Core producer wire contract', () => {
       readFileSync(
         join(
           process.cwd(),
-          '../packages/shared/core-connect-sdk/fixtures/core-webhooks.json',
+          '../packages/backend/core-connect-sdk/fixtures/core-webhooks.json',
         ),
         'utf8',
       ),

@@ -11,7 +11,7 @@ on:
       - 'packages/frontend/chat/**'
       - 'packages/frontend/office-addin/**'
       - 'packages/shared/spreadsheet-format/**'
-      - 'packages/shared/artifact-sandbox/**'
+      - 'packages/frontend/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -27,7 +27,7 @@ on:
       - 'packages/frontend/chat/**'
       - 'packages/frontend/office-addin/**'
       - 'packages/shared/spreadsheet-format/**'
-      - 'packages/shared/artifact-sandbox/**'
+      - 'packages/frontend/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
 
 permissions:
@@ -92,7 +92,7 @@ jobs:
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check artifact sandbox package
-        working-directory: packages/shared/artifact-sandbox
+        working-directory: packages/frontend/artifact-sandbox
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Run production build
@@ -156,7 +156,7 @@ jobs:
         run: pnpm run test
 
       - name: Run artifact sandbox package tests
-        working-directory: packages/shared/artifact-sandbox
+        working-directory: packages/frontend/artifact-sandbox
         run: pnpm run test
 
       - name: Run tests
