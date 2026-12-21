@@ -319,6 +319,18 @@ const SUPPRESSIONS = [
     exceptionType: 'WaitingChildrenError',
   },
   {
+    id: 'bullmq-moved-to-wait',
+    lever: 'ignoreErrors',
+    ticket: 'AYC-2647',
+    reason:
+      'The counterpart of DelayedError for moveToWait: a background ' +
+      'document-processing job that finds its share of worker slots full ' +
+      'goes back to waiting and throws it, so a chat upload can take the ' +
+      'slot. No attempt is spent and nothing failed (incident #1194). ' +
+      'Processing failures keep their own names.',
+    exceptionType: 'WaitingError',
+  },
+  {
     id: 'oversized-request-body',
     lever: 'ignoreErrors',
     ticket: 'AYC-553',
