@@ -21,8 +21,10 @@ const mapMocks = vi.hoisted(() => {
     remove: vi.fn(),
   };
   const bounds = { extend: vi.fn().mockReturnThis() };
+  class GPUInitializationError extends Error {}
   return {
     api,
+    GPUInitializationError,
     bounds,
     mapOptions,
     Map: vi.fn(function MockMap(options) {
@@ -50,6 +52,7 @@ vi.mock('maplibre-gl', () => ({
     return mapMocks.bounds;
   }),
   setWorkerUrl: mapMocks.setWorkerUrl,
+  GPUInitializationError: mapMocks.GPUInitializationError,
 }));
 
 vi.mock('@/shared/config', () => ({
@@ -232,6 +235,17 @@ describe('GeoJsonMapWidget', () => {
 
     expect(screen.getByText('chat.map.invalid')).toBeTruthy();
     expect(mapMocks.Map).not.toHaveBeenCalled();
+  });
+
+  it('shows a fallback instead of crashing the chat when the browser cannot create a WebGL2 context', () => {
+    mapMocks.Map.mockImplementationOnce(function ThrowingMap() {
+      throw new mapMocks.GPUInitializationError('WebGL2 is required');
+    });
+
+    render(<GeoJsonMapWidget content={toolUse()} isStreaming={false} />);
+
+    expect(screen.getByText('Route and service areas')).toBeTruthy();
+    expect(screen.getByText('chat.map.webglUnavailable')).toBeTruthy();
   });
 
   it('renders feature properties as text rather than HTML', () => {

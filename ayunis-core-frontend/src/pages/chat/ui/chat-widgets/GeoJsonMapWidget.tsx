@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AttributionControl,
+  GPUInitializationError,
   LngLatBounds,
   Map,
   NavigationControl,
@@ -41,17 +42,25 @@ export default function GeoJsonMapWidget({
   isStreaming,
 }: Readonly<GeoJsonMapWidgetProps>) {
   const { t } = useTranslation('chat');
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [isWebGlUnavailable, setIsWebGlUnavailable] = useState(false);
   const params = useMemo(
     () => parseMapParams(content.params),
     [content.params],
   );
 
-  useEffect(() => {
-    if (!params || !containerRef.current) return;
-    const map = createMap(containerRef.current, params);
-    return () => map.remove();
-  }, [params]);
+  const mapContainerRef = useCallback(
+    (container: HTMLDivElement | null) => {
+      if (!container || !params) return;
+      try {
+        const map = createMap(container, params);
+        return () => map.remove();
+      } catch (error) {
+        if (!(error instanceof GPUInitializationError)) throw error;
+        setIsWebGlUnavailable(true);
+      }
+    },
+    [params],
+  );
 
   if (!params) {
     return (
@@ -73,13 +82,19 @@ export default function GeoJsonMapWidget({
       <CardHeader>
         <CardTitle>{params.title}</CardTitle>
       </CardHeader>
-      <CardContent className="px-0">
-        <div
-          ref={containerRef}
-          className="h-[360px] w-full"
-          aria-label={t('chat.map.ariaLabel', { title: params.title })}
-        />
-      </CardContent>
+      {isWebGlUnavailable ? (
+        <CardContent className="text-sm text-muted-foreground">
+          {t('chat.map.webglUnavailable')}
+        </CardContent>
+      ) : (
+        <CardContent className="px-0">
+          <div
+            ref={mapContainerRef}
+            className="h-[360px] w-full"
+            aria-label={t('chat.map.ariaLabel', { title: params.title })}
+          />
+        </CardContent>
+      )}
       {dataAttribution && (
         <CardFooter className="text-xs text-muted-foreground">
           {dataAttribution}
