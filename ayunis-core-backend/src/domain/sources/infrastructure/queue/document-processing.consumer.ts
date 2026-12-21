@@ -88,7 +88,13 @@ export class DocumentProcessingConsumer extends WorkerHost {
       },
       'Processing document',
     );
-    return observeJob(job, () => this.processDocument(job));
+    return observeJob(
+      job,
+      () => this.processDocument(job),
+      job.data.priority === OcrPriority.BACKGROUND
+        ? OcrPriority.BACKGROUND
+        : OcrPriority.INTERACTIVE,
+    );
   }
 
   private async processDocument(
