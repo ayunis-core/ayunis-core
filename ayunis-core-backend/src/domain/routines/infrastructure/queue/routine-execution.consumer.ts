@@ -9,7 +9,7 @@ import { ExecuteRoutineCommand } from 'src/domain/routines/application/use-cases
 import { observeJob } from 'src/common/queue/job-telemetry';
 import { ROUTINE_EXECUTION_QUEUE } from './routine-execution.constants';
 
-const DEFAULT_CONCURRENCY = 2;
+const DEFAULT_CONCURRENCY = 5;
 
 /**
  * A stalled job (its worker died) is delivered again: it runs if its run had
