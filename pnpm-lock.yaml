@@ -87,19 +87,19 @@ importers:
     dependencies:
       '@ayunis/api-client':
         specifier: workspace:*
-        version: link:../../packages/api-client
+        version: link:../../packages/frontend/api-client
       '@ayunis/chat':
         specifier: workspace:*
-        version: link:../../packages/chat
+        version: link:../../packages/frontend/chat
       '@ayunis/office-addin':
         specifier: workspace:*
-        version: link:../../packages/office-addin
+        version: link:../../packages/frontend/office-addin
       '@ayunis/spreadsheet-format':
         specifier: workspace:*
-        version: link:../../packages/spreadsheet-format
+        version: link:../../packages/shared/spreadsheet-format
       '@ayunis/ui':
         specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../packages/frontend/ui
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.104.5(@types/react@19.3.0)(react@19.3.1)
@@ -196,16 +196,16 @@ importers:
     dependencies:
       '@ayunis/api-client':
         specifier: workspace:*
-        version: link:../../packages/api-client
+        version: link:../../packages/frontend/api-client
       '@ayunis/chat':
         specifier: workspace:*
-        version: link:../../packages/chat
+        version: link:../../packages/frontend/chat
       '@ayunis/office-addin':
         specifier: workspace:*
-        version: link:../../packages/office-addin
+        version: link:../../packages/frontend/office-addin
       '@ayunis/ui':
         specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../packages/frontend/ui
       axios:
         specifier: 'catalog:'
         version: 1.20.0
@@ -302,34 +302,34 @@ importers:
         version: 3.8.1(bullmq@5.79.3)
       '@ayunis-core/connect-sdk':
         specifier: workspace:*
-        version: link:../packages/core-connect-sdk
+        version: link:../packages/shared/core-connect-sdk
       '@ayunis/agent-runtime':
         specifier: workspace:*
-        version: link:../packages/agent-runtime
+        version: link:../packages/backend/agent-runtime
       '@ayunis/artifact-sandbox':
         specifier: workspace:*
-        version: link:../packages/artifact-sandbox
+        version: link:../packages/shared/artifact-sandbox
       '@ayunis/inference':
         specifier: workspace:*
-        version: link:../packages/inference
+        version: link:../packages/backend/inference
       '@ayunis/provider-anthropic':
         specifier: workspace:*
-        version: link:../packages/provider-anthropic
+        version: link:../packages/backend/provider-anthropic
       '@ayunis/provider-gemini':
         specifier: workspace:*
-        version: link:../packages/provider-gemini
+        version: link:../packages/backend/provider-gemini
       '@ayunis/provider-mistral':
         specifier: workspace:*
-        version: link:../packages/provider-mistral
+        version: link:../packages/backend/provider-mistral
       '@ayunis/provider-ollama':
         specifier: workspace:*
-        version: link:../packages/provider-ollama
+        version: link:../packages/backend/provider-ollama
       '@ayunis/provider-openai':
         specifier: workspace:*
-        version: link:../packages/provider-openai
+        version: link:../packages/backend/provider-openai
       '@ayunis/spreadsheet-format':
         specifier: workspace:*
-        version: link:../packages/spreadsheet-format
+        version: link:../packages/shared/spreadsheet-format
       '@bull-board/api':
         specifier: ^9.10.4
         version: 9.10.4(@bull-board/ui@9.10.4(bullmq@5.79.3)(typescript@6.0.3))(bullmq@5.79.3)(typescript@6.0.3)
@@ -834,19 +834,19 @@ importers:
         version: 1.0.26
       '@ayunis/api-client':
         specifier: workspace:*
-        version: link:../packages/api-client
+        version: link:../packages/frontend/api-client
       '@ayunis/artifact-sandbox':
         specifier: workspace:*
-        version: link:../packages/artifact-sandbox
+        version: link:../packages/shared/artifact-sandbox
       '@ayunis/chat':
         specifier: workspace:*
-        version: link:../packages/chat
+        version: link:../packages/frontend/chat
       '@ayunis/spreadsheet-format':
         specifier: workspace:*
-        version: link:../packages/spreadsheet-format
+        version: link:../packages/shared/spreadsheet-format
       '@ayunis/ui':
         specifier: workspace:*
-        version: link:../packages/ui
+        version: link:../packages/frontend/ui
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1137,7 +1137,7 @@ importers:
         specifier: ^4.2.4
         version: 4.2.4
 
-  packages/agent-extensions:
+  packages/backend/agent-extensions:
     dependencies:
       '@modelcontextprotocol/client':
         specifier: 'catalog:'
@@ -1195,7 +1195,7 @@ importers:
         specifier: ^4.1.9
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
-  packages/agent-runtime:
+  packages/backend/agent-runtime:
     dependencies:
       '@ayunis/inference':
         specifier: workspace:*
@@ -1247,7 +1247,340 @@ importers:
         specifier: ^4.1.9
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
-  packages/api-client:
+  packages/backend/inference:
+    dependencies:
+      tiktoken:
+        specifier: ^1.0.22
+        version: 1.0.22
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/backend/provider-anthropic:
+    dependencies:
+      '@anthropic-ai/bedrock-sdk':
+        specifier: ^0.32.0
+        version: 0.32.0(zod@4.5.4)
+      '@anthropic-ai/sdk':
+        specifier: ^0.110.0
+        version: 0.110.0(zod@4.5.4)
+      '@ayunis/inference':
+        specifier: workspace:*
+        version: link:../inference
+    devDependencies:
+      '@ayunis/agent-runtime':
+        specifier: workspace:*
+        version: link:../agent-runtime
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/backend/provider-gemini:
+    dependencies:
+      '@ayunis/inference':
+        specifier: workspace:*
+        version: link:../inference
+      '@google/genai':
+        specifier: ^1.41.0
+        version: 1.52.0(@modelcontextprotocol/sdk@1.29.0(zod@4.5.4))
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/backend/provider-mistral:
+    dependencies:
+      '@ayunis/inference':
+        specifier: workspace:*
+        version: link:../inference
+      '@mistralai/mistralai':
+        specifier: 'catalog:'
+        version: 3.4.0(@opentelemetry/api@1.9.1)
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/backend/provider-ollama:
+    dependencies:
+      '@ayunis/inference':
+        specifier: workspace:*
+        version: link:../inference
+      ollama:
+        specifier: 'catalog:'
+        version: 0.6.3
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/backend/provider-openai:
+    dependencies:
+      '@ayunis/inference':
+        specifier: workspace:*
+        version: link:../inference
+      openai:
+        specifier: 'catalog:'
+        version: 7.12.1(@aws-sdk/credential-provider-node@3.972.46)(@smithy/signature-v4@5.4.5)(undici@8.12.4)(ws@8.21.3)(zod@4.5.4)
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/frontend/api-client:
     dependencies:
       '@uppy/aws-s3':
         specifier: ^6.3.1
@@ -1299,97 +1632,7 @@ importers:
         specifier: ^8.68.0
         version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
 
-  packages/artifact-sandbox:
-    devDependencies:
-      '@ayunis/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@tailwindcss/browser':
-        specifier: ^4.3.3
-        version: 4.3.5
-      '@tailwindcss/vite':
-        specifier: 'catalog:'
-        version: 4.3.3(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-      '@types/node':
-        specifier: ^24.19.2
-        version: 24.19.2
-      '@types/react':
-        specifier: ^19.3.0
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.0)
-      '@xyflow/react':
-        specifier: ^12.12.1
-        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      acorn:
-        specifier: ^8.19.0
-        version: 8.19.0
-      eslint:
-        specifier: ^10.9.1
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.1.8
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.4
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.5.0
-        version: 16.5.0
-      html-to-image:
-        specifier: ^1.11.13
-        version: 1.11.13
-      jsdom:
-        specifier: ^29.1.1
-        version: 29.1.1
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.6
-        version: 3.9.6
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      recharts:
-        specifier: 'catalog:'
-        version: 3.10.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
-      sucrase:
-        specifier: ^3.35.1
-        version: 3.35.1
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.3.3
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.68.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vite:
-        specifier: ^8.3.5
-        version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1)
-      vitest:
-        specifier: ^4.1.11
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/chat:
+  packages/frontend/chat:
     dependencies:
       '@ayunis/api-client':
         specifier: workspace:*
@@ -1480,119 +1723,7 @@ importers:
         specifier: ^4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@25.9.1)(jsdom@29.1.1)(vite@8.3.8(@types/node@25.9.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
-  packages/core-connect-sdk:
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      '@types/semver':
-        specifier: 7.8.0
-        version: 7.8.0
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      orval:
-        specifier: 8.28.1
-        version: 8.28.1(prettier@3.9.6)(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      semver:
-        specifier: 7.8.5
-        version: 7.8.5
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-      zod:
-        specifier: 4.5.4
-        version: 4.5.4
-
-  packages/inference:
-    dependencies:
-      tiktoken:
-        specifier: ^1.0.22
-        version: 1.0.22
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/office-addin:
+  packages/frontend/office-addin:
     dependencies:
       '@ayunis/api-client':
         specifier: workspace:*
@@ -1668,327 +1799,7 @@ importers:
         specifier: ^4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@25.9.1)(jsdom@29.1.1)(vite@8.3.8(@types/node@25.9.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
-  packages/provider-anthropic:
-    dependencies:
-      '@anthropic-ai/bedrock-sdk':
-        specifier: ^0.32.0
-        version: 0.32.0(zod@4.5.4)
-      '@anthropic-ai/sdk':
-        specifier: ^0.110.0
-        version: 0.110.0(zod@4.5.4)
-      '@ayunis/inference':
-        specifier: workspace:*
-        version: link:../inference
-    devDependencies:
-      '@ayunis/agent-runtime':
-        specifier: workspace:*
-        version: link:../agent-runtime
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/provider-gemini:
-    dependencies:
-      '@ayunis/inference':
-        specifier: workspace:*
-        version: link:../inference
-      '@google/genai':
-        specifier: ^1.41.0
-        version: 1.52.0(@modelcontextprotocol/sdk@1.29.0(zod@4.5.4))
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/provider-mistral:
-    dependencies:
-      '@ayunis/inference':
-        specifier: workspace:*
-        version: link:../inference
-      '@mistralai/mistralai':
-        specifier: 'catalog:'
-        version: 3.4.0(@opentelemetry/api@1.9.1)
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/provider-ollama:
-    dependencies:
-      '@ayunis/inference':
-        specifier: workspace:*
-        version: link:../inference
-      ollama:
-        specifier: 'catalog:'
-        version: 0.6.3
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/provider-openai:
-    dependencies:
-      '@ayunis/inference':
-        specifier: workspace:*
-        version: link:../inference
-      openai:
-        specifier: 'catalog:'
-        version: 7.12.1(@aws-sdk/credential-provider-node@3.972.46)(@smithy/signature-v4@5.4.5)(undici@8.12.4)(ws@8.21.3)(zod@4.5.4)
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-unused-imports:
-        specifier: ^4.1.4
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
-      globals:
-        specifier: ^16.0.0
-        version: 16.5.0
-      knip:
-        specifier: ^6.24.0
-        version: 6.34.0
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/spreadsheet-format:
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@types/node':
-        specifier: ^24.12.2
-        version: 24.19.2
-      eslint:
-        specifier: ^10.6.0
-        version: 10.9.1(jiti@2.7.0)
-      eslint-config-prettier:
-        specifier: ^10.0.1
-        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
-      eslint-plugin-prettier:
-        specifier: ^5.5.5
-        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
-      eslint-plugin-sonarjs:
-        specifier: ^4.2.1
-        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
-      prettier:
-        specifier: ^3.9.4
-        version: 3.9.6
-      tsup:
-        specifier: ^9.0.0
-        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      typescript-eslint:
-        specifier: ^8.64.0
-        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
-      vitest:
-        specifier: ^4.1.9
-        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
-
-  packages/ui:
+  packages/frontend/ui:
     dependencies:
       '@base-ui/react':
         specifier: ^1.6.0
@@ -2153,6 +1964,195 @@ importers:
       typescript-eslint:
         specifier: ^8.64.0
         version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+
+  packages/shared/artifact-sandbox:
+    devDependencies:
+      '@ayunis/ui':
+        specifier: workspace:*
+        version: link:../../frontend/ui
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@tailwindcss/browser':
+        specifier: ^4.3.3
+        version: 4.3.5
+      '@tailwindcss/vite':
+        specifier: 'catalog:'
+        version: 4.3.3(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@xyflow/react':
+        specifier: ^12.12.1
+        version: 12.12.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      acorn:
+        specifier: ^8.19.0
+        version: 8.19.0
+      eslint:
+        specifier: ^10.9.1
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.1.8
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.4
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.5.0
+        version: 16.5.0
+      html-to-image:
+        specifier: ^1.11.13
+        version: 1.11.13
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.6
+        version: 3.9.6
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      recharts:
+        specifier: 'catalog:'
+        version: 3.10.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+      sucrase:
+        specifier: ^3.35.1
+        version: 3.35.1
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.3
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.68.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vite:
+        specifier: ^8.3.5
+        version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1)
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/shared/core-connect-sdk:
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      '@types/semver':
+        specifier: 7.8.0
+        version: 7.8.0
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      knip:
+        specifier: ^6.24.0
+        version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      orval:
+        specifier: 8.28.1
+        version: 8.28.1(prettier@3.9.6)(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      semver:
+        specifier: 7.8.5
+        version: 7.8.5
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+      zod:
+        specifier: 4.5.4
+        version: 4.5.4
+
+  packages/shared/spreadsheet-format:
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
 packages:
 

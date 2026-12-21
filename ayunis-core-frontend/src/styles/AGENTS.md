@@ -12,15 +12,15 @@ ayunis-core-frontend/src/styles/
 ├── scroll-region.css  # Application scroll-region styles
 └── scrollbar.css      # Application scrollbar styles
 
-packages/ui/src/styles.css  # Design tokens and framework-level base styles
+packages/frontend/ui/src/styles.css  # Design tokens and framework-level base styles
 ```
 
 ## Keep Package and Application Styles Separate
 
 - Add application-specific global styles to `main.css` or a focused stylesheet imported by it.
 - Keep component-specific styling in components with Tailwind utilities.
-- Do not add feature-specific selectors or overrides to `packages/ui/src/styles.css`.
-- Changes to `packages/ui/src/styles.css` must be intentional, application-independent design-system changes. Its token and registry configuration is owned by `packages/ui/components.json`.
+- Do not add feature-specific selectors or overrides to `packages/frontend/ui/src/styles.css`.
+- Changes to `packages/frontend/ui/src/styles.css` must be intentional, application-independent design-system changes. Its token and registry configuration is owned by `packages/frontend/ui/components.json`.
 
 ## main.css Structure
 

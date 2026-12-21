@@ -6,12 +6,12 @@ on:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
       - 'apps/excel/**'
-      - 'packages/ui/**'
-      - 'packages/api-client/**'
-      - 'packages/chat/**'
-      - 'packages/office-addin/**'
-      - 'packages/spreadsheet-format/**'
-      - 'packages/artifact-sandbox/**'
+      - 'packages/frontend/ui/**'
+      - 'packages/frontend/api-client/**'
+      - 'packages/frontend/chat/**'
+      - 'packages/frontend/office-addin/**'
+      - 'packages/shared/spreadsheet-format/**'
+      - 'packages/shared/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -22,12 +22,12 @@ on:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
       - 'apps/excel/**'
-      - 'packages/ui/**'
-      - 'packages/api-client/**'
-      - 'packages/chat/**'
-      - 'packages/office-addin/**'
-      - 'packages/spreadsheet-format/**'
-      - 'packages/artifact-sandbox/**'
+      - 'packages/frontend/ui/**'
+      - 'packages/frontend/api-client/**'
+      - 'packages/frontend/chat/**'
+      - 'packages/frontend/office-addin/**'
+      - 'packages/shared/spreadsheet-format/**'
+      - 'packages/shared/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
 
 permissions:
@@ -80,19 +80,19 @@ jobs:
         uses: ./.github/actions/setup-node-pnpm
 
       - name: Check API client package
-        working-directory: packages/api-client
+        working-directory: packages/frontend/api-client
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check chat package
-        working-directory: packages/chat
+        working-directory: packages/frontend/chat
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check Office add-in package
-        working-directory: packages/office-addin
+        working-directory: packages/frontend/office-addin
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check artifact sandbox package
-        working-directory: packages/artifact-sandbox
+        working-directory: packages/shared/artifact-sandbox
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Run production build
@@ -144,19 +144,19 @@ jobs:
         uses: ./.github/actions/setup-node-pnpm
 
       - name: Run chat package tests
-        working-directory: packages/chat
+        working-directory: packages/frontend/chat
         run: pnpm run test
 
       - name: Run Office add-in package tests
-        working-directory: packages/office-addin
+        working-directory: packages/frontend/office-addin
         run: pnpm run test
 
       - name: Run spreadsheet format package tests
-        working-directory: packages/spreadsheet-format
+        working-directory: packages/shared/spreadsheet-format
         run: pnpm run test
 
       - name: Run artifact sandbox package tests
-        working-directory: packages/artifact-sandbox
+        working-directory: packages/shared/artifact-sandbox
         run: pnpm run test
 
       - name: Run tests
@@ -179,7 +179,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: packages/ui
+        working-directory: packages/frontend/ui
 
     steps:
       - uses: actions/checkout@v7

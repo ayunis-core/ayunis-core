@@ -31,7 +31,7 @@ export default defineConfig(
       '**/build/**',
       '**/coverage/**',
       '**/generated/**',
-      'packages/ui/src/components/**',
+      'packages/frontend/ui/src/components/**',
       '**/*.entity.ts',
       '**/*.record.ts',
       '**/db/migrations/**',

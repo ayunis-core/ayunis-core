@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
-UI_DIR="$REPO_DIR/packages/ui"
+UI_DIR="$REPO_DIR/packages/frontend/ui"
 PORT="${STORYBOOK_PORT:-6006}"
 CHECKOUT_ID="$(printf '%s' "$REPO_DIR" | cksum | cut -d' ' -f1)"
 SESSION="ayunis-storybook-$CHECKOUT_ID-$PORT"

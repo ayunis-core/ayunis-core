@@ -70,7 +70,7 @@ function parseJson(text: string): unknown {
 /**
  * Models now and then send the nested questions as a JSON string, in German
  * often with quotes that break it. The card parses them the same way
- * (`packages/chat/src/features/ask-user/model/ask-user.ts`).
+ * (`packages/frontend/chat/src/features/ask-user/model/ask-user.ts`).
  */
 export function withParsedQuestions(
   params: Record<string, unknown>,

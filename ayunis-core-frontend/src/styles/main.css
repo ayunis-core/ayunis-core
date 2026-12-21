@@ -6,7 +6,7 @@
 @import '@ayunis/chat/composer.css';
 @import './interactions.css';
 @import './scrollbar.css';
-@source '../../../packages/chat/src';
+@source '../../../packages/frontend/chat/src';
 
 html,
 body {

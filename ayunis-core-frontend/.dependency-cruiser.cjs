@@ -140,7 +140,7 @@ module.exports = {
       comment:
         'Host configuration flows into the chat package through its public API.',
       severity: 'error',
-      from: { path: '^\\.\\./packages/chat/src/' },
+      from: { path: '^\\.\\./packages/frontend/chat/src/' },
       to: { path: '^(src/|\\.\\./apps/)' },
     },
     {
@@ -170,7 +170,7 @@ module.exports = {
       ],
     },
     includeOnly: {
-      path: '^(src/|\\.\\./packages/chat/src/|\\.\\./apps/)',
+      path: '^(src/|\\.\\./packages/frontend/chat/src/|\\.\\./apps/)',
     },
     tsPreCompilationDeps: true,
     tsConfig: {

@@ -36,13 +36,13 @@ Add components using the latest version of [Shadcn](https://ui.shadcn.com/)
 from that package:
 
 ```bash
-cd ../packages/ui
+cd ../packages/frontend/ui
 pnpm dlx shadcn@latest add button
 ```
 
 ### Ayunis Private Registry
 
-This project uses a custom Ayunis registry for shared shadcn components. The registry is configured in `packages/ui/components.json`:
+This project uses a custom Ayunis registry for shared shadcn components. The registry is configured in `packages/frontend/ui/components.json`:
 
 ```json
 {
@@ -60,7 +60,7 @@ This project uses a custom Ayunis registry for shared shadcn components. The reg
 To add components from the Ayunis registry:
 
 ```bash
-cd ../packages/ui
+cd ../packages/frontend/ui
 pnpm dlx shadcn@latest add @ayunis/component-name
 ```
 

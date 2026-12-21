@@ -5,11 +5,11 @@ const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)'],
   staticDirs: [
     {
-      from: '../../../ayunis-core-frontend/src/shared/assets/brand',
+      from: '../../../../ayunis-core-frontend/src/shared/assets/brand',
       to: '/brand',
     },
     {
-      from: '../../../ayunis-core-frontend/public/favicon',
+      from: '../../../../ayunis-core-frontend/public/favicon',
       to: '/favicon',
     },
   ],

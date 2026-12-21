@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'ayunis-core-backend/src/**'
-      - 'packages/api-client/**'
+      - 'packages/frontend/api-client/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/api-schema-drift.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -106,7 +106,7 @@ jobs:
           timeout 60 bash -c 'until curl -sf http://localhost:3000/api/docs-json > /dev/null 2>&1; do sleep 2; done'
 
       - name: Regenerate API client
-        working-directory: packages/api-client
+        working-directory: packages/frontend/api-client
         env:
           VITE_API_BASE_URL: http://localhost:3000/api
         run: pnpm run openapi:update
@@ -114,9 +114,9 @@ jobs:
       - name: Check for drift
         run: |
           paths=(
-            packages/api-client/openapi-schema.json
-            packages/api-client/src/generated/
-            packages/api-client/src/request-endpoint-templates.json
+            packages/frontend/api-client/openapi-schema.json
+            packages/frontend/api-client/src/generated/
+            packages/frontend/api-client/src/request-endpoint-templates.json
           )
           changes=$(git status --short -- "${paths[@]}")
           if [ -n "$changes" ]; then

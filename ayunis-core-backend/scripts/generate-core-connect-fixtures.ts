@@ -6,7 +6,7 @@ const fixtures = createContractFixtures();
 writeFileSync(
   join(
     process.cwd(),
-    '../packages/core-connect-sdk/fixtures/core-webhooks.json',
+    '../packages/shared/core-connect-sdk/fixtures/core-webhooks.json',
   ),
   JSON.stringify(fixtures, null, 2) + '\n',
 );

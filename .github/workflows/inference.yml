@@ -3,13 +3,13 @@ name: Inference
 on:
   pull_request:
     paths:
-      - 'packages/inference/**'
+      - 'packages/backend/inference/**'
       - '.github/workflows/inference.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
   push:
     branches: [main]
     paths:
-      - 'packages/inference/**'
+      - 'packages/backend/inference/**'
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: packages/inference
+        working-directory: packages/backend/inference
 
     steps:
       - uses: actions/checkout@v7.0.1

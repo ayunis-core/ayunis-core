@@ -42,7 +42,7 @@ Always stop Storybook through this command. It sends Ctrl-C only to the checkout
 ## Validate stories
 
 ```bash
-cd packages/ui
+cd packages/frontend/ui
 pnpm typecheck
 pnpm lint
 pnpm deps:check

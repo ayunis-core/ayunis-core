@@ -1,6 +1,6 @@
 # Frontend API integration
 
-The [workspace API client](../../../../packages/api-client/README.md) owns the
+The [workspace API client](../../../../packages/frontend/api-client/README.md) owns the
 OpenAPI schema, generated requests and React Query hooks. Import them from
 `@ayunis/api-client`.
 

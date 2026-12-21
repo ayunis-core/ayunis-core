@@ -52,7 +52,7 @@ jobs:
           node-version: '26'
 
       - name: Sync installed @ayunis components from the registry
-        working-directory: packages/ui
+        working-directory: packages/frontend/ui
         env:
           AYUNIS_REGISTRY_TOKEN: ${{ secrets.AYUNIS_REGISTRY_TOKEN }}
         run: |
@@ -91,7 +91,7 @@ jobs:
           cat > /tmp/agent-instructions.md <<'EOF'
           The shadcn registry just refreshed every installed @ayunis component
           in this repo. The pending changes are in the working tree, mostly
-          under ./packages/ui/src/components/.
+          under ./packages/frontend/ui/src/components/.
 
           DO THESE FOUR THINGS:
 

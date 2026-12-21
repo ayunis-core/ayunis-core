@@ -3,13 +3,13 @@ name: Provider Anthropic
 on:
   pull_request:
     paths:
-      - 'packages/provider-anthropic/**'
+      - 'packages/backend/provider-anthropic/**'
       - '.github/workflows/provider-anthropic.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
   push:
     branches: [main]
     paths:
-      - 'packages/provider-anthropic/**'
+      - 'packages/backend/provider-anthropic/**'
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: packages/provider-anthropic
+        working-directory: packages/backend/provider-anthropic
 
     steps:
       - uses: actions/checkout@v7.0.1

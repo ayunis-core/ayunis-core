@@ -575,8 +575,8 @@ Encryption happens transparently; no application code changes needed for key rot
 
 `pnpm run build:surfaces` builds the web app and `apps/outlook` independently.
 One backend image serves both builds. The Outlook pane configures bearer
-authorization through the [shared API client](packages/api-client/README.md)
-and uses the [shared chat runtime](packages/chat/README.md).
+authorization through the [shared API client](packages/frontend/api-client/README.md)
+and uses the [shared chat runtime](packages/frontend/chat/README.md).
 
 The [backend surface registry](ayunis-core-backend/src/config/surface-registry.ts)
 defines the static prefix and the HTML documents allowed to load inside Outlook.

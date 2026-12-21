@@ -62,7 +62,7 @@ load the `pr-media` skill and publish the smallest useful scene set to
 ## Architecture (Feature-Sliced Design)
 
 ```text
-packages/ui/  # Framework-level UI primitives, tokens, and utilities
+packages/frontend/ui/  # Framework-level UI primitives, tokens, and utilities
 
 ayunis-core-frontend/src/
 ├── pages/      # Route components (compose widgets/features)
@@ -90,13 +90,13 @@ Do not execute structural moves and amend commits across a stacked-PR chain (e.g
 
 ## Shared UI Package — Registry-Managed Primitives
 
-Framework-level primitives live in the repository-root `packages/ui/` workspace and are imported through `@ayunis/ui` subpaths. App-aware shared components remain in `ayunis-core-frontend/src/shared/ui/`.
+Framework-level primitives live in the repository-root `packages/frontend/ui/` workspace and are imported through `@ayunis/ui` subpaths. App-aware shared components remain in `ayunis-core-frontend/src/shared/ui/`.
 
-- Run shadcn registry commands from `packages/ui/`, whose `components.json` owns the aliases and registry configuration: `cd ../packages/ui && pnpm dlx shadcn@latest add <component>`.
-- Do not patch `packages/ui/src/components/` for a feature-specific use case. Wrap or compose the primitive in the relevant frontend `ui/` directory or `src/shared/ui/` instead.
-- Changes inside `packages/ui/` must remain application-independent and be intentional design-system work. If a primitive genuinely needs a new generic capability, confirm that scope with the user before changing it.
-- Every newly introduced `packages/ui/src/components/<name>.tsx` component must include a colocated `<name>.stories.tsx`. Cover its representative default state and meaningful generic variants, states, or interactions; compound components should be demonstrated as a usable composition.
-- Import primitives from their public subpaths, such as `@ayunis/ui/components/button`, and `cn` from `@ayunis/ui/lib/cn`. Do not reach into `packages/ui/src/` from the frontend.
+- Run shadcn registry commands from `packages/frontend/ui/`, whose `components.json` owns the aliases and registry configuration: `cd ../packages/frontend/ui && pnpm dlx shadcn@latest add <component>`.
+- Do not patch `packages/frontend/ui/src/components/` for a feature-specific use case. Wrap or compose the primitive in the relevant frontend `ui/` directory or `src/shared/ui/` instead.
+- Changes inside `packages/frontend/ui/` must remain application-independent and be intentional design-system work. If a primitive genuinely needs a new generic capability, confirm that scope with the user before changing it.
+- Every newly introduced `packages/frontend/ui/src/components/<name>.tsx` component must include a colocated `<name>.stories.tsx`. Cover its representative default state and meaningful generic variants, states, or interactions; compound components should be demonstrated as a usable composition.
+- Import primitives from their public subpaths, such as `@ayunis/ui/components/button`, and `cn` from `@ayunis/ui/lib/cn`. Do not reach into `packages/frontend/ui/src/` from the frontend.
 
 ### Reach for existing primitives and tokens
 
@@ -125,7 +125,7 @@ Keep `ui/` components focused on component logic. Calling hooks inside a compone
 After backend API changes, regenerate the client:
 
 ```bash
-pnpm run openapi:update  # Regenerates packages/api-client/src/generated/
+pnpm run openapi:update  # Regenerates packages/frontend/api-client/src/generated/
 ```
 
 **Never edit generated code manually** — it will be overwritten.
@@ -144,7 +144,7 @@ When the change affects rendered UI or browser behavior, use your harness's brow
 
 When the user reports a visual problem (misaligned text, off spacing, wrong size), usually with a screenshot, the screenshot is the reproduction. Treat the defect as real and fix it. Do not measure layout boxes, baselines, or glyph pixels to argue that it isn't there.
 
-- Fix it where the user saw it: a scoped `className` on that usage, or the feature's own `ui/` wrapper. This keeps `packages/ui/` untouched, as the Shared UI Package rules require.
+- Fix it where the user saw it: a scoped `className` on that usage, or the feature's own `ui/` wrapper. This keeps `packages/frontend/ui/` untouched, as the Shared UI Package rules require.
 - Screenshot the result and show it. The user decides whether it looks right.
 - If only a design-system change would fix it everywhere, make the local fix now and offer the primitive change as a separate follow-up. Don't hold the local fix back waiting for that decision.
 - "Don't measure, just fix it", or the same defect reported a second time, means stop investigating and ship the visual change.
@@ -158,5 +158,5 @@ When the user reports a visual problem (misaligned text, off spacing, wrong size
 - [ ] No `any` types introduced
 - [ ] Import rules respected (no upward imports)
 - [ ] UI primitives use public `@ayunis/ui` subpaths
-- [ ] New `packages/ui` components include representative Storybook stories
-- [ ] No feature-specific behavior added to `packages/ui/`
+- [ ] New `packages/frontend/ui` components include representative Storybook stories
+- [ ] No feature-specific behavior added to `packages/frontend/ui/`

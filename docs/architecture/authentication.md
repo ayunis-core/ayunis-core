@@ -394,7 +394,7 @@ repeated valid notifications are idempotent.
 
 ## Token clients
 
-The [shared API client](../../packages/api-client/README.md) receives its
+The [shared API client](../../packages/frontend/api-client/README.md) receives its
 transport from the app entry point. The web uses cookies, and Office add-in
 panes supply bearer authorization and a single-flight refresh callback.
 The same transport supplies credentials for generated and streamed requests.

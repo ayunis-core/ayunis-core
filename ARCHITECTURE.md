@@ -17,10 +17,10 @@ ayunis-core/
 ├── apps/outlook/              # Standalone Outlook add-in
 ├── ayunis-core-code-execution/# Sandboxed code execution microservice
 ├── ayunis-core-anonymize/     # PII anonymization service
-├── packages/inference/        # Provider-agnostic inference contracts
-├── packages/agent-runtime/    # Bare agent loop and hook contracts
-├── packages/agent-extensions/ # Composable capabilities and resource lifetime
-├── packages/ui/               # Shared React design-system primitives
+├── packages/backend/inference/        # Provider-agnostic inference contracts
+├── packages/backend/agent-runtime/    # Bare agent loop and hook contracts
+├── packages/backend/agent-extensions/ # Composable capabilities and resource lifetime
+├── packages/frontend/ui/               # Shared React design-system primitives
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
 └── docker-compose.yml         # Local dev infrastructure
@@ -42,14 +42,14 @@ The reusable agent packages form a one-way stack:
 future @ayunis/agent-harness
 ```
 
-- [`@ayunis/inference`](packages/inference) defines provider-agnostic messages,
+- [`@ayunis/inference`](packages/backend/inference) defines provider-agnostic messages,
   model requests, and streaming contracts, including how a provider counts a
   request (`TokenEstimator`), plus provider error normalization and the
   shared tiktoken-based estimate.
-- [`@ayunis/agent-runtime`](packages/agent-runtime/README.md) is the bare agent
+- [`@ayunis/agent-runtime`](packages/backend/agent-runtime/README.md) is the bare agent
   loop. Hooks are its only extension mechanism; the package has no resource
   initialization or opinionated agent assembly.
-- [`@ayunis/agent-extensions`](packages/agent-extensions/README.md) resolves
+- [`@ayunis/agent-extensions`](packages/backend/agent-extensions/README.md) resolves
   named, composable manifests of tools, instructions, and hooks and owns their
   optional cross-run resource lifetime. Static manifests merge into `RunInput`
   before the runtime starts, while extension hooks remain ordinary runtime
@@ -162,7 +162,7 @@ available to a surface when its entry grants it.
 
 The [Outlook app](apps/outlook/src/outlook/SUMMARY.md) owns its Office shell,
 navigation, bearer session, and mail tools. Both hosts render the chat from
-the workspace [`@ayunis/chat`](packages/chat/README.md) package's screens
+the workspace [`@ayunis/chat`](packages/frontend/chat/README.md) package's screens
 (`NewChat`, `Conversation`, `History`, and Web's embedded `NewChatComposer`),
 each configured by one `ChatConfig` that carries data and events but no UI;
 the hosts own only the frame around them. The web app and Outlook build
@@ -171,11 +171,11 @@ separately and are served by the same backend image.
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**
 
 Application-independent components and theme tokens live in the private
-[`@ayunis/ui`](packages/ui/README.md) workspace package. The frontend's
+[`@ayunis/ui`](packages/frontend/ui/README.md) workspace package. The frontend's
 `shared` layer contains application-aware shared components and consumes the UI
 package as its design-system foundation.
 
-The [`@ayunis/api-client`](packages/api-client/README.md) workspace package
+The [`@ayunis/api-client`](packages/frontend/api-client/README.md) workspace package
 owns the OpenAPI schema and generated requests and React Query hooks. The web
 and Outlook entry points each configure their request transport before mounting
 the app. The same transport handles streaming and generated requests.

@@ -78,8 +78,8 @@ CDN.
   scaled to its frame, so `SlideChart` computes its y-axis width itself
   (`axis-width.ts`) and draws its legend in HTML (`chart-legend.tsx`).
 - `@ayunis/ui` here is the kit in `src/kit/`: a curated re-export of
-  `packages/ui` components plus `KpiCard`, `DataState` and `useData`.
-  `packages/ui` itself is unchanged.
+  `packages/frontend/ui` components plus `KpiCard`, `DataState` and `useData`.
+  `packages/frontend/ui` itself is unchanged.
 - Datasets (`src/data/`): the app fetches `GET /artifacts/:id/data` for the
   shown version and posts it as `jsx-data`; the sandbox never fetches. The
   runtime asks with `jsx-data-request` once it listens, so data the app had
@@ -94,7 +94,7 @@ CDN.
   the data, so code that assumes rows or initialises state from them still
   works.
 - Styles: `src/styles/sandbox.css` is compiled at build time (Tailwind with
-  the `packages/ui` theme, the kit's classes and React Flow's CSS in the Ayunis
+  the `packages/frontend/ui` theme, the kit's classes and React Flow's CSS in the Ayunis
   tokens) and inlined into the script. `@tailwindcss/browser` gets the same
   theme and compiles only the classes the artifact writes. The preview starts
   in the app's light or dark mode (a class on the inner `<html>`) and follows

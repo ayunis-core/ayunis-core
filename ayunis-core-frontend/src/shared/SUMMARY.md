@@ -2,7 +2,7 @@
 
 Application-wide infrastructure, utilities, and app-aware shared UI.
 
-The shared layer provides API client setup, German and English locale files, chat context, error boundaries, and utility libraries. Application-independent design-system primitives and theme tokens live in the `@ayunis/ui` workspace package under `packages/ui`.
+The shared layer provides API client setup, German and English locale files, chat context, error boundaries, and utility libraries. Application-independent design-system primitives and theme tokens live in the `@ayunis/ui` workspace package under `packages/frontend/ui`.
 
 `lib/chat-draft-storage.ts` owns the browser-local per-thread prompt draft keys so both the chat input and thread deletion use the same storage contract.
 

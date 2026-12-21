@@ -84,16 +84,16 @@ jobs:
           name: e2e-backend-build
           path: |
             ayunis-core-backend/dist
-            packages/core-connect-sdk/dist
-            packages/agent-runtime/dist
-            packages/inference/dist
-            packages/provider-anthropic/dist
-            packages/provider-gemini/dist
-            packages/provider-mistral/dist
-            packages/provider-ollama/dist
-            packages/provider-openai/dist
-            packages/spreadsheet-format/dist
-            packages/artifact-sandbox/dist
+            packages/shared/core-connect-sdk/dist
+            packages/backend/agent-runtime/dist
+            packages/backend/inference/dist
+            packages/backend/provider-anthropic/dist
+            packages/backend/provider-gemini/dist
+            packages/backend/provider-mistral/dist
+            packages/backend/provider-ollama/dist
+            packages/backend/provider-openai/dist
+            packages/shared/spreadsheet-format/dist
+            packages/shared/artifact-sandbox/dist
           if-no-files-found: error
           retention-days: 1
 

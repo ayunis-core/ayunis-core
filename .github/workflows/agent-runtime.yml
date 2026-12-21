@@ -3,13 +3,13 @@ name: Agent Runtime
 on:
   pull_request:
     paths:
-      - 'packages/agent-runtime/**'
+      - 'packages/backend/agent-runtime/**'
       - '.github/workflows/agent-runtime.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
   push:
     branches: [main]
     paths:
-      - 'packages/agent-runtime/**'
+      - 'packages/backend/agent-runtime/**'
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: packages/agent-runtime
+        working-directory: packages/backend/agent-runtime
 
     steps:
       - uses: actions/checkout@v7.0.1

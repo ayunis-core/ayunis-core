@@ -5,7 +5,7 @@ copy = "wt step copy-ignored --require-include"
 [[post-start]]
 # Single root install: this is a pnpm workspace (workspace:* deps), so `npm ci`
 # fails with EUNSUPPORTEDPROTOCOL. One `pnpm install` links every workspace
-# (backend, frontend, and packages/*) and honors onlyBuiltDependencies.
+# (backend, frontend, and packages/*/*) and honors onlyBuiltDependencies.
 install-node = "pnpm install --frozen-lockfile"
 
 [[post-start]]

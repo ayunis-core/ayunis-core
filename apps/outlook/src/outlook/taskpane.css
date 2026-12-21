@@ -4,8 +4,8 @@
 @import '@ayunis/chat/markdown.css';
 @import '@ayunis/chat/composer.css';
 @import './scrollbar.css';
-@source '../../../../packages/chat/src';
-@source '../../../../packages/office-addin/src';
+@source '../../../../packages/frontend/chat/src';
+@source '../../../../packages/frontend/office-addin/src';
 
 html,
 body,

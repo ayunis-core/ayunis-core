@@ -17,14 +17,14 @@
     "build": "pnpm run build:deps && vite build && node src/shared/scripts/check-build-module-imports.ts && tsc && tsc -p tsconfig.node.json",
     "serve": "vite preview",
     "test": "vitest run",
-    "openapi:fetch": "node --env-file-if-exists=.env ../packages/api-client/scripts/fetch-openapi-schema.mjs",
+    "openapi:fetch": "node --env-file-if-exists=.env ../packages/frontend/api-client/scripts/fetch-openapi-schema.mjs",
     "openapi:format": "pnpm --filter @ayunis/api-client run openapi:format",
     "openapi:generate": "pnpm --filter @ayunis/api-client run openapi:generate",
     "openapi:update": "pnpm run openapi:fetch && pnpm run openapi:format && pnpm run openapi:generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "deps:check": "dependency-cruiser src ../packages/chat/src --config .dependency-cruiser.cjs --ignore-known",
-    "deps:check:strict": "dependency-cruiser src ../packages/chat/src --config .dependency-cruiser.cjs"
+    "deps:check": "dependency-cruiser src ../packages/frontend/chat/src --config .dependency-cruiser.cjs --ignore-known",
+    "deps:check:strict": "dependency-cruiser src ../packages/frontend/chat/src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "@appsignal/javascript": "^1.6.1",

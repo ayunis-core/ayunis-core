@@ -3,12 +3,12 @@ name: Agent Extensions
 on:
   pull_request:
     paths:
-      - 'packages/agent-extensions/**'
+      - 'packages/backend/agent-extensions/**'
       - '.github/workflows/agent-extensions.yml'
   push:
     branches: [main]
     paths:
-      - 'packages/agent-extensions/**'
+      - 'packages/backend/agent-extensions/**'
 
 jobs:
   check:
@@ -17,7 +17,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: packages/agent-extensions
+        working-directory: packages/backend/agent-extensions
 
     steps:
       - uses: actions/checkout@v7.0.1

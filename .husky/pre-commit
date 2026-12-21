@@ -33,9 +33,9 @@ BE_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-backend/(src|
 # E2E package: staged files that affect Playwright tests/support/generated API client
 E2E_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-e2e/.*\.(ts|tsx|json|md)$|^ayunis-core-e2e/(package\.json|orval\.config\.ts)$' || true)
 
-# Workspace packages (packages/*): staged TS/TSX files, plus the distinct package dirs touched
-PKG_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^packages/[^/]+/(src|examples)/.*\.(ts|tsx)$' | grep -v '/generated/' || true)
-PKG_DIRS=$(printf "%s\n" "$PKG_TS_STAGED" | sed -E 's#^(packages/[^/]+)/.*#\1#' | sort -u)
+# Workspace packages (packages/*/*): staged TS/TSX files, plus the distinct package dirs touched
+PKG_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^packages/[^/]+/[^/]+/(src|examples)/.*\.(ts|tsx)$' | grep -v '/generated/' || true)
+PKG_DIRS=$(printf "%s\n" "$PKG_TS_STAGED" | sed -E 's#^(packages/[^/]+/[^/]+)/.*#\1#' | sort -u)
 
 # Standalone apps (apps/*): all staged files select the app checks; ESLint still
 # receives only TS/TSX files.
@@ -240,7 +240,7 @@ run_be_tsc() {
   printf "%s" "$STATUS" > "$STATUS_FILE"
 }
 
-# Generic checks for one workspace package under packages/* (eslint, prettier,
+# Generic checks for one workspace package under packages/*/* (eslint, prettier,
 # typecheck, complexity, circular deps, duplication). Runs as a single parallel
 # job per touched package, so new packages need no edits to this hook.
 run_pkg_checks() {
@@ -446,7 +446,7 @@ if [ -n "$BE_TS_STAGED" ]; then
   run_be_duplication "$BE_DUPLICATION_STATUS_FILE" &
 fi
 
-# Workspace package checks (packages/*) — one parallel job per touched package
+# Workspace package checks (packages/*/*) — one parallel job per touched package
 PKG_STATUS_ENTRIES=""
 if [ -n "$PKG_TS_STAGED" ]; then
   for pkg_dir in $PKG_DIRS; do

@@ -1,7 +1,7 @@
 version: 2
 updates:
   # pnpm workspace: a single root entry covers every workspace package
-  # (backend, frontend, packages/*, e2e). Dependabot can only update the
+  # (backend, frontend, packages/*/*, e2e). Dependabot can only update the
   # shared root pnpm-lock.yaml from the directory that contains it, so
   # per-package entries produce PRs that fail `pnpm install --frozen-lockfile`.
   - package-ecosystem: "npm"

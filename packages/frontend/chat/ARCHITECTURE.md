@@ -49,7 +49,7 @@ configuration rejects surface-named behavior and styling branches.
 Inside the package, `src` follows the frontend's Feature-Sliced Design:
 `screens` → `widgets` → `features` → `shared`, each slice with `ui/`,
 `model/`, `api/` and `lib/` segments and an `index.ts` as its API for other
-slices. `packages/chat/.dependency-cruiser.cjs` enforces the layer order, the
+slices. `packages/frontend/chat/.dependency-cruiser.cjs` enforces the layer order, the
 slices' `index.ts` boundary and the absence of cycles in the package's
 `deps:check`, which pre-commit and CI run. The
 [README](./README.md#structure) maps the slices.
