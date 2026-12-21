@@ -54,6 +54,26 @@ describe('job telemetry', () => {
     ).not.toContain('secret');
   });
 
+  it('reports wait and duration per priority without dropping the queue-only series the alerts read', async () => {
+    await observeJob(job, async () => 'done', 'background');
+    const series = metrics.addDistributionValue.mock.calls.map(
+      ([name, , tags]) => [name, tags],
+    );
+    expect(series).toEqual([
+      ['bullmq_queue_wait_seconds', { queue: 'document-processing' }],
+      [
+        'bullmq_queue_wait_seconds',
+        { queue: 'document-processing', priority: 'background' },
+      ],
+      ['bullmq_processing_seconds', { queue: 'document-processing' }],
+      [
+        'bullmq_processing_seconds',
+        { queue: 'document-processing', priority: 'background' },
+      ],
+    ]);
+    expect(setTag).toHaveBeenCalledWith('priority', 'background');
+  });
+
   it('preserves a thrown error and measures the failed attempt', async () => {
     const error = new Error('provider failed');
     await expect(

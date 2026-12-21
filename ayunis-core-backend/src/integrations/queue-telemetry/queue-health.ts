@@ -17,13 +17,15 @@ export async function sampleQueueHealth(
     queue.getWorkersCount(),
   ]);
   // BullMQ counts jobs queued with a priority apart from the wait list.
-  counts.waiting += (counts.paused || 0) + (counts.prioritized || 0);
+  const prioritized = counts.prioritized || 0;
+  counts.waiting += (counts.paused || 0) + prioritized;
   const oldest =
     counts.waiting === 0 ? undefined : await oldestWaitingTimestamp(queue);
   const tags = { queue: queue.name };
   for (const state of STATES) {
     metrics.setGauge(`bullmq_jobs_${state}`, counts[state] ?? 0, tags);
   }
+  metrics.setGauge('bullmq_jobs_prioritized', prioritized, tags);
   metrics.setGauge('bullmq_workers_registered', workers, tags);
   metrics.setGauge(
     'bullmq_oldest_waiting_age_seconds',

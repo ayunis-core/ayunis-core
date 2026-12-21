@@ -13,23 +13,27 @@ function safely(report: () => void): void {
   }
 }
 
+/**
+ * `priority` additionally reports the job's wait and duration tagged with it;
+ * the queue-only series, which the alerts read, always gets every job.
+ */
 export async function observeJob<T>(
   job: Job,
   run: () => Promise<T>,
+  priority?: string,
 ): Promise<T> {
   classifiedJobs.delete(job);
   const started = performance.now();
   const wait =
     Math.max(0, (job.processedOn ?? Date.now()) - job.timestamp) / 1000;
-  const tags = { queue: job.queueName };
+  const series = metricTags(job.queueName, priority);
   safely(() => {
     setTag('queue', job.queueName);
     setTag('attempt', job.attemptsMade + 1);
     setTag('queue_wait_seconds', wait);
+    if (priority) setTag('priority', priority);
     tagIdentifiers(job);
-    Appsignal.client
-      .metrics()
-      .addDistributionValue('bullmq_queue_wait_seconds', wait, tags);
+    addDistributionValues('bullmq_queue_wait_seconds', wait, series);
   });
   try {
     return await run();
@@ -41,11 +45,25 @@ export async function observeJob<T>(
     const duration = (performance.now() - started) / 1000;
     safely(() => {
       setTag('processing_seconds', duration);
-      Appsignal.client
-        .metrics()
-        .addDistributionValue('bullmq_processing_seconds', duration, tags);
+      addDistributionValues('bullmq_processing_seconds', duration, series);
     });
   }
+}
+
+function metricTags(
+  queue: string,
+  priority: string | undefined,
+): Record<string, string>[] {
+  return priority ? [{ queue }, { queue, priority }] : [{ queue }];
+}
+
+function addDistributionValues(
+  name: string,
+  value: number,
+  series: Record<string, string>[],
+): void {
+  const metrics = Appsignal.client.metrics();
+  for (const tags of series) metrics.addDistributionValue(name, value, tags);
 }
 
 function recordUnclassifiedFailure(job: Job, error: unknown): void {

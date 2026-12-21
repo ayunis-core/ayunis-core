@@ -8,7 +8,8 @@ are emitted only by the executing consumer. Local overlap is skipped.
 
 Oldest waiting age uses original creation time, including prior attempts/backoff.
 Waiting counts include paused jobs and jobs queued with a priority, which BullMQ
-keeps apart from the wait list (AYC-2581). Normal Redis commands read
+keeps apart from the wait list (AYC-2581); `bullmq_jobs_prioritized` reports
+that part on its own (AYC-2656). Normal Redis commands read
 waiting/paused/prioritized IDs and timestamps in batches of 100,
 with at most 100 timestamp reads in flight. No Lua script or transaction holds
 Redis across the whole backlog. Reads never hydrate job payloads; client memory
