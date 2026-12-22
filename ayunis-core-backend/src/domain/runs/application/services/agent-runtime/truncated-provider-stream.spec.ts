@@ -31,10 +31,32 @@ const complete: Respond = (socket) =>
   socket.end(`${HEADERS}${chunk('Hello.')}0\r\n\r\n`);
 
 // The upstream announces a chunk and closes before sending it.
-const cutAfter =
+const cutInsideChunk =
   (text: string): Respond =>
   (socket) =>
     socket.end(`${HEADERS}${text ? chunk(text) : ''}ff\r\n`);
+
+// The upstream announces a body length and closes before reaching it.
+const cutShortOfContentLength =
+  (text: string): Respond =>
+  (socket) =>
+    socket.end(
+      'HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n' +
+        `Content-Length: 255\r\nConnection: close\r\n\r\n${text}`,
+    );
+
+const cuts = [
+  {
+    where: 'inside a chunk',
+    cutAfter: cutInsideChunk,
+    underlyingCode: 'HPE_INVALID_EOF_STATE',
+  },
+  {
+    where: 'short of its Content-Length',
+    cutAfter: cutShortOfContentLength,
+    underlyingCode: 'UND_ERR_RES_CONTENT_LENGTH_MISMATCH',
+  },
+];
 
 describe('a provider response truncated by the upstream', () => {
   // Production fetches through this dispatcher (http1-global-dispatcher.ts).
@@ -109,31 +131,37 @@ describe('a provider response truncated by the upstream', () => {
     return items;
   }
 
-  it('reports a cut after visible output as a provider connection failure without replaying the call', async () => {
-    responses = [cutAfter('Hello'), complete];
+  it.each(cuts)(
+    'reports a cut $where after visible output as a provider connection failure without replaying the call',
+    async ({ cutAfter, underlyingCode }) => {
+      responses = [cutAfter('Hello'), complete];
 
-    const error: unknown = await runAgainstServer().catch(
-      (caught: unknown) => caught,
-    );
+      const error: unknown = await runAgainstServer().catch(
+        (caught: unknown) => caught,
+      );
 
-    expect(error).toBeInstanceOf(ProviderConnectionError);
-    expect(error).toMatchObject({
-      code: 'PROVIDER_UNAVAILABLE_CONNECTION_STACKIT',
-      metadata: expect.objectContaining({
-        provider: 'stackit',
-        modelId: 'openai/gpt-oss-120b',
-        failureStage: 'stream_consumption',
-        underlyingCode: 'HPE_INVALID_EOF_STATE',
-      }),
-    });
-    expect(requests).toBe(1);
-  });
+      expect(error).toBeInstanceOf(ProviderConnectionError);
+      expect(error).toMatchObject({
+        code: 'PROVIDER_UNAVAILABLE_CONNECTION_STACKIT',
+        metadata: expect.objectContaining({
+          provider: 'stackit',
+          modelId: 'openai/gpt-oss-120b',
+          failureStage: 'stream_consumption',
+          underlyingCode,
+        }),
+      });
+      expect(requests).toBe(1);
+    },
+  );
 
-  it('retries a cut before any output like any other connection failure', async () => {
-    responses = [cutAfter(''), complete];
+  it.each(cuts)(
+    'retries a cut $where before any output like any other connection failure',
+    async ({ cutAfter }) => {
+      responses = [cutAfter(''), complete];
 
-    await expect(runAgainstServer()).resolves.not.toHaveLength(0);
+      await expect(runAgainstServer()).resolves.not.toHaveLength(0);
 
-    expect(requests).toBe(2);
-  });
+      expect(requests).toBe(2);
+    },
+  );
 });
