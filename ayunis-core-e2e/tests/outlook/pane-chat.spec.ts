@@ -6,6 +6,7 @@ import {
 } from '../../src/clients/office-host-stub';
 import type { MailcatcherClient } from '../../src/clients/mailcatcher.client';
 import { createMemberSession } from '../../src/factories/user.factory';
+import { delayThreadCreate } from '../../src/flows/delayed-thread-create';
 import { expect, test } from '../../src/fixtures/outlook';
 import {
   sendMessage,
@@ -137,12 +138,12 @@ test('inserts a drafted reply into the email being composed', async ({
 test('inserts the reading-pane draft into the already open Outlook reply', async ({
   page,
   api,
+  mail,
 }) => {
   const key = `outlook-inline-reply-${Date.now()}`;
   const { internetMessageId } = readItem(key);
   const item = composeItem(key);
-  await stubOfficeHost(page, { readItem: readItem(key) });
-  await openSignedInPane(page, api);
+  await openPaneAsNewMember(page, api, mail, key, { readItem: readItem(key) });
   await sendMessage(page, DRAFT_REPLY_PROMPT);
   await expect(page.getByTestId('outlook-draft')).toContainText(
     'E2E mock reply',
@@ -161,10 +162,13 @@ test('inserts the reading-pane draft into the already open Outlook reply', async
   expect(await officeItemCalls(runtime)).toEqual([]);
   await runtime.close();
 
-  // Outlook activates the compose pane separately once Reply is open.
+  // Outlook activates the compose pane separately once Reply is open. It
+  // starts on a new chat; the user picks the drafting chat from the history.
   const reply = await page.context().newPage();
   await stubOfficeHost(reply, { composeItem: replyItem });
   await reply.goto('/outlook/taskpane.html?surface=messageCompose');
+  await reply.getByTestId('embedded-history').click();
+  await reply.getByTestId('chat-card').click();
   const insert = reply.getByTestId('outlook-draft-insert');
   await expect(insert).toBeEnabled();
   await expect(replyButtons(reply.getByTestId('outlook-draft'))).toHaveCount(0);
@@ -224,7 +228,8 @@ test('opens Reply all and Reply with the latest reading-pane draft', async ({
   await expect(replyButtons(latest)).toHaveCount(2);
 });
 
-// The pane opens its only chat from the history on another email.
+// The pinned pane keeps the chat open when Outlook shows another email, and
+// reopening it from the history there offers no reply either.
 test('offers no reply on a draft once the pinned pane shows another email', async ({
   page,
   api,
@@ -236,13 +241,45 @@ test('offers no reply on a draft once the pinned pane shows another email', asyn
   await expect(page.getByTestId('outlook-draft-reply-all')).toBeVisible();
 
   await selectOutlookItem(page, readItem(`${key}-other`));
+  const draft = page.getByTestId('outlook-draft');
+  await expect(replyButtons(draft)).toHaveCount(0);
+  await expect(page.getByTestId('outlook-conversation')).toBeVisible();
+  await expect(draft).toContainText('E2E mock reply');
+
+  await page.getByTestId('chat-header-new-chat').click();
   await page.getByTestId('embedded-history').click();
   await page.getByTestId('chat-card').click();
 
-  await expect(page.getByTestId('outlook-draft')).toContainText(
-    'E2E mock reply',
+  await expect(draft).toContainText('E2E mock reply');
+  await expect(replyButtons(draft)).toHaveCount(0);
+});
+
+// A new chat's run belongs to the email its first message was sent from,
+// even when the user switches emails while the chat is still being created.
+test('reads only the email a new chat was sent from after switching emails', async ({
+  page,
+  api,
+  mail,
+}) => {
+  const key = `outlook-run-origin-${Date.now()}`;
+  const other = readItem(`${key}-other`);
+  await openPaneAsNewMember(page, api, mail, key, { readItem: readItem(key) });
+  const create = await delayThreadCreate(page);
+  const pending = create.started();
+  try {
+    await sendMessage(page, SUMMARIZE_PROMPT);
+    await pending;
+    await selectOutlookItem(page, other);
+  } finally {
+    create.release();
+  }
+
+  const answer = page.getByTestId('assistant-message').last();
+  await expect(answer).toContainText(
+    'the open email changed since this request started',
   );
-  await expect(replyButtons(page.getByTestId('outlook-draft'))).toHaveCount(0);
+  await expect(answer).not.toContainText(other.subject);
+  await expect(page.getByTestId('outlook-conversation')).toBeVisible();
 });
 
 test('keeps pane chats out of the web app and web chats out of the pane', async ({

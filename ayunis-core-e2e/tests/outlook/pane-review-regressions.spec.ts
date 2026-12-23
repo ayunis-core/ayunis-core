@@ -96,24 +96,22 @@ test("keeps an unsent thread draft when opening history and returning", async ({
   await expect(page.getByTestId("input")).toHaveValue(draft);
 });
 
-test("preserves the new-chat draft when returning from history and keeps it scoped to its email", async ({
+test("keeps the pane's new-chat draft through history and email switches", async ({
   page,
   api,
 }) => {
   await openSignedInPane(page, api);
   const input = page.getByTestId("input");
-  const draft = "Private notes for the first fixture email";
+  const draft = "Notes typed next to the first fixture email";
   await input.fill(draft);
   await page.getByTestId("embedded-history").click();
   await page.getByTestId("embedded-back-to-start").click();
   await expect(input).toHaveValue(draft);
 
   await selectEmail(page, secondReadItem);
-  await expect(input).toHaveValue("");
+  await expect(page.getByTestId("outlook-new-chat")).toBeVisible();
+  await expect(input).toHaveValue(draft);
   await page.getByTestId("embedded-history").click();
   await page.getByTestId("embedded-back-to-start").click();
-  await expect(input).toHaveValue("");
-
-  await selectEmail(page, readItem);
   await expect(input).toHaveValue(draft);
 });
