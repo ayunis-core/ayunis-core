@@ -165,7 +165,9 @@ navigation, bearer session, and mail tools. Both hosts render the chat from
 the workspace [`@ayunis/chat`](packages/chat/README.md) package's screens
 (`NewChat`, `Conversation`, `History`, and Web's embedded `NewChatComposer`),
 each configured by one `ChatConfig` that carries data and events but no UI;
-the hosts own only the frame around them. The web app and Outlook build
+the hosts own only the frame around them. Each host mounts the package's
+session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`) once at its
+app or pane root, which holds every run of the session. The web app and Outlook build
 separately and are served by the same backend image.
 
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**

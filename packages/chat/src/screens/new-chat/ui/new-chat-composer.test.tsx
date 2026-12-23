@@ -15,7 +15,7 @@ import {
   type ChatKnowledgeBases,
   type NewChatComposerProps,
 } from '#/surface.ts';
-import { createChatRunLifecycle } from '#/runs.ts';
+import { createChatRuntime } from '#/engine.ts';
 import {
   MAX_IMAGE_SIZE_BYTES,
   MAX_TOTAL_IMAGE_SIZE_BYTES,
@@ -83,22 +83,20 @@ function serveComposer(routes: Parameters<typeof serveChatApi>[0] = {}) {
 
 /** Renders the composer of a chat to start; `starts` lists the first messages it handed off. */
 function mountComposer(props: Partial<NewChatComposerProps> = {}) {
-  const lifecycle = createChatRunLifecycle({
-    send: () => Promise.resolve(new Response('')),
-  });
+  const runtime = createChatRuntime(servedChatClient());
   const handOff = vi
-    .spyOn(lifecycle, 'startThreadRun')
+    .spyOn(runtime.runs, 'startThreadRun')
     .mockImplementation(() => undefined);
   const view = renderWithQueryClient(
     <NewChatComposer
       config={{
-        client: servedChatClient(),
         layout: 'page',
         events: { onNewChat: vi.fn() },
       }}
-      lifecycle={lifecycle}
       {...props}
     />,
+    [],
+    runtime,
   );
   const starts = () => handOff.mock.calls.map(([run]) => run);
   return { ...view, starts };
@@ -622,7 +620,6 @@ describe('composer surface-specific features', () => {
     serveComposer({ 'POST /threads': () => new Promise(() => undefined) });
     await renderComposer({
       config: {
-        client: servedChatClient(),
         layout: 'page',
         knowledgeBases: {
           items: [],
@@ -662,7 +659,6 @@ describe('composer surface-specific features', () => {
     };
     const { starts } = await renderComposer({
       config: {
-        client: servedChatClient(),
         layout: 'page',
         knowledgeBases,
         events: { onNewChat: vi.fn() },
@@ -704,13 +700,13 @@ describe('conversation composer prompt recall', () => {
       <Conversation
         config={{
           sessionKey: 'test-user',
-          client: servedChatClient({ send: vi.fn() }),
           layout: 'page',
           events: { onNewChat: vi.fn() },
         }}
         threadId={thread.id}
       />,
       [thread],
+      createChatRuntime(servedChatClient({ send: vi.fn() })),
     );
     const input = screen.getByTestId<HTMLTextAreaElement>('input');
     fireEvent.focus(input);

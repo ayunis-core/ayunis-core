@@ -6,7 +6,6 @@ import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeade
 import { CreateWorkspaceDialog } from '@/widgets/create-workspace-dialog';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { useFileFromUrl } from '@/shared/hooks/useFileFromUrl';
-import { threadRunLifecycle } from '@/features/thread-run';
 import { useTimeBasedGreeting } from '@/pages/new-chat/model/useTimeBasedGreeting';
 import { useNewChatConfig } from '@/pages/new-chat/hooks/useNewChatConfig';
 import { AdventCalendarCard } from './AdventCalendarCard';
@@ -65,7 +64,6 @@ export default function NewChatPage({
             greeting: { title: greeting },
             starterPrompts: NO_STARTER_PROMPTS,
           }}
-          lifecycle={threadRunLifecycle}
           prefill={{ model: initialModel, message: initialPrompt, files }}
         />
       </div>

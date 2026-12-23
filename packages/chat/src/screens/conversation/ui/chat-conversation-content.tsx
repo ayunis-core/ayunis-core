@@ -32,7 +32,7 @@ import {
   ReadAloudAction,
 } from '#/widgets/message-list/index.ts';
 import { resolvedPromptText } from '#/screens/conversation/lib/sent-prompts.ts';
-import { useEditMessage } from '#/screens/conversation/api/use-edit-message.ts';
+import { useEditMessage } from '#/engine/thread/api/use-edit-message.ts';
 import {
   AgentRunTimeline,
   ToolCallConfirmationContext,

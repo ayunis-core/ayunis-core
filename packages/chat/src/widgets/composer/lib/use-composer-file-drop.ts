@@ -5,7 +5,7 @@ import {
   useImagePaste,
   useComposerAttachmentSelection,
 } from '#/features/attachments/index.ts';
-import { showComposerError } from '#/shared/lib/composer-errors.ts';
+import { showComposerError } from '#/engine/lib/composer-errors.ts';
 
 type TransferProps = Readonly<{
   isStreaming: boolean;

@@ -18,27 +18,11 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import { cn } from '@ayunis/ui/lib/cn';
-import type {
-  FileSourceResponseDtoFileType,
-  SourceProcessingErrorCode,
-  SourceResponseDtoCreatedBy,
-  SourceResponseDtoStatus,
-  SourceResponseDtoType,
-} from '@ayunis/api-client/schemas';
+import type { ChatSourceAttachment } from '#/engine/thread/chat-source-attachment.ts';
 import { getSourceProcessingErrorKey } from '#/features/attachments/lib/source-processing-error.ts';
 import { ScrollFadeContainer } from './ScrollFadeContainer';
 
-export interface ChatSourceAttachment {
-  readonly id: string;
-  readonly name: string;
-  readonly type: SourceResponseDtoType;
-  readonly fileType?: FileSourceResponseDtoFileType;
-  readonly createdBy?: SourceResponseDtoCreatedBy;
-  readonly status?: SourceResponseDtoStatus;
-  readonly processingErrorCode?: SourceProcessingErrorCode;
-  /** Set while the file is still being transferred to storage, from 0 to 1. */
-  readonly uploadProgress?: number;
-}
+export type { ChatSourceAttachment };
 
 export interface ChatKnowledgeAttachment {
   readonly id: string;

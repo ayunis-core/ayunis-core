@@ -1,4 +1,4 @@
-import { useSessionData } from '#/shared/api/use-session-data.ts';
+import { useSessionData } from '#/engine/client/use-session-data.ts';
 import type { FeatureTogglesResponseDto } from '@ayunis/api-client/schemas';
 
 /** Whether the instance turned a feature on; off until the toggles load. */

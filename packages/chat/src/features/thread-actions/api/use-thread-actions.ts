@@ -1,21 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
-import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
-import { apiErrorCode } from '#/shared/lib/api-error-code.ts';
-import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
-import { useChatClient } from '#/shared/api/chat-client-context.tsx';
+import { apiErrorCode } from '#/engine/lib/api-error-code.ts';
+import { showError, showSuccess } from '#/engine/lib/chat-toasts.ts';
+import { useChatRuntime } from '#/engine/index.ts';
 
-export function useRenameThread(
-  lifecycle: ChatRunLifecycle,
-  onRenamed: () => void,
-) {
+export function useRenameThread(onRenamed: () => void) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
-  const client = useChatClient();
+  const { client, runs } = useChatRuntime();
   return useMutation({
     mutationFn: ({ threadId, title }: { threadId: string; title: string }) =>
-      client.threads.rename(threadId, title, lifecycle.getSessionSignal()),
+      client.threads.rename(threadId, title, runs.getSessionSignal()),
     onSuccess: (_data, { threadId }) => {
       for (const queryKey of [
         ...client.keys.threadLists(),
@@ -36,17 +32,16 @@ interface DeletionNotices {
 }
 
 function useThreadDeletion(
-  config: Pick<ChatConfig, 'drafts' | 'events'>,
-  lifecycle: ChatRunLifecycle,
+  config: Pick<ChatConfig, 'events'>,
   notices: DeletionNotices,
 ) {
   const queryClient = useQueryClient();
-  const client = useChatClient();
+  const { client, runs, drafts } = useChatRuntime();
   const mutation = useMutation({
     mutationFn: (threadId: string) =>
-      client.threads.delete(threadId, lifecycle.getSessionSignal()),
+      client.threads.delete(threadId, runs.getSessionSignal()),
     onSuccess: (_data, threadId) => {
-      config.drafts?.write(threadId, '');
+      drafts.write(threadId, '');
       notices.onDeleted?.();
       config.events.onThreadDeleted?.(threadId);
       // After the host left the chat, so an open conversation doesn't refetch it.
@@ -64,9 +59,9 @@ function useThreadDeletion(
   });
   const deleteThread = (threadId: string) => {
     // The run is aborted before the request, so no answer lands in a deleted chat.
-    lifecycle.resetSubmission(threadId);
-    lifecycle.abortActiveThreadRun(threadId);
-    lifecycle.cancelDeferredThreadRun(threadId);
+    runs.resetSubmission(threadId);
+    runs.abortActiveThreadRun(threadId);
+    runs.cancelDeferredThreadRun(threadId);
     mutation.mutate(threadId);
   };
   return {
@@ -76,12 +71,9 @@ function useThreadDeletion(
 }
 
 /** Deletes the open chat from its header menu. */
-export function useDeleteThread(
-  config: Pick<ChatConfig, 'drafts' | 'events'>,
-  lifecycle: ChatRunLifecycle,
-) {
+export function useDeleteThread(config: Pick<ChatConfig, 'events'>) {
   const { t } = useTranslation('chat');
-  return useThreadDeletion(config, lifecycle, {
+  return useThreadDeletion(config, {
     onFailed: (error) => {
       console.error('Failed to delete thread', error);
       showError(t('chat.errorDeleteThread'));
@@ -90,12 +82,9 @@ export function useDeleteThread(
 }
 
 /** Deletes a chat from the history and says whether that worked. */
-export function useDeleteHistoryChat(
-  config: Pick<ChatConfig, 'drafts' | 'events'>,
-  lifecycle: ChatRunLifecycle,
-) {
+export function useDeleteHistoryChat(config: Pick<ChatConfig, 'events'>) {
   const { t } = useTranslation('chats');
-  return useThreadDeletion(config, lifecycle, {
+  return useThreadDeletion(config, {
     onDeleted: () => showSuccess(t('delete.success')),
     onFailed: (error) =>
       showError(

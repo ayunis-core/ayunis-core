@@ -3,9 +3,10 @@ import type {
   PermittedLanguageModelResponseDto,
 } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/features/attachments/index.ts';
-import type { useChatDraft } from '#/shared/lib/use-chat-draft.ts';
+import type { ComposerHandle } from '#/engine/composer/composer-handle.ts';
+import type { useChatDraft } from '#/engine/drafts/use-chat-draft.ts';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
-import type { SendMessageInput } from '#/shared/lib/use-chat-run-lifecycle.ts';
+import type { SendMessageInput } from '#/engine/runs/use-chat-run-lifecycle.ts';
 
 export type ComposerConfig = Pick<
   ChatConfig,
@@ -48,11 +49,7 @@ export interface ComposerFeatures {
   readonly sendDisabled: boolean;
 }
 
-export interface ConfiguredComposerRef {
-  readonly setMessage: (message: string) => void;
-  readonly sendMessage: (message: string) => void;
-  readonly restoreFailedSubmission: (text: string, files: File[]) => boolean;
-}
+export type ConfiguredComposerRef = ComposerHandle;
 
 export interface ConfiguredComposerProps {
   readonly config: ComposerConfig;

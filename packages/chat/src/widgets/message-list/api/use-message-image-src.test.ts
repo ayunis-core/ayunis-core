@@ -5,14 +5,14 @@ import {
   configureApiTransport,
   createApiTransport,
 } from '@ayunis/api-client/transport';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { ChatRuntimeProvider } from '#/engine/index.ts';
 import { createUserChatClient } from '#/user-client/create-user-chat-client.ts';
 import { useMessageImageSrc } from './use-message-image-src';
 
 const client = createUserChatClient();
 
 function wrapper({ children }: { children: ReactNode }) {
-  return createElement(ChatClientProvider, { client, children });
+  return createElement(ChatRuntimeProvider, { client, children });
 }
 
 describe(useMessageImageSrc.name, () => {

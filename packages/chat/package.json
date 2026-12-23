@@ -6,6 +6,7 @@
   "exports": {
     "./surface": "./src/surface.ts",
     "./surface.css": "./src/shared/ui/content-scroll.css",
+    "./engine": "./src/engine.ts",
     "./runs": "./src/runs.ts",
     "./user-client": "./src/user-client.ts",
     "./tool-cards": "./src/tool-cards.ts",

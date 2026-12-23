@@ -8,7 +8,7 @@ import {
   pickOption,
   type AskUserQuestion,
   type QuestionDraft,
-} from '#/features/ask-user/model/ask-user.ts';
+} from '#/engine/tools/ask-user.ts';
 
 type DraftUpdate = (update: (draft: QuestionDraft) => QuestionDraft) => void;
 

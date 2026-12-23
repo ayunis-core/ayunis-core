@@ -10,6 +10,7 @@ import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 const CHAT_DEFAULTS: Record<string, unknown> = {
   'GET /models/permitted/language-models': [],
   'GET /models/modes': [],
+  'GET /auth/me': { scopes: [] },
   'GET /feature-toggles': {},
   'GET /academy-access/status': { allowed: true },
   'GET /models/embedding/enabled': { isEmbeddingModelEnabled: false },

@@ -6,9 +6,7 @@ import {
   useWebIntegrations,
   useWebKnowledgeBases,
 } from '@/widgets/chat-input';
-import { useWebChatStarted } from '@/features/chat-initiation';
-import { threadRunLifecycle } from '@/features/thread-run';
-import { userChatClient } from '@/features/chat-surface';
+import { useWebChatCreated } from '@/features/chat-initiation';
 import type {
   IntegrationSummary,
   KnowledgeBaseSummary,
@@ -42,20 +40,18 @@ export function ChatStarter({
   const selectedIntegrations = useChatResourceSelection<IntegrationSummary>();
   const knowledgeBases = useWebKnowledgeBases(selectedKnowledgeBases);
   const integrations = useWebIntegrations(selectedIntegrations);
-  const onThreadStarted = useWebChatStarted();
+  const onThreadCreated = useWebChatCreated();
   const events = useWebChatEvents();
 
   return (
     <NewChatComposer
       config={{
-        client: userChatClient,
         layout: 'page',
         knowledgeBases,
         integrations,
         tourTargets: WEB_CHAT_TOUR_TARGETS,
-        events: { ...events, onThreadStarted },
+        events: { ...events, onThreadCreated },
       }}
-      lifecycle={threadRunLifecycle}
       workspaceId={workspaceId}
       origin={origin}
       initialModel={selectedModelId}

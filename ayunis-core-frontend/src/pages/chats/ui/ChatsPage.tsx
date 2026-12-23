@@ -7,7 +7,6 @@ import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayou
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import { CreateChatWorkspaceDialog } from '@/widgets/chat-workspace-menu';
-import { threadRunLifecycle } from '@/features/thread-run';
 import { useWorkspaces, type Workspace } from '@/features/workspaces';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { useChatsHistoryConfig } from '@/pages/chats/hooks/useChatsHistoryConfig';
@@ -49,7 +48,6 @@ export default function ChatsPage({
   const history = (
     <History
       config={config}
-      lifecycle={threadRunLifecycle}
       search={search}
       workspaceIds={activeWorkspaceIds}
       pagination={{

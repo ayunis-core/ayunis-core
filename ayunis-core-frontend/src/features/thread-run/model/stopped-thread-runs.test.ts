@@ -3,7 +3,7 @@ import {
   forgetStoppedThreadRunsExcept,
   isThreadRunStopped,
   markThreadRunStopped,
-} from '@/features/thread-run/model/thread-run-lifecycle';
+} from '@/features/thread-run/model/chat-runtime';
 
 const threadId = '00000000-0000-0000-0000-000000000001';
 const otherThreadId = '00000000-0000-0000-0000-000000000002';

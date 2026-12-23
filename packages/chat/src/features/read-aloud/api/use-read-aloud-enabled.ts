@@ -1,7 +1,6 @@
-import { useSessionData } from '#/shared/api/use-session-data.ts';
+import { useCapabilities } from '#/engine/index.ts';
 
-/** Read aloud follows the instance's toggle; off until the toggles load. */
+/** Read aloud follows the session's capabilities; off until they load. */
 export function useReadAloudEnabled(): boolean {
-  const toggles = useSessionData('featureToggles');
-  return !toggles.error && toggles.data?.readAloudEnabled === true;
+  return useCapabilities().readAloud;
 }

@@ -43,8 +43,9 @@ import type {
   ChatSessionClient,
   ChatSourcesClient,
   ChatThreadsClient,
-} from '#/shared/api/chat-client.ts';
+} from '#/engine/client/chat-client.ts';
 import { createUserRuns } from './user-runs';
+import { userCapabilities } from './user-capabilities';
 
 /** The generated keys, which the web app also refreshes the chat's data by. */
 const keys: ChatQueryKeys = {
@@ -65,6 +66,7 @@ const keys: ChatQueryKeys = {
   featureToggles: getAppControllerFeatureTogglesQueryKey,
   academyStatus: getAcademyAccessControllerGetStatusQueryKey,
   embeddingModelEnabled: getModelsControllerIsEmbeddingModelEnabledQueryKey,
+  capabilities: () => ['chat', 'capabilities'],
 };
 
 const threads: ChatThreadsClient = {
@@ -141,6 +143,7 @@ const session: ChatSessionClient = {
   featureToggles: appControllerFeatureToggles,
   academyStatus: academyAccessControllerGetStatus,
   embeddingModelEnabled: modelsControllerIsEmbeddingModelEnabled,
+  capabilities: userCapabilities,
 };
 
 /**

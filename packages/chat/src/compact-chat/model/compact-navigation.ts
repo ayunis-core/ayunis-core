@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
 
 export type CompactChatView =
-  | {
-      readonly kind: 'new';
-      readonly draftKey: string;
-      readonly revision: number;
-    }
+  | { readonly kind: 'new'; readonly revision: number }
   | { readonly kind: 'history' }
   | { readonly kind: 'thread'; readonly threadId: string };
 
 export interface CompactChatNavigation {
   openThread(this: void, threadId: string): void;
-  /** Follows host context without cancelling an in-flight start or clearing its draft. */
-  startNewChat(draftKey?: string): void;
+  /** Shows the new chat without stopping its start or clearing its draft. */
+  startNewChat(this: void): void;
   onThreadOpening(listener: (threadId: string) => void): () => void;
   onThreadOpened(listener: (threadId: string) => void): () => void;
 }
@@ -24,7 +20,8 @@ function subscribe<T>(listeners: Set<T>, listener: T): () => void {
   };
 }
 
-export const DEFAULT_DRAFT_KEY = 'new';
+/** The pane keeps one new chat's draft under this key. */
+export const NEW_CHAT_DRAFT_KEY = 'new';
 
 function createNavigation(
   initialView: CompactChatView,
@@ -44,8 +41,8 @@ function createNavigation(
       opening.forEach((listener) => listener(threadId));
       select({ kind: 'thread', threadId });
     },
-    startNewChat(draftKey = DEFAULT_DRAFT_KEY) {
-      select({ kind: 'new', draftKey, revision: ++revision });
+    startNewChat() {
+      select({ kind: 'new', revision: ++revision });
     },
     onThreadOpening: (listener) => subscribe(opening, listener),
     onThreadOpened: (listener) => subscribe(opened, listener),
@@ -59,10 +56,9 @@ function createNavigation(
   };
 }
 
-export function useCompactNavigation(initialDraftKey = DEFAULT_DRAFT_KEY) {
+export function useCompactNavigation() {
   const [view, setView] = useState<CompactChatView>(() => ({
     kind: 'new',
-    draftKey: initialDraftKey,
     revision: 0,
   }));
   const [controller] = useState(() => createNavigation(view, setView));

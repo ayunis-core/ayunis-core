@@ -9,7 +9,8 @@ path, refresh-token key, API base URL, and i18n factory. The runtime owns
 session creation, shared API transport configuration, Office.js readiness,
 dialog sign-in, bearer-session restore/refresh/sign-out, and display-language
 synchronization. Its signed-in child remains the Excel application boundary
-and gives `@ayunis/chat` a session, content and frame through `CompactChat`.
+and gives `@ayunis/chat` a session runtime (`ChatRuntimeProvider`, keyed by
+the session) and a session, content and frame through `CompactChat`.
 The shared pane owns the session cache, drafts, navigation and cleanup,
 including the host's snapshot cleanup callback. The package owns all three
 chat screens (`NewChat`, `Conversation`, and `History`), their data access,

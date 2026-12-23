@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PiiMaskProvider } from '#/shared/ui/markdown/index.ts';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { ChatRuntimeProvider } from '#/engine/index.ts';
 import { serveChatApi, servedChatClient } from '#/test-host/serve-chat-api.tsx';
 import { SourceCitationDialog } from './source-citation-dialog';
 
@@ -65,7 +65,7 @@ function renderDialog(
   }
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChatClientProvider client={client}>
+      <ChatRuntimeProvider client={client}>
         {wrap(
           <SourceCitationDialog
             threadId={threadId}
@@ -74,7 +74,7 @@ function renderDialog(
             onClose={vi.fn()}
           />,
         )}
-      </ChatClientProvider>
+      </ChatRuntimeProvider>
     </QueryClientProvider>,
   );
 }

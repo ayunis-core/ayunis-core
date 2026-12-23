@@ -22,7 +22,6 @@ import {
   useDeleteThread,
   useRenameThread,
 } from '#/features/thread-actions/index.ts';
-import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import {
   WorkspacePickerMenuWithCreate,
   useMenuDialogTransition,
@@ -35,19 +34,14 @@ export type HeaderThread = Pick<
 
 interface ThreadActionsMenuProps {
   readonly config: ChatViewConfig;
-  readonly lifecycle: ChatRunLifecycle;
   readonly thread: HeaderThread;
   readonly title?: string;
 }
 
 /** Asks before deleting the chat, in the confirmation the chat uses everywhere. */
-function useDeleteRequest(
-  config: ChatViewConfig,
-  lifecycle: ChatRunLifecycle,
-  threadId: string,
-) {
+function useDeleteRequest(config: ChatViewConfig, threadId: string) {
   const { t } = useTranslation('chat');
-  const deleteThread = useDeleteThread(config, lifecycle);
+  const deleteThread = useDeleteThread(config);
   const { confirm, dialog } = useConfirmDialog();
   const requestDelete = () =>
     confirm({
@@ -63,13 +57,12 @@ function useDeleteRequest(
 
 export function ThreadActionsMenu({
   config,
-  lifecycle,
   thread,
   title,
 }: ThreadActionsMenuProps) {
   const [renaming, setRenaming] = useState(false);
-  const rename = useRenameThread(lifecycle, () => setRenaming(false));
-  const deletion = useDeleteRequest(config, lifecycle, thread.id);
+  const rename = useRenameThread(() => setRenaming(false));
+  const deletion = useDeleteRequest(config, thread.id);
   return (
     <>
       <ThreadMenu

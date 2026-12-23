@@ -15,7 +15,6 @@ import type {
   ChatViewConfig,
 } from '#/shared/config/chat-config.ts';
 import { ChatLink } from '#/shared/ui/chat-link.tsx';
-import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import {
   AnonymousBadge,
   ArtifactPanelButton,
@@ -28,7 +27,6 @@ import { ThreadActionsMenu, type HeaderThread } from './thread-actions-menu';
 
 interface ConversationHeaderProps {
   readonly config: ChatViewConfig;
-  readonly lifecycle: ChatRunLifecycle;
   readonly thread: HeaderThread;
   readonly title?: string;
 }
@@ -51,7 +49,6 @@ const HEADER_CLASSES: Record<ChatLayout, { header: string; actions: string }> =
 /** The open chat's title and trail, its badges and its actions. */
 export function ConversationHeader({
   config,
-  lifecycle,
   thread,
   title,
 }: ConversationHeaderProps) {
@@ -75,35 +72,20 @@ export function ConversationHeader({
         />
       </div>
       <div className={classes.actions}>
-        <HeaderActions
-          config={config}
-          lifecycle={lifecycle}
-          thread={thread}
-          title={title}
-        />
+        <HeaderActions config={config} thread={thread} title={title} />
       </div>
     </header>
   );
 }
 
-function HeaderActions({
-  config,
-  lifecycle,
-  thread,
-  title,
-}: ConversationHeaderProps) {
+function HeaderActions({ config, thread, title }: ConversationHeaderProps) {
   return (
     <div className="flex items-center gap-1">
       {config.newChat && <NewChatButton onClick={config.newChat.start} />}
       {config.favorites && (
         <HeaderPinButton favorites={config.favorites} threadId={thread.id} />
       )}
-      <ThreadActionsMenu
-        config={config}
-        lifecycle={lifecycle}
-        thread={thread}
-        title={title}
-      />
+      <ThreadActionsMenu config={config} thread={thread} title={title} />
       {config.artifactPanel && (
         <ArtifactPanelButton
           open={config.artifactPanel.open}
