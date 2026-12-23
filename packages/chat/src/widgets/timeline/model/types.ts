@@ -4,7 +4,7 @@ import type {
   ToolUseMessageContentResponseDto as ToolUseMessageContent,
   TextMessageContentResponseDto as TextMessageContent,
 } from '@ayunis/api-client/schemas';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 
 type Message = GetThreadResponseDto['messages'][number];
 

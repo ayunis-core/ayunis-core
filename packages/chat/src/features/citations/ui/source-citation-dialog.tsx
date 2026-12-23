@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Dialog,
@@ -7,7 +8,7 @@ import {
   DialogTitle,
 } from '@ayunis/ui/components/dialog';
 import type { SourceCitationResponseDto } from '@ayunis/api-client/schemas';
-import { useThreadSourceCitationsControllerGetSourceCitation } from '@ayunis/api-client/endpoints';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 import { Markdown, type SourceCitation } from '#/shared/ui/markdown/index.ts';
 import type { ChatEvents } from '#/shared/config/chat-config.ts';
 import { RecordingCitationDetails } from './recording-citation-details';
@@ -26,10 +27,13 @@ export function SourceCitationDialog({
   onClose,
 }: SourceCitationDialogProps) {
   const { t } = useTranslation('chat');
-  const query = useThreadSourceCitationsControllerGetSourceCitation(
-    threadId,
-    selectedCitation.chunkId,
-  );
+  const client = useChatClient();
+  const { chunkId } = selectedCitation;
+  const query = useQuery({
+    queryKey: client.keys.sourceCitation(threadId, chunkId),
+    queryFn: ({ signal }) =>
+      client.threads.sourceCitation(threadId, chunkId, signal),
+  });
   const citation = query.data ?? null;
 
   return (

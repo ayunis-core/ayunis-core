@@ -1,6 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 import type { ChatViewConfig } from '@ayunis/chat/surface';
-import { threadRunEndpoints } from '@/features/chat-surface';
+import { userChatClient } from '@/features/chat-surface';
 import {
   isFavorite,
   useFavorites,
@@ -28,7 +28,7 @@ export function useChatsHistoryConfig({
   const { toggle } = useToggleFavorite();
   return {
     sessionKey,
-    transport: threadRunEndpoints,
+    client: userChatClient,
     layout: 'page',
     drafts: WEB_CHAT_DRAFTS,
     workspaces: {

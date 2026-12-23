@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import {
+  answerChatApi,
+  servedChatClient,
+} from '#/test-host/serve-chat-api.tsx';
 import { useAccessibleEnvironment } from './use-accessible-environment';
 
-const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+const request = vi.fn();
 
 const RATSPROTOKOLLE = {
   id: '1a2b3c4d-0000-4000-8000-000000000001',
@@ -25,7 +28,13 @@ let client: QueryClient;
 let accessible: (typeof RATSPROTOKOLLE)[];
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ChatClientProvider client={servedChatClient()}>
+        {children}
+      </ChatClientProvider>
+    </QueryClientProvider>
+  );
 }
 
 beforeEach(() => {
@@ -35,6 +44,7 @@ beforeEach(() => {
   });
   accessible = [];
   request.mockImplementation(() => Promise.resolve(accessible));
+  answerChatApi(request);
 });
 
 afterEach(() => {

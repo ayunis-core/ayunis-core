@@ -9,7 +9,7 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@ayunis/api-client/schemas';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 import {
   environmentToolName,
   upstreamToolName,

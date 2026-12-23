@@ -8,13 +8,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
-import { transcriptionsControllerTranscribe } from '@ayunis/api-client/endpoints';
 import { AttachmentMenu } from './composer-toolbar';
 import { useComposerAttachmentSelection } from '#/features/attachments/index.ts';
 import { useVoiceRecording } from './ChatComposer';
 import { useChatAction } from '#/widgets/composer/lib/use-chat-action.ts';
 import { showComposerError } from '#/shared/lib/composer-errors.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
+import type { ChatClient } from '#/shared/api/chat-client.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 const TRANSCRIPTION_TIMEOUT_MS = 30_000;
 
@@ -56,9 +57,14 @@ export function AttachmentFields({
   );
 }
 
-async function transcribe(audio: Blob, filename: string, signal: AbortSignal) {
-  const { text } = await transcriptionsControllerTranscribe(
-    { file: new File([audio], filename, { type: audio.type }) },
+async function transcribe(
+  client: ChatClient,
+  audio: Blob,
+  filename: string,
+  signal: AbortSignal,
+) {
+  const { text } = await client.transcribe(
+    new File([audio], filename, { type: audio.type }),
     AbortSignal.any([signal, AbortSignal.timeout(TRANSCRIPTION_TIMEOUT_MS)]),
   );
   return text;
@@ -72,6 +78,7 @@ export function VoiceField({
   acquireMicrophone: ChatViewConfig['acquireMicrophone'];
 }>) {
   const { t } = useTranslation('common');
+  const client = useChatClient();
   const action = useChatAction();
   const voice = useVoiceRecording(
     onTranscript,
@@ -79,7 +86,7 @@ export function VoiceField({
     async (audio, filename) => {
       let text: string | null = null;
       await action.run(async (signal) => {
-        text = await transcribe(audio, filename, signal);
+        text = await transcribe(client, audio, filename, signal);
       });
       return text;
     },

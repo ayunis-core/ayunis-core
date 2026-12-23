@@ -1,5 +1,5 @@
-import { useAccessibleEnvironmentsControllerList } from '@ayunis/api-client/endpoints';
 import type { AccessibleEnvironmentResponseDto } from '@ayunis/api-client/schemas';
+import { useSessionData } from '#/shared/api/use-session-data.ts';
 import type { RequestedEnvironment } from '#/widgets/timeline/lib/requested-environment.ts';
 
 export type AccessibleEnvironmentLookup =
@@ -21,15 +21,15 @@ export type AccessibleEnvironmentLookup =
 export function useAccessibleEnvironment(
   requested: RequestedEnvironment | undefined,
 ): AccessibleEnvironmentLookup {
-  const { data, isError, isFetchedAfterMount } =
-    useAccessibleEnvironmentsControllerList({
-      query: {
-        enabled: requested !== undefined,
-        retry: false,
-        staleTime: 0,
-        refetchOnMount: 'always',
-      },
-    });
+  const { data, isError, isFetchedAfterMount } = useSessionData(
+    'accessibleEnvironments',
+    {
+      enabled: requested !== undefined,
+      retry: false,
+      staleTime: 0,
+      refetchOnMount: 'always',
+    },
+  );
   if (requested === undefined) return { status: 'unavailable' };
   // Before the error check: an earlier mount's failure stays on the query
   // until this mount's fetch settles.

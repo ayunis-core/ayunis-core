@@ -1,7 +1,6 @@
-export {
-  createAuthenticatedRunEndpoints,
-  type RunEndpoints,
-  type RunMessagePayload,
+export type {
+  RunEndpoints,
+  RunMessagePayload,
 } from '#/shared/lib/run-endpoints.ts';
 export type {
   RunExecutionRequest,

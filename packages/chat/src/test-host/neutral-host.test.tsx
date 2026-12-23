@@ -36,6 +36,7 @@ import {
   type RunMessagePayload,
 } from '#/runs.ts';
 import { serveChatBackend, storedChat } from './serve-api';
+import { servedChatClient } from './serve-chat-api';
 
 /*
  * A neutral host: it knows no surface and renders the package screens from a
@@ -159,7 +160,8 @@ function renderHost(
   initial: View,
   config: Partial<ChatConfig> = {},
 ) {
-  const lifecycle = createChatRunLifecycle(transport);
+  const chatClient = servedChatClient(transport);
+  const lifecycle = createChatRunLifecycle(chatClient.runs);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -168,7 +170,7 @@ function renderHost(
   );
   const chatConfig: ChatConfig = {
     sessionKey: 'user-1',
-    transport,
+    client: chatClient,
     layout: 'narrow',
     events: { onNewChat: vi.fn() },
     ...config,
@@ -231,7 +233,7 @@ it('runs a compact pane with only a session, content and frame, and cleans up on
   const cleanup = vi.fn();
   const session = {
     key: 'org:user:1',
-    fetch: vi.fn(),
+    client: servedChatClient(),
     onEnd: (end: () => void) => {
       endSession = end;
       return () => {
@@ -551,6 +553,7 @@ describe('the embedded new-chat composer', () => {
       <QueryClientProvider client={client}>
         <NewChatComposer
           config={{
+            client: servedChatClient(),
             layout: 'page',
             events: { onNewChat: vi.fn(), onThreadStarted },
           }}

@@ -8,7 +8,7 @@ import {
 import { useThreadsControllerFindOne } from '@ayunis/api-client/endpoints';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { threadRunEndpoints } from '@/features/chat-surface';
+import { userChatClient } from '@/features/chat-surface';
 import {
   WEB_CHAT_DRAFTS,
   WEB_CHAT_TOUR_TARGETS,
@@ -133,7 +133,7 @@ function useWebChatConfig(
   const contextSummary = useContextHintSummary(thread.id, thread.workspaceId);
   return {
     sessionKey,
-    transport: threadRunEndpoints,
+    client: userChatClient,
     layout: 'page',
     drafts: WEB_CHAT_DRAFTS,
     ...useWebThreadResources(thread),

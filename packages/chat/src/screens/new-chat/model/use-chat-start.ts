@@ -8,7 +8,6 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { getThreadsControllerCreateMutationKey } from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatEvents } from '#/shared/config/chat-config.ts';
 import {
@@ -18,6 +17,7 @@ import {
 } from './chat-start';
 import { showError } from '#/shared/lib/chat-toasts.ts';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 /** The new chats being prepared in a session, by draft. */
 function createChatStarts() {
@@ -180,15 +180,15 @@ function useStartPreparation(lifecycle: ChatRunLifecycle, key: string) {
     () => starts.isPending(key),
     () => starts.isPending(key),
   );
+  const client = useChatClient();
   const prepare = useMutation({
-    mutationKey: getThreadsControllerCreateMutationKey(),
     mutationFn: ({
       request,
       signal,
     }: {
       request: ChatStartRequest;
       signal: AbortSignal;
-    }) => prepareChat(request, signal),
+    }) => prepareChat(client, request, signal),
   });
   return { starts, preparing, prepare: prepare.mutateAsync };
 }
