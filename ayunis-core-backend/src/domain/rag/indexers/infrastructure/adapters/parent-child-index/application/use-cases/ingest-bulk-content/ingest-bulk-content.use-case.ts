@@ -5,11 +5,27 @@ import { ChildChunkEmbedder } from 'src/domain/rag/indexers/infrastructure/adapt
 import { ChildChunk } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/domain/child-chunk.entity';
 import { GetPermittedEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
 import { GetPermittedEmbeddingModelQuery } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.query';
-import { IngestBulkContentCommand } from './ingest-bulk-content.command';
+import { singleBillMeter } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/application/util/single-bill-meter.helper';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
+import {
+  IngestBulkContentCommand,
+  type IngestBulkEntry,
+} from './ingest-bulk-content.command';
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model.entity';
 
+// The vectors of a whole document do not fit in memory: one of 20,558 chunks
+// held about 1.2 GB until its last row was written (AYC-2088). A slice still
+// fills the embeddings throttle twice over (16 batches of 64 texts).
+const MAX_CHILD_TEXTS_PER_SLICE = 2048;
+
+/**
+ * Embeds and saves the entries slice by slice. A failure leaves the slices
+ * saved before it: callers either ingest inside a transaction, or keep the
+ * document out of search until ingestion succeeded and delete its entries
+ * before ingesting it again. Billing stays all or nothing.
+ */
 @Injectable()
 export class IngestBulkContentUseCase {
   private readonly logger = new Logger(IngestBulkContentUseCase.name);
@@ -27,62 +43,72 @@ export class IngestBulkContentUseCase {
       'Bulk ingesting entries',
     );
 
-    // 1. Resolve embedding model ONCE for the entire batch, also without
-    // entries, so an empty document records a model as well.
+    // Resolved once for all entries, and also without any, so an empty document
+    // records a model as well.
     const permittedModel = await this.getPermittedEmbeddingModelUseCase.execute(
       new GetPermittedEmbeddingModelQuery({ orgId: command.orgId }),
     );
     if (command.entries.length === 0) return permittedModel.model.id;
 
-    // 2. Split all entries into child chunks, tracking parent ownership
-    const parentPlans = this.buildParentPlans(command);
-
-    // 3. Collect all child texts into a flat list for batched embedding
-    const allChildTexts = parentPlans.flatMap((plan) => plan.childTexts);
-
-    this.logger.debug(
-      {
-        entryCount: command.entries.length,
-        parentChunkCount: parentPlans.length,
-        childTextCount: allChildTexts.length,
-      },
-      'Split entries into chunks',
-    );
-
-    // 4. Embed all child texts in batches
-    const allEmbeddings = await this.embedMissing(
-      allChildTexts,
-      permittedModel.model,
-      command,
-    );
-
-    // 5. Reassemble parent chunks with their embeddings
-    const parentChunks = this.assembleParentChunks(parentPlans, allEmbeddings);
-
-    // 6. Bulk save all parent chunks
-    await this.parentChildIndexerRepository.saveMany(parentChunks);
+    const meter = command.meter && singleBillMeter(command.meter);
+    let childTextCount = 0;
+    for (const slice of this.slices(command.entries)) {
+      await this.ingestSlice(slice, permittedModel.model, command, meter);
+      childTextCount += countChildTexts(slice);
+    }
+    meter?.settle();
 
     this.logger.debug(
-      {
-        parentChunkCount: parentChunks.length,
-        childEmbeddingCount: allChildTexts.length,
-      },
+      { parentChunkCount: command.entries.length, childTextCount },
       'Bulk ingested chunks',
     );
     return permittedModel.model.id;
   }
 
-  private buildParentPlans(command: IngestBulkContentCommand): ParentPlan[] {
-    return command.entries.map((entry) => {
-      const parentId = randomUUID();
-      return {
-        parentId,
-        relatedDocumentId: entry.indexEntry.relatedDocumentId,
-        relatedChunkId: entry.indexEntry.relatedChunkId,
-        content: entry.content,
-        childTexts: this.embedder.childTexts(entry.content),
-      };
-    });
+  private async ingestSlice(
+    plans: ParentPlan[],
+    model: EmbeddingModel,
+    command: IngestBulkContentCommand,
+    meter: EmbeddingMeter | undefined,
+  ): Promise<void> {
+    const embeddings = await this.embedMissing(
+      plans.flatMap((plan) => plan.childTexts),
+      model,
+      command,
+      meter,
+    );
+    await this.parentChildIndexerRepository.saveMany(
+      this.assembleParentChunks(plans, embeddings),
+    );
+  }
+
+  private *slices(entries: IngestBulkEntry[]): Generator<ParentPlan[]> {
+    let slice: ParentPlan[] = [];
+    let childTexts = 0;
+    for (const entry of entries) {
+      const plan = this.buildParentPlan(entry);
+      if (
+        slice.length > 0 &&
+        childTexts + plan.childTexts.length > MAX_CHILD_TEXTS_PER_SLICE
+      ) {
+        yield slice;
+        slice = [];
+        childTexts = 0;
+      }
+      slice.push(plan);
+      childTexts += plan.childTexts.length;
+    }
+    if (slice.length > 0) yield slice;
+  }
+
+  private buildParentPlan(entry: IngestBulkEntry): ParentPlan {
+    return {
+      parentId: randomUUID(),
+      relatedDocumentId: entry.indexEntry.relatedDocumentId,
+      relatedChunkId: entry.indexEntry.relatedChunkId,
+      content: entry.content,
+      childTexts: this.embedder.childTexts(entry.content),
+    };
   }
 
   // Texts whose vectors the caller computed ahead of the ingestion are not
@@ -91,6 +117,7 @@ export class IngestBulkContentUseCase {
     texts: string[],
     model: EmbeddingModel,
     command: IngestBulkContentCommand,
+    meter: EmbeddingMeter | undefined,
   ): Promise<number[][]> {
     const known = command.precomputedEmbeddings?.matchesModel(model)
       ? command.precomputedEmbeddings.vectorsByText
@@ -101,7 +128,7 @@ export class IngestBulkContentUseCase {
       model,
       command.orgId,
       command.priority,
-      command.meter,
+      meter,
     );
     let next = 0;
     return texts.map((text) => known?.get(text) ?? embedded[next++]);
@@ -138,4 +165,8 @@ interface ParentPlan {
   relatedChunkId: UUID;
   content: string;
   childTexts: string[];
+}
+
+function countChildTexts(plans: ParentPlan[]): number {
+  return plans.reduce((sum, plan) => sum + plan.childTexts.length, 0);
 }

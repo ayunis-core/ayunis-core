@@ -89,8 +89,8 @@ export class ParentChildIndexerRepository extends ParentChildIndexerRepositoryPo
   // is ingested again), so they are written with plain inserts: save() loads
   // what exists and diffs parents against children first, which took seconds
   // for a 660-page document where the inserts take a fraction of one
-  // (AYC-1814). One transaction, so a failed batch leaves nothing of the
-  // document behind; batched, because one statement carries at most 65535
+  // (AYC-1814). One transaction, so a failed batch leaves nothing of this
+  // call behind; batched, because one statement carries at most 65535
   // parameters.
   async saveMany(parentChunks: ParentChunk[]) {
     if (parentChunks.length === 0) return;
