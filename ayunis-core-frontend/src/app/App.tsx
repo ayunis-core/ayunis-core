@@ -1,10 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { ChatRuntimeProvider } from '@ayunis/chat/engine';
 import RootLayout from '@/layouts/root-layout';
 import { ErrorBoundary } from '@/shared/ui/error-boundary';
 import { StartupPending } from '@/shared/ui/startup-pending/StartupPending';
 import type { AppRouter } from '@/app/app-router';
+import { chatRuntime } from '@/features/thread-run';
 
 export function App({
   router,
@@ -17,7 +19,9 @@ export function App({
     <ErrorBoundary>
       <RootLayout>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <ChatRuntimeProvider runtime={chatRuntime}>
+            <RouterProvider router={router} />
+          </ChatRuntimeProvider>
           <StartupPending router={router} />
         </QueryClientProvider>
       </RootLayout>

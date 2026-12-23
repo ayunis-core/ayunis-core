@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
+import { ChatRuntimeProvider } from '@ayunis/chat/engine';
 import { CompactChat } from '@ayunis/chat/surface';
 import { createUserChatClient } from '@ayunis/chat/user-client';
 import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
@@ -8,10 +9,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { Toaster } from '@ayunis/ui/components/sonner';
 import { History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  currentOutlookItemKey,
-  rememberChatItem,
-} from '@/features/outlook-tools';
+import { currentOutlookItemKey } from '@/features/outlook-tools';
 import { useEmailGreeting } from '@/outlook/lib/use-email-greeting';
 import { watchOutlookItem } from '@/outlook/lib/watch-outlook-item';
 import { PaneChatHistory } from '@/outlook/ui/PaneChatHistory';
@@ -90,23 +88,29 @@ function MailChat({ session, sessionKey }: PaneProps) {
     t('newChat.embedded.summarizeEmail'),
   ].map((prompt) => ({ label: prompt, prompt }));
   return (
-    <CompactChat
-      session={{
-        key: sessionKey,
-        client: chatClient,
-        onEnd: session.onEnd,
-        signOut: session.signOut,
-      }}
-      content={{ greeting: { title }, starterPrompts }}
-      acquireMicrophone={(signal) =>
-        acquireOfficeMicrophone(signal, {
-          message: tCommon('chatInput.microphoneReloadHint'),
-          label: tCommon('chatInput.microphoneReload'),
-        })
-      }
-      resumeDraftFromHistory
-      frame={(bindings: OutlookChatFrameProps) => <OutlookPane {...bindings} />}
-    />
+    <ChatRuntimeProvider key={sessionKey} client={chatClient}>
+      <CompactChat
+        session={{
+          key: sessionKey,
+          onEnd: session.onEnd,
+          signOut: session.signOut,
+        }}
+        content={{ greeting: { title }, starterPrompts }}
+        acquireMicrophone={(signal) =>
+          acquireOfficeMicrophone(signal, {
+            message: tCommon('chatInput.microphoneReloadHint'),
+            label: tCommon('chatInput.microphoneReload'),
+          })
+        }
+        // The mail tools act only on the email a message was sent from,
+        // even if the user moves on while its chat is being created.
+        messageContext={currentOutlookItemKey}
+        resumeDraftFromHistory
+        frame={(bindings: OutlookChatFrameProps) => (
+          <OutlookPane {...bindings} />
+        )}
+      />
+    </ChatRuntimeProvider>
   );
 }
 
@@ -143,15 +147,6 @@ function NewChatHeading({ onHistory }: Readonly<{ onHistory: () => void }>) {
       }
     />
   );
-}
-
-// The mail tools act only on the email a new chat's first message was sent
-// from, even if the user moves on while the chat is being created.
-function bindNewChatToOpenEmail() {
-  const itemKey = currentOutlookItemKey();
-  return (threadId?: string) => {
-    if (threadId !== undefined) rememberChatItem(threadId, itemKey);
-  };
 }
 
 function OutlookPane(props: OutlookChatFrameProps) {
@@ -202,7 +197,7 @@ function OutlookScreen({
       <div className="sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2">
         <NewChatHeading onHistory={showHistory} />
       </div>
-      {renderScreen({ events: { onThreadCreating: bindNewChatToOpenEmail } })}
+      {renderScreen()}
     </main>
   );
 }

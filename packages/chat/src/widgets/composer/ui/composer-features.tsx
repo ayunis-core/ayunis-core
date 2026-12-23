@@ -12,10 +12,10 @@ import { AttachmentMenu } from './composer-toolbar';
 import { useComposerAttachmentSelection } from '#/features/attachments/index.ts';
 import { useVoiceRecording } from './ChatComposer';
 import { useChatAction } from '#/widgets/composer/lib/use-chat-action.ts';
-import { showComposerError } from '#/shared/lib/composer-errors.ts';
+import { showComposerError } from '#/engine/lib/composer-errors.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
-import type { ChatClient } from '#/shared/api/chat-client.ts';
-import { useChatClient } from '#/shared/api/chat-client-context.tsx';
+import type { ChatClient } from '#/engine/client/chat-client.ts';
+import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
 
 const TRANSCRIPTION_TIMEOUT_MS = 30_000;
 

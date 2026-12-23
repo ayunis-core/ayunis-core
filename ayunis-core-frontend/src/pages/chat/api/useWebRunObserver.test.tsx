@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   activeThreadRunsQueryKey,
   resetThreadRunSession,
-  threadRunLifecycle,
+  chatRuntime,
 } from '@/features/thread-run';
 import {
   getMcpIntegrationsControllerListAvailableQueryKey,
@@ -178,7 +178,7 @@ describe('useWebRunObserver', () => {
 
     const refresh = observer.onComplete?.(
       completed,
-      threadRunLifecycle.getSessionSignal(),
+      chatRuntime.runs.getSessionSignal(),
     );
     await waitFor(() => expect(refetchSignal).toBeDefined());
 
@@ -215,7 +215,7 @@ describe('useWebRunObserver', () => {
     try {
       const refresh = observer.onComplete?.(
         completed,
-        threadRunLifecycle.getSessionSignal(),
+        chatRuntime.runs.getSessionSignal(),
       );
       await waitFor(() => expect(refreshSignal).toBeDefined());
 

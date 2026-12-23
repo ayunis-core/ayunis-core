@@ -5,9 +5,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useSessionData } from '#/shared/api/use-session-data.ts';
+import { useSessionData } from '#/engine/client/use-session-data.ts';
 import type { ModelMode } from '@ayunis/api-client/schemas';
-import { createMemoryChatDraftStorage, useChatDraft } from './ChatComposer';
 import { resolveSelectedModel } from '#/features/model-presentation/index.ts';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
 import { ConfiguredComposer } from './configured-composer';
@@ -19,14 +18,11 @@ import type {
 import {
   useComposerEnvironment,
   useComposerModels,
-} from '#/widgets/composer/api/composer-data.ts';
+} from '#/engine/composer/composer-data.ts';
 import { defaultComposerValue } from '#/widgets/composer/model/new-chat-model.ts';
-import {
-  useNewChatSources,
-  type NewChatSourceFile,
-  type NewChatSourceStatus,
-} from '#/features/attachments/index.ts';
-import type { SendMessageInput } from '#/shared/lib/use-chat-run-lifecycle.ts';
+import { useNewChatSources } from '#/features/attachments/index.ts';
+import type { NewChatStart } from '#/engine/index.ts';
+import type { ConfiguredComposerProps } from '#/widgets/composer/model/configured-composer-types.ts';
 
 export type NewChatModel = { modelId: string } | { mode: ModelMode };
 
@@ -35,17 +31,6 @@ export interface NewChatSelection {
   readonly isAnonymous: boolean;
   /** False while the composer could not start a chat, e.g. while gated or loading. */
   readonly canStart: boolean;
-}
-
-export interface NewChatStart extends SendMessageInput {
-  readonly modelId?: string;
-  readonly mode?: ModelMode;
-  readonly isAnonymous: boolean;
-  readonly sources: readonly NewChatSourceFile[];
-  readonly onSourceStatus: (
-    sourceId: string,
-    status: NewChatSourceStatus,
-  ) => void;
 }
 
 export interface StartComposerHandle {
@@ -58,15 +43,14 @@ export interface StartComposerProps {
   readonly config: Pick<
     ChatConfig,
     | 'layout'
-    | 'drafts'
     | 'acquireMicrophone'
     | 'skills'
     | 'knowledgeBases'
     | 'integrations'
     | 'tourTargets'
   >;
-  /** Persists the unsent draft under this key; without it the draft lives only while mounted. */
-  readonly draftKey?: string;
+  /** The new chat's unsent message. */
+  readonly draft: ConfiguredComposerProps['draft'];
   /** A model id or `mode:<mode>` preferred over the user's default, e.g. from a link. */
   readonly initialModel?: string;
   readonly placeholder?: string;
@@ -206,11 +190,7 @@ export const StartComposer = forwardRef<
   StartComposerHandle,
   StartComposerProps
 >(function StartComposer(props, ref) {
-  const [memoryDrafts] = useState(createMemoryChatDraftStorage);
-  const draft = useChatDraft(
-    props.draftKey,
-    props.config.drafts ?? memoryDrafts,
-  );
+  const { draft } = props;
   const chat = useNewChatComposer(props);
   const composerRef = useRef<ConfiguredComposerRef>(null);
   useSelectionReport(chat, props.onSelectionChange);
@@ -224,7 +204,7 @@ export const StartComposer = forwardRef<
       ref={composerRef}
       config={props.config}
       features={chat.features}
-      threadId={props.draftKey ?? 'new-chat'}
+      threadId="new-chat"
       draft={draft}
       placeholder={props.placeholder}
       isSubmitting={props.busy}

@@ -3,8 +3,8 @@ import {
   activeRunsControllerFindActive,
 } from '@ayunis/api-client/endpoints';
 import { apiFetch } from '@ayunis/api-client/transport';
-import type { ChatRunsClient } from '#/shared/api/chat-client.ts';
-import type { RunMessagePayload } from '#/shared/lib/run-endpoints.ts';
+import type { ChatRunsClient } from '#/engine/client/chat-client.ts';
+import type { RunMessagePayload } from '#/engine/runs/run-endpoints.ts';
 
 const streamHeaders = {
   Accept: 'text/event-stream',

@@ -30,17 +30,21 @@ interface RunOrigin {
   observingFromReply: boolean;
 }
 
+function isItemKey(value: unknown): value is string | null {
+  return typeof value === 'string' || value === null;
+}
+
 /**
- * The mail a run is about. A new chat's first run belongs to the mail the
- * chat was created next to, even if the user moved on before it opened;
- * every later message the user sends is about the mail open now.
+ * The mail a run is about: the one open when the user sent its message,
+ * which the pane attaches to every message. A new chat's first run keeps it
+ * even if the user moved on while the chat was being created. A message sent
+ * with no mail open is about none: null is kept, so the run refuses to act
+ * on a mail opened since.
  */
-function itemKeyForRun(threadId: string, takesOverStartedRun: boolean) {
-  const created = chatItemKey(threadId);
-  // A chat created with no mail open is about none: null is kept, so the
-  // run refuses to act on a mail opened since.
-  if (takesOverStartedRun && created !== undefined) return created;
-  const itemKey = currentOutlookItemKey();
+function itemKeyForRun(threadId: string, messageContext: unknown) {
+  const itemKey = isItemKey(messageContext)
+    ? messageContext
+    : currentOutlookItemKey();
   rememberChatItem(threadId, itemKey);
   return itemKey;
 }
@@ -112,9 +116,9 @@ export function useOutlookToolDispatch(
       runOrigin.current = origin;
       return resume;
     },
-    onBeginRun(takesOverStartedRun) {
+    onBeginRun(messageContext) {
       runOrigin.current = {
-        itemKey: itemKeyForRun(threadId, takesOverStartedRun),
+        itemKey: itemKeyForRun(threadId, messageContext),
         observingFromReply: false,
       };
     },

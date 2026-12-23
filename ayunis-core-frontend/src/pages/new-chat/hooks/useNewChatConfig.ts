@@ -3,8 +3,7 @@ import type {
   ChatViewConfig,
   ChatWorkspaces,
 } from '@ayunis/chat/surface';
-import { userChatClient } from '@/features/chat-surface';
-import { useWebChatStarted } from '@/features/chat-initiation';
+import { useWebChatCreated } from '@/features/chat-initiation';
 import { useWorkspaces } from '@/features/workspaces';
 import {
   WEB_CHAT_TOUR_TARGETS,
@@ -113,10 +112,9 @@ export function useNewChatConfig({
 }: NewChatConfigOptions) {
   const selection = useNewChatSelection(initialWorkspaceId);
   const pinned = useNewChatPinnedSkills(selection.workspaceId);
-  const onThreadStarted = useWebChatStarted();
+  const onThreadCreated = useWebChatCreated();
   const config: ChatViewConfig = {
     sessionKey,
-    client: userChatClient,
     layout: 'page',
     ...useNewChatResources(),
     workspaces: useNewChatWorkspaces(selection, onCreateWorkspace),
@@ -132,7 +130,7 @@ export function useNewChatConfig({
     productUpdates: useNewChatUpdates(),
     onboarding: useNewChatOnboarding(userName),
     tourTargets: WEB_CHAT_TOUR_TARGETS,
-    events: { ...useNewChatEvents(), onThreadStarted },
+    events: { ...useNewChatEvents(), onThreadCreated },
   };
   return { config, selectWorkspace: selection.selectWorkspace };
 }

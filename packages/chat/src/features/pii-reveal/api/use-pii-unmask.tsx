@@ -3,11 +3,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { PiiMaskEntry } from '#/shared/ui/markdown/index.ts';
-import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
+import { showError, showSuccess } from '#/engine/lib/chat-toasts.ts';
 import { useConfirmDialog } from '#/shared/ui/confirm-dialog.tsx';
-import { mergePiiMasks } from '#/shared/lib/merge-pii-masks.ts';
-import { apiErrorCode } from '#/shared/lib/api-error-code.ts';
-import { useChatClient } from '#/shared/api/chat-client-context.tsx';
+import { mergePiiMasks } from '#/engine/runs/merge-pii-masks.ts';
+import { apiErrorCode } from '#/engine/lib/api-error-code.ts';
+import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
 
 function useUnmaskMutation() {
   const { t } = useTranslation('chat');

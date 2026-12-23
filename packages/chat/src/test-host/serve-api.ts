@@ -19,6 +19,7 @@ export const model = {
 const DEFAULTS: Record<string, unknown> = {
   'GET /models/permitted/language-models': [model],
   'GET /models/modes': [],
+  'GET /auth/me': { scopes: [] },
   'GET /feature-toggles': {},
   'GET /academy-access/status': { allowed: true },
   'GET /models/embedding/enabled': { isEmbeddingModelEnabled: false },
@@ -124,21 +125,14 @@ function serveOnTransport(answer: Answer, requests: ServedRequest[]) {
     const url = config.url ?? '';
     const params = config.params as Record<string, unknown> | undefined;
     requests.push({ method, url, params, data: config.data });
-    const data = answer(method, url, config);
-    if (data === undefined) {
-      return Promise.reject(
-        Object.assign(new Error(`Not served: ${method} ${url}`), {
+    return Promise.resolve(answer(method, url, config)).then((data) => {
+      if (data === undefined) {
+        throw Object.assign(new Error(`Not served: ${method} ${url}`), {
           isAxiosError: true,
           response: { status: 404, data: { code: 'NOT_FOUND' } },
-        }),
-      );
-    }
-    return Promise.resolve({
-      data,
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config,
+        });
+      }
+      return { data, status: 200, statusText: 'OK', headers: {}, config };
     });
   };
 }
@@ -146,7 +140,7 @@ function serveOnTransport(answer: Answer, requests: ServedRequest[]) {
 /**
  * A backend of the signed-in user's chats on the configured API transport:
  * list, get, create, rename and delete, plus the runs in progress. Unknown
- * routes answer 404.
+ * routes answer 404. A chat is created once `creation` resolves, if set.
  */
 export function serveChatBackend(chats: readonly GetThreadResponseDto[]) {
   const stored: Chats = new Map(chats.map((chat) => [chat.id, chat]));
@@ -155,10 +149,12 @@ export function serveChatBackend(chats: readonly GetThreadResponseDto[]) {
     activeRuns: [] as ActiveThreadRunResponseDto[],
     created: 0,
     chats: stored,
+    creation: undefined as Promise<void> | undefined,
   };
   const routes: Record<string, Route> = {
     'GET /threads': (config) => listPage(stored, config),
-    'POST /threads': () => {
+    'POST /threads': async () => {
+      await server.creation;
       server.created += 1;
       const chat = storedChat(`started-${server.created}`, '');
       stored.set(chat.id, chat);

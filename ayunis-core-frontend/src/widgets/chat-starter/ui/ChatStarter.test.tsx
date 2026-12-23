@@ -1,7 +1,9 @@
+import type { ReactElement } from 'react';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
-import { threadRunLifecycle } from '@/features/thread-run';
+import { ChatRuntimeProvider } from '@ayunis/chat/engine';
+import { chatRuntime } from '@/features/thread-run';
 import {
   renderWithQueryClient,
   serveChatApi,
@@ -41,6 +43,12 @@ function createdChat(requests: readonly ServedRequest[]) {
   return created && (JSON.parse(String(created.data)) as unknown);
 }
 
+function renderStarter(starter: ReactElement) {
+  return renderWithQueryClient(
+    <ChatRuntimeProvider runtime={chatRuntime}>{starter}</ChatRuntimeProvider>,
+  );
+}
+
 async function sendHello() {
   const input = await screen.findByTestId('input');
   fireEvent.change(input, { target: { value: 'Hello' } });
@@ -51,7 +59,7 @@ async function sendHello() {
 }
 
 beforeEach(() => {
-  vi.spyOn(threadRunLifecycle, 'startThreadRun').mockImplementation(
+  vi.spyOn(chatRuntime.runs, 'startThreadRun').mockImplementation(
     () => undefined,
   );
   vi.stubGlobal(
@@ -72,7 +80,7 @@ afterEach(() => {
 describe('ChatStarter', () => {
   it('starts a chat in the given workspace and opens it', async () => {
     const requests = serveStarter();
-    renderWithQueryClient(<ChatStarter workspaceId="workspace-id" />);
+    renderStarter(<ChatStarter workspaceId="workspace-id" />);
 
     await sendHello();
 
@@ -91,7 +99,7 @@ describe('ChatStarter', () => {
 
   it('starts a chat about the given notification outside any workspace', async () => {
     const requests = serveStarter();
-    renderWithQueryClient(
+    renderStarter(
       <ChatStarter
         origin={{ kind: 'notification', notificationId: 'notification-id' }}
       />,

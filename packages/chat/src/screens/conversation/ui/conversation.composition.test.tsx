@@ -15,11 +15,12 @@ import {
 } from '#/surface.ts';
 import { MAX_IMAGE_SIZE_BYTES } from '#/widgets/composer/ui/ChatComposer.tsx';
 import { toast } from '@ayunis/ui/lib/toast';
+import type { RunEndpoints, RunMessagePayload } from '#/runs.ts';
 import {
-  createChatRunLifecycle,
-  type RunEndpoints,
-  type RunMessagePayload,
-} from '#/runs.ts';
+  ChatRuntimeProvider,
+  createChatRuntime,
+  type ChatClient,
+} from '#/engine.ts';
 import type {
   ActiveThreadRunResponseDto,
   AssistantMessageResponseDto,
@@ -100,11 +101,38 @@ beforeEach(() => {
   serveConversation();
 });
 
+/** The run endpoints of the last `chatConfig`, which the session's client calls. */
+let configuredRuns: RunEndpoints = { send: vi.fn() };
+
+/** The served client on the configured run endpoints, read when called. */
+function configuredClient(): ChatClient {
+  const served = servedChatClient();
+  return {
+    ...served,
+    runs: {
+      active: served.runs.active,
+      get send() {
+        return configuredRuns.send;
+      },
+      get follow() {
+        return configuredRuns.follow;
+      },
+      get cancel() {
+        return configuredRuns.cancel;
+      },
+    },
+  };
+}
+
 function render(
   ui: ReactElement,
   threads: readonly ServedThread[] = [first, second],
 ) {
-  return renderWithQueryClient(ui, threads);
+  return renderWithQueryClient(
+    ui,
+    threads,
+    createChatRuntime(configuredClient()),
+  );
 }
 
 function listRuns(client: QueryClient, runs: ActiveThreadRunResponseDto[]) {
@@ -116,9 +144,9 @@ function chatConfig<Context = unknown, Outcome = unknown>(
   transport: RunEndpoints,
   overrides: Partial<ChatConfig<Context, Outcome>> = {},
 ): ChatConfig<Context, Outcome> {
+  configuredRuns = transport;
   return {
     sessionKey: 'test-user',
-    client: servedChatClient(transport),
     layout: 'page',
     ...overrides,
     events: { onNewChat: vi.fn(), ...overrides.events },
@@ -634,20 +662,19 @@ describe('shared chat composition', () => {
   it('takes over a first message started before navigation and shows it as pending', async () => {
     const pending = stream();
     const request = vi.fn(async () => pending.response);
-    const lifecycle = createChatRunLifecycle({ send: request });
-    lifecycle.startThreadRun({
+    const config = chatConfig({ send: request });
+    const runtime = createChatRuntime(configuredClient());
+    runtime.runs.startThreadRun({
       threadId: first.id,
       text: 'Started before navigation',
       images: [],
       messageCountBeforeSend: 0,
     });
 
-    render(
-      <Conversation
-        lifecycle={lifecycle}
-        threadId={first.id}
-        config={chatConfig({ send: request })}
-      />,
+    renderWithQueryClient(
+      <Conversation threadId={first.id} config={config} />,
+      [first, second],
+      runtime,
     );
     expect(screen.getByTestId('pending-user-message').textContent).toContain(
       'Started before navigation',
@@ -1033,20 +1060,23 @@ describe('shared chat composition', () => {
         new Response(chunk(answer(first.id, 'a2', 'New session response'))),
       );
     const onRunSettled = vi.fn();
-    const config = (sessionKey: string) =>
-      chatConfig(
-        { send: request },
-        { sessionKey, events: { onNewChat: vi.fn(), onRunSettled } },
-      );
-    const { rerender } = render(
-      <Conversation threadId={first.id} config={config('first-user')} />,
+    // The host keys its session's runtime by the principal.
+    const session = (sessionKey: string) => (
+      <ChatRuntimeProvider key={sessionKey} client={configuredClient()}>
+        <Conversation
+          threadId={first.id}
+          config={chatConfig(
+            { send: request },
+            { sessionKey, events: { onNewChat: vi.fn(), onRunSettled } },
+          )}
+        />
+      </ChatRuntimeProvider>
     );
+    const { rerender } = render(session('first-user'));
     send('Old session prompt');
     const signal = request.mock.calls[0][1];
     await act(async () => {
-      rerender(
-        <Conversation threadId={first.id} config={config('second-user')} />,
-      );
+      rerender(session('second-user'));
     });
     expect(signal.aborted).toBe(true);
     expect(screen.queryByDisplayValue('Old session prompt')).toBeNull();
@@ -1381,17 +1411,8 @@ describe('shared chat composition', () => {
       async () => new Response(chunk(answer(first.id, 'final', 'Done'))),
     );
     activeRuns = [{ threadId: first.id, cancellable: true }];
-    render(
-      <Conversation
-        {...props}
-        config={{
-          ...props.config,
-          client: servedChatClient({ follow, send: request }),
-        }}
-        threadId={saved.id}
-      />,
-      [saved],
-    );
+    configuredRuns = { follow, send: request };
+    render(<Conversation {...props} threadId={saved.id} />, [saved]);
 
     expect(await screen.findByText('Done')).toBeTruthy();
     expect(follow).toHaveBeenCalledOnce();
@@ -1453,16 +1474,8 @@ describe('shared chat composition', () => {
       );
       serveThreads([stale], client);
       listRuns(client, [{ threadId: first.id, cancellable: true }]);
-      rerender(
-        <Conversation
-          {...props}
-          config={{
-            ...props.config,
-            client: servedChatClient({ send: request, follow }),
-          }}
-          threadId={stale.id}
-        />,
-      );
+      configuredRuns = { send: request, follow };
+      rerender(<Conversation {...props} threadId={stale.id} />);
       await waitFor(() =>
         expect(props.config.events.onRunSettled).toHaveBeenCalledTimes(2),
       );
@@ -1500,10 +1513,8 @@ describe('shared chat composition', () => {
     const request = vi.fn(
       async () => new Response(chunk(answer(first.id, 'a2', 'Done'))),
     );
-    const config = {
-      ...props.config,
-      client: servedChatClient({ send: request }),
-    };
+    const { config } = props;
+    configuredRuns = { send: request };
     const { rerender } = render(
       <Conversation {...props} config={config} threadId={second.id} />,
       [saved, second],
@@ -1624,6 +1635,15 @@ describe('shared chat composition', () => {
   ] as const)(
     'leaves the deferred result alone when %s',
     async (_reason, sessionKey, contextKey, resume) => {
+      // The host keys its session's runtime by the principal.
+      const inSession = (ui: ReactElement) =>
+        sessionKey === 'test-user' ? (
+          ui
+        ) : (
+          <ChatRuntimeProvider key={sessionKey} client={configuredClient()}>
+            {ui}
+          </ChatRuntimeProvider>
+        );
       const { props, saved, request, execute, finish } = deferredToolRun({
         contextKey: 'original',
       });
@@ -1637,19 +1657,21 @@ describe('shared chat composition', () => {
       serveThreads([saved], client);
       await act(async () => {
         rerender(
-          <Conversation
-            {...props}
-            threadId={saved.id}
-            config={{
-              ...props.config,
-              sessionKey,
-              clientTools: {
-                ...props.config.clientTools!,
-                contextKey,
-                resumeOnOpen: resume === undefined ? undefined : () => resume,
-              },
-            }}
-          />,
+          inSession(
+            <Conversation
+              {...props}
+              threadId={saved.id}
+              config={{
+                ...props.config,
+                sessionKey,
+                clientTools: {
+                  ...props.config.clientTools!,
+                  contextKey,
+                  resumeOnOpen: resume === undefined ? undefined : () => resume,
+                },
+              }}
+            />,
+          ),
         );
       });
       expect(execute).not.toHaveBeenCalled();

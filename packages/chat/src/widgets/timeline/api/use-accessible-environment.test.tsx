@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { ChatRuntimeProvider } from '#/engine/index.ts';
 import {
   answerChatApi,
   servedChatClient,
@@ -30,9 +30,9 @@ let accessible: (typeof RATSPROTOKOLLE)[];
 function wrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
-      <ChatClientProvider client={servedChatClient()}>
+      <ChatRuntimeProvider client={servedChatClient()}>
         {children}
-      </ChatClientProvider>
+      </ChatRuntimeProvider>
     </QueryClientProvider>
   );
 }

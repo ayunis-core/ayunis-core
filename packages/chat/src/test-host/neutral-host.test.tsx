@@ -29,18 +29,15 @@ import {
   NewChatComposer,
   type ChatConfig,
 } from '#/surface.ts';
-import {
-  createChatRunLifecycle,
-  type ChatRunLifecycle,
-  type RunEndpoints,
-  type RunMessagePayload,
-} from '#/runs.ts';
+import type { RunEndpoints, RunMessagePayload } from '#/runs.ts';
+import { ChatRuntimeProvider, createChatRuntime } from '#/engine.ts';
 import { serveChatBackend, storedChat } from './serve-api';
 import { servedChatClient } from './serve-chat-api';
 
 /*
- * A neutral host: it knows no surface and renders the package screens from a
- * `ChatConfig` alone, switching between them as a host frame would.
+ * A neutral host: it knows no surface and renders the package screens in a
+ * session's runtime from a `ChatConfig` alone, switching between them as a
+ * host frame would.
  */
 
 vi.mock('@ayunis/ui/lib/toast', () => ({
@@ -54,11 +51,9 @@ type View =
 
 function NeutralHost({
   config,
-  lifecycle,
   initial,
 }: Readonly<{
   config: ChatConfig;
-  lifecycle: ChatRunLifecycle;
   initial: View;
 }>) {
   const [view, setView] = useState<View>(initial);
@@ -68,7 +63,7 @@ function NeutralHost({
     events: {
       ...config.events,
       onNewChat: () => setView({ kind: 'new' }),
-      onThreadStarted: ({ thread }) => open(thread.id),
+      onThreadCreated: ({ thread }) => open(thread.id),
       onThreadDeleted: () => setView({ kind: 'history' }),
     },
   };
@@ -89,18 +84,13 @@ function NeutralHost({
         <NewChat
           config={hostConfig}
           content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
-          lifecycle={lifecycle}
         />
       )}
       {view.kind === 'thread' && (
-        <Conversation
-          config={hostConfig}
-          threadId={view.threadId}
-          lifecycle={lifecycle}
-        />
+        <Conversation config={hostConfig} threadId={view.threadId} />
       )}
       {view.kind === 'history' && (
-        <History config={hostConfig} lifecycle={lifecycle} onSelect={open} />
+        <History config={hostConfig} onSelect={open} />
       )}
     </>
   );
@@ -160,26 +150,25 @@ function renderHost(
   initial: View,
   config: Partial<ChatConfig> = {},
 ) {
-  const chatClient = servedChatClient(transport);
-  const lifecycle = createChatRunLifecycle(chatClient.runs);
+  const runtime = createChatRuntime(servedChatClient(transport));
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <ChatRuntimeProvider runtime={runtime}>{children}</ChatRuntimeProvider>
+    </QueryClientProvider>
   );
   const chatConfig: ChatConfig = {
     sessionKey: 'user-1',
-    client: chatClient,
     layout: 'narrow',
     events: { onNewChat: vi.fn() },
     ...config,
   };
-  const view = render(
-    <NeutralHost config={chatConfig} lifecycle={lifecycle} initial={initial} />,
-    { wrapper },
-  );
-  return { ...view, lifecycle };
+  const view = render(<NeutralHost config={chatConfig} initial={initial} />, {
+    wrapper,
+  });
+  return { ...view, runtime };
 }
 
 async function openThreadMenu() {
@@ -233,7 +222,6 @@ it('runs a compact pane with only a session, content and frame, and cleans up on
   const cleanup = vi.fn();
   const session = {
     key: 'org:user:1',
-    client: servedChatClient(),
     onEnd: (end: () => void) => {
       endSession = end;
       return () => {
@@ -242,13 +230,16 @@ it('runs a compact pane with only a session, content and frame, and cleans up on
     },
     signOut: () => Promise.resolve(),
   };
+  const client = servedChatClient();
   const renderPane = (onSessionEnd: () => void) => (
-    <CompactChat
-      session={session}
-      content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
-      frame={({ renderScreen }) => <main>{renderScreen()}</main>}
-      onSessionEnd={onSessionEnd}
-    />
+    <ChatRuntimeProvider key={session.key} client={client}>
+      <CompactChat
+        session={session}
+        content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
+        frame={({ renderScreen }) => <main>{renderScreen()}</main>}
+        onSessionEnd={onSessionEnd}
+      />
+    </ChatRuntimeProvider>
   );
   const pane = render(renderPane(() => cleanup()));
   const input = await screen.findByTestId<HTMLInputElement>('input');
@@ -297,6 +288,105 @@ describe('a host configuring the chat only through ChatConfig', () => {
       pending.close();
     });
     expect(await screen.findByText('Streamed answer')).toBeTruthy();
+  });
+
+  it('stops a new chat while it is created, keeps its message and opens nothing', async () => {
+    let create!: () => void;
+    backend.creation = new Promise((resolve) => {
+      create = resolve;
+    });
+    const request = vi.fn<RunEndpoints['send']>();
+    renderHost({ send: request }, { kind: 'new' });
+    await send('Wait for me');
+    await waitFor(() => expect(screen.getByTestId('cancel')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('cancel'));
+    await act(async () => create());
+
+    expect(screen.getByTestId<HTMLTextAreaElement>('input').value).toBe(
+      'Wait for me',
+    );
+    expect(request).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('user-message')).toBeNull();
+  });
+
+  it('cancels a new chat’s first answer when stopped while the new chat settles', async () => {
+    const pending = stream();
+    const request = vi.fn<RunEndpoints['send']>(() =>
+      Promise.resolve(pending.response),
+    );
+    const cancel = vi.fn(() => Promise.resolve());
+    const onThreadCreated = vi.fn();
+    renderHost(
+      { send: request, cancel },
+      { kind: 'new' },
+      { layout: 'page', events: { onNewChat: vi.fn(), onThreadCreated } },
+    );
+    await send('Stop me while settling');
+    await waitFor(() => expect(request).toHaveBeenCalledOnce());
+
+    fireEvent.click(screen.getByTestId('cancel'));
+
+    expect(cancel).toHaveBeenCalledWith('started-1');
+    expect(request.mock.calls[0][1].aborted).toBe(true);
+    expect(screen.getByTestId<HTMLTextAreaElement>('input').value).toBe(
+      'Stop me while settling',
+    );
+    expect(onThreadCreated).not.toHaveBeenCalled();
+    pending.close();
+  });
+
+  it('gives the client tools of a new chat’s first run the host context of the send', async () => {
+    let create!: () => void;
+    backend.creation = new Promise((resolve) => {
+      create = resolve;
+    });
+    let context = 'item-A';
+    const onBeginRun = vi.fn();
+    const pending = stream();
+    renderHost(
+      { send: () => Promise.resolve(pending.response) },
+      { kind: 'new' },
+      {
+        messageContext: () => context,
+        clientTools: {
+          registry: createClientToolRegistry({}),
+          invoke: () => Promise.resolve(undefined),
+          onBeginRun,
+        },
+      },
+    );
+    await send('About the open item');
+    context = 'item-B';
+    await act(async () => create());
+
+    await waitFor(() => expect(onBeginRun).toHaveBeenCalledOnce());
+    expect(onBeginRun).toHaveBeenCalledWith('item-A');
+    pending.close();
+  });
+
+  it('opens a new chat created after the host left it, with its first answer', async () => {
+    let create!: () => void;
+    backend.creation = new Promise((resolve) => {
+      create = resolve;
+    });
+    const pending = stream();
+    const request = vi.fn<RunEndpoints['send']>(() =>
+      Promise.resolve(pending.response),
+    );
+    renderHost({ send: request }, { kind: 'new' });
+    await send('Keep going without me');
+    fireEvent.click(screen.getByRole('button', { name: 'Host history' }));
+    await screen.findByRole('link', { name: 'First chat' });
+
+    await act(async () => create());
+    await emit(() => {
+      pending.push(text('started-1', 'a1', 'Answer after leaving'));
+      pending.close();
+    });
+
+    expect(await screen.findByText('Answer after leaving')).toBeTruthy();
+    expect(request).toHaveBeenCalledOnce();
   });
 
   it('stops a streaming answer through the transport', async () => {
@@ -416,16 +506,17 @@ describe('a host configuring the chat only through ChatConfig', () => {
     const request = vi.fn<RunEndpoints['send']>(() =>
       Promise.resolve(pending.response),
     );
-    const { lifecycle } = renderHost(
+    const { runtime } = renderHost(
       { send: request },
       { kind: 'thread', threadId: 'first' },
     );
+    const { runs } = runtime;
     await screen.findByTestId('input');
 
-    expect(lifecycle.requestMessage('second', 'Fix the preview')).toBe(false);
+    expect(runs.requestMessage('second', 'Fix the preview')).toBe(false);
     let accepted = false;
     await waitFor(() => {
-      accepted ||= lifecycle.requestMessage('first', 'Fix the preview');
+      accepted ||= runs.requestMessage('first', 'Fix the preview');
       expect(accepted).toBe(true);
     });
     expect(request).toHaveBeenCalledWith(
@@ -433,7 +524,7 @@ describe('a host configuring the chat only through ChatConfig', () => {
       expect.any(AbortSignal),
     );
     await emit(() => pending.push(text('first', 'a1', 'Fixing')));
-    expect(lifecycle.requestMessage('first', 'Fix it again')).toBe(false);
+    expect(runs.requestMessage('first', 'Fix it again')).toBe(false);
 
     await emit(() => pending.close());
     expect(request).toHaveBeenCalledOnce();
@@ -542,24 +633,25 @@ describe('a host configuring the chat only through ChatConfig', () => {
 
 describe('the embedded new-chat composer', () => {
   it('starts a chat in its fixed workspace from ChatConfig alone', async () => {
-    const onThreadStarted = vi.fn();
-    const lifecycle = createChatRunLifecycle({
-      send: () => Promise.resolve(new Response('')),
-    });
+    const onThreadCreated = vi.fn();
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
     render(
       <QueryClientProvider client={client}>
-        <NewChatComposer
-          config={{
-            client: servedChatClient(),
-            layout: 'page',
-            events: { onNewChat: vi.fn(), onThreadStarted },
-          }}
-          lifecycle={lifecycle}
-          workspaceId="workspace-1"
-        />
+        <ChatRuntimeProvider
+          client={servedChatClient({
+            send: () => Promise.resolve(new Response('')),
+          })}
+        >
+          <NewChatComposer
+            config={{
+              layout: 'page',
+              events: { onNewChat: vi.fn(), onThreadCreated },
+            }}
+            workspaceId="workspace-1"
+          />
+        </ChatRuntimeProvider>
       </QueryClientProvider>,
     );
     await waitFor(() =>
@@ -570,14 +662,14 @@ describe('the embedded new-chat composer', () => {
 
     await send('Plan the council meeting');
 
-    await waitFor(() => expect(onThreadStarted).toHaveBeenCalledOnce());
+    await waitFor(() => expect(onThreadCreated).toHaveBeenCalledOnce());
     const created = backend.requests.find(
       ({ method, url }) => method === 'POST' && url === '/threads',
     );
     expect(JSON.parse(String(created?.data))).toMatchObject({
       workspaceId: 'workspace-1',
     });
-    const started = onThreadStarted.mock.calls[0][0] as {
+    const started = onThreadCreated.mock.calls[0][0] as {
       thread: GetThreadResponseDto;
     };
     expect(started.thread.id).toBe('started-1');
