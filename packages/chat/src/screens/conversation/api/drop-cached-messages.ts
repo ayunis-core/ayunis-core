@@ -1,5 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 
 /**
@@ -8,10 +7,9 @@ import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
  */
 export function dropCachedMessages(
   queryClient: QueryClient,
-  threadId: string,
+  queryKey: QueryKey,
   messageIds: ReadonlySet<string>,
 ): void {
-  const queryKey = getThreadsControllerFindOneQueryKey(threadId);
   void queryClient.cancelQueries({ queryKey, exact: true });
   queryClient.setQueryData<GetThreadResponseDto>(queryKey, (thread) =>
     thread

@@ -1,10 +1,4 @@
-import {
-  useAcademyAccessControllerGetStatus,
-  useAppControllerFeatureToggles,
-  useModelModesControllerGetModelModes,
-  useModelsControllerGetPermittedLanguageModels,
-  useModelsControllerIsEmbeddingModelEnabled,
-} from '@ayunis/api-client/endpoints';
+import { useSessionData } from '#/shared/api/use-session-data.ts';
 
 function modelPlaceholder({
   isLoading,
@@ -18,12 +12,10 @@ function modelPlaceholder({
 }
 
 export function useComposerModels() {
-  const permitted = useModelsControllerGetPermittedLanguageModels();
-  const modes = useModelModesControllerGetModelModes({
-    // Resolutions follow grants, catalog flags and mode lists, which admins
-    // change server-side; a cached copy can point at a model no longer allowed.
-    query: { staleTime: 0 },
-  });
+  const permitted = useSessionData('permittedModels');
+  // Resolutions follow grants, catalog flags and mode lists, which admins
+  // change server-side; a cached copy can point at a model no longer allowed.
+  const modes = useSessionData('modelModes', { staleTime: 0 });
   return {
     models: permitted.data ?? [],
     resolutions: modes.data ?? [],
@@ -37,13 +29,11 @@ export function useComposerModels() {
 export type ComposerModels = ReturnType<typeof useComposerModels>;
 
 export function useComposerEnvironment() {
-  const toggles = useAppControllerFeatureToggles();
-  const academy = useAcademyAccessControllerGetStatus({
-    // The default retries would leave the composer disabled for seconds
-    // during an outage of the access endpoint.
-    query: { retry: false },
-  });
-  const embedding = useModelsControllerIsEmbeddingModelEnabled();
+  const toggles = useSessionData('featureToggles');
+  // The default retries would leave the composer disabled for seconds
+  // during an outage of the access endpoint.
+  const academy = useSessionData('academyStatus', { retry: false });
+  const embedding = useSessionData('embeddingModelEnabled');
   return {
     voice: !toggles.error && toggles.data?.voiceEnabled === true,
     // An outage of the access endpoint must never lock people out.

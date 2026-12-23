@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { ToolCallDecisionDto } from '@ayunis/api-client';
+import type { ToolCallDecisionDto } from '@ayunis/api-client/schemas';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ToolCallConfirmation } from './tool-call-confirmation';
 import { findCallsAwaitingConfirmation } from '#/widgets/timeline/lib/calls-awaiting-confirmation.ts';

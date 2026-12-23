@@ -133,7 +133,7 @@ function conversationStop({
   thread,
   isDeferred,
 }: ConversationComposerProps) {
-  const hasCancelTransport = Boolean(config.transport.cancel);
+  const hasCancelTransport = Boolean(config.client.runs.cancel);
   const canStopRun = run.isRunCancellable && hasCancelTransport;
   if (!canStopRun && !isDeferred) return undefined;
   return () => {

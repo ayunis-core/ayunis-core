@@ -11,6 +11,7 @@ import {
 import { AcademyGateNotice } from '#/features/model-presentation/index.ts';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { useChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
 
 export interface NewChatContext {
   readonly workspaceId?: string;
@@ -50,6 +51,7 @@ export interface NewChatComposerProps {
     | 'integrations'
     | 'tourTargets'
     | 'events'
+    | 'client'
   >;
   /** Shares runs with the `Conversation` that opens the started chat. */
   readonly lifecycle: ChatRunLifecycle;
@@ -67,6 +69,14 @@ export interface NewChatComposerProps {
  * given and reports it through `events.onThreadStarted`, without settling.
  */
 export function NewChatComposer(props: NewChatComposerProps) {
+  return (
+    <ChatClientProvider client={props.config.client}>
+      <StartingComposer {...props} />
+    </ChatClientProvider>
+  );
+}
+
+function StartingComposer(props: NewChatComposerProps) {
   const { config } = props;
   const environment = useComposerEnvironment();
   const chat = useChatStart({

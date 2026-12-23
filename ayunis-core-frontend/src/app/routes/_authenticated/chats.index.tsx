@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { chatHistoryQuery } from '@ayunis/chat/surface';
 import { ChatsPage } from '@/pages/chats';
+import { userChatClient } from '@/features/chat-surface';
 import { searchParamString } from '@/shared/lib/search-params';
 
 const searchSchema = z.object({
@@ -19,7 +20,9 @@ export const Route = createFileRoute('/_authenticated/chats/')({
     deps: { search, workspaceIds, page = 1 },
     context: { queryClient, user },
   }) => {
-    await queryClient.query(chatHistoryQuery({ search, workspaceIds, page }));
+    await queryClient.query(
+      chatHistoryQuery(userChatClient, { search, workspaceIds, page }),
+    );
     return {
       search,
       workspaceIds,

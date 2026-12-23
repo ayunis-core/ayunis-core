@@ -12,6 +12,7 @@ import {
   type ChatDraftStorage,
 } from '#/shared/lib/use-chat-draft.ts';
 import { ChatSurface } from './chat-surface';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
 import type {
   ConversationProps,
   ConversationRuntime,
@@ -49,14 +50,18 @@ import {
 export function Conversation<Context, Outcome>(
   props: ConversationProps<Context, Outcome>,
 ) {
-  return <ConversationSession key={props.config.sessionKey} {...props} />;
+  return (
+    <ChatClientProvider client={props.config.client}>
+      <ConversationSession key={props.config.sessionKey} {...props} />
+    </ChatClientProvider>
+  );
 }
 
 function ConversationSession<Context, Outcome>(
   props: ConversationProps<Context, Outcome>,
 ) {
   const [ownedLifecycle] = useState(() =>
-    createChatRunLifecycle(props.config.transport),
+    createChatRunLifecycle(props.config.client.runs),
   );
   const [memoryDrafts] = useState(createMemoryChatDraftStorage);
   useSessionCleanup(ownedLifecycle);
@@ -162,7 +167,7 @@ function useConversationRuntime<Context, Outcome>(
   return {
     thread: props.thread,
     activeRun,
-    transport: props.config.transport,
+    transport: props.config.client.runs,
     clientTools: props.config.clientTools,
     adapters,
   };

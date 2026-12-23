@@ -6,14 +6,16 @@ import type { ChatEvents, ChatStarted } from '#/shared/config/chat-config.ts';
 import type { ChatStartRequest } from './chat-start';
 import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { stopChatStart, useChatStart } from './use-chat-start';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import {
+  answerChatApi,
+  servedChatClient,
+} from '#/test-host/serve-chat-api.tsx';
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   upload: vi.fn(),
   toast: vi.fn(),
-}));
-vi.mock('@ayunis/api-client/request', () => ({
-  customAxiosInstance: mocks.request,
 }));
 vi.mock('@ayunis/api-client/source-upload', () => ({
   uploadSourceFile: mocks.upload,
@@ -74,7 +76,11 @@ function setup(
   const onThreadStarted = vi.fn<(started: ChatStarted) => void>();
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <ChatClientProvider client={servedChatClient()}>
+        {children}
+      </ChatClientProvider>
+    </QueryClientProvider>
   );
   const render = () =>
     renderHook(
@@ -105,6 +111,7 @@ beforeEach(() => {
     url === '/threads' ? Promise.resolve(thread) : Promise.resolve({}),
   );
   mocks.upload.mockResolvedValue([]);
+  answerChatApi(mocks.request);
 });
 afterEach(() => vi.clearAllMocks());
 

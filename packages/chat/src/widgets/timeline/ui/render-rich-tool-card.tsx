@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 import type { ToolCardProps } from '#/shared/model/tool-cards.ts';
 import ToolCallConfirmationCard from './ToolCallConfirmationCard';
 import type { ToolCards } from '#/shared/model/tool-card-types.ts';

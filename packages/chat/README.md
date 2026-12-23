@@ -17,8 +17,8 @@ anonymous button, upload menu with the audio picker, prompt recall,
 paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
 the academy, unavailable-model and provider-fault notices. It has no slots.
 
-Signed-in task panes use `CompactChat` from the same entry point. Supply an
-authenticated fetch function, a principal/session key, end and sign-out
+Signed-in task panes use `CompactChat` from the same entry point. Supply a
+chat client, a principal/session key, end and sign-out
 callbacks, new-chat content, and an outer frame. The package owns the query
 client, in-memory drafts, run lifecycle, screen selection, errors and
 first-message handoff. The frame places the canonical screen using
@@ -39,29 +39,49 @@ like finished ones.
 Cards receive the tool call, its result, streaming state and an optional
 `onOpenArtifact` callback. The host decides how to open an artifact.
 
-`@ayunis/chat/runs` provides the session's run lifecycle and the transport
-contract. A host supplies its send endpoint and can supply follow and cancel
-endpoints when available; `createAuthenticatedRunEndpoints` connects to the
-thread run endpoints through the host's API transport. Authentication
-recovery, cache refreshes, analytics, and notifications stay with the host.
+## ChatClient
+
+The chat reaches the backend only through the `ChatClient` the host passes in
+(`ChatConfig.client`, `CompactChat`'s `session.client`): threads, messages and
+their images, runs (send, follow, cancel and the runs in progress), sources
+and uploads, citations, PII unmask, transcription, speech, and the session's
+models, modes, chat-start defaults, feature toggles, academy status and
+embedding flag. Its types are the generated DTOs of
+`@ayunis/api-client/schemas`. It also names the React Query keys of the chat's
+data (`keys`), which the package caches it under.
+
+`createUserChatClient` from `@ayunis/chat/user-client` is the client of the
+signed-in user, on the transport the host configured with
+`configureApiTransport`. It is the only package code that imports generated
+endpoints, the transport or the uploader, and it keeps the generated query
+keys, since Web refreshes the chat's thread, run and source caches by them.
+`deps:check` rejects any other import from `@ayunis/api-client` than
+`/schemas` outside it, except for the new chat's Web-only unread hooks
+(`screens/new-chat/api/use-unread-*.ts`) until AYC-2693 moves them to the
+frontend. Tests and the test host may import it, and they build it on a
+stand-in transport rather than mocking requests.
+
+`@ayunis/chat/runs` provides the session's run lifecycle, created on a
+client's `runs`, and the run endpoint contract. Authentication recovery, cache
+refreshes, analytics, and notifications stay with the host.
 
 ## Structure
 
 `src` follows the frontend's Feature-Sliced Design, with the layers that apply
 to a library (no `app/`, routes or layouts):
 
-| Layer      | Slices                                                                                                                                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `screens`  | `new-chat` (`NewChat`, `NewChatComposer`), `conversation`, `history`                                                                                                                                        |
-| `widgets`  | `composer`, `conversation-header`, `timeline`, `message-list`, `history-list`                                                                                                                               |
-| `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `workspaces` (move to workspace, picker, icons), `model-presentation`, `notifications`                   |
-| `shared`   | `api` (data hooks on `@ayunis/api-client`), `config` (`ChatConfig`), `model` (registries, workspace type), `lib` (run lifecycle, stream, reconciliation, Markdown plugins), `ui` (Markdown, links, dialogs) |
+| Layer      | Slices                                                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screens`  | `new-chat` (`NewChat`, `NewChatComposer`), `conversation`, `history`                                                                                                                                                         |
+| `widgets`  | `composer`, `conversation-header`, `timeline`, `message-list`, `history-list`                                                                                                                                                |
+| `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `workspaces` (move to workspace, picker, icons), `model-presentation`, `notifications`                                    |
+| `shared`   | `api` (`ChatClient`, its provider and the data hooks on it), `config` (`ChatConfig`), `model` (registries, workspace type), `lib` (run lifecycle, stream, reconciliation, Markdown plugins), `ui` (Markdown, links, dialogs) |
 
 Send and stop live in the `composer` widget, over the run lifecycle in
 `shared/lib`. Inside a slice, files sit in the frontend's segments: `ui/`, `model/`, `api/`
 and `lib/`. Only the package entry points (`src/*.ts`, listed below) sit at
-the root of `src`, next to the screens' type test; `src/test-host` holds the
-neutral test host and the test setup.
+the root of `src`, next to the screens' type test; `src/user-client` holds the
+user adapter, and `src/test-host` the neutral test host and the test setup.
 
 Files import each other through the package's private `#/` alias (the
 `imports` field of `package.json`, like the frontend's `@/`), with the file
@@ -73,14 +93,16 @@ the frontend's layer rules in `deps:check` (pre-commit and CI):
 - another slice is reached only through its `index.ts`;
 - the entry points reach slices through their `index.ts`, and no layer
   imports an entry point;
-- no circular dependencies and no host imports.
+- no circular dependencies and no host imports;
+- `@ayunis/api-client` only through `/schemas`, outside the user adapter, and
+  nothing imports the user adapter but its entry point.
 
 ## ChatConfig
 
 Each surface describes itself with one `ChatConfig`:
 
 - `sessionKey`: changes when the authenticated principal changes.
-- `transport`: the run endpoints (`createAuthenticatedRunEndpoints`).
+- `client`: the [`ChatClient`](#chatclient), e.g. `createUserChatClient()`.
 - `layout`: `'page'` or `'narrow'`. It never changes which features show; the narrow layout
   keeps the desktop model-picker hierarchy at pane width.
 - `drafts`: principal-scoped `ChatDraftStorage`; in memory by default.
@@ -130,9 +152,8 @@ card by name. `screen-props-carry-no-ui.test.ts` fails the package
 `typecheck` when a field that can hold UI is added. A feature shows when its
 data is passed; there are no on/off flags.
 
-The composer fetches its shared data itself through
-`@ayunis/api-client`, with the transport the host configured through
-`configureApiTransport` and the host's `QueryClientProvider`: permitted models
+The composer fetches its shared data itself through the config's `client`
+and the host's `QueryClientProvider`: permitted models
 and modes, the default selection and chat-start defaults, the embedding and
 academy status, the `voiceEnabled` flag, thread uploads with their progress,
 source removal, and transcription. Composer errors are shown as toasts.
@@ -181,7 +202,7 @@ settling.
 Render `Conversation` from `@ayunis/chat/surface` with the surface's
 `ChatConfig` and a `threadId`. The package loads the thread (polling while a
 file processes), the server's runs in progress, file-processing progress and
-citations through `@ayunis/api-client`, and renders the whole screen:
+citations through the config's `client`, and renders the whole screen:
 
 - the header with the title, the anonymous badge, the ⋮ menu with Rename and
   Delete, the sidebar toggle when the chat sits inside a `@ayunis/ui`
@@ -195,7 +216,7 @@ citations through `@ayunis/api-client`, and renders the whole screen:
   prompt anew, and the stored chat is read again once the run ended, so an
   answer the server kept comes back; not offered while an answer runs or a
   file processes), read aloud (following the instance's
-  `readAloudEnabled`), message images loaded with the configured transport,
+  `readAloudEnabled`), message images loaded through the client,
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
   the response-start orb, the per-file processing rows, and the compaction
   status, which takes the orb's place while the run summarizes the chat's
@@ -235,7 +256,7 @@ right now (an answer running, files uploading).
 
 Render `History` from `@ayunis/chat/surface` with the surface's `ChatConfig`
 and `onSelect`, which opens a chat. The package loads the user's chats a page
-(20) at a time through `@ayunis/api-client` and renders the list, its loading,
+(20) at a time through the config's `client` and renders the list, its loading,
 error (with retry) and empty states, and the pagination. The request names no
 surface: the session decides whose and which surface's chats come back, so an
 Outlook token lists only Outlook chats and the web app only its own.
@@ -254,8 +275,8 @@ filter changes. `onEmptyChange` reports when the user has no chats at all
 (a search or filter without matches shows the "no matching chats" state),
 so the host can frame the empty state as a full-screen message. Pass the
 session's run `lifecycle`, as to `Conversation`, so deleting a chat stops its
-run. `chatHistoryQuery({ search, workspaceIds, page })` is the page's query, e.g. for a
-route loader to prefetch.
+run. `chatHistoryQuery(client, { search, workspaceIds, page })` is the page's
+query, e.g. for a route loader to prefetch.
 
 ## NewChatComposer
 
@@ -268,8 +289,8 @@ and empty-state pages). It follows the same rules as the other three: a
 ## Test host
 
 `src/test-host` renders `NewChat`, `Conversation`, `History` and
-`NewChatComposer` from a `ChatConfig` alone, against a stand-in backend on the
-configured API transport. It covers sending and streaming, Stop, rejoining a
+`NewChatComposer` from a `ChatConfig` alone, with the user client against a
+stand-in backend on the configured API transport. It covers sending and streaming, Stop, rejoining a
 run in progress, switching chats mid-stream, completing a registered client
 tool, renaming and deleting, and the history's pages. It runs with the
 package's `test` script in CI.
@@ -280,9 +301,10 @@ package's `test` script in CI.
 
 | Entry point                                                | Exports                                                                                                                                                                                                           | Why a host needs it                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, `createClientToolRegistry`, `chatHistoryQuery`, `stopChatStart`, `useContentScrollHeader`                                                           | Every surface renders the screens from a `ChatConfig`; Outlook registers its client tools and stops a draft's start when leaving, Web prefetches the history in its route loader, and both frame their own pages with the scroll header                                                                                                                                                                           |
+| `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, the `ChatClient` types, `createClientToolRegistry`, `chatHistoryQuery`, `stopChatStart`, `useContentScrollHeader`                                   | Every surface renders the screens from a `ChatConfig`; Outlook registers its client tools and stops a draft's start when leaving, Web prefetches the history in its route loader, and both frame their own pages with the scroll header                                                                                                                                                                           |
+| `@ayunis/chat/user-client`                                 | `createUserChatClient`                                                                                                                                                                                            | Web, Outlook and Excel connect the chat to the signed-in user's API                                                                                                                                                                                                                                                                                                                                               |
 | `@ayunis/chat/surface.css`, `markdown.css`, `composer.css` | The screens' styles                                                                                                                                                                                               | Hosts load the package styles through their Tailwind stylesheet                                                                                                                                                                                                                                                                                                                                                   |
-| `@ayunis/chat/runs`                                        | `createChatRunLifecycle`, `createAuthenticatedRunEndpoints`, the transport and observer types, `latestToolMessages`, `listClientToolCalls`                                                                        | A host owns the session's lifecycle and transport, which `NewChat` and `Conversation` share for the first-message handoff, and types its `observeRun`; Outlook reads tool calls for its mail tools                                                                                                                                                                                                                |
+| `@ayunis/chat/runs`                                        | `createChatRunLifecycle`, the run endpoint and observer types, `latestToolMessages`, `listClientToolCalls`                                                                                                        | A host owns the session's lifecycle, which `NewChat` and `Conversation` share for the first-message handoff, and types its `observeRun`; Outlook reads tool calls for its mail tools                                                                                                                                                                                                                              |
 | `@ayunis/chat/tool-cards`                                  | `createToolCardRegistry`, `ToolCallFailure`, `ToolCardProps`, `ToolCardRegistration`                                                                                                                              | Hosts register their rich tool cards (`ChatConfig.toolCards`)                                                                                                                                                                                                                                                                                                                                                     |
 | `@ayunis/chat/markdown`                                    | `Markdown`, `CodeBlock`, `PiiText`, the PII mask, speaker and source citation providers, `SpeakerName`, `resolvePiiTokens`, `resolveSpeakerTokens`, `SPEECH_TEXT_ATTRIBUTE`, `SUGGESTED_SPEAKER_MARKER_ATTRIBUTE` | Web's Markdown widget renders chat tool cards, notifications, release notes, recordings and diagrams, and its exports resolve PII tokens; Web's recording page names speakers in the summary (`{{speaker:N}}`) and transcript, marks AI-suggested names with a sparkle its summary copy leaves out, and offers renaming through the speaker provider's edit request; Outlook's draft widget shows PII-masked text |
 | `@ayunis/chat/composer`                                    | `ProcessingGlow`, `ChatDraftStorage`, `createMemoryChatDraftStorage`                                                                                                                                              | Web's form fields show the composer's processing glow; Outlook keeps drafts per email                                                                                                                                                                                                                                                                                                                             |

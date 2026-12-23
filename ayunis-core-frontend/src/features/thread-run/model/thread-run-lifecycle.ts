@@ -1,5 +1,5 @@
 import { createChatRunLifecycle } from '@ayunis/chat/runs';
-import { threadRunEndpoints } from '@/features/chat-surface';
+import { userChatClient } from '@/features/chat-surface';
 import {
   clearWaitingMessage,
   clearWaitingMessages,
@@ -7,7 +7,7 @@ import {
   writeWaitingMessage,
 } from '@/shared/lib/waiting-message-storage';
 
-export const threadRunLifecycle = createChatRunLifecycle(threadRunEndpoints, {
+export const threadRunLifecycle = createChatRunLifecycle(userChatClient.runs, {
   waitingMessages: {
     write: writeWaitingMessage,
     clear: clearWaitingMessage,

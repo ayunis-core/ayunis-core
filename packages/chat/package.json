@@ -7,6 +7,7 @@
     "./surface": "./src/surface.ts",
     "./surface.css": "./src/shared/ui/content-scroll.css",
     "./runs": "./src/runs.ts",
+    "./user-client": "./src/user-client.ts",
     "./tool-cards": "./src/tool-cards.ts",
     "./markdown": "./src/markdown.ts",
     "./markdown.css": "./src/shared/ui/markdown/markdown.css",

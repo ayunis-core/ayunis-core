@@ -10,7 +10,7 @@ import type { ChatDraftStorage } from '#/shared/lib/use-chat-draft.ts';
 import type { ChatWorkspace } from '#/shared/model/chat-workspace.ts';
 import type { ToolCards } from '#/shared/model/tool-card-types.ts';
 import type { ClientToolDispatch } from '#/shared/lib/client-tool-dispatch.ts';
-import type { RunEndpoints } from '#/shared/lib/run-endpoints.ts';
+import type { ChatClient } from '#/shared/api/chat-client.ts';
 import type {
   RunExecutionRequest,
   RunOutcome,
@@ -269,15 +269,14 @@ export interface ChatEvents {
 }
 
 /**
- * How a surface configures the chat. Shared data (models, modes, chat-start
- * defaults, uploads, transcription) is fetched by the package through the
- * host's configured `@ayunis/api-client` transport. Optional data such as
- * `knowledgeBases` switches its feature on by being present.
+ * How a surface configures the chat. The package reaches the backend only
+ * through `client`. Optional data such as `knowledgeBases` switches its
+ * feature on by being present.
  */
 export interface ChatConfig<Context = unknown, Outcome = unknown> {
   /** Change this when the authenticated principal changes. Scope supplied data and storage to the same principal. */
   readonly sessionKey: string;
-  readonly transport: RunEndpoints;
+  readonly client: ChatClient;
   readonly layout: ChatLayout;
   readonly drafts?: ChatDraftStorage;
   /** Optional device access for embedded hosts. A null result cancels this recording attempt. */

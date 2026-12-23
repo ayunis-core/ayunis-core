@@ -5,10 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  useModelModeDefaultsControllerGetDefaultSelection,
-  useOrgChatSettingsControllerGetChatStartDefaults,
-} from '@ayunis/api-client/endpoints';
+import { useSessionData } from '#/shared/api/use-session-data.ts';
 import type { ModelMode } from '@ayunis/api-client/schemas';
 import { createMemoryChatDraftStorage, useChatDraft } from './ChatComposer';
 import { resolveSelectedModel } from '#/features/model-presentation/index.ts';
@@ -95,7 +92,7 @@ function useModelChoice(preferred: string | undefined) {
 }
 
 function useAnonymousChoice() {
-  const startDefaults = useOrgChatSettingsControllerGetChatStartDefaults();
+  const startDefaults = useSessionData('chatStartDefaults');
   const [choice, setChoice] = useState<boolean>();
   return {
     isAnonymous: choice ?? startDefaults.data?.anonymousModeByDefault ?? false,
@@ -109,7 +106,7 @@ function useNewChatModel(
   isAnonymous: boolean,
 ) {
   const models = useComposerModels();
-  const defaults = useModelModeDefaultsControllerGetDefaultSelection();
+  const defaults = useSessionData('defaultModelSelection');
   const choice = useModelChoice(
     initialModel ?? defaultComposerValue(defaults.data, models.models),
   );

@@ -4,6 +4,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getApiTransport } from '@ayunis/api-client/transport';
 import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import type { ChatClient } from '#/surface.ts';
+import type { RunEndpoints } from '#/runs.ts';
+import { createUserChatClient } from '#/user-client.ts';
+
+const userClient = createUserChatClient();
+
+/**
+ * The user client on the configured API transport. Given `runs`, they replace
+ * its run endpoints; the runs in progress still come from the served API.
+ */
+export function servedChatClient(runs?: RunEndpoints): ChatClient {
+  if (!runs) return userClient;
+  return { ...userClient, runs: { active: userClient.runs.active, ...runs } };
+}
 
 /** What the chat composer loads for itself, answered with neutral defaults. */
 const CHAT_DEFAULTS: Record<string, unknown> = {
@@ -96,6 +110,42 @@ export function serveChatApi(routes: Record<string, unknown> = {}) {
     return { data, status: 200, statusText: 'OK', headers: {}, config };
   };
   return requests;
+}
+
+export interface AnsweredRequest {
+  readonly method: string;
+  readonly url: string;
+  readonly params?: unknown;
+  /** A JSON body parsed; anything else as sent. */
+  readonly data: unknown;
+}
+
+function parsedBody(data: unknown): unknown {
+  if (typeof data !== 'string') return data;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return data;
+  }
+}
+
+/**
+ * Answers every request on the configured API transport with what `answer`
+ * resolves to; a rejection fails the request with that error.
+ */
+export function answerChatApi(answer: (request: AnsweredRequest) => unknown) {
+  getApiTransport().axios.defaults.adapter = async (config) => ({
+    data: await answer({
+      method: (config.method ?? 'get').toUpperCase(),
+      url: config.url ?? '',
+      params: config.params,
+      data: parsedBody(config.data),
+    }),
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config,
+  });
 }
 
 /** Renders with a fresh query client, as the chat package reads shared data through it. */

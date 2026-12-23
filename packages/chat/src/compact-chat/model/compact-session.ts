@@ -1,20 +1,12 @@
 import { QueryClient } from '@tanstack/react-query';
-import {
-  activeRunsControllerCancel,
-  getActiveRunsControllerFindActiveQueryKey,
-  getThreadsControllerFindAllQueryKey,
-  getThreadsControllerFindOneQueryKey,
-  getThreadsControllerFindOneQueryOptions,
-} from '@ayunis/api-client/endpoints';
-import type { ApiTransport } from '@ayunis/api-client/transport';
+import type { ChatClient } from '#/shared/api/chat-client.ts';
 import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
-import { createAuthenticatedRunEndpoints } from '#/shared/lib/run-endpoints.ts';
 import { createMemoryChatDraftStorage } from '#/shared/lib/use-chat-draft.ts';
 
 export interface CompactChatSession {
   /** Includes the session generation so same-user reauthentication starts fresh. */
   readonly key: string;
-  readonly fetch: ApiTransport['fetch'];
+  readonly client: ChatClient;
   readonly onEnd: (listener: () => void) => () => void;
   readonly signOut: () => Promise<void>;
 }
@@ -31,19 +23,15 @@ function isMissing(error: unknown): boolean {
   );
 }
 
-export function createCompactSession(fetch: CompactChatSession['fetch']) {
+export function createCompactSession(client: ChatClient) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
-  const transport = createAuthenticatedRunEndpoints(
-    fetch,
-    activeRunsControllerCancel,
-  );
-  const lifecycle = createChatRunLifecycle(transport);
+  const lifecycle = createChatRunLifecycle(client.runs);
   const drafts = createMemoryChatDraftStorage();
   return {
     queryClient,
-    transport,
+    client,
     lifecycle,
     drafts,
     reset() {
@@ -54,7 +42,8 @@ export function createCompactSession(fetch: CompactChatSession['fetch']) {
     async threadExists(this: void, threadId: string) {
       try {
         await queryClient.query({
-          ...getThreadsControllerFindOneQueryOptions(threadId),
+          queryKey: client.keys.thread(threadId),
+          queryFn: ({ signal }) => client.threads.get(threadId, signal),
           staleTime: 0,
         });
         return true;
@@ -64,9 +53,9 @@ export function createCompactSession(fetch: CompactChatSession['fetch']) {
     },
     refreshThread(this: void, threadId: string) {
       for (const queryKey of [
-        getThreadsControllerFindOneQueryKey(threadId),
-        getThreadsControllerFindAllQueryKey(),
-        getActiveRunsControllerFindActiveQueryKey(),
+        client.keys.thread(threadId),
+        client.keys.threads(),
+        client.keys.activeRuns(),
       ]) {
         void queryClient.invalidateQueries({ queryKey });
       }
