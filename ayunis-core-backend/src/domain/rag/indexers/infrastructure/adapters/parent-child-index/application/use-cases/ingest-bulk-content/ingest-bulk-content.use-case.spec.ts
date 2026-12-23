@@ -603,6 +603,142 @@ describe('IngestBulkContentUseCase', () => {
     });
   });
 
+  describe('a document too large to hold all its vectors in memory', () => {
+    const ENTRIES = 3000;
+    const CHILDREN = 2;
+    const TEXTS = ENTRIES * CHILDREN;
+
+    // Every entry splits into two child texts; vectors carry the text's number.
+    function largeDocument(): IngestBulkContentCommand {
+      mockGetModel.execute.mockResolvedValue(PERMITTED_MODEL);
+      mockSplitter.execute.mockImplementation(({ text }) => {
+        const entry = Number(text.split(' ')[1]);
+        return new SplitResult(
+          Array.from(
+            { length: CHILDREN },
+            (_, child) =>
+              new TextChunk(`Absatz ${entry * CHILDREN + child}`, {
+                index: child,
+              }),
+          ),
+          {},
+        );
+      });
+      mockEmbedder.execute.mockImplementation(async ({ texts }) => ({
+        embeddings: texts.map(
+          (text) =>
+            new Embedding([Number(text.split(' ')[1])], text, EMBEDDING_MODEL),
+        ),
+        inputTokens: texts.length * 3,
+      }));
+      return new IngestBulkContentCommand({
+        orgId: ORG_ID,
+        entries: Array.from({ length: ENTRIES }, (_, index) => ({
+          indexEntry: new IndexEntry({
+            relatedDocumentId: DOC_ID,
+            relatedChunkId: CHUNK_ID_1,
+          }),
+          content: `Abschnitt ${index}`,
+        })),
+      });
+    }
+
+    const embeddedTexts = () =>
+      mockEmbedder.execute.mock.calls.reduce(
+        (sum, [{ texts }]) => sum + texts.length,
+        0,
+      );
+
+    // Lets the first save through, then fails every later provider call.
+    function failAfterFirstSave(): void {
+      const succeed = mockEmbedder.execute.getMockImplementation()!;
+      mockEmbedder.execute.mockImplementation(async (call) => {
+        if (mockRepo.saveMany.mock.calls.length > 0)
+          throw new Error('provider timeout');
+        return succeed(call);
+      });
+    }
+
+    it('never holds more than 2048 embedded vectors that are not saved yet', async () => {
+      const command = largeDocument();
+      let saved = 0;
+      let mostUnsaved = 0;
+      mockRepo.saveMany.mockImplementation(async (parents) => {
+        mostUnsaved = Math.max(mostUnsaved, embeddedTexts() - saved);
+        saved += parents.flatMap((parent) => parent.children).length;
+      });
+
+      await useCase.execute(command);
+
+      expect(saved).toBe(TEXTS);
+      expect(mostUnsaved).toBeLessThanOrEqual(2048);
+    });
+
+    it('saves every chunk once, in order and with its own vectors', async () => {
+      await useCase.execute(largeDocument());
+
+      const saved = mockRepo.saveMany.mock.calls.flatMap(
+        ([parents]) => parents,
+      );
+      expect(saved.map((parent) => parent.content)).toEqual(
+        Array.from({ length: ENTRIES }, (_, index) => `Abschnitt ${index}`),
+      );
+      expect(
+        saved.flatMap((parent) =>
+          parent.children.map((child) => child.embedding[0]),
+        ),
+      ).toEqual(Array.from({ length: TEXTS }, (_, index) => index));
+    });
+
+    it('is admitted once and billed once, for all its tokens', async () => {
+      const meter = { admit: jest.fn(), count: jest.fn() };
+
+      await useCase.execute(
+        new IngestBulkContentCommand({ ...largeDocument(), meter }),
+      );
+
+      expect(meter.admit).toHaveBeenCalledTimes(1);
+      expect(meter.count.mock.calls).toEqual([[EMBEDDING_MODEL, TEXTS * 3]]);
+    });
+
+    it('bills nothing when it fails after a part was already saved', async () => {
+      const command = largeDocument();
+      failAfterFirstSave();
+      const meter = { admit: jest.fn(), count: jest.fn() };
+
+      await expect(
+        useCase.execute(new IngestBulkContentCommand({ ...command, meter })),
+      ).rejects.toThrow('provider timeout');
+
+      expect(mockRepo.saveMany).toHaveBeenCalledTimes(1);
+      expect(meter.count).not.toHaveBeenCalled();
+    });
+
+    it('saves no part whose paid calls reported no tokens', async () => {
+      const command = largeDocument();
+      const succeed = mockEmbedder.execute.getMockImplementation()!;
+      mockEmbedder.execute.mockImplementation(async (call) => {
+        const result = await succeed(call);
+        return mockRepo.saveMany.mock.calls.length > 0
+          ? { ...result, inputTokens: null }
+          : result;
+      });
+      const meter = {
+        admit: jest.fn(),
+        count: jest.fn((_model: unknown, tokens: number | null) => {
+          if (tokens === null) throw new Error('paid call without tokens');
+        }),
+      };
+
+      await expect(
+        useCase.execute(new IngestBulkContentCommand({ ...command, meter })),
+      ).rejects.toThrow('paid call without tokens');
+
+      expect(mockRepo.saveMany).toHaveBeenCalledTimes(1);
+      expect(meter.count.mock.calls).toEqual([[EMBEDDING_MODEL, null]]);
+    });
+  });
+
   it.each([
     { id: DOC_ID },
     { name: 'mistral-embed-v2' },
