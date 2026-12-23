@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useSessionData } from '#/engine/client/use-session-data.ts';
 import type { ModelMode } from '@ayunis/api-client/schemas';
 import { resolveSelectedModel } from '#/features/model-presentation/index.ts';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
@@ -18,10 +17,11 @@ import type {
 import {
   useComposerEnvironment,
   useComposerModels,
-} from '#/engine/composer/composer-data.ts';
+  useSessionData,
+  type NewChatStart,
+} from '#/engine/index.ts';
 import { defaultComposerValue } from '#/widgets/composer/model/new-chat-model.ts';
 import { useNewChatSources } from '#/features/attachments/index.ts';
-import type { NewChatStart } from '#/engine/index.ts';
 import type { ConfiguredComposerProps } from '#/widgets/composer/model/configured-composer-types.ts';
 
 export type NewChatModel = { modelId: string } | { mode: ModelMode };

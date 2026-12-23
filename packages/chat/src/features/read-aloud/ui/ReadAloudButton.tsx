@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { Loader2, Square, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import {
   Tooltip,
   TooltipContent,
@@ -14,11 +15,13 @@ import { speakableMessageText } from '#/features/read-aloud/lib/speakable-messag
 interface ReadAloudButtonProps {
   readonly messageKey: string;
   readonly contentRef: RefObject<HTMLDivElement | null>;
+  readonly className?: string;
 }
 
 export default function ReadAloudButton({
   messageKey,
   contentRef,
+  className,
 }: ReadAloudButtonProps) {
   const { t } = useTranslation('chat');
   const readAloudEnabled = useReadAloudEnabled();
@@ -40,7 +43,7 @@ export default function ReadAloudButton({
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7 mt-1"
+          className={cn('h-7 w-7 mt-1', className)}
           onClick={handleClick}
           aria-label={label}
           aria-pressed={status !== 'idle'}

@@ -8,13 +8,13 @@ import type {
 import type { ChatWorkspace } from '#/shared/model/chat-workspace.ts';
 import type { ToolCards } from '#/shared/model/tool-card-types.ts';
 import type { ClientToolRegistration } from '#/shared/model/client-tools.ts';
-import type { ClientToolDispatch } from '#/engine/tools/client-tool-dispatch.ts';
-import type { ChatResourceSummary } from '#/engine/start/chat-start.ts';
-import type { ChatCreatedThread } from '#/engine/start/new-threads.ts';
 import type {
+  ChatCreatedThread,
+  ChatResourceSummary,
   ChatThreadState,
+  ClientToolDispatch,
   ThreadRunEvents,
-} from '#/engine/thread/thread-run-events.ts';
+} from '#/engine/index.ts';
 
 export type { ChatResourceSummary, ChatThreadState };
 

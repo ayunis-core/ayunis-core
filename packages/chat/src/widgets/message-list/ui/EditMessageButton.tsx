@@ -2,6 +2,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import { Textarea } from '@ayunis/ui/components/textarea';
 import {
   Dialog,
@@ -22,6 +23,7 @@ interface EditMessageButtonProps {
   readonly disabled: boolean;
   /** Resolves whether the new text was saved. */
   readonly onSave: (text: string) => Promise<boolean>;
+  readonly className?: string;
 }
 
 /**
@@ -34,6 +36,7 @@ export default function EditMessageButton({
   getText,
   disabled,
   onSave,
+  className,
 }: EditMessageButtonProps) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -47,6 +50,8 @@ export default function EditMessageButton({
   return (
     <>
       <EditMessageTrigger
+        className={className}
+        editing={open}
         disabled={disabled}
         onOpen={() => {
           setOpened((previous) => ({
@@ -77,9 +82,16 @@ export default function EditMessageButton({
 }
 
 function EditMessageTrigger({
+  className,
+  editing,
   disabled,
   onOpen,
-}: Readonly<{ disabled: boolean; onOpen: () => void }>) {
+}: Readonly<{
+  className?: string;
+  editing: boolean;
+  disabled: boolean;
+  onOpen: () => void;
+}>) {
   const { t } = useTranslation('chat');
   return (
     <Tooltip>
@@ -87,9 +99,10 @@ function EditMessageTrigger({
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7 mt-1"
+          className={cn('h-7 w-7 mt-1', className)}
           disabled={disabled}
           onClick={onOpen}
+          data-editing={editing}
           aria-label={t('chat.editMessage.action')}
           data-testid="message-edit"
         >

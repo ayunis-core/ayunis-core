@@ -28,7 +28,7 @@ import {
 } from '#/widgets/composer/lib/use-composer-file-drop.ts';
 import { useComposerHeightAnimation } from '#/widgets/composer/lib/use-composer-height-animation.ts';
 import { ComposerActions } from './configured-composer-controls';
-import { showComposerError } from '#/engine/lib/composer-errors.ts';
+import { showError } from '#/shared/lib/chat-toasts.ts';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
 import type {
   ConfiguredComposerProps,
@@ -312,15 +312,13 @@ function useImageSelection(images: ReturnType<typeof usePendingImages>) {
     const { oversizedRejected, limitExceeded, totalExceeded } =
       images.addImages(files);
     if (oversizedRejected) {
-      showComposerError(
-        t('chatInput.imageTooLarge', { maxMiB: MAX_IMAGE_SIZE_MIB }),
-      );
+      showError(t('chatInput.imageTooLarge', { maxMiB: MAX_IMAGE_SIZE_MIB }));
     }
     if (limitExceeded) {
-      showComposerError(t('chatInput.imageLimitExceeded', { max: MAX_IMAGES }));
+      showError(t('chatInput.imageLimitExceeded', { max: MAX_IMAGES }));
     }
     if (totalExceeded) {
-      showComposerError(
+      showError(
         t('chatInput.imageTotalTooLarge', {
           maxMiB: MAX_TOTAL_IMAGE_SIZE_MIB,
         }),

@@ -3,7 +3,7 @@ module.exports = {
   forbidden: [
     // ═══════════════════════════════════════════════════════════════════════════
     // FEATURE-SLICED DESIGN — Layer hierarchy (top to bottom), as in the frontend:
-    // screens → widgets → features → shared
+    // screens → parts → widgets → features → shared
     // Each layer can only import from layers BELOW it.
     // ═══════════════════════════════════════════════════════════════════════════
 
@@ -25,6 +25,13 @@ module.exports = {
       to: { path: '^src/widgets/' },
     },
     {
+      name: 'shared-no-parts',
+      comment: 'shared/ cannot import from parts/',
+      severity: 'error',
+      from: { path: '^src/shared/' },
+      to: { path: '^src/parts/' },
+    },
+    {
       name: 'shared-no-screens',
       comment: 'shared/ cannot import from screens/',
       severity: 'error',
@@ -43,6 +50,13 @@ module.exports = {
       to: { path: '^src/widgets/' },
     },
     {
+      name: 'features-no-parts',
+      comment: 'features/ cannot import from parts/',
+      severity: 'error',
+      from: { path: '^src/features/' },
+      to: { path: '^src/parts/' },
+    },
+    {
       name: 'features-no-screens',
       comment: 'features/ cannot import from screens/',
       severity: 'error',
@@ -54,10 +68,28 @@ module.exports = {
     // WIDGETS — Can import from features and shared only
     // ─────────────────────────────────────────────────────────────────────────────
     {
+      name: 'widgets-no-parts',
+      comment: 'widgets/ cannot import from parts/',
+      severity: 'error',
+      from: { path: '^src/widgets/' },
+      to: { path: '^src/parts/' },
+    },
+    {
       name: 'widgets-no-screens',
       comment: 'widgets/ cannot import from screens/',
       severity: 'error',
       from: { path: '^src/widgets/' },
+      to: { path: '^src/screens/' },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // PARTS — The composable parts of @ayunis/chat/ui; below the screens
+    // ─────────────────────────────────────────────────────────────────────────────
+    {
+      name: 'parts-no-screens',
+      comment: 'parts/ cannot import from screens/',
+      severity: 'error',
+      from: { path: '^src/parts/' },
       to: { path: '^src/screens/' },
     },
 
@@ -72,11 +104,22 @@ module.exports = {
       from: { path: '^src/engine/' },
       to: {
         path: [
-          '^src/(shared|features|widgets|screens|compact-chat)/',
+          '^src/(shared|features|widgets|parts|screens|compact-chat)/',
           '^\\.\\./ui/src/(components|blocks|hooks)/',
           '\\.css$',
         ],
       },
+    },
+
+    {
+      name: 'ui-uses-engine-index',
+      comment:
+        'The UI reaches the engine only through its entry point, src/engine/index.ts, never its internal files',
+      severity: 'error',
+      from: {
+        path: '^src/(shared|features|widgets|parts|screens|compact-chat)/',
+      },
+      to: { path: '^src/engine/', pathNot: '^src/engine/index\\.ts$' },
     },
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -87,12 +130,12 @@ module.exports = {
       comment:
         'Another slice is reached through its index.ts, never its internal files',
       severity: 'error',
-      from: { path: '^src/(features|widgets|screens)/([^/]+)/' },
+      from: { path: '^src/(features|widgets|parts|screens)/([^/]+)/' },
       to: {
-        path: '^src/(features|widgets|screens)/[^/]+/',
+        path: '^src/(features|widgets|parts|screens)/[^/]+/',
         pathNot: [
           '^src/$1/$2/',
-          '^src/(features|widgets|screens)/[^/]+/index\\.ts$',
+          '^src/(features|widgets|parts|screens)/[^/]+/index\\.ts$',
         ],
       },
     },
@@ -103,8 +146,8 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/[^/]+\\.ts$' },
       to: {
-        path: '^src/(features|widgets|screens)/[^/]+/',
-        pathNot: '^src/(features|widgets|screens)/[^/]+/index\\.ts$',
+        path: '^src/(features|widgets|parts|screens)/[^/]+/',
+        pathNot: '^src/(features|widgets|parts|screens)/[^/]+/index\\.ts$',
       },
     },
     {
@@ -112,7 +155,7 @@ module.exports = {
       comment:
         'Layers import each other directly; the entry points are for hosts only',
       severity: 'error',
-      from: { path: '^src/(engine|shared|features|widgets|screens)/' },
+      from: { path: '^src/(engine|shared|features|widgets|parts|screens)/' },
       to: { path: '^src/[^/]+\\.ts$' },
     },
 
@@ -123,7 +166,7 @@ module.exports = {
       name: 'layers-no-compact-composition',
       comment: 'The compact chat composes the screens above the slice layers.',
       severity: 'error',
-      from: { path: '^src/(engine|shared|features|widgets|screens)/' },
+      from: { path: '^src/(engine|shared|features|widgets|parts|screens)/' },
       to: { path: '^src/compact-chat/' },
     },
     {

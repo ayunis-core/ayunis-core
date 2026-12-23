@@ -113,7 +113,46 @@ new chat's first message when the host context changed while the chat was
 being created.
 
 `.dependency-cruiser.cjs` keeps the engine free of UI: `src/engine` imports
-no layer, no compact chat, no `@ayunis/ui` component and no stylesheet.
+no layer, no compact chat, no `@ayunis/ui` component and no stylesheet. The
+UI reaches the engine only through its entry point, `src/engine/index.ts`.
+
+## UI parts
+
+`@ayunis/chat/ui` holds the parts a conversation is composed from. They read
+the thread of the surrounding `ThreadProvider` rather than props, take a
+`className`, and expose their state as `data-*` attributes. A part renders
+nothing when the session lacks its capability or the message lacks what it
+acts on.
+
+- `Thread.Root` frames the thread and provides what the parts below it
+  share: the masked values and their reveal, the cited sources and their
+  dialog, how far the user scrolled, and the tool cards (`toolCards`, the
+  `clientTools` registry's cards, and the package's question card). Its
+  `events` are the host's: `onOpenArtifact`, `onMessageCopied`,
+  `onCodeCopied`, and `onNavigate`/`hrefFor` for a cited recording.
+- `Thread.Viewport` scrolls the messages and follows the latest one until
+  the user scrolls up; `Thread.Header` lies over its top
+  (`data-scrolled`); `Thread.Footer` stays below it, with
+  `Thread.ScrollToBottom` inside showing the jump to the latest message.
+- `Thread.Messages` renders each message in its own scope, then the prompt
+  on its way, the files it waits for and the start of the answer.
+  `components` replaces how a `UserMessage`, `AssistantMessage` or
+  `SystemMessage` (a routine's reminder) is composed; the defaults are the
+  chat's own. `useMessage` tells a composition which message it renders,
+  e.g. the user's first prompt. `Thread.Empty` shows its children while the
+  thread has no message.
+- `Message.Root`, `.Content` (a prompt's text, an answer's timeline, a
+  reminder's notice), `.Attachments` (a prompt's images) and `.Status` (the
+  response-start orb, or the compaction status while the chat compacts).
+- `MessageActions.Root` and `.Copy`, `.Edit`, `.Regenerate` (only the last
+  answer) and `.ReadAloud` (only with the session's read-aloud capability).
+- `ToolCall` shows a call with its registered card, or its confirmation
+  card; `Markdown`, `Citation` and `PiiText` render text as the chat does.
+- `Notices.ProviderFault` and `Notices.UnavailableModel` warn about the
+  thread's model.
+
+The package's `Conversation` screen, and with it `CompactChat`'s
+conversation, are composed from these parts.
 
 ## Structure
 
@@ -123,6 +162,7 @@ to a library (no `app/`, routes or layouts):
 | Layer      | Slices                                                                                                                                                                                    |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `screens`  | `new-chat` (`NewChat`, `NewChatComposer`), `conversation`, `history`                                                                                                                      |
+| `parts`    | `thread` (`Thread`, `Message`, `MessageActions`), `notices`, `text` (`PiiText`): the [UI parts](#ui-parts)                                                                                |
 | `widgets`  | `composer`, `conversation-header`, `timeline`, `message-list`, `history-list`                                                                                                             |
 | `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `workspaces` (move to workspace, picker, icons), `model-presentation`, `notifications` |
 | `shared`   | `config` (`ChatConfig`), `model` (registries, workspace type), `lib` (Markdown plugins, UI helpers), `ui` (Markdown, links, dialogs)                                                      |
@@ -142,8 +182,9 @@ Files import each other through the package's private `#/` alias (the
 extension, or through `./` within a folder. `.dependency-cruiser.cjs` enforces
 the frontend's layer rules in `deps:check` (pre-commit and CI):
 
-- a layer imports only from layers below it (`screens` → `widgets` →
-  `features` → `shared`), and the engine imports none of them;
+- a layer imports only from layers below it (`screens` → `parts` →
+  `widgets` → `features` → `shared`), and the engine imports none of them;
+- the layers reach the engine only through `src/engine/index.ts`;
 - another slice is reached only through its `index.ts`;
 - the entry points reach slices through their `index.ts`, and no layer
   imports an entry point;
@@ -357,6 +398,7 @@ the history's pages. It runs with the package's `test` script in CI.
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ayunis/chat/engine`                                      | `createChatRuntime`, `ChatRuntimeProvider`, `ThreadProvider`, `useThread`, `useComposer`, `useCapabilities`, `useHistory`, `chatHistoryQuery`, the `ChatClient` types and `ChatCreatedThread`                     | Every surface mounts the session's runtime at its root; Web also drives its runtime from the sidebar and on sign-out, and opens a created chat                                                                                                                                                                                                                                                                    |
 | `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, the `ChatClient` types, `createClientToolRegistry`, `chatHistoryQuery`, `useContentScrollHeader`                                                    | Every surface renders the screens from a `ChatConfig`; Outlook registers its client tools, Web prefetches the history in its route loader, and both frame their own pages with the scroll header                                                                                                                                                                                                                  |
+| `@ayunis/chat/ui`                                          | `Thread`, `Message`, `MessageActions`, `UserMessage`, `AssistantMessage`, `SystemMessage`, `useMessage`, `ToolCall`, `Markdown`, `Citation`, `PiiText`, `Notices`                                                 | A surface composes its own conversation from the parts; the package's screens use them today                                                                                                                                                                                                                                                                                                                      |
 | `@ayunis/chat/user-client`                                 | `createUserChatClient`                                                                                                                                                                                            | Web, Outlook and Excel connect the chat to the signed-in user's API                                                                                                                                                                                                                                                                                                                                               |
 | `@ayunis/chat/surface.css`, `markdown.css`, `composer.css` | The screens' styles                                                                                                                                                                                               | Hosts load the package styles through their Tailwind stylesheet                                                                                                                                                                                                                                                                                                                                                   |
 | `@ayunis/chat/runs`                                        | The run endpoint and observer types, `ClientToolDispatch`, `latestToolMessages`, `listClientToolCalls`                                                                                                            | A host types its `observeRun` and its client tools; Outlook reads tool calls for its mail tools                                                                                                                                                                                                                                                                                                                   |
@@ -372,5 +414,7 @@ the history's pages. It runs with the package's `test` script in CI.
 | `@ayunis/chat/source-errors`                               | `getSourceProcessingErrorReason`                                                                                                                                                                                  | Web's knowledge-base documents and recordings explain a processing failure as the chat does                                                                                                                                                                                                                                                                                                                       |
 | `@ayunis/chat/workspaces`                                  | `WorkspaceIcon`, the workspace appearance catalogue, `WorkspacePickerMenuWithCreate`                                                                                                                              | Web's workspace pages, dialogs and sidebar show workspaces as the chat does                                                                                                                                                                                                                                                                                                                                       |
 
-The package exports no slot, render override or composer replacement; hosts
-frame the screens and resolve navigation in `events`.
+The screens export no slot, render override or composer replacement; hosts
+frame them and resolve navigation in `events`. The UI parts are composed
+instead of configured: their children and `Thread.Messages`' `components`
+are how a surface arranges them.

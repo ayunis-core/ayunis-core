@@ -5,7 +5,7 @@ import {
   useImagePaste,
   useComposerAttachmentSelection,
 } from '#/features/attachments/index.ts';
-import { showComposerError } from '#/engine/lib/composer-errors.ts';
+import { showError } from '#/shared/lib/chat-toasts.ts';
 
 type TransferProps = Readonly<{
   isStreaming: boolean;
@@ -23,7 +23,7 @@ export function useComposerFileDrop(
   const selectFiles = useComposerAttachmentSelection({
     onImages: canAttachImages ? attachImages : undefined,
     onFiles: documentsBusy ? undefined : features.uploadFiles,
-    onError: (error) => showComposerError(error.message),
+    onError: (error) => showError(error.message),
   });
   return useDragOver({
     containerRef: container,

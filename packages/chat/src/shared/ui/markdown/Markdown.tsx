@@ -264,6 +264,7 @@ function Markdown({
   return (
     <div
       className={`text leading-relaxed prose prose-sm max-w-none dark:prose-invert ${className}`}
+      data-streaming={isStreaming ? 'true' : undefined}
     >
       <RenderImagesContext.Provider value={renderImages}>
         <CodeBlockContext.Provider value={codeBlock}>

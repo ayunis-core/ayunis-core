@@ -2,7 +2,7 @@ export {
   type ComposerModels,
   useComposerEnvironment,
   useComposerModels,
-} from '#/engine/composer/composer-data.ts';
+} from '#/engine/index.ts';
 export {
   type ComposerFeatures,
   type ComposerModelControl,

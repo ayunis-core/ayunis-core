@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
-import { apiErrorCode } from '#/engine/lib/api-error-code.ts';
-import { showError, showSuccess } from '#/engine/lib/chat-toasts.ts';
-import { useChatRuntime } from '#/engine/index.ts';
+import { apiErrorCode, useChatRuntime } from '#/engine/index.ts';
+import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
 
 export function useRenameThread(onRenamed: () => void) {
   const { t } = useTranslation('common');

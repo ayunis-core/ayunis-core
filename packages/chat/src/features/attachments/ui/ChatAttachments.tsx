@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import { cn } from '@ayunis/ui/lib/cn';
-import type { ChatSourceAttachment } from '#/engine/thread/chat-source-attachment.ts';
+import type { ChatSourceAttachment } from '#/engine/index.ts';
 import { getSourceProcessingErrorKey } from '#/features/attachments/lib/source-processing-error.ts';
 import { ScrollFadeContainer } from './ScrollFadeContainer';
 
