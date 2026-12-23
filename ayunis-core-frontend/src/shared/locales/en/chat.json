@@ -534,6 +534,7 @@
     "configureModel": "Configure Model",
     "upgradeToProError": "You need to upgrade to a paid plan to use this feature.",
     "privacyHint": "Only you can see your chats.",
+    "skillsMovedHint": "Pinned skills have moved to the plus menu under “Add Skill”.",
     "adventCalendarCard": "Door {{day}} is open",
     "onboardingHint": {
       "welcome": {

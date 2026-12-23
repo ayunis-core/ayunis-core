@@ -166,7 +166,8 @@
   },
   "newChat": {
     "newChat": "New Chat",
-    "privacyHint": "Only you can see your chats."
+    "privacyHint": "Only you can see your chats.",
+    "skillsMovedHint": "Pinned skills have moved to the plus menu under “Add Skill”."
   },
   "attachments": {
     "pages_one": "{{count}} page read.",

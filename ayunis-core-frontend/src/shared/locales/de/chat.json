@@ -534,6 +534,7 @@
     "configureModel": "Modell konfigurieren",
     "upgradeToProError": "Sie müssen ein Abonnement haben, um diese Funktion zu verwenden.",
     "privacyHint": "Nur Sie sehen Ihre Chats.",
+    "skillsMovedHint": "Angeheftete Fähigkeiten finden Sie jetzt im Plus-Menü unter „Fähigkeit hinzufügen“.",
     "adventCalendarCard": "Türchen {{day}} ist offen",
     "onboardingHint": {
       "welcome": {

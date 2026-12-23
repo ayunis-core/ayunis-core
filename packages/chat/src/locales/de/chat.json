@@ -166,7 +166,8 @@
   },
   "newChat": {
     "newChat": "Neuer Chat",
-    "privacyHint": "Nur Sie sehen Ihre Chats."
+    "privacyHint": "Nur Sie sehen Ihre Chats.",
+    "skillsMovedHint": "Angeheftete Fähigkeiten finden Sie jetzt im Plus-Menü unter „Fähigkeit hinzufügen“."
   },
   "attachments": {
     "pages_one": "{{count}} Seite gelesen.",

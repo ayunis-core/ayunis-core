@@ -27,7 +27,9 @@ test("recovers OCR-rejected PDFs and can replace a failed upload in the same ski
   );
   await generatedApi.skillsControllerPin(skill.id, { isPinned: true }, { api });
   await page.goto("/chat");
-  await page.getByTestId(`pinned-skill-${skill.id}`).click();
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await page.getByTestId("chat-input-skills").click();
+  await page.getByTestId(`chat-input-skill-${skill.id}`).click();
   await sendMessage(page, "Keep this conversation for invoice processing.");
   await expect(page.getByTestId("assistant-message").last()).toBeVisible();
   await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+/);

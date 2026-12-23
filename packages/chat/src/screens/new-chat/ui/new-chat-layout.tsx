@@ -1,6 +1,6 @@
 import { Button } from '@ayunis/ui/components/button';
 import { cn } from '@ayunis/ui/lib/cn';
-import { Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import NewChatBackdrop, { type NewChatBackdropPhase } from './NewChatBackdrop';
 import { useComposeLift } from '#/screens/new-chat/lib/use-compose-lift.ts';
@@ -23,8 +23,8 @@ export interface NewChatLayoutProps {
   readonly composer: ReactNode;
   /** Right under the composer, e.g. what is new. */
   readonly supporting: ReactNode;
-  /** In the dock under the composer, collapsed while settling. */
-  readonly extras: ReactNode;
+  /** Where the pinned skills used to be, saying they moved to the plus menu. */
+  readonly skillsHint?: string;
   readonly privacyHint: string;
   readonly disclaimer: string;
   readonly isSettling: boolean;
@@ -118,7 +118,12 @@ function DockExtras({ props }: Readonly<{ props: NewChatLayoutProps }>) {
       )}
       aria-hidden={settling}
     >
-      {props.extras}
+      {props.skillsHint && (
+        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <Sparkles className="h-3 w-3 shrink-0" />
+          <span>{props.skillsHint}</span>
+        </div>
+      )}
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="h-3 w-3 shrink-0" />
         <span>{props.privacyHint}</span>
