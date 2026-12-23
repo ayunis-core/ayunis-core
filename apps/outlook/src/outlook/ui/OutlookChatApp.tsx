@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
 import { CompactChat } from '@ayunis/chat/surface';
 import { createUserChatClient } from '@ayunis/chat/user-client';
@@ -8,12 +8,12 @@ import { Button } from '@ayunis/ui/components/button';
 import { Toaster } from '@ayunis/ui/components/sonner';
 import { History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { startPaneItemChats } from '@/outlook/lib/pane-item-chats';
 import {
-  canOpenStartedChat,
-  newChatDraftKey,
-} from '@/outlook/lib/new-chat-item';
+  currentOutlookItemKey,
+  rememberChatItem,
+} from '@/features/outlook-tools';
 import { useEmailGreeting } from '@/outlook/lib/use-email-greeting';
+import { watchOutlookItem } from '@/outlook/lib/watch-outlook-item';
 import { PaneChatHistory } from '@/outlook/ui/PaneChatHistory';
 import {
   PaneConversation,
@@ -80,10 +80,11 @@ function ChatUnavailable({ session }: Pick<PaneProps, 'session'>) {
   );
 }
 
-function MailChat({ user, session, sessionKey }: PaneProps) {
+function MailChat({ session, sessionKey }: PaneProps) {
   const { t } = useTranslation('chat');
   const { t: tCommon } = useTranslation('common');
   const title = useEmailGreeting();
+  useEffect(() => watchOutlookItem(), []);
   const starterPrompts = [
     t('newChat.embedded.prepareReply'),
     t('newChat.embedded.summarizeEmail'),
@@ -103,12 +104,8 @@ function MailChat({ user, session, sessionKey }: PaneProps) {
           label: tCommon('chatInput.microphoneReload'),
         })
       }
-      initialDraftKey={newChatDraftKey(null)}
-      draftKeyForNewChat={newChatDraftKey}
       resumeDraftFromHistory
-      frame={(bindings: OutlookChatFrameProps) => (
-        <OutlookPane {...bindings} session={session} userId={user.id} />
-      )}
+      frame={(bindings: OutlookChatFrameProps) => <OutlookPane {...bindings} />}
     />
   );
 }
@@ -148,46 +145,21 @@ function NewChatHeading({ onHistory }: Readonly<{ onHistory: () => void }>) {
   );
 }
 
-type OutlookPaneProps = OutlookChatFrameProps & {
-  readonly session: OfficeAddinSession;
-  readonly userId: string;
-};
-
-function useItemChats({
-  navigation,
-  threadExists,
-  userId,
-  session,
-}: OutlookPaneProps) {
-  const connection = useRef<ReturnType<typeof startPaneItemChats>>(undefined);
-  useEffect(() => {
-    const chats = startPaneItemChats(
-      {
-        ...navigation,
-        startNewChat: (itemKey) =>
-          navigation.startNewChat(newChatDraftKey(itemKey)),
-      },
-      threadExists,
-      userId,
-    );
-    connection.current = chats;
-    const unsubscribe = session.onEnd(chats.stop);
-    return () => {
-      unsubscribe();
-      chats.stop();
-      connection.current = undefined;
-    };
-  }, [navigation, session, threadExists, userId]);
-  return () => connection.current?.onThreadCreating() ?? (() => undefined);
+// The mail tools act only on the email a new chat's first message was sent
+// from, even if the user moves on while the chat is being created.
+function bindNewChatToOpenEmail() {
+  const itemKey = currentOutlookItemKey();
+  return (threadId?: string) => {
+    if (threadId !== undefined) rememberChatItem(threadId, itemKey);
+  };
 }
 
-function OutlookPane(props: OutlookPaneProps) {
-  const onThreadCreating = useItemChats(props);
+function OutlookPane(props: OutlookChatFrameProps) {
   return (
     <div className="outlook-pane flex h-full min-h-0 flex-col bg-background">
       {props.error && <PaneRequestFailed onDismiss={props.dismissError} />}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <OutlookScreen {...props} onThreadCreating={onThreadCreating} />
+        <OutlookScreen {...props} />
       </div>
     </div>
   );
@@ -200,9 +172,7 @@ function OutlookScreen({
   signOut,
   showHistory,
   historyEmpty,
-  onThreadCreating,
-}: OutlookChatFrameProps &
-  Readonly<{ onThreadCreating: ReturnType<typeof useItemChats> }>) {
+}: OutlookChatFrameProps) {
   if (view.kind === 'history') {
     return (
       <PaneChatHistory
@@ -232,7 +202,7 @@ function OutlookScreen({
       <div className="sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2">
         <NewChatHeading onHistory={showHistory} />
       </div>
-      {renderScreen({ events: { onThreadCreating }, canOpenStartedChat })}
+      {renderScreen({ events: { onThreadCreating: bindNewChatToOpenEmail } })}
     </main>
   );
 }

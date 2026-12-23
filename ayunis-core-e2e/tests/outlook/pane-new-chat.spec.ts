@@ -8,10 +8,7 @@ import type { GetThreadResponseDto } from '../../src/clients/generated/ayunisCor
 import { createMemberSession } from '../../src/factories/user.factory';
 import { expect, test } from '../../src/fixtures/outlook';
 import { sendMessage } from '../../src/flows/chat.flow';
-import {
-  openSignedInPane,
-  selectOutlookItem,
-} from '../../src/flows/outlook.flow';
+import { openSignedInPane } from '../../src/flows/outlook.flow';
 
 // The pane's new chat starts like Web's (AYC-2168): with a file, the chat
 // opens once the file is uploaded and its first message waits there while the
@@ -87,7 +84,7 @@ async function attachNotes(page: Page): Promise<void> {
   );
 }
 
-test('opens a new chat with a file right after the upload, keeps it with its email and answers once the file is ready', async ({
+test('opens a new chat with a file right after the upload and answers once the file is ready', async ({
   page,
   api,
   mail: mailbox,
@@ -95,9 +92,7 @@ test('opens a new chat with a file right after the upload, keeps it with its ema
   test.setTimeout(120_000);
   await permitEmbeddingModel(api);
   const key = `${Date.now()}`;
-  const a = mail(key, 'A');
-  const b = mail(key, 'B');
-  await stubOfficeHost(page, { readItem: a });
+  await stubOfficeHost(page, { readItem: mail(key, 'A') });
   // A member of their own, so this chat stays out of other pane tests' history.
   const member = await createMemberSession(api, mailbox, `pane-new-chat-${key}`);
   try {
@@ -126,28 +121,11 @@ test('opens a new chat with a file right after the upload, keeps it with its ema
   ]);
   expect(runs).toHaveLength(0);
 
-  await selectOutlookItem(page, b);
-  await expect(page.getByTestId('outlook-new-chat')).toBeVisible();
-  await sendMessage(page, `E2E a separate chat on B ${key}`);
-  await expect(page.getByTestId('assistant-message').last()).toBeVisible();
-  expect(runs).toHaveLength(1);
-
-  await selectOutlookItem(page, a);
-  await expect(page.getByTestId('user-message')).toHaveText([
-    `E2E review the notes ${key}`,
-  ]);
-  expect(runs).toHaveLength(1);
-
   release();
 
   await expect(page.getByTestId('assistant-message')).toHaveCount(1, {
     timeout: 60_000,
   });
-  expect(runs).toHaveLength(2);
-  expect(runs[1]).toContain(`E2E review the notes ${key}`);
-
-  await selectOutlookItem(page, b);
-  await expect(page.getByTestId('user-message')).toHaveText([
-    `E2E a separate chat on B ${key}`,
-  ]);
+  expect(runs).toHaveLength(1);
+  expect(runs[0]).toContain(`E2E review the notes ${key}`);
 });

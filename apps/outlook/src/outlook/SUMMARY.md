@@ -18,21 +18,21 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   and starter prompts to `CompactChat`. The chat package owns the signed-in
   cache, drafts, runs, screen selection and thread handoff. Outlook owns the
   frame around the new-chat and history screens, including the Back to start
-  and Sign out actions. Back to start and empty History preserve the current
-  mail's unsent draft. An explicit New Chat cancels and clears that draft.
+  and Sign out actions. The pane does not follow the selected email: switching
+  emails keeps the current screen, and the pane has one new-chat draft. Back
+  to start and empty History preserve that draft; an explicit New Chat cancels
+  and clears it. When a new chat is created, Outlook records the email its
+  first message was sent from, so that run acts on no other email.
   Outlook supplies `CompactChat` with the Office microphone acquirer, which
   requests consent on supported clients and offers a reload on the first grant.
-- `lib/pane-item-chats.ts` tracks one chat per email and principal. It matches
-  the original email when a reply opens, supports older EWS-keyed associations,
-  and captures the mail when navigation begins or the user sends the first
-  message. The typed creation event reports the prepared thread ID or a failed
-  or cancelled start. Changing email while creation is pending keeps the
-  association with the original email and leaves the newly selected mail open.
+- `lib/watch-outlook-item.ts` relays Outlook's item changes to the mail tools,
+  so a draft card stops offering a reply once the pane shows another email.
 - `lib/use-standalone-outlook-tools.ts` registers the Office.js executors and
   draft cards. A draft belongs to its original email and can open or fill a reply
   only for that email. The shared lifecycle governs tool execution and results;
   `lib/use-outlook-tool-dispatch.ts` ties each run and call to the email it was
-  made for.
+  made for. The panes of a device share which email a chat's runs started on,
+  so a reply pane that opens the chat leaves the reading pane's run to it.
 
 The backend surface registry governs framing and API scopes.
 `pnpm run build:surfaces` bundles web and Outlook separately for one backend
