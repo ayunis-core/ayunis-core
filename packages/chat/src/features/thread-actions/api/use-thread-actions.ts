@@ -1,16 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import {
-  getFavoritesControllerFindAllQueryKey,
-  getThreadsControllerFindAllQueryKey,
-  getThreadsControllerFindOneQueryKey,
-  threadsControllerDelete,
-  threadsControllerUpdateTitle,
-} from '@ayunis/api-client/endpoints';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { apiErrorCode } from '#/shared/lib/api-error-code.ts';
 import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 export function useRenameThread(
   lifecycle: ChatRunLifecycle,
@@ -18,18 +12,14 @@ export function useRenameThread(
 ) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
+  const client = useChatClient();
   return useMutation({
     mutationFn: ({ threadId, title }: { threadId: string; title: string }) =>
-      threadsControllerUpdateTitle(
-        threadId,
-        { title },
-        lifecycle.getSessionSignal(),
-      ),
+      client.threads.rename(threadId, title, lifecycle.getSessionSignal()),
     onSuccess: (_data, { threadId }) => {
       for (const queryKey of [
-        getThreadsControllerFindAllQueryKey(),
-        getThreadsControllerFindOneQueryKey(threadId),
-        getFavoritesControllerFindAllQueryKey(),
+        ...client.keys.threadLists(),
+        client.keys.thread(threadId),
       ]) {
         void queryClient.invalidateQueries({ queryKey });
       }
@@ -51,27 +41,25 @@ function useThreadDeletion(
   notices: DeletionNotices,
 ) {
   const queryClient = useQueryClient();
+  const client = useChatClient();
   const mutation = useMutation({
     mutationFn: (threadId: string) =>
-      threadsControllerDelete(threadId, lifecycle.getSessionSignal()),
+      client.threads.delete(threadId, lifecycle.getSessionSignal()),
     onSuccess: (_data, threadId) => {
       config.drafts?.write(threadId, '');
       notices.onDeleted?.();
       config.events.onThreadDeleted?.(threadId);
       // After the host left the chat, so an open conversation doesn't refetch it.
       queryClient.removeQueries({
-        queryKey: getThreadsControllerFindOneQueryKey(threadId),
+        queryKey: client.keys.thread(threadId),
         exact: true,
       });
     },
     onError: notices.onFailed,
     onSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: getThreadsControllerFindAllQueryKey(),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: getFavoritesControllerFindAllQueryKey(),
-      });
+      for (const queryKey of client.keys.threadLists()) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
   const deleteThread = (threadId: string) => {

@@ -12,7 +12,8 @@ import {
 const { cancelRun } = vi.hoisted(() => ({
   cancelRun: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@ayunis/api-client/endpoints', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   activeRunsControllerCancel: cancelRun,
 }));
 

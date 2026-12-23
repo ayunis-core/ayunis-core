@@ -1,4 +1,5 @@
-import { getThreadsControllerFindAllQueryOptions } from '@ayunis/api-client/endpoints';
+import { queryOptions } from '@tanstack/react-query';
+import type { ChatClient } from './chat-client';
 
 const CHAT_HISTORY_PAGE_SIZE = 20;
 
@@ -16,16 +17,19 @@ export interface ChatHistoryPageRequest {
  * surface's chats come back, so the request names no surface. A host can
  * prefetch a page with it, e.g. in a route loader.
  */
-export function chatHistoryQuery({
-  search,
-  workspaceIds,
-  page,
-}: ChatHistoryPageRequest) {
-  return getThreadsControllerFindAllQueryOptions({
+export function chatHistoryQuery(
+  client: ChatClient,
+  { search, workspaceIds, page }: ChatHistoryPageRequest,
+) {
+  const params = {
     ...(search ? { search } : {}),
     ...(workspaceIds?.length ? { workspaceIds: [...workspaceIds] } : {}),
     limit: CHAT_HISTORY_PAGE_SIZE,
     offset: (page - 1) * CHAT_HISTORY_PAGE_SIZE,
+  };
+  return queryOptions({
+    queryKey: client.keys.threads(params),
+    queryFn: ({ signal }) => client.threads.list(params, signal),
   });
 }
 

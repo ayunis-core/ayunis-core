@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render as renderUi, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentRunUnit } from '#/widgets/timeline/index.ts';
-import { createRef } from 'react';
+import { createRef, type ReactElement, type ReactNode } from 'react';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { servedChatClient } from '#/test-host/serve-chat-api.tsx';
 import { ReadAloudAction } from './ReadAloudAction';
 
 const toggles = vi.hoisted(() => ({ readAloudEnabled: true }));
@@ -31,6 +33,16 @@ function unit(overrides: Partial<AgentRunUnit> = {}): AgentRunUnit {
     ],
     ...overrides,
   };
+}
+
+function render(ui: ReactElement) {
+  return renderUi(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ChatClientProvider client={servedChatClient()}>
+        {children}
+      </ChatClientProvider>
+    ),
+  });
 }
 
 function readAloudButton() {

@@ -5,12 +5,6 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import {
-  getThreadsControllerFindOneQueryKey,
-  threadSourcesControllerCompleteUpload,
-  threadSourcesControllerCreateUpload,
-  threadSourcesControllerRemoveSource,
-} from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/features/attachments/index.ts';
 import {
@@ -18,25 +12,13 @@ import {
   sourceRemoveErrorKey,
   sourceUploadErrorKey,
 } from '#/shared/lib/composer-errors.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 interface PendingUpload {
   readonly id: string;
   readonly fileName: string;
   /** Fraction of bytes stored so far, 0..1. */
   readonly progress: number;
-}
-
-function sourceUploadTarget(threadId: string) {
-  return {
-    createSession: (file: File, signal: AbortSignal) =>
-      threadSourcesControllerCreateUpload(
-        threadId,
-        { fileName: file.name, mimeType: file.type, fileSize: file.size },
-        signal,
-      ),
-    complete: (uploadId: string, signal: AbortSignal) =>
-      threadSourcesControllerCompleteUpload(threadId, uploadId, signal),
-  };
 }
 
 type ThreadSource = GetThreadResponseDto['sources'][number];
@@ -88,7 +70,8 @@ function useCreateThreadSource(
 ) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
-  const threadKey = getThreadsControllerFindOneQueryKey(threadId);
+  const client = useChatClient();
+  const threadKey = client.keys.thread(threadId);
   const refreshThread = () =>
     queryClient.invalidateQueries({ queryKey: threadKey });
   return useMutation({
@@ -98,11 +81,9 @@ function useCreateThreadSource(
       const id = crypto.randomUUID();
       pending.add({ id, fileName: file.name, progress: 0 });
       try {
-        const { uploadSourceFile } =
-          await import('@ayunis/api-client/source-upload');
-        const added = await uploadSourceFile(
+        const added = await client.sources.upload(
+          threadId,
           file,
-          sourceUploadTarget(threadId),
           new AbortController().signal,
           (fraction) => pending.progress(id, fraction),
         );
@@ -133,6 +114,7 @@ export function useThreadSources(
 ) {
   const { t } = useTranslation('common');
   const queryClient = useQueryClient();
+  const client = useChatClient();
   const pending = usePendingUploads();
   const create = useCreateThreadSource(threadId, pending);
   const uploading =
@@ -143,14 +125,15 @@ export function useThreadSources(
     uploading,
     upload: (files: File[]) => files.forEach((file) => create.mutate(file)),
     remove: (sourceId: string) => {
-      threadSourcesControllerRemoveSource(threadId, sourceId)
+      client.sources
+        .remove(threadId, sourceId)
         .catch((error: unknown) =>
           showComposerError(t(sourceRemoveErrorKey(error))),
         )
         .finally(
           () =>
             void queryClient.invalidateQueries({
-              queryKey: getThreadsControllerFindOneQueryKey(threadId),
+              queryKey: client.keys.thread(threadId),
             }),
         );
     },

@@ -1,4 +1,14 @@
 export type {
+  ChatClient,
+  ChatMessageImageSource,
+  ChatMessagesClient,
+  ChatQueryKeys,
+  ChatRunsClient,
+  ChatSessionClient,
+  ChatSourcesClient,
+  ChatThreadsClient,
+} from '#/shared/api/chat-client.ts';
+export type {
   ChatArtifactPanel,
   ChatConfig,
   ChatContextHint,

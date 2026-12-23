@@ -6,7 +6,8 @@ import {
 import { stopThreadRun } from './stopThreadRun';
 
 const { cancelRun } = vi.hoisted(() => ({ cancelRun: vi.fn() }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@ayunis/api-client/endpoints', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   activeRunsControllerCancel: cancelRun,
 }));
 

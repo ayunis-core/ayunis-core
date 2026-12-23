@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SurfaceScope, type MeResponseDto } from "@ayunis/api-client/schemas";
 import { CompactChat, type CompactChatFrameProps } from "@ayunis/chat/surface";
+import { createUserChatClient } from "@ayunis/chat/user-client";
 import { createOfficeMicrophoneAcquirer } from "@ayunis/office-addin/microphone";
 import type { OfficeAddinSession } from "@ayunis/office-addin/session";
 import { Button } from "@ayunis/ui/components/button";
@@ -23,6 +24,7 @@ interface PaneProps {
 }
 
 const acquireOfficeMicrophone = createOfficeMicrophoneAcquirer();
+const chatClient = createUserChatClient();
 
 export function ExcelChatApp(props: PaneProps) {
   return (
@@ -74,7 +76,7 @@ function WorkbookChat({ session, sessionKey }: Omit<PaneProps, "user">) {
     <CompactChat<ExcelReadRangeDependencies, string>
       session={{
         key: sessionKey,
-        fetch: session.transport.fetch,
+        client: chatClient,
         onEnd: session.onEnd,
         signOut: session.signOut,
       }}

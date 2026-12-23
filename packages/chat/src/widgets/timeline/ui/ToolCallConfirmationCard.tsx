@@ -15,7 +15,7 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@ayunis/api-client/schemas';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 import { upstreamToolName } from '#/widgets/timeline/lib/format-tool-name.ts';
 import { useToolCallConfirmation } from '#/widgets/timeline/model/tool-call-confirmation.ts';
 

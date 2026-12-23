@@ -3,7 +3,7 @@ import type {
   ChatViewConfig,
   ChatWorkspaces,
 } from '@ayunis/chat/surface';
-import { threadRunEndpoints } from '@/features/chat-surface';
+import { userChatClient } from '@/features/chat-surface';
 import { useWebChatStarted } from '@/features/chat-initiation';
 import { useWorkspaces } from '@/features/workspaces';
 import {
@@ -116,7 +116,7 @@ export function useNewChatConfig({
   const onThreadStarted = useWebChatStarted();
   const config: ChatViewConfig = {
     sessionKey,
-    transport: threadRunEndpoints,
+    client: userChatClient,
     layout: 'page',
     ...useNewChatResources(),
     workspaces: useNewChatWorkspaces(selection, onCreateWorkspace),

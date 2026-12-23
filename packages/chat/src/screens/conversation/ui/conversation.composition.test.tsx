@@ -32,6 +32,7 @@ import {
   renderWithQueryClient,
   serveChatApi,
   serveThreads,
+  servedChatClient,
   type ServedThread,
 } from '#/test-host/serve-chat-api.tsx';
 
@@ -117,7 +118,7 @@ function chatConfig<Context = unknown, Outcome = unknown>(
 ): ChatConfig<Context, Outcome> {
   return {
     sessionKey: 'test-user',
-    transport,
+    client: servedChatClient(transport),
     layout: 'page',
     ...overrides,
     events: { onNewChat: vi.fn(), ...overrides.events },
@@ -1383,7 +1384,10 @@ describe('shared chat composition', () => {
     render(
       <Conversation
         {...props}
-        config={{ ...props.config, transport: { follow, send: request } }}
+        config={{
+          ...props.config,
+          client: servedChatClient({ follow, send: request }),
+        }}
         threadId={saved.id}
       />,
       [saved],
@@ -1452,7 +1456,10 @@ describe('shared chat composition', () => {
       rerender(
         <Conversation
           {...props}
-          config={{ ...props.config, transport: { send: request, follow } }}
+          config={{
+            ...props.config,
+            client: servedChatClient({ send: request, follow }),
+          }}
           threadId={stale.id}
         />,
       );
@@ -1493,7 +1500,10 @@ describe('shared chat composition', () => {
     const request = vi.fn(
       async () => new Response(chunk(answer(first.id, 'a2', 'Done'))),
     );
-    const config = { ...props.config, transport: { send: request } };
+    const config = {
+      ...props.config,
+      client: servedChatClient({ send: request }),
+    };
     const { rerender } = render(
       <Conversation {...props} config={config} threadId={second.id} />,
       [saved, second],

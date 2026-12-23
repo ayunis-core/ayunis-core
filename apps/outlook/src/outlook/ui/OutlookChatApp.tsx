@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
 import { CompactChat } from '@ayunis/chat/surface';
+import { createUserChatClient } from '@ayunis/chat/user-client';
 import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';
 import { Button } from '@ayunis/ui/components/button';
@@ -27,6 +28,7 @@ type PaneProps = Readonly<{
 }>;
 
 const acquireOfficeMicrophone = createOfficeMicrophoneAcquirer();
+const chatClient = createUserChatClient();
 
 // The web app stores light, dark or system under the same key.
 function storedPaneTheme(): 'light' | 'dark' {
@@ -90,7 +92,7 @@ function MailChat({ user, session, sessionKey }: PaneProps) {
     <CompactChat
       session={{
         key: sessionKey,
-        fetch: session.transport.fetch,
+        client: chatClient,
         onEnd: session.onEnd,
         signOut: session.signOut,
       }}

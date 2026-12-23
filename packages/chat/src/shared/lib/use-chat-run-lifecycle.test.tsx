@@ -1,10 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiFetch } from '@ayunis/api-client/transport';
-import {
-  createAuthenticatedRunEndpoints,
-  type RunEndpoints,
-} from './run-endpoints';
+import { createUserChatClient } from '#/user-client/create-user-chat-client.ts';
+import { type RunEndpoints } from './run-endpoints';
 import {
   createChatRunLifecycle,
   type RunRequestObserver,
@@ -16,9 +13,10 @@ import {
 import { type RunExecutionRequest } from './run-execution';
 
 const cancelRun = vi.fn(() => Promise.resolve());
-const lifecycle = createChatRunLifecycle(
-  createAuthenticatedRunEndpoints(apiFetch, cancelRun),
-);
+const lifecycle = createChatRunLifecycle({
+  ...createUserChatClient().runs,
+  cancel: cancelRun,
+});
 
 function useObservedChatRun(params: ChatRunParams, transport?: RunEndpoints) {
   return useChatRunLifecycle(lifecycle, params, { transport });
@@ -757,9 +755,10 @@ describe('useChatRunLifecycle', () => {
         'fetch',
         vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
       );
-      const runtime = createChatRunLifecycle(
-        createAuthenticatedRunEndpoints(apiFetch, cancelRun),
-      );
+      const runtime = createChatRunLifecycle({
+        ...createUserChatClient().runs,
+        cancel: cancelRun,
+      });
       let session: AbortSignal | undefined;
       let finishRefresh: (() => void) | undefined;
       const onComplete = vi.fn(
