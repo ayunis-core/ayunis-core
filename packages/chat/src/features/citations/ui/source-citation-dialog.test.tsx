@@ -70,7 +70,7 @@ function renderDialog(
           <SourceCitationDialog
             threadId={threadId}
             selectedCitation={selectedCitation}
-            events={{ onNewChat: vi.fn() }}
+            events={{}}
             onClose={vi.fn()}
           />,
         )}

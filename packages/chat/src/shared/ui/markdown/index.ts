@@ -1,6 +1,7 @@
 export { default as Markdown } from './Markdown';
 export { default as CodeBlock } from './Codeblock';
 export { default as PiiText } from './PiiText';
+export { default as SourceCitationInline } from './SourceCitationInline';
 export { default as SpeakerName } from './SpeakerName';
 export { PiiMaskProvider, usePiiMasks } from './pii-mask-context';
 export { SpeakerProvider } from './speaker-context';

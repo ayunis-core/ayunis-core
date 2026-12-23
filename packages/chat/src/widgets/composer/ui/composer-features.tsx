@@ -12,10 +12,9 @@ import { AttachmentMenu } from './composer-toolbar';
 import { useComposerAttachmentSelection } from '#/features/attachments/index.ts';
 import { useVoiceRecording } from './ChatComposer';
 import { useChatAction } from '#/widgets/composer/lib/use-chat-action.ts';
-import { showComposerError } from '#/engine/lib/composer-errors.ts';
+import { showError } from '#/shared/lib/chat-toasts.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
-import type { ChatClient } from '#/engine/client/chat-client.ts';
-import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
+import { useChatClient, type ChatClient } from '#/engine/index.ts';
 
 const TRANSCRIPTION_TIMEOUT_MS = 30_000;
 
@@ -42,7 +41,7 @@ export function AttachmentFields({
   const selectFiles = useComposerAttachmentSelection({
     onImages: images ? onImages : undefined,
     onFiles,
-    onError: (error) => showComposerError(error.message),
+    onError: (error) => showError(error.message),
   });
 
   return (
@@ -82,7 +81,7 @@ export function VoiceField({
   const action = useChatAction();
   const voice = useVoiceRecording(
     onTranscript,
-    (key) => showComposerError(t(key)),
+    (key) => showError(t(key)),
     async (audio, filename) => {
       let text: string | null = null;
       await action.run(async (signal) => {

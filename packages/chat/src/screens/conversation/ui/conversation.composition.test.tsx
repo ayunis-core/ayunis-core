@@ -1,5 +1,6 @@
 import { useState, type ComponentProps, type ReactElement } from 'react';
-import type * as ChatMessages from '#/widgets/message-list/index.ts';
+import type * as MessageParts from '#/parts/thread/ui/message-parts.tsx';
+import { useMessageScope } from '#/parts/thread/model/message-scope.ts';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   getActiveRunsControllerFindActiveQueryKey,
@@ -41,24 +42,16 @@ vi.mock('@ayunis/ui/lib/toast', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-/** Counts renders of each answer frame and user message, by unit key and message id. */
+/** Counts renders of each message, by answer unit key and prompt message id. */
 const renders = vi.hoisted(() => new Map<string, number>());
-vi.mock('#/widgets/message-list/index.ts', async (importOriginal) => {
-  const actual = await importOriginal<typeof ChatMessages>();
-  const count = (key: string) => renders.set(key, (renders.get(key) ?? 0) + 1);
+vi.mock('#/parts/thread/ui/message-parts.tsx', async (importOriginal) => {
+  const actual = await importOriginal<typeof MessageParts>();
   return {
     ...actual,
-    AssistantMessageFrame(
-      props: ComponentProps<typeof actual.AssistantMessageFrame>,
-    ) {
-      const unit = (props.children as ReactElement<{ unit?: { key: string } }>)
-        .props.unit;
-      if (unit) count(unit.key);
-      return <actual.AssistantMessageFrame {...props} />;
-    },
-    UserMessage(props: ComponentProps<typeof actual.UserMessage>) {
-      count(props.message.id);
-      return <actual.UserMessage {...props} />;
+    Root(props: ComponentProps<typeof actual.Root>) {
+      const { key } = useMessageScope();
+      renders.set(key, (renders.get(key) ?? 0) + 1);
+      return <actual.Root {...props} />;
     },
   };
 });

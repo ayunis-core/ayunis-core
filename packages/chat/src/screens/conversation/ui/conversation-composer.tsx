@@ -4,10 +4,10 @@ import {
   type ConversationComposer as ThreadComposerState,
   type ConversationThreadState,
 } from '#/engine/index.ts';
-import { sentPrompts } from '#/screens/conversation/lib/sent-prompts.ts';
+import { sentPrompts } from '#/shared/lib/sent-prompts.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
 import { ConfiguredComposer } from '#/widgets/composer/index.ts';
-import { UnavailableModelNotice } from '#/features/model-presentation/index.ts';
+import { Notices } from '#/parts/notices/index.ts';
 import { ThreadComposerNotices, useThreadComposer } from './thread-composer';
 
 interface ConversationComposerProps {
@@ -29,12 +29,11 @@ export function ConversationComposer(props: ConversationComposerProps) {
     !controls.unavailable && !controls.features.sendDisabled,
   );
   if (controls.unavailable) {
-    return <UnavailableModelNotice onNewChat={config.events.onNewChat} />;
+    return <Notices.UnavailableModel onNewChat={config.events.onNewChat} />;
   }
   return (
     <>
       <ThreadComposerNotices
-        model={controls.model}
         academyGated={controls.academyGated}
         events={config.events}
       />

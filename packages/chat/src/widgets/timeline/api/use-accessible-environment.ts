@@ -1,5 +1,5 @@
 import type { AccessibleEnvironmentResponseDto } from '@ayunis/api-client/schemas';
-import { useSessionData } from '#/engine/client/use-session-data.ts';
+import { useSessionData } from '#/engine/index.ts';
 import type { RequestedEnvironment } from '#/widgets/timeline/lib/requested-environment.ts';
 
 export type AccessibleEnvironmentLookup =
