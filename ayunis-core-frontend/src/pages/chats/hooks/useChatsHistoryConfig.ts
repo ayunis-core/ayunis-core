@@ -1,13 +1,12 @@
 import { useRouter } from '@tanstack/react-router';
 import type { ChatViewConfig } from '@ayunis/chat/surface';
-import { userChatClient } from '@/features/chat-surface';
 import {
   isFavorite,
   useFavorites,
   useToggleFavorite,
 } from '@/features/favorites';
 import { useWorkspaces } from '@/features/workspaces';
-import { WEB_CHAT_DRAFTS, useWebChatEvents } from '@/widgets/chat-input';
+import { useWebChatEvents } from '@/widgets/chat-input';
 import { useAssignThreadToWorkspace } from '@/widgets/chat-workspace-menu';
 
 interface ChatsHistoryConfigOptions {
@@ -28,9 +27,7 @@ export function useChatsHistoryConfig({
   const { toggle } = useToggleFavorite();
   return {
     sessionKey,
-    client: userChatClient,
     layout: 'page',
-    drafts: WEB_CHAT_DRAFTS,
     workspaces: {
       items: workspaces,
       // The history starts no chat, so it has no workspace to select.

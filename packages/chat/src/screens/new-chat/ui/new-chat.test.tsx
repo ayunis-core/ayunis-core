@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import {
   afterAll,
   afterEach,
@@ -13,7 +19,7 @@ import {
 } from 'vitest';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
 import { NewChat } from './new-chat';
-import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
+import { ChatRuntimeProvider, createChatRuntime } from '#/engine/index.ts';
 import {
   answerChatApi,
   servedChatClient,
@@ -69,32 +75,31 @@ function createdChat() {
 }
 
 function renderNewChat(config: Partial<ChatViewConfig> = {}) {
-  const lifecycle = createChatRunLifecycle({
-    send: () => Promise.resolve(new Response('')),
-  });
-  vi.spyOn(lifecycle, 'startThreadRun').mockImplementation(() => undefined);
+  const runtime = createChatRuntime(servedChatClient({ send: vi.fn() }));
+  vi.spyOn(runtime.runs, 'startThreadRun').mockImplementation(() => undefined);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <ChatRuntimeProvider runtime={runtime}>{children}</ChatRuntimeProvider>
+    </QueryClientProvider>
   );
   const screenWith = (overrides: Partial<ChatViewConfig>) => (
     <NewChat
       config={{
         sessionKey: 'user-1',
-        client: servedChatClient({ send: vi.fn() }),
         layout: 'page',
         events: { onNewChat: vi.fn() },
         ...overrides,
       }}
       content={{ greeting: { title: 'Guten Morgen' }, starterPrompts: [] }}
-      lifecycle={lifecycle}
     />
   );
   const rendered = render(screenWith(config), { wrapper });
   return {
     ...rendered,
+    runtime,
     reconfigure: (overrides: Partial<ChatViewConfig>) =>
       rendered.rerender(screenWith(overrides)),
   };
@@ -150,6 +155,64 @@ describe('NewChat', () => {
         /notifications|release-notes|onboarding|skills|workspaces/.test(url),
       ),
     ).toEqual([]);
+  });
+
+  describe('opening the created chat', () => {
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+    afterEach(() => vi.useRealTimers());
+
+    async function sendFirstMessage(onThreadCreated: () => void) {
+      const view = renderNewChat({
+        events: { onNewChat: vi.fn(), onThreadCreated },
+      });
+      await composerReady();
+      fireEvent.change(screen.getByTestId('input'), {
+        target: { value: 'Hallo' },
+      });
+      fireEvent.click(screen.getByTestId('send'));
+      await waitFor(() =>
+        expect(view.runtime.runs.startThreadRun).toHaveBeenCalledOnce(),
+      );
+      return view;
+    }
+
+    it('reports the created chat once the new chat has settled', async () => {
+      const onThreadCreated = vi.fn();
+      await sendFirstMessage(onThreadCreated);
+      expect(onThreadCreated).not.toHaveBeenCalled();
+
+      await act(async () => vi.advanceTimersByTime(3_000));
+
+      expect(onThreadCreated).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          thread: expect.objectContaining({ id: 'thread-1' }),
+        }),
+      );
+    });
+
+    it('never reports a chat whose session ended after the user left the settling new chat', async () => {
+      const onThreadCreated = vi.fn();
+      const { runtime, unmount } = await sendFirstMessage(onThreadCreated);
+
+      unmount();
+      act(() => runtime.reset());
+      await act(async () => vi.advanceTimersByTime(3_000));
+
+      expect(onThreadCreated).not.toHaveBeenCalled();
+    });
+
+    it('never reports a chat whose start was stopped while the new chat settled', async () => {
+      const onThreadCreated = vi.fn();
+      await sendFirstMessage(onThreadCreated);
+
+      fireEvent.click(screen.getByTestId('cancel'));
+      await act(async () => vi.advanceTimersByTime(3_000));
+
+      expect(onThreadCreated).not.toHaveBeenCalled();
+      expect(screen.getByTestId<HTMLTextAreaElement>('input').value).toBe(
+        'Hallo',
+      );
+    });
   });
 
   it('removes the workspace picker as soon as the start begins, so the workspace cannot change', async () => {

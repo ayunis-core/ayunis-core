@@ -1,7 +1,4 @@
-export {
-  WEB_CHAT_DRAFTS,
-  WEB_CHAT_TOUR_TARGETS,
-} from './model/web-chat-config';
+export { WEB_CHAT_TOUR_TARGETS } from './model/web-chat-config';
 export { useWebChatEvents } from './model/useWebChatEvents';
 export { useChatResourceSelection } from './model/useChatResourceSelection';
 export {

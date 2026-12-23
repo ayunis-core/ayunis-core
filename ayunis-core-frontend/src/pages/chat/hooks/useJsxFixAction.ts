@@ -1,8 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import {
-  threadRunLifecycle,
-  useIsThreadRunActive,
-} from '@/features/thread-run';
+import { chatRuntime, useIsThreadRunActive } from '@/features/thread-run';
 import { showError } from '@/shared/lib/toast';
 import type { JsxFixAction } from '@/widgets/jsx-artifact-renderer';
 
@@ -13,7 +10,7 @@ export function useJsxFixAction(threadId: string): JsxFixAction {
   return {
     disabled: isRunning,
     request: (message) => {
-      if (!threadRunLifecycle.requestMessage(threadId, message)) {
+      if (!chatRuntime.runs.requestMessage(threadId, message)) {
         showError(t('jsx.fix.busy'));
       }
     },

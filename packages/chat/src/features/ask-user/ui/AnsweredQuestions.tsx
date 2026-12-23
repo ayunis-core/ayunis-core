@@ -3,7 +3,7 @@ import type {
   AskUserAnswer,
   AskUserQuestion,
   AskUserQuestionAnswer,
-} from '#/features/ask-user/model/ask-user.ts';
+} from '#/engine/tools/ask-user.ts';
 
 function answerText(answer: AskUserQuestionAnswer | undefined): string {
   if (!answer) return '';

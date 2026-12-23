@@ -1,4 +1,3 @@
-export { stopChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
 export { default as NewChatBackdrop } from '#/screens/new-chat/ui/NewChatBackdrop.tsx';
 export {
   NewChatComposer,

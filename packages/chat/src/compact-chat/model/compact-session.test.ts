@@ -1,22 +1,26 @@
 import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import { expect, it } from 'vitest';
+import { createChatRuntime } from '#/engine/index.ts';
 import { createUserChatClient } from '#/user-client/create-user-chat-client.ts';
 import { createCompactSession } from './compact-session.ts';
 
 it('drops cached thread data, unsent drafts, and pending submissions on session reset', () => {
-  const session = createCompactSession(createUserChatClient());
+  const session = createCompactSession(
+    createChatRuntime(createUserChatClient()),
+  );
+  const { runs, drafts } = session.runtime;
   const threadId = 'previous-thread';
   const threadKey = getThreadsControllerFindOneQueryKey(threadId);
-  const signal = session.lifecycle.getSessionSignal();
+  const signal = runs.getSessionSignal();
 
   session.queryClient.setQueryData(threadKey, { id: threadId });
-  session.drafts.write(threadId, 'unsent text');
-  session.lifecycle.startSubmission(threadId, { text: 'sending text' });
+  drafts.write(threadId, 'unsent text');
+  runs.startSubmission(threadId, { text: 'sending text' });
 
   session.reset();
 
   expect(signal.aborted).toBe(true);
-  expect(session.lifecycle.getPendingSubmission(threadId)).toBeNull();
+  expect(runs.getPendingSubmission(threadId)).toBeNull();
   expect(session.queryClient.getQueryData(threadKey)).toBeUndefined();
-  expect(session.drafts.read(threadId)).toBe('');
+  expect(drafts.read(threadId)).toBe('');
 });

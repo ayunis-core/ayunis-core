@@ -6,7 +6,7 @@ import {
   getModeValue,
 } from '#/features/model-presentation/index.ts';
 import type { ChatEvents } from '#/shared/config/chat-config.ts';
-import type { ChatThreadSnapshot } from '#/shared/config/chat-conversation-config.ts';
+import type { ChatThreadSnapshot } from '#/engine/thread/thread-run-events.ts';
 import {
   type ComposerFeatures,
   type ComposerModelControl,
@@ -15,7 +15,7 @@ import {
   type ComposerModels,
 } from '#/widgets/composer/index.ts';
 import { findThreadModel } from '#/screens/conversation/lib/find-thread-model.ts';
-import { useThreadSources } from '#/screens/conversation/api/use-thread-sources.ts';
+import { useThreadSources } from '#/engine/thread/api/use-thread-sources.ts';
 
 const NO_SOURCES: NonNullable<ChatThreadSnapshot['sources']> = [];
 

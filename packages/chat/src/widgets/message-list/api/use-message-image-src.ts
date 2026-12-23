@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useChatClient } from '#/shared/api/chat-client-context.tsx';
+import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
 
 /**
  * `src` for an image the user sent. Where the page can't load it with the

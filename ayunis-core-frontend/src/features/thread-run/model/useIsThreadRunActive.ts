@@ -3,7 +3,7 @@ import {
   getActiveThreadRunIds,
   isThreadRunActive,
   subscribeToActiveThreadRuns,
-} from '@/features/thread-run/model/thread-run-lifecycle';
+} from '@/features/thread-run/model/chat-runtime';
 
 export function useIsThreadRunActive(threadId: string): boolean {
   const getSnapshot = useCallback(

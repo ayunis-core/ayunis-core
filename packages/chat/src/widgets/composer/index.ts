@@ -2,7 +2,7 @@ export {
   type ComposerModels,
   useComposerEnvironment,
   useComposerModels,
-} from '#/widgets/composer/api/composer-data.ts';
+} from '#/engine/composer/composer-data.ts';
 export {
   type ComposerFeatures,
   type ComposerModelControl,
@@ -13,7 +13,6 @@ export { ConfiguredComposer } from '#/widgets/composer/ui/configured-composer.ts
 export {
   type NewChatModel,
   type NewChatSelection,
-  type NewChatStart,
   StartComposer,
   type StartComposerHandle,
 } from '#/widgets/composer/ui/start-composer.tsx';

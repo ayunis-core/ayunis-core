@@ -14,15 +14,19 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   local run state and query cache.
   Canonical chat translation resources come from `@ayunis/chat`; Outlook adds
   only the mail-draft and mail-starter translation overlay it owns.
-- `ui/OutlookChatApp.tsx` supplies the session, pane frame, mail greeting
-  and starter prompts to `CompactChat`. The chat package owns the signed-in
-  cache, drafts, runs, screen selection and thread handoff. Outlook owns the
+- `ui/OutlookChatApp.tsx` mounts the session's chat runtime
+  (`ChatRuntimeProvider` from `@ayunis/chat/engine`, keyed by the session) and
+  supplies the session, pane frame, mail greeting and starter prompts to
+  `CompactChat`. The chat package owns the signed-in cache, drafts, runs and
+  screen selection. Outlook owns the
   frame around the new-chat and history screens, including the Back to start
   and Sign out actions. The pane does not follow the selected email: switching
   emails keeps the current screen, and the pane has one new-chat draft. Back
   to start and empty History preserve that draft; an explicit New Chat cancels
-  and clears it. When a new chat is created, Outlook records the email its
-  first message was sent from, so that run acts on no other email.
+  and clears it. Outlook attaches the open email to every message as its
+  `messageContext`, captured when the user sends, so a run acts on no other
+  email, also a new chat's first run when the user switched emails while the
+  chat was being created.
   Outlook supplies `CompactChat` with the Office microphone acquirer, which
   requests consent on supported clients and offers a reload on the first grant.
 - `lib/watch-outlook-item.ts` relays Outlook's item changes to the mail tools,

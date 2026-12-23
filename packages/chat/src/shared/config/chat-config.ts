@@ -4,18 +4,19 @@ import type {
   ModelProviderInfoResponseDtoProvider,
   NotificationType,
   OnboardingStage,
-  RunErrorResponseDto,
 } from '@ayunis/api-client/schemas';
-import type { ChatDraftStorage } from '#/shared/lib/use-chat-draft.ts';
 import type { ChatWorkspace } from '#/shared/model/chat-workspace.ts';
 import type { ToolCards } from '#/shared/model/tool-card-types.ts';
-import type { ClientToolDispatch } from '#/shared/lib/client-tool-dispatch.ts';
-import type { ChatClient } from '#/shared/api/chat-client.ts';
+import type { ClientToolRegistration } from '#/shared/model/client-tools.ts';
+import type { ClientToolDispatch } from '#/engine/tools/client-tool-dispatch.ts';
+import type { ChatResourceSummary } from '#/engine/start/chat-start.ts';
+import type { ChatCreatedThread } from '#/engine/start/new-threads.ts';
 import type {
-  RunExecutionRequest,
-  RunOutcome,
-} from '#/shared/lib/run-execution.ts';
-import type { RunRequestObserver } from '#/shared/lib/run-lifecycle.ts';
+  ChatThreadState,
+  ThreadRunEvents,
+} from '#/engine/thread/thread-run-events.ts';
+
+export type { ChatResourceSummary, ChatThreadState };
 
 export type ChatLayout = 'page' | 'narrow';
 
@@ -50,12 +51,6 @@ export interface ChatTrailItem {
 
 export type ChatTrailThread = Pick<GetThreadResponseDto, 'id' | 'workspaceId'>;
 
-/** The live state of the open chat, including what a running answer added. */
-export type ChatThreadState = Pick<
-  GetThreadResponseDto,
-  'id' | 'title' | 'messages' | 'piiMasks'
->;
-
 export type ChatMenuStatus = 'loading' | 'error' | 'ready';
 
 export interface ChatSelectedSkill {
@@ -82,11 +77,6 @@ export interface ChatSkills {
   readonly clear: () => void;
   /** The new chat's quick picks. */
   readonly pinned?: ChatPinnedSkills;
-}
-
-export interface ChatResourceSummary {
-  readonly id: string;
-  readonly name: string;
 }
 
 export type ChatKnowledgeBaseItem = ChatResourceSummary;
@@ -227,58 +217,32 @@ export interface ChatOnboarding {
 
 export type ChatStartOrigin = NonNullable<CreateThreadDto['origin']>;
 
-/** A chat the new chat started; its first message is on its way. */
-export interface ChatStarted {
-  readonly thread: GetThreadResponseDto;
-  readonly origin?: ChatStartOrigin;
-  readonly skillId?: string;
-  readonly sources: readonly { readonly name: string }[];
-  readonly knowledgeBases: readonly ChatResourceSummary[];
-  readonly integrations: readonly ChatResourceSummary[];
-  /**
-   * Resolves once the new chat's settle animation has played: `true` while
-   * the start still stands, `false` once it was stopped.
-   */
-  readonly settled: Promise<boolean>;
-}
-
-export interface ChatEvents {
+export interface ChatEvents extends ThreadRunEvents {
   readonly onNewChat: () => void;
-  /** Capture host context at send. The callback settles once, with a thread id only on success. */
-  readonly onThreadCreating?: () => (threadId?: string) => void;
-  /** A new chat was created and its first message handed off; the host opens it. */
-  readonly onThreadStarted?: (started: ChatStarted) => void;
+  /**
+   * A new chat's first message created the chat, and is on its way; the
+   * host opens it. The new chat reports it once it has settled.
+   */
+  readonly onThreadCreated?: (created: ChatCreatedThread) => void;
   /** Without it, links that leave the chat (academy, origin, recordings) are not shown. */
   readonly onNavigate?: (target: ChatNavigationTarget) => void;
   /** The address of a target, so its link can also open in a new tab. */
   readonly hrefFor?: (target: ChatNavigationTarget) => string;
   readonly onOpenArtifact?: (artifactId: string) => void;
-  readonly onThreadState?: (thread: ChatThreadState) => void;
   readonly onThreadDeleted?: (threadId: string) => void;
-  readonly onRunError?: (error: RunErrorResponseDto) => void;
-  readonly onRunSettled?: (threadId: string, outcome: RunOutcome) => void;
-  readonly observeRun?: (
-    request: RunExecutionRequest,
-    voiceInput: boolean,
-    onError?: (error: Error) => void,
-  ) => RunRequestObserver | undefined;
   readonly onMessageCopied?: (role: 'user' | 'assistant') => void;
   readonly onCodeCopied?: () => void;
-  readonly onUnauthorized?: () => void;
-  readonly onError?: (error: unknown) => void;
 }
 
 /**
- * How a surface configures the chat. The package reaches the backend only
- * through `client`. Optional data such as `knowledgeBases` switches its
- * feature on by being present.
+ * How a surface configures the chat's screens. They reach the backend
+ * through the `ChatRuntimeProvider`'s client. Optional data such as
+ * `knowledgeBases` switches its feature on by being present.
  */
 export interface ChatConfig<Context = unknown, Outcome = unknown> {
   /** Change this when the authenticated principal changes. Scope supplied data and storage to the same principal. */
   readonly sessionKey: string;
-  readonly client: ChatClient;
   readonly layout: ChatLayout;
-  readonly drafts?: ChatDraftStorage;
   /** Optional device access for embedded hosts. A null result cancels this recording attempt. */
   readonly acquireMicrophone?: (
     signal: AbortSignal,
@@ -297,7 +261,13 @@ export interface ChatConfig<Context = unknown, Outcome = unknown> {
   /** Offers starting a new chat from the conversation header. */
   readonly newChat?: ChatNewChat;
   readonly toolCards?: ToolCards;
-  readonly clientTools?: ClientToolDispatch<Context, Outcome>;
+  readonly clientTools?: ClientToolDispatch<
+    Context,
+    Outcome,
+    ClientToolRegistration<Context, Outcome>
+  >;
+  /** Captured when the user sends; the client tools of the run receive it. */
+  readonly messageContext?: () => unknown;
   readonly events: ChatEvents;
   readonly tourTargets?: Partial<Record<ChatTourTarget, string>>;
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SurfaceScope, type MeResponseDto } from "@ayunis/api-client/schemas";
+import { ChatRuntimeProvider } from "@ayunis/chat/engine";
 import { CompactChat, type CompactChatFrameProps } from "@ayunis/chat/surface";
 import { createUserChatClient } from "@ayunis/chat/user-client";
 import { createOfficeMicrophoneAcquirer } from "@ayunis/office-addin/microphone";
@@ -73,25 +74,26 @@ function WorkbookChat({ session, sessionKey }: Omit<PaneProps, "user">) {
     }),
   );
   return (
-    <CompactChat<ExcelReadRangeDependencies, string>
-      session={{
-        key: sessionKey,
-        client: chatClient,
-        onEnd: session.onEnd,
-        signOut: session.signOut,
-      }}
-      content={{ greeting: { title }, starterPrompts }}
-      acquireMicrophone={(signal) =>
-        acquireOfficeMicrophone(signal, {
-          message: tCommon("chatInput.microphoneReloadHint"),
-          label: tCommon("chatInput.microphoneReload"),
-        })
-      }
-      onSessionEnd={workbook.clear}
-      frame={(props) => (
-        <WorkbookChatFrame {...props} integrations={workbook} />
-      )}
-    />
+    <ChatRuntimeProvider key={sessionKey} client={chatClient}>
+      <CompactChat<ExcelReadRangeDependencies, string>
+        session={{
+          key: sessionKey,
+          onEnd: session.onEnd,
+          signOut: session.signOut,
+        }}
+        content={{ greeting: { title }, starterPrompts }}
+        acquireMicrophone={(signal) =>
+          acquireOfficeMicrophone(signal, {
+            message: tCommon("chatInput.microphoneReloadHint"),
+            label: tCommon("chatInput.microphoneReload"),
+          })
+        }
+        onSessionEnd={workbook.clear}
+        frame={(props) => (
+          <WorkbookChatFrame {...props} integrations={workbook} />
+        )}
+      />
+    </ChatRuntimeProvider>
   );
 }
 

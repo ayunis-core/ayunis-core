@@ -1,19 +1,16 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import type {
-  ChatConfig,
-  ChatEvents,
-  ChatStarted,
-} from '#/shared/config/chat-config.ts';
+import type { ChatConfig, ChatEvents } from '#/shared/config/chat-config.ts';
+import {
+  useChatRuntime,
+  type ChatCreatedThread,
+  type ChatRuntime,
+} from '#/engine/index.ts';
 import { Conversation } from '#/screens/conversation/index.ts';
 import { History } from '#/screens/history/index.ts';
+import { NewChat, type NewChatContent } from '#/screens/new-chat/index.ts';
 import {
-  NewChat,
-  stopChatStart,
-  type NewChatContent,
-} from '#/screens/new-chat/index.ts';
-import {
-  DEFAULT_DRAFT_KEY,
+  NEW_CHAT_DRAFT_KEY,
   useCompactNavigation,
   type CompactChatNavigation,
   type CompactChatView,
@@ -27,8 +24,7 @@ export interface CompactChatIntegrations<Context, Outcome> extends Pick<
   ChatConfig<Context, Outcome>,
   'clientTools' | 'toolCards'
 > {
-  readonly events?: Pick<ChatEvents, 'onThreadCreating' | 'onThreadState'>;
-  readonly canOpenStartedChat?: (draftKey: string) => boolean;
+  readonly events?: Pick<ChatEvents, 'onThreadState'>;
 }
 
 export interface CompactChatFrameProps<Context = unknown, Outcome = unknown> {
@@ -57,15 +53,18 @@ export interface CompactChatProps<Context = unknown, Outcome = unknown> {
   readonly acquireMicrophone?: NonNullable<
     ChatConfig<Context, Outcome>['acquireMicrophone']
   >;
-  readonly initialDraftKey?: string;
-  readonly draftKeyForNewChat?: () => string;
+  /** Captured when the user sends; the run's client tools receive it. */
+  readonly messageContext?: () => unknown;
   readonly resumeDraftFromHistory?: boolean;
   readonly onSessionEnd?: () => void;
 }
 
-type Runtime = ReturnType<typeof createCompactSession>;
+type Pane = ReturnType<typeof createCompactSession>;
 
-/** One cache, draft store and run lifecycle for a signed-in compact pane. */
+/**
+ * A signed-in compact pane on the session of the surrounding
+ * `ChatRuntimeProvider`, with its own cache.
+ */
 export function CompactChat<Context, Outcome>(
   props: CompactChatProps<Context, Outcome>,
 ) {
@@ -74,64 +73,54 @@ export function CompactChat<Context, Outcome>(
 
 function useSessionCleanup(
   session: CompactChatSession,
-  runtime: Runtime,
+  pane: Pane,
   onSessionEnd?: () => void,
 ) {
   const { onEnd } = session;
   const end = useEffectEvent(() => {
-    runtime.reset();
+    pane.reset();
     onSessionEnd?.();
   });
   useEffect(() => onEnd(() => end()), [onEnd]);
-  useEffect(() => () => runtime.reset(), [runtime]);
+  useEffect(() => () => pane.reset(), [pane]);
 }
 
 function SignedInChat<Context, Outcome>(
   props: CompactChatProps<Context, Outcome>,
 ) {
-  const [runtime] = useState(() => createCompactSession(props.session.client));
-  useSessionCleanup(props.session, runtime, props.onSessionEnd);
+  const runtime = useChatRuntime();
+  const [pane] = useState(() => createCompactSession(runtime));
+  useSessionCleanup(props.session, pane, props.onSessionEnd);
   return (
-    <QueryClientProvider client={runtime.queryClient}>
-      <CompactChatBody {...props} runtime={runtime} />
+    <QueryClientProvider client={pane.queryClient}>
+      <CompactChatBody {...props} pane={pane} />
     </QueryClientProvider>
   );
 }
 
-function stopCurrentStart(
-  lifecycle: Runtime['lifecycle'],
-  view: CompactChatView,
-) {
-  if (view.kind === 'new') stopChatStart(lifecycle, view.draftKey);
+/** Leaving the new chat stops creating it; a created chat keeps its run. */
+function stopCurrentStart(runtime: ChatRuntime, view: CompactChatView) {
+  if (view.kind === 'new') runtime.newThreads.stopCreating();
 }
 
 function useCompactChat<Context, Outcome>(
-  {
-    session,
-    initialDraftKey,
-    draftKeyForNewChat,
-    resumeDraftFromHistory,
-  }: CompactChatProps<Context, Outcome>,
-  runtime: Runtime,
+  { session, resumeDraftFromHistory }: CompactChatProps<Context, Outcome>,
+  { runtime }: Pane,
 ) {
-  const { view, controller } = useCompactNavigation(initialDraftKey);
+  const { view, controller } = useCompactNavigation();
   const { navigation } = controller;
   const [failedView, setFailedView] = useState<CompactChatView>();
   const [historyEmpty, setHistoryEmpty] = useState(false);
   const onError = () => setFailedView(view);
   const signOut = () => void session.signOut().catch(onError);
-  const draftKey = () =>
-    draftKeyForNewChat?.() ?? initialDraftKey ?? DEFAULT_DRAFT_KEY;
-  const backToStart = () => navigation.startNewChat(draftKey());
+  const backToStart = () => navigation.startNewChat();
   const newChat = () => {
-    stopCurrentStart(runtime.lifecycle, controller.current());
-    const target = draftKey();
-    stopChatStart(runtime.lifecycle, target);
-    runtime.drafts.write(target, '');
-    navigation.startNewChat(target);
+    stopCurrentStart(runtime, controller.current());
+    runtime.drafts.write(NEW_CHAT_DRAFT_KEY, '');
+    navigation.startNewChat();
   };
   const showHistory = () => {
-    stopCurrentStart(runtime.lifecycle, controller.current());
+    stopCurrentStart(runtime, controller.current());
     setHistoryEmpty(false);
     controller.showHistory();
   };
@@ -159,45 +148,42 @@ function compactConfig<Context, Outcome>(
   {
     session,
     acquireMicrophone,
-  }: Pick<CompactChatProps<Context, Outcome>, 'session' | 'acquireMicrophone'>,
-  runtime: Runtime,
+    messageContext,
+  }: Pick<
+    CompactChatProps<Context, Outcome>,
+    'session' | 'acquireMicrophone' | 'messageContext'
+  >,
+  pane: Pane,
   controls: Controls,
   integration?: CompactChatIntegrations<Context, Outcome>,
 ): ChatConfig<Context, Outcome> {
-  const { view, controller, navigation } = controls;
+  const { controller, navigation } = controls;
   return {
     sessionKey: session.key,
-    client: runtime.client,
     acquireMicrophone,
     layout: 'narrow',
-    drafts: runtime.drafts,
+    messageContext,
     clientTools: integration?.clientTools,
     toolCards: integration?.toolCards,
     newChat: { start: controls.newChat },
     events: {
       ...integration?.events,
       onNewChat: controls.onNewChat,
-      onThreadStarted: ({ thread }: ChatStarted) => {
-        runtime.queryClient.setQueryData(
-          runtime.client.keys.thread(thread.id),
+      onThreadCreated: ({ thread }: ChatCreatedThread) => {
+        pane.queryClient.setQueryData(
+          pane.runtime.client.keys.thread(thread.id),
           thread,
         );
-        const current = controller.current();
-        if (
-          view.kind !== 'new' ||
-          current.kind !== 'new' ||
-          current.draftKey !== view.draftKey
-        )
-          return;
-        if (integration?.canOpenStartedChat?.(view.draftKey) === false) return;
-        navigation.openThread(thread.id);
+        if (controller.current().kind === 'new') {
+          navigation.openThread(thread.id);
+        }
       },
       onThreadDeleted: (threadId) => {
         const current = controller.current();
         if (current.kind === 'thread' && current.threadId === threadId)
           controls.showHistory();
       },
-      onRunSettled: runtime.refreshThread,
+      onRunSettled: pane.refreshThread,
       onUnauthorized: controls.signOut,
       onError: controls.onError,
     },
@@ -205,10 +191,10 @@ function compactConfig<Context, Outcome>(
 }
 
 function CompactChatBody<Context, Outcome>(
-  props: CompactChatProps<Context, Outcome> & { readonly runtime: Runtime },
+  props: CompactChatProps<Context, Outcome> & { readonly pane: Pane },
 ) {
-  const { runtime, frame, content } = props;
-  const controls = useCompactChat(props, runtime);
+  const { pane, frame, content } = props;
+  const controls = useCompactChat(props, pane);
   return frame({
     view: controls.view,
     error: controls.error,
@@ -219,14 +205,13 @@ function CompactChatBody<Context, Outcome>(
     showHistory: controls.showHistory,
     signOut: controls.signOut,
     dismissError: controls.dismissError,
-    threadExists: runtime.threadExists,
+    threadExists: pane.threadExists,
     renderScreen(integration) {
       return (
         <CompactScreen
-          config={compactConfig(props, runtime, controls, integration)}
+          config={compactConfig(props, pane, controls, integration)}
           content={content}
           controls={controls}
-          lifecycle={runtime.lifecycle}
         />
       );
     },
@@ -237,40 +222,30 @@ function CompactScreen<Context, Outcome>({
   config,
   content,
   controls,
-  lifecycle,
 }: Readonly<{
   config: ChatConfig<Context, Outcome>;
   content: NewChatContent;
   controls: Controls;
-  lifecycle: Runtime['lifecycle'];
 }>) {
   const { view, navigation } = controls;
   if (view.kind === 'history') {
     return (
       <History
         config={config}
-        lifecycle={lifecycle}
         onSelect={navigation.openThread}
         onEmptyChange={controls.setHistoryEmpty}
       />
     );
   }
   if (view.kind === 'thread') {
-    return (
-      <Conversation
-        config={config}
-        lifecycle={lifecycle}
-        threadId={view.threadId}
-      />
-    );
+    return <Conversation config={config} threadId={view.threadId} />;
   }
   return (
     <NewChat
       key={view.revision}
       config={config}
-      lifecycle={lifecycle}
       content={content}
-      draftKey={view.draftKey}
+      draftKey={NEW_CHAT_DRAFT_KEY}
     />
   );
 }

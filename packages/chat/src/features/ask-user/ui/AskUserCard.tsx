@@ -13,7 +13,7 @@ import {
   draftAnswer,
   type AskUserQuestion,
   type QuestionDraft,
-} from '#/features/ask-user/model/ask-user.ts';
+} from '#/engine/tools/ask-user.ts';
 import { QuestionStep } from './QuestionStep';
 import { AnsweredQuestions } from './AnsweredQuestions';
 

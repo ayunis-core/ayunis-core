@@ -61,6 +61,24 @@ module.exports = {
       to: { path: '^src/screens/' },
     },
 
+    // ─────────────────────────────────────────────────────────────────────────────
+    // ENGINE — The chat without UI, below every layer
+    // ─────────────────────────────────────────────────────────────────────────────
+    {
+      name: 'engine-no-ui',
+      comment:
+        'engine/ holds the chat state and its runs; it imports no part of the UI: no layer, no compact chat, no design-system component and no stylesheet',
+      severity: 'error',
+      from: { path: '^src/engine/' },
+      to: {
+        path: [
+          '^src/(shared|features|widgets|screens|compact-chat)/',
+          '^\\.\\./ui/src/(components|blocks|hooks)/',
+          '\\.css$',
+        ],
+      },
+    },
+
     // ═══════════════════════════════════════════════════════════════════════════
     // PUBLIC API
     // ═══════════════════════════════════════════════════════════════════════════
@@ -94,7 +112,7 @@ module.exports = {
       comment:
         'Layers import each other directly; the entry points are for hosts only',
       severity: 'error',
-      from: { path: '^src/(shared|features|widgets|screens)/' },
+      from: { path: '^src/(engine|shared|features|widgets|screens)/' },
       to: { path: '^src/[^/]+\\.ts$' },
     },
 
@@ -105,7 +123,7 @@ module.exports = {
       name: 'layers-no-compact-composition',
       comment: 'The compact chat composes the screens above the slice layers.',
       severity: 'error',
-      from: { path: '^src/(shared|features|widgets|screens)/' },
+      from: { path: '^src/(engine|shared|features|widgets|screens)/' },
       to: { path: '^src/compact-chat/' },
     },
     {
