@@ -1,26 +1,40 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { ChatSurface } from './chat-surface';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ThreadProvider } from '#/engine/index.ts';
+import {
+  renderWithQueryClient,
+  serveChatApi,
+  serveThreads,
+} from '#/test-host/serve-chat-api.tsx';
+import { Thread } from '#/parts/thread/index.ts';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 const CLIENT_HEIGHT = 400;
+const thread = { id: 't1', title: 'Chat', messages: [], piiMasks: [] };
 
-function surface(content: string) {
-  return (
-    <ChatSurface
-      header={null}
-      composer={<textarea aria-label="composer" />}
-      content={content}
-      resetKey="t1"
-    />
+function renderThread() {
+  const rendered = renderWithQueryClient(
+    <ThreadProvider threadId={thread.id}>
+      <Thread.Root>
+        <Thread.Viewport>answer</Thread.Viewport>
+        <Thread.Footer>
+          <Thread.ScrollToBottom />
+          <textarea aria-label="composer" />
+        </Thread.Footer>
+      </Thread.Root>
+    </ThreadProvider>,
+    [thread],
   );
-}
-
-function renderSurface(content: string) {
-  return render(surface(content));
+  /** A change of the thread, such as a streamed answer, as the scope sees it. */
+  const continueThread = (title: string) =>
+    act(async () => {
+      serveThreads([{ ...thread, title }], rendered.client);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  return { continueThread };
 }
 
 function viewport(): HTMLDivElement {
@@ -51,9 +65,13 @@ function jumpArrow() {
   return screen.queryByRole('button', { name: 'chat.scrollToBottom' });
 }
 
-describe('ChatSurface jump to latest message', () => {
+beforeEach(() => {
+  serveChatApi();
+});
+
+describe('Thread jump to latest message', () => {
   it('shows the arrow only while the user views earlier messages', () => {
-    renderSurface('answer');
+    renderThread();
     const element = viewport();
     layOut(element, 2000);
 
@@ -67,8 +85,8 @@ describe('ChatSurface jump to latest message', () => {
     expect(jumpArrow()).toBeNull();
   });
 
-  it('jumps to the latest message on click and keeps following new content', () => {
-    const { rerender } = renderSurface('answer');
+  it('jumps to the latest message on click and keeps following new content', async () => {
+    const { continueThread } = renderThread();
     const element = viewport();
     layOut(element, 2000);
     scrollTo(element, 2000 - CLIENT_HEIGHT);
@@ -84,25 +102,25 @@ describe('ChatSurface jump to latest message', () => {
     fireEvent.scroll(element);
     expect(jumpArrow()).toBeNull();
 
-    rerender(surface('answer continues'));
+    await continueThread('answer continues');
     expect(element.scrollTop).toBe(2600);
   });
 
-  it('notices an upward scroll that lands in the same event as an auto-scroll', () => {
-    const { rerender } = renderSurface('answer');
+  it('notices an upward scroll that lands in the same event as an auto-scroll', async () => {
+    const { continueThread } = renderThread();
     const element = viewport();
     layOut(element, 2000);
     scrollTo(element, 2000 - CLIENT_HEIGHT);
 
     layOut(element, 2600);
-    rerender(surface('answer continues'));
+    await continueThread('answer continues');
     scrollTo(element, 2400 - CLIENT_HEIGHT);
 
     expect(jumpArrow()).not.toBeNull();
   });
 
   it('keeps keyboard focus in the chat after jumping with the keyboard', () => {
-    renderSurface('answer');
+    renderThread();
     const element = viewport();
     layOut(element, 2000);
     scrollTo(element, 2000 - CLIENT_HEIGHT);
@@ -116,7 +134,7 @@ describe('ChatSurface jump to latest message', () => {
   });
 
   it('leaves focus alone after jumping with a pointer', () => {
-    renderSurface('answer');
+    renderThread();
     const element = viewport();
     layOut(element, 2000);
     scrollTo(element, 2000 - CLIENT_HEIGHT);

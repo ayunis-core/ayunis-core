@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import {
   Alert,
   AlertTitle,
@@ -9,11 +10,12 @@ import {
 
 export function UnavailableModelNotice({
   onNewChat,
-}: Readonly<{ onNewChat: () => void }>) {
+  className,
+}: Readonly<{ onNewChat: () => void; className?: string }>) {
   const { t } = useTranslation('chat');
 
   return (
-    <Alert variant="warning" className="mb-2">
+    <Alert variant="warning" className={cn('mb-2', className)}>
       <AlertTriangle />
       <AlertTitle>{t('chat.modelUnavailableTitle')}</AlertTitle>
       <AlertDescription>

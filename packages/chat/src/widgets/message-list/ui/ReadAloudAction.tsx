@@ -9,9 +9,11 @@ import {
 export function ReadAloudAction({
   unit,
   contentRef,
+  className,
 }: Readonly<{
   unit: AgentRunUnit;
   contentRef: RefObject<HTMLDivElement | null>;
+  className?: string;
 }>) {
   const canRead =
     !unit.isStreaming &&
@@ -19,6 +21,10 @@ export function ReadAloudAction({
       (block) => block.kind === 'text' && hasSpeakableText(block.content.text),
     );
   return canRead ? (
-    <ReadAloudButton messageKey={unit.key} contentRef={contentRef} />
+    <ReadAloudButton
+      messageKey={unit.key}
+      contentRef={contentRef}
+      className={className}
+    />
   ) : null;
 }

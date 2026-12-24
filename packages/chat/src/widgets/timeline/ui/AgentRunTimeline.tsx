@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, CircleCheck } from 'lucide-react';
 import { cn } from '@ayunis/ui/lib/cn';
@@ -16,7 +16,7 @@ import type {
 } from '#/widgets/timeline/model/types.ts';
 import { Markdown } from '#/shared/ui/markdown/index.ts';
 import AgentRunTimelineRow from './AgentRunTimelineRow';
-import { renderRichToolCard } from './render-rich-tool-card';
+import { ToolCall } from './ToolCall';
 import { getArtifactToolTarget } from '#/widgets/timeline/lib/artifact-tool-target.ts';
 import {
   type ToolCallConfirmation,
@@ -26,12 +26,12 @@ import {
 import {
   TimelinePresentationContext,
   useTimelinePresentation,
-  DEFAULT_TIMELINE_PRESENTATION,
   type TimelinePresentation,
 } from '#/widgets/timeline/model/timeline-presentation.tsx';
 
 export interface AgentRunTimelineProps {
   unit: AgentRunUnit;
+  /** Without it, the timeline shows its run as the surrounding provider says. */
   presentation?: TimelinePresentation;
   threadId?: string;
   onOpenArtifact?: (artifactId: string) => void;
@@ -39,10 +39,12 @@ export interface AgentRunTimelineProps {
 
 export default function AgentRunTimeline({
   unit,
-  presentation = DEFAULT_TIMELINE_PRESENTATION,
+  presentation: given,
   threadId,
   onOpenArtifact,
 }: Readonly<AgentRunTimelineProps>) {
+  const inherited = useContext(TimelinePresentationContext);
+  const presentation = given ?? inherited;
   const showPendingContinuation =
     unit.isStreaming &&
     unit.blocks.at(-1)?.kind !== 'text' &&
@@ -237,21 +239,22 @@ function InlineToolBlock({
       .find((step) => getArtifactToolTarget(toolCards, step.toolUse)) ??
     latestStep;
   const card =
-    block.kind === 'rich-tool'
-      ? renderRichToolCard(toolCards, {
-          toolUse: cardStep.toolUse,
-          result: cardStep.result,
-          failure:
-            cardStep.status === 'failed'
-              ? { errorCode: cardStep.errorCode }
-              : undefined,
-          decision: cardStep.decision,
-          isStreaming: latestStep.status === 'in_progress',
-          threadId,
-          onOpenArtifact,
-          index,
-        })
-      : null;
+    block.kind === 'rich-tool' ? (
+      <ToolCall
+        toolUse={cardStep.toolUse}
+        result={cardStep.result}
+        failure={
+          cardStep.status === 'failed'
+            ? { errorCode: cardStep.errorCode }
+            : undefined
+        }
+        decision={cardStep.decision}
+        isStreaming={latestStep.status === 'in_progress'}
+        threadId={threadId}
+        onOpenArtifact={onOpenArtifact}
+        index={index}
+      />
+    ) : null;
   const confirmation = useToolCallConfirmation();
   const rowSteps = steps.filter((step) =>
     hasRunOrIsRunning(step, confirmation),

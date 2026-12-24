@@ -2,11 +2,14 @@ import { useTranslation } from 'react-i18next';
 import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
 import {
   AcademyGateNotice,
-  ProviderFaultNotice,
   getModeValue,
 } from '#/features/model-presentation/index.ts';
 import type { ChatEvents } from '#/shared/config/chat-config.ts';
-import type { ChatThreadSnapshot } from '#/engine/thread/thread-run-events.ts';
+import {
+  findThreadModel,
+  useThreadSources,
+  type ChatThreadSnapshot,
+} from '#/engine/index.ts';
 import {
   type ComposerFeatures,
   type ComposerModelControl,
@@ -14,8 +17,7 @@ import {
   useComposerModels,
   type ComposerModels,
 } from '#/widgets/composer/index.ts';
-import { findThreadModel } from '#/screens/conversation/lib/find-thread-model.ts';
-import { useThreadSources } from '#/engine/thread/api/use-thread-sources.ts';
+import { Notices } from '#/parts/notices/index.ts';
 
 const NO_SOURCES: NonNullable<ChatThreadSnapshot['sources']> = [];
 
@@ -64,18 +66,15 @@ export function useThreadComposer(thread: ChatThreadSnapshot) {
   };
   return {
     features,
-    model,
     academyGated: environment.academyGated,
     unavailable: Boolean(thread.permittedModelId && models.loaded && !model),
   };
 }
 
 export function ThreadComposerNotices({
-  model,
   academyGated,
   events,
 }: Readonly<{
-  model?: PermittedLanguageModelResponseDto;
   academyGated: boolean;
   events: ChatEvents;
 }>) {
@@ -94,9 +93,7 @@ export function ThreadComposerNotices({
           }
         />
       )}
-      {model?.hasProviderFault && (
-        <ProviderFaultNotice modelName={model.displayName} />
-      )}
+      <Notices.ProviderFault />
     </>
   );
 }

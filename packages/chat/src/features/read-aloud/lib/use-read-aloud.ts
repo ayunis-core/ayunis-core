@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@ayunis/ui/lib/toast';
-import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
+import { useChatClient } from '#/engine/index.ts';
 import { readAloudPlayer, type ReadAloudStatus } from './read-aloud-player';
 
 // SynthesizeSpeechDto's limit on the backend.
