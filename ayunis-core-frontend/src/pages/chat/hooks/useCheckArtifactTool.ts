@@ -5,7 +5,7 @@ import type { ClientToolDispatch } from '@ayunis/chat/runs';
 import {
   createClientToolRegistry,
   type ClientToolRegistration,
-} from '@ayunis/chat/surface';
+} from '@ayunis/chat/tool-cards';
 import { useTheme } from '@/features/theme';
 import type { Thread } from '@/pages/chat/model/openapi';
 import type {

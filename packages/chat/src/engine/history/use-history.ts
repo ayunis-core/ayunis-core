@@ -19,16 +19,18 @@ export interface HistoryPagination {
 export interface HistoryOptions {
   /** Lists only the chats whose title or content matches. */
   readonly search?: string;
-  /** Lists only the chats filed under any of these workspaces. */
-  readonly workspaceIds?: readonly string[];
   /** Without it, the history keeps its page itself. */
   readonly pagination?: HistoryPagination;
   /**
-   * Scopes the history, e.g. to one routine's chats. Unlike a search, a
-   * scope doesn't make the list `filtered`, so a scope without chats is
-   * `empty`.
+   * Further parameters of the chat list. By default they scope the history,
+   * e.g. to one routine's chats, so a scope without chats is `empty`.
    */
   readonly filters?: ChatHistoryFilters;
+  /**
+   * The `filters` are the user's choice, like a search: the history is
+   * `filtered`, so a page without matches isn't `empty`.
+   */
+  readonly filtered?: boolean;
 }
 
 function useHistoryPage(pagination: HistoryPagination | undefined) {
@@ -44,20 +46,18 @@ function useHistoryPage(pagination: HistoryPagination | undefined) {
  */
 export function useHistory({
   search,
-  workspaceIds,
   pagination,
   filters,
+  filtered: filteredByHost = false,
 }: HistoryOptions) {
   const [page, setPage] = useHistoryPage(pagination);
   const client = useChatClient();
-  const query = useQuery(
-    chatHistoryQuery(client, { search, workspaceIds, page, filters }),
-  );
+  const query = useQuery(chatHistoryQuery(client, { search, page, filters }));
   const pageInRange = chatHistoryPageInRange(
     page,
     query.data?.pagination.total,
   );
-  const filtered = Boolean(search) || Boolean(workspaceIds?.length);
+  const filtered = Boolean(search) || filteredByHost;
   useEffect(() => {
     if (pageInRange !== page) setPage(pageInRange);
   }, [page, pageInRange, setPage]);

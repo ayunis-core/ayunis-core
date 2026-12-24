@@ -219,15 +219,8 @@ function ThreadScreen<Context, Outcome>({
         onUnauthorized: controls.signOut,
         onError: controls.onError,
       }}
-      header={{
-        sessionKey: props.sessionKey,
-        layout: 'narrow',
-        newChat: { start: navigation.newChat },
-        events: {
-          onNewChat: navigation.newChat,
-          onThreadDeleted: controls.onThreadDeleted,
-        },
-      }}
+      onNewChat={navigation.newChat}
+      onThreadDeleted={controls.onThreadDeleted}
     />
   );
 }

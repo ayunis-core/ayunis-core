@@ -160,17 +160,25 @@ available to a surface when its entry grants it.
 
 ## Frontend (React + Feature-Sliced Design)
 
-The [Outlook](apps/outlook/src/outlook/SUMMARY.md) and
+The workspace [`@ayunis/chat`](packages/chat/README.md) package is the chat
+built once for every surface: an engine without UI (`@ayunis/chat/engine`),
+which reaches the backend only through an injected `ChatClient`, and small
+composable parts (`@ayunis/chat/ui`). It ships no screens, and its
+[`deps:check`](packages/chat/ARCHITECTURE.md#dependency-direction) keeps the
+engine free of UI and the package free of hosts and surface names. Each
+surface composes its own screens from the parts. The
+[Outlook](apps/outlook/src/outlook/SUMMARY.md) and
 [Excel](apps/excel/src/excel/SUMMARY.md) apps render one Office chat pane from
-[`@ayunis/office-addin`](packages/office-addin/SUMMARY.md), composed from the
-parts of the workspace [`@ayunis/chat`](packages/chat/README.md) package; they
-own only their Office tools, starters, greeting and current item. The web app
-composes its new chat, conversation, history and embedded composers in
-`ayunis-core-frontend` from the same parts, with its Web-only pieces around
-them. Each host mounts the package's
-session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`) once at its
-app or pane root, which holds every run of the session. The web app and Outlook build
-separately and are served by the same backend image.
+[`@ayunis/office-addin`](packages/office-addin/SUMMARY.md); they own only
+their Office tools, starters, greeting and current item. The web app composes
+its new chat, conversation, history and embedded composers in
+`ayunis-core-frontend`, and keeps its Web-only features there: workspaces,
+favorites, onboarding, breadcrumbs, tour targets, unread notifications and
+product updates, the artifact panel and the context hint. Each host mounts the
+package's session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`)
+once at its app or pane root, which holds every run of the session. The web
+app and the Office apps build separately and are served by the same backend
+image.
 
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**
 

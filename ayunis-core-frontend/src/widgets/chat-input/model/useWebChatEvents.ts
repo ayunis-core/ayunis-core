@@ -1,8 +1,25 @@
 import { useNavigate } from '@tanstack/react-router';
-import type { ChatNavigationTarget } from '@ayunis/chat/surface';
+import type { NotificationType } from '@ayunis/api-client/schemas';
+import type { ChatNavigationTarget } from '@ayunis/chat/ui';
+
+/** A place the chat or the new chat's pieces link to. */
+export type WebChatTarget =
+  | ChatNavigationTarget
+  | { readonly kind: 'academy' }
+  | { readonly kind: 'releaseNote'; readonly releaseNoteId: string }
+  | { readonly kind: 'notification'; readonly notificationId: string }
+  /** The inbox, filtered to one notification type. */
+  | { readonly kind: 'inbox'; readonly type: NotificationType }
+  | { readonly kind: 'releaseNotes' };
+
+/** How Web opens a place the chat links to, and its address. */
+export interface WebChatLinks {
+  readonly onNavigate: (target: WebChatTarget) => void;
+  readonly hrefFor: (target: WebChatTarget) => string;
+}
 
 /** The Web address of a place the chat links to. */
-export function webChatHref(target: ChatNavigationTarget): string {
+export function webChatHref(target: WebChatTarget): string {
   switch (target.kind) {
     case 'academy':
       return '/academy';
@@ -12,22 +29,15 @@ export function webChatHref(target: ChatNavigationTarget): string {
       return `/inbox/${encodeURIComponent(target.notificationId)}`;
     case 'recording':
       return `/recordings/${encodeURIComponent(target.recordingId)}`;
-    case 'thread':
-      return `/chats/${encodeURIComponent(target.threadId)}`;
     case 'inbox':
       return `/inbox?type=${encodeURIComponent(target.type)}`;
     case 'releaseNotes':
       return '/news';
-    case 'path':
-      return target.path;
   }
 }
 
 /** Opens the places the chat links to. */
-export function useWebChatEvents(): {
-  onNavigate: (target: ChatNavigationTarget) => void;
-  hrefFor: (target: ChatNavigationTarget) => string;
-} {
+export function useWebChatEvents(): WebChatLinks {
   const navigate = useNavigate();
   return {
     onNavigate: (target) => void navigate({ href: webChatHref(target) }),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ClientToolExecutor } from "@ayunis/chat/surface";
+import type { ClientToolExecutor } from "@ayunis/chat/engine";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import {
   createExcelClientTools,

@@ -33,10 +33,8 @@ vi.mock('@/widgets/content-area-header/ui/ContentAreaHeader', () => ({
     </header>
   ),
 }));
-vi.mock('@ayunis/chat/notifications', () => ({
-  NotificationTypeIcon: () => null,
-}));
 vi.mock('@/features/notifications', () => ({
+  NotificationTypeIcon: () => null,
   useUnreadNotificationCount: () => ({ unreadCount: mocks.unreadCount }),
 }));
 vi.mock('@/pages/inbox/api/useNotifications', () => ({

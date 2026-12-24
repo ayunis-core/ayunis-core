@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/**
+ * Frames a page like the thread: whether its content scrolled under the
+ * `content-scroll-header`, as `Thread.Header` reads it.
+ */
 export function useContentScrollHeader(resetKey?: unknown) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [headerScrolled, setHeaderScrolled] = useState(false);

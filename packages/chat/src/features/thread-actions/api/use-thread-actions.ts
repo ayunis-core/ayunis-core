@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { ChatConfig } from '#/shared/config/chat-config.ts';
 import { apiErrorCode, useChatRuntime } from '#/engine/index.ts';
 import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
 
@@ -69,10 +68,10 @@ function useThreadDeletion(
   };
 }
 
-/** Deletes the open chat from its header menu. */
-export function useDeleteThread(config: Pick<ChatConfig, 'events'>) {
+/** Deletes the open chat from its menu. */
+export function useDeleteThread(onThreadDeleted?: (threadId: string) => void) {
   const { t } = useTranslation('chat');
-  return useThreadDeletion(config.events.onThreadDeleted, {
+  return useThreadDeletion(onThreadDeleted, {
     onFailed: (error) => {
       console.error('Failed to delete thread', error);
       showError(t('chat.errorDeleteThread'));

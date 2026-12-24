@@ -1,7 +1,5 @@
 import { createContext, useContext } from 'react';
 import { useThread, type ConversationThreadState } from '@ayunis/chat/engine';
-import { ContextHint } from '@ayunis/chat/pieces';
-import type { ChatContextHint } from '@ayunis/chat/surface';
 import {
   SystemMessage,
   Thread,
@@ -9,6 +7,8 @@ import {
   useMessage,
   type ThreadRootProps,
 } from '@ayunis/chat/ui';
+import type { ChatContextHint } from '@/pages/chat/model/context-hint';
+import { ContextHint } from './ChatContextHint';
 import {
   ChatConversationHeader,
   type ChatArtifactPanelToggle,
@@ -20,7 +20,6 @@ import {
 } from './ChatConversationStates';
 
 export interface ChatConversationProps {
-  readonly sessionKey: string;
   /** The thread's tool cards, client tools and the host's reactions to its parts. */
   readonly root: Pick<ThreadRootProps, 'toolCards' | 'clientTools' | 'events'>;
   readonly artifactPanel: ChatArtifactPanelToggle;
@@ -73,7 +72,6 @@ const HINTED_MESSAGES = {
 };
 
 function ChatConversationView({
-  sessionKey,
   root,
   artifactPanel,
   contextHint,
@@ -89,7 +87,6 @@ function ChatConversationView({
       </Thread.Viewport>
       <Thread.Header>
         <ChatConversationHeader
-          sessionKey={sessionKey}
           thread={state.thread}
           title={state.title}
           artifactPanel={artifactPanel}

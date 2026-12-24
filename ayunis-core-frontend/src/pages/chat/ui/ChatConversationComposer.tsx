@@ -1,11 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import {
-  findThreadModel,
-  useComposerModels,
-  type ConversationThreadState,
-} from '@ayunis/chat/engine';
-import { Notices } from '@ayunis/chat/ui';
+import type { ConversationThreadState } from '@ayunis/chat/engine';
+import { Notices, useThreadModel } from '@ayunis/chat/ui';
 import {
   WebComposer,
   useWebIntegrations,
@@ -14,16 +10,6 @@ import {
 import { useKnowledgeBaseAttachment } from '@/pages/chat/api/useKnowledgeBaseAttachment';
 import { useMcpIntegrationAttachment } from '@/pages/chat/api/useMcpIntegrationAttachment';
 import type { Thread } from '@/pages/chat/model/openapi';
-
-/** The chat's model was withdrawn: the session's models loaded without it. */
-function useModelWithdrawn(thread: Thread) {
-  const models = useComposerModels();
-  return Boolean(
-    thread.permittedModelId &&
-    models.loaded &&
-    !findThreadModel(models.models, thread),
-  );
-}
 
 /**
  * The open chat's composer with its notices, or the offer of a new chat
@@ -34,8 +20,8 @@ export function ChatConversationComposer({
 }: Readonly<{ thread: ConversationThreadState }>) {
   const { t } = useTranslation('chat');
   const navigate = useNavigate();
-  const withdrawn = useModelWithdrawn(thread.thread);
-  if (withdrawn) {
+  const { unavailable } = useThreadModel();
+  if (unavailable) {
     return (
       <Notices.UnavailableModel
         onNewChat={() => void navigate({ to: '/chat' })}

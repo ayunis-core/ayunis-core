@@ -1,11 +1,15 @@
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { History, useHistoryItem } from '@ayunis/chat/ui';
-import { HistoryPinButton, HistoryWorkspaceButton } from '@ayunis/chat/pieces';
 import { sortFavoritesFirst, useFavorites } from '@/features/favorites';
 import {
   useChatsRowActions,
   type ChatsRowActions,
 } from '@/pages/chats/hooks/useChatsRowActions';
+import { chatsHistoryFilters } from '@/pages/chats/lib/chats-history-filters';
+import {
+  HistoryPinButton,
+  HistoryWorkspaceButton,
+} from './ChatsHistoryRowActions';
 
 interface ChatsHistoryProps {
   readonly sessionKey: string;
@@ -35,7 +39,8 @@ export default function ChatsHistory({
     <History.Root
       key={sessionKey}
       search={search}
-      workspaceIds={workspaceIds}
+      filters={chatsHistoryFilters(workspaceIds)}
+      filtered={workspaceIds.length > 0}
       pagination={{ page, onPage }}
       onSelect={(threadId) =>
         void navigate({ to: '/chats/$threadId', params: { threadId } })

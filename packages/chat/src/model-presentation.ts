@@ -1,5 +1,6 @@
 export {
   AcademyGateNotice,
+  AycWordmark,
   compareModels,
   getHostingPriority,
   getModeFromValue,

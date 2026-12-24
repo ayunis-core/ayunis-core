@@ -28,7 +28,7 @@ import {
   type OutlookToolOutcome,
 } from '@/features/outlook-tools';
 import { latestToolMessages } from '@ayunis/chat/runs';
-import type { ClientToolCall, ClientToolExecutor } from '@ayunis/chat/surface';
+import type { ClientToolCall, ClientToolExecutor } from '@ayunis/chat/engine';
 import { resolvePiiTokens } from '@ayunis/chat/markdown';
 import { outlookClientTools } from '@/outlook/model/outlook-client-tools';
 import {

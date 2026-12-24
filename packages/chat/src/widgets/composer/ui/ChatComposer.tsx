@@ -117,4 +117,3 @@ export {
 } from '#/widgets/composer/lib/insert-text.ts';
 export { useImagePaste } from '#/features/attachments/index.ts';
 export { AnonymousButton } from './AnonymousButton';
-export { SkillBadge } from './SkillBadge';
