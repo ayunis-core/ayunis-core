@@ -2,7 +2,10 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModelsControllerGetPermittedLanguageModels } from '@ayunis/api-client/endpoints';
 import type { ClientToolDispatch } from '@ayunis/chat/runs';
-import { createClientToolRegistry } from '@ayunis/chat/surface';
+import {
+  createClientToolRegistry,
+  type ClientToolRegistration,
+} from '@ayunis/chat/surface';
 import { useTheme } from '@/features/theme';
 import type { Thread } from '@/pages/chat/model/openapi';
 import type {
@@ -40,7 +43,11 @@ function useScreenshotAllowed(thread: Thread): boolean {
 /** Runs the model's `check_artifact` calls in this browser. */
 export function useCheckArtifactTool(
   thread: Thread,
-): ClientToolDispatch<ArtifactCheckContext, ArtifactCheckOutcome> {
+): ClientToolDispatch<
+  ArtifactCheckContext,
+  ArtifactCheckOutcome,
+  ClientToolRegistration<ArtifactCheckContext, ArtifactCheckOutcome>
+> {
   const { i18n } = useTranslation();
   const { resolvedTheme } = useTheme();
   const screenshot = useScreenshotAllowed(thread);
