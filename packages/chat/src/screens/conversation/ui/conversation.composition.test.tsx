@@ -17,6 +17,7 @@ import {
 import { MAX_IMAGE_SIZE_BYTES } from '#/widgets/composer/ui/ChatComposer.tsx';
 import { toast } from '@ayunis/ui/lib/toast';
 import type { RunEndpoints, RunMessagePayload } from '#/runs.ts';
+import { Notices } from '#/ui.ts';
 import {
   ChatRuntimeProvider,
   createChatRuntime,
@@ -1056,6 +1057,7 @@ describe('shared chat composition', () => {
     // The host keys its session's runtime by the principal.
     const session = (sessionKey: string) => (
       <ChatRuntimeProvider key={sessionKey} client={configuredClient()}>
+        <Notices.Outlet />
         <Conversation
           threadId={first.id}
           config={chatConfig(
@@ -1634,6 +1636,7 @@ describe('shared chat composition', () => {
           ui
         ) : (
           <ChatRuntimeProvider key={sessionKey} client={configuredClient()}>
+            <Notices.Outlet />
             {ui}
           </ChatRuntimeProvider>
         );
@@ -1841,6 +1844,50 @@ describe('shared chat composition', () => {
       vi.unstubAllGlobals();
     },
   );
+
+  it('still says why an upload failed when it fails after the user left the chat', async () => {
+    serveConversation({
+      'GET /models/embedding/enabled': { isEmbeddingModelEnabled: true },
+      'GET /threads/first/sources/progress': [],
+    });
+    let rejectUpload: ((error: unknown) => void) | undefined;
+    sourceUpload.uploadSourceFile.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectUpload = reject;
+      }),
+    );
+    vi.stubGlobal('ResizeObserver', NoResizeObserver);
+    const send = vi.fn(async () => new Response(null, { status: 204 }));
+    const { rerender } = render(
+      <Conversation threadId={first.id} config={chatConfig({ send })} />,
+    );
+    const picker = screen.getByTestId<HTMLInputElement>(
+      'chat-file-upload-input',
+    );
+    await waitFor(() => expect(picker.accept).not.toBe('image/*'));
+    fireEvent.change(picker, {
+      target: { files: [new File(['plan'], 'plan.pdf')] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('chat-source-upload-spinner')).toBeDefined(),
+    );
+
+    rerender(<p>Another page</p>);
+    await act(async () =>
+      rejectUpload?.({
+        isAxiosError: true,
+        response: { status: 413, data: { code: 'FILE_TOO_LARGE' } },
+      }),
+    );
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'sources.fileSourceTooLargeError',
+        expect.anything(),
+      ),
+    );
+    vi.unstubAllGlobals();
+  });
 
   it('does not upload a document dropped while a reply streams', async () => {
     const pending = stream();

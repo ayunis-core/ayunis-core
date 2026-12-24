@@ -1,22 +1,14 @@
-import { useLayoutEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { MessageCircle } from 'lucide-react';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
-import { PaginationControls } from '@ayunis/ui/blocks/pagination';
-import { Button } from '@ayunis/ui/components/button';
 import type {
   ChatFavorites,
   ChatViewConfig,
 } from '#/shared/config/chat-config.ts';
+import type { HistoryOptions } from '#/engine/index.ts';
 import {
-  HistoryRow,
-  ChatHistory,
-  ChatHistoryEmptyState,
-  ChatHistoryError,
-  ChatHistoryLoading,
+  HistoryPinButton,
+  HistoryWorkspaceButton,
 } from '#/widgets/history-list/index.ts';
-import { useHistory, type HistoryOptions } from '#/engine/index.ts';
-import { useDeleteHistoryChat } from '#/features/thread-actions/index.ts';
+import { History as Chats, useHistoryItem } from '#/parts/history/index.ts';
 
 export type { HistoryPagination } from '#/engine/index.ts';
 
@@ -36,141 +28,49 @@ export interface HistoryProps extends HistoryOptions {
  * a deleted chat's run in the session; pinning and moving show when
  * `favorites` and `workspaces` are passed.
  */
-export function History(props: HistoryProps) {
+export function History({ config, ...props }: HistoryProps) {
+  const { favorites, events } = config;
+  const { hrefFor } = events;
   return (
-    <HistoryPages
-      key={JSON.stringify([
-        props.config.sessionKey,
-        props.search ?? '',
-        props.workspaceIds ?? [],
-      ])}
+    <Chats.Root
+      key={config.sessionKey}
       {...props}
-    />
+      hrefFor={hrefFor && ((threadId) => hrefFor({ kind: 'thread', threadId }))}
+      onThreadDeleted={events.onThreadDeleted}
+    >
+      <Chats.LoadError />
+      <Chats.Loading />
+      <Chats.Empty onNewChat={events.onNewChat} />
+      <Chats.List
+        order={favorites && ((chats) => favoritesFirst(chats, favorites))}
+      >
+        <HistoryRow config={config} />
+      </Chats.List>
+      <Chats.Pagination compact={config.layout === 'narrow'} />
+    </Chats.Root>
   );
 }
 
-function HistoryPages(props: HistoryProps) {
-  const { onEmptyChange } = props;
-  const history = useHistory(props);
-  useLayoutEffect(() => {
-    onEmptyChange?.(history.empty);
-  }, [history.empty, onEmptyChange]);
-
-  if (history.failed) {
-    return <HistoryLoadError onRetry={history.retry} />;
-  }
-  if (!history.chats) return <HistoryLoading />;
+function HistoryRow({ config }: Readonly<{ config: ChatViewConfig }>) {
+  const { chat } = useHistoryItem();
   return (
-    <HistoryList
-      {...props}
-      chats={history.chats}
-      filtered={history.filtered}
-      page={history.page}
-      pageCount={history.pageCount}
-      onPage={history.setPage}
-    />
-  );
-}
-
-function HistoryLoading() {
-  const { t } = useTranslation('chats');
-  return <ChatHistoryLoading label={t('page.title')} />;
-}
-
-function HistoryLoadError({ onRetry }: Readonly<{ onRetry: () => void }>) {
-  const { t } = useTranslation('chats');
-  return (
-    <ChatHistoryError
-      message={t('history.loadFailed')}
-      retryLabel={t('history.retry')}
-      onRetry={onRetry}
-    />
-  );
-}
-
-type ListProps = HistoryProps & {
-  readonly chats: readonly GetThreadsResponseDtoItem[];
-  readonly filtered: boolean;
-  readonly page: number;
-  readonly pageCount: number;
-  readonly onPage: (page: number) => void;
-};
-
-function HistoryList(props: ListProps) {
-  const { t } = useTranslation('common');
-  const { config, chats } = props;
-  const deletion = useDeleteHistoryChat(config);
-  return (
-    <ChatHistory
-      chats={favoritesFirst(chats, config.favorites)}
-      renderChat={(chat) => (
-        <HistoryRow
-          chat={chat}
-          config={config}
-          deleting={deletion.deletingId === chat.id}
-          onSelect={props.onSelect}
-          onDelete={deletion.deleteThread}
-        />
+    <Chats.Item>
+      {config.favorites && (
+        <HistoryPinButton favorites={config.favorites} threadId={chat.id} />
       )}
-      empty={
-        <HistoryEmpty
-          searching={props.filtered}
-          onNewChat={config.events.onNewChat}
-        />
-      }
-      pagination={
-        <PaginationControls
-          compact={config.layout === 'narrow'}
-          className="mt-6"
-          testId="chat-history"
-          labels={{
-            navigation: t('common.pagination.navigation'),
-            previous: t('common.pagination.previous'),
-            next: t('common.pagination.next'),
-          }}
-          currentPage={props.page}
-          totalPages={props.pageCount}
-          onPageChange={props.onPage}
-        />
-      }
-    />
+      {config.workspaces && (
+        <HistoryWorkspaceButton workspaces={config.workspaces} chat={chat} />
+      )}
+    </Chats.Item>
   );
 }
 
 function favoritesFirst(
   chats: readonly GetThreadsResponseDtoItem[],
-  favorites: ChatFavorites | undefined,
+  favorites: ChatFavorites,
 ): readonly GetThreadsResponseDtoItem[] {
-  if (!favorites) return chats;
   return [
     ...chats.filter(({ id }) => favorites.isFavorite(id)),
     ...chats.filter(({ id }) => !favorites.isFavorite(id)),
   ];
-}
-
-function HistoryEmpty({
-  searching,
-  onNewChat,
-}: Readonly<{ searching: boolean; onNewChat: () => void }>) {
-  const { t } = useTranslation('chats');
-  if (searching) {
-    return (
-      <ChatHistoryEmptyState
-        title={t('emptyState.noResultsTitle')}
-        description={t('emptyState.noResultsDescription')}
-      />
-    );
-  }
-  return (
-    <ChatHistoryEmptyState
-      title={t('emptyState.title')}
-      description={t('emptyState.description')}
-      action={
-        <Button type="button" onClick={onNewChat}>
-          <MessageCircle />
-          {t('emptyState.startChat')}
-        </Button>
-      }
-    />
-  );
 }

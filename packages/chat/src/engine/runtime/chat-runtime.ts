@@ -3,6 +3,7 @@ import {
   createMemoryChatDraftStorage,
   type ChatDraftStorage,
 } from '#/engine/drafts/use-chat-draft.ts';
+import { createChatNotices } from '#/engine/notices/chat-notices.ts';
 import type { WaitingMessageStorage } from '#/engine/runs/deferred-thread-runs.ts';
 import { createChatRunLifecycle } from '#/engine/runs/run-lifecycle.ts';
 import { createNewThreads } from '#/engine/start/new-threads.ts';
@@ -17,8 +18,8 @@ export type ChatRuntime = ReturnType<typeof createChatRuntime>;
 
 /**
  * Everything a signed-in session of the chat holds: its runs, the new chats
- * being created, and its drafts. Views open and close without ending them;
- * `reset` ends them when the principal changes.
+ * being created, its drafts and the notices it raises. Views open and close
+ * without ending them; `reset` ends them when the principal changes.
  */
 export function createChatRuntime(
   client: ChatClient,
@@ -35,6 +36,7 @@ export function createChatRuntime(
     runs,
     drafts,
     newThreads,
+    notices: createChatNotices(),
     reset() {
       newThreads.reset();
       runs.reset();

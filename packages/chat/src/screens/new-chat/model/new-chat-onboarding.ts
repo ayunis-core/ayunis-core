@@ -1,9 +1,6 @@
 import type { OnboardingStage } from '@ayunis/api-client/schemas';
 import type { ChatOnboardingHint } from '#/shared/config/chat-config.ts';
-import type {
-  NewChatModel,
-  NewChatSelection,
-} from '#/widgets/composer/index.ts';
+import type { NewChatModel, NewChatSelection } from '#/parts/composer/index.ts';
 
 export interface OnboardingChat {
   readonly stage: OnboardingStage;

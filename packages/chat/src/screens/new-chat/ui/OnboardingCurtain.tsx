@@ -13,7 +13,7 @@ import {
   type OnboardingCurtainStart,
 } from '#/screens/new-chat/model/use-onboarding-curtain.ts';
 import { useLastDefined } from '#/screens/new-chat/model/use-last-defined.ts';
-import NewChatBackdrop from './NewChatBackdrop';
+import { NewChatBackdrop } from '#/parts/new-chat/index.ts';
 import { OnboardingSetupModels } from './OnboardingSetupModels';
 import { OnboardingSetupMemory } from './OnboardingSetupMemory';
 import './onboarding-curtain.css';

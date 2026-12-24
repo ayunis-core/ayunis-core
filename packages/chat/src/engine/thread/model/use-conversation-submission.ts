@@ -4,10 +4,9 @@ import {
   useEffectEvent,
   useSyncExternalStore,
 } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { ChatRunLifecycle } from '#/engine/runs/run-lifecycle.ts';
 import type { ThreadSubmission } from '#/engine/runs/thread-submissions.ts';
-import { showError } from '#/engine/lib/chat-toasts.ts';
+import { useChatRuntime } from '#/engine/runtime/chat-runtime-provider.tsx';
 
 interface ConversationSubmissionOptions {
   readonly threadId: string;
@@ -77,7 +76,7 @@ function useFailedSubmissionRestore(
   threadId: string,
   restore: ConversationSubmissionOptions['restore'],
 ) {
-  const { t } = useTranslation('chat');
+  const { notices } = useChatRuntime();
   const failed = useSubmissionSnapshot(lifecycle, () =>
     lifecycle.getFailedSubmission(threadId),
   );
@@ -87,8 +86,14 @@ function useFailedSubmissionRestore(
     const restored = restoreFailed(failed);
     if (restored === undefined) return;
     if (!lifecycle.consumeFailedSubmission(threadId)) return;
-    if (!restored) showError(t('chat.errorRestoreFailedSubmission'));
-  }, [failed, lifecycle, t, threadId]);
+    if (!restored) {
+      notices.raise({
+        level: 'error',
+        ns: 'chat',
+        key: 'chat.errorRestoreFailedSubmission',
+      });
+    }
+  }, [failed, lifecycle, notices, threadId]);
 }
 
 /** Sends a waiting message once no file of the chat is processing. */
