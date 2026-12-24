@@ -135,13 +135,13 @@ test('restores an Excel session and renders the package new-chat screen', async 
   await expect(page.getByRole('button', { name: /^new chat$/i })).toHaveCount(
     0,
   );
-  await chatInput.fill('draft that must not return');
-  await page.getByRole('button', { name: 'History' }).click();
+  await chatInput.fill('draft that returns from the history');
+  await page.getByTestId('embedded-history').click();
   await backToStart.click();
   await expect(page.getByTestId('chat-input').getByRole('textbox')).toHaveValue(
-    '',
+    'draft that returns from the history',
   );
-  await page.getByRole('button', { name: 'History' }).click();
+  await page.getByTestId('embedded-history').click();
   await expect(backToStart).toBeEnabled();
 });
 
@@ -164,7 +164,7 @@ test('opening History cancels a pending Excel chat start and keeps History selec
   try {
     await sendMessage(page, 'Leave during this chat start');
     await pending;
-    await page.getByRole('button', { name: 'History' }).click();
+    await page.getByTestId('embedded-history').click();
     await cancelled;
     await expect(
       page.getByRole('button', { name: 'Back to start' }),
@@ -219,7 +219,7 @@ test('a late Excel history deletion keeps the newly opened chat and its draft', 
     await route.continue();
   });
 
-  await page.getByRole('button', { name: 'History' }).click();
+  await page.getByTestId('embedded-history').click();
   const oldChat = page.getByTestId('chat-card').filter({
     has: page.getByRole('link', { name: deletedTitle, exact: true }),
   });
@@ -241,7 +241,7 @@ test('a late Excel history deletion keeps the newly opened chat and its draft', 
       page.getByRole('listitem').filter({ hasText: 'Chat deleted successfully!' }),
     ).toBeVisible();
     await expect(draft).toHaveValue('Keep this unfinished message');
-    await expect(page.getByRole('button', { name: 'History' })).toBeVisible();
+    await expect(page.getByTestId('excel-conversation')).toBeVisible();
   } finally {
     finishDeletion();
   }
@@ -301,12 +301,14 @@ test('reads the selected range, continues the run, and keeps the result after na
     'excel.sync',
   ]);
 
-  await page.getByRole('button', { name: 'History' }).click();
+  const newChat = page.getByRole('button', { name: /^new chat$/i });
+  await expect(newChat).toHaveCount(1);
+  await newChat.click();
+  await page.getByTestId('embedded-history').click();
   await page.getByTestId('chat-card').click();
   await expect(page.getByTestId('assistant-message').last()).toContainText(
     'excel-summary::Overview!A1:B2::4 cells',
   );
-  const newChat = page.getByRole('button', { name: /^new chat$/i });
   await expect(newChat).toHaveCount(1);
   await newChat.click();
   await expect(page.getByTestId('excel-new-chat')).toBeVisible();

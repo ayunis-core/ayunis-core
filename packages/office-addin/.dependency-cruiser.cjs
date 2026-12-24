@@ -9,11 +9,15 @@ module.exports = {
       to: { path: '^\\.\\./\\.\\./apps/' },
     },
     {
-      name: 'no-chat-package',
-      comment: 'Office platform plumbing must not own chat composition.',
+      name: 'chat-package-entry-points-only',
+      comment:
+        'The Office chat pane is composed from the public entry points of the chat package (its package.json exports), never from its internals.',
       severity: 'error',
       from: { path: '^src/' },
-      to: { path: '(^@ayunis/chat(?:/|$)|^\\.\\./chat/)' },
+      to: {
+        path: '^\\.\\./chat/',
+        pathNot: '^\\.\\./chat/src/[^/]+\\.tsx?$',
+      },
     },
     {
       name: 'no-circular-dependencies',

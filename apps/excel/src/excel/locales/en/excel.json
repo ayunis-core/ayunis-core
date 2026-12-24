@@ -21,13 +21,6 @@
     "connecting": "Connecting to Excel …",
     "hostRequired": "Close this window and select Sign in in the Ayunis Core add-in in Excel to finish."
   },
-  "frame": {
-    "history": "History",
-    "signOut": "Sign out",
-    "requestFailed": "The request failed. Try again.",
-    "dismiss": "Dismiss",
-    "chatUnavailable": "Chat is unavailable for this account."
-  },
   "newChat": {
     "starters": {
       "summarize": "Summarize selected data",

@@ -21,13 +21,6 @@
     "connecting": "Verbindung mit Excel wird hergestellt …",
     "hostRequired": "Schließen Sie dieses Fenster und wählen Sie im Ayunis-Core-Add-in in Excel „Anmelden“, um die Anmeldung abzuschließen."
   },
-  "frame": {
-    "history": "Verlauf",
-    "signOut": "Abmelden",
-    "requestFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
-    "dismiss": "Schließen",
-    "chatUnavailable": "Der Chat ist für dieses Konto nicht verfügbar."
-  },
   "newChat": {
     "starters": {
       "summarize": "Ausgewählte Daten zusammenfassen",

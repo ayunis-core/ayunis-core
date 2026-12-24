@@ -3,7 +3,7 @@
 @import '@ayunis/chat/surface.css';
 @import '@ayunis/chat/markdown.css';
 @import '@ayunis/chat/composer.css';
-@import './scrollbar.css';
+@import '@ayunis/office-addin/chat-pane.css';
 @source '../../../../packages/chat/src';
 @source '../../../../packages/office-addin/src';
 
@@ -41,11 +41,5 @@ body,
   & th,
   & td {
     @apply border px-2 py-1;
-  }
-}
-
-@layer components {
-  .outlook-page-header {
-    @apply sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2;
   }
 }

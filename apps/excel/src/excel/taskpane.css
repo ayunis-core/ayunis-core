@@ -3,6 +3,7 @@
 @import '@ayunis/chat/surface.css';
 @import '@ayunis/chat/markdown.css';
 @import '@ayunis/chat/composer.css';
+@import '@ayunis/office-addin/chat-pane.css';
 @source '../../../../packages/chat/src';
 @source '../../../../packages/office-addin/src';
 
