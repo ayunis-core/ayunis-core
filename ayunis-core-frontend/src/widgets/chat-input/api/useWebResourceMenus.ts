@@ -1,15 +1,15 @@
 import { useNavigate } from '@tanstack/react-router';
-import type {
-  ChatIntegrations,
-  ChatKnowledgeBases,
-} from '@ayunis/chat/surface';
 import { useKnowledgeBases } from '@/widgets/chat-input/api/useKnowledgeBases';
 import { useAvailableIntegrations } from '@/widgets/chat-input/api/useAvailableIntegrations';
 import { queryStatus } from '@/widgets/chat-input/lib/query-status';
+import type {
+  WebIntegrations,
+  WebKnowledgeBases,
+} from '@/widgets/chat-input/model/web-resource-menus';
 
 export function useWebKnowledgeBases(
-  selection: Pick<ChatKnowledgeBases, 'attached' | 'attach' | 'detach'>,
-): ChatKnowledgeBases {
+  selection: Pick<WebKnowledgeBases, 'attached' | 'attach' | 'detach'>,
+): WebKnowledgeBases {
   const navigate = useNavigate();
   const query = useKnowledgeBases({ enabled: true });
   return {
@@ -21,8 +21,8 @@ export function useWebKnowledgeBases(
 }
 
 export function useWebIntegrations(
-  selection: Pick<ChatIntegrations, 'attached' | 'attach' | 'detach'>,
-): ChatIntegrations {
+  selection: Pick<WebIntegrations, 'attached' | 'attach' | 'detach'>,
+): WebIntegrations {
   const query = useAvailableIntegrations();
   return {
     ...selection,

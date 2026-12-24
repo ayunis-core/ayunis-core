@@ -1,19 +1,13 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
 import {
-  Conversation,
-  type ChatConfig,
+  ThreadProvider,
   type ChatThreadState,
-  type ConversationProps,
-} from '@ayunis/chat/surface';
+  type ThreadRunEvents,
+} from '@ayunis/chat/engine';
+import type { ThreadRootProps } from '@ayunis/chat/ui';
 import { useThreadsControllerFindOne } from '@ayunis/api-client/endpoints';
-import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import {
-  WEB_CHAT_TOUR_TARGETS,
-  useWebChatEvents,
-  useWebIntegrations,
-  useWebKnowledgeBases,
-} from '@/widgets/chat-input';
+import { useWebChatEvents } from '@/widgets/chat-input';
 import { CreateChatWorkspaceDialog } from '@/widgets/chat-workspace-menu';
 import ChatInterfaceLayout from '@/layouts/chat-interface-layout/ui/ChatInterfaceLayout';
 import type { Thread } from '@/pages/chat/model/openapi';
@@ -24,13 +18,10 @@ import { useRunErrorHandler } from '@/pages/chat/hooks/useRunErrorHandler';
 import { useLetterheadChange } from '@/pages/chat/hooks/useLetterheadChange';
 import AppLayout from '@/layouts/app-layout';
 import { useArtifactActions } from '@/pages/chat/hooks/useArtifactActions';
-import { useKnowledgeBaseAttachment } from '@/pages/chat/api/useKnowledgeBaseAttachment';
-import { useMcpIntegrationAttachment } from '@/pages/chat/api/useMcpIntegrationAttachment';
 import { ChatSidePanel } from './ChatSidePanel';
 import { useChatSidePanelTransitions } from '@/pages/chat/hooks/useChatSidePanelTransitions';
 import { useChatSidePanelState } from '@/pages/chat/hooks/useChatSidePanelState';
 import { useContextHintSummary } from '@/pages/chat/hooks/useContextHintSummary';
-import { useWebConversationData } from '@/pages/chat/hooks/useWebConversationData';
 import {
   ProductiveOutcomeProvider,
   useTrackProductiveOutcome,
@@ -39,10 +30,7 @@ import { useWebRunObserver } from '@/pages/chat/api/useWebRunObserver';
 import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
 import { useCheckArtifactTool } from '@/pages/chat/hooks/useCheckArtifactTool';
 import { useJsxFixAction } from '@/pages/chat/hooks/useJsxFixAction';
-import type {
-  ArtifactCheckContext,
-  ArtifactCheckOutcome,
-} from '@/widgets/jsx-artifact-renderer';
+import { ChatConversation } from './ChatConversation';
 
 interface ChatPageProps {
   readonly sessionKey: string;
@@ -76,11 +64,8 @@ export default function ChatPage({
     initialArtifactId,
     artifactPanelRef,
   );
-  const config = useWebChatConfig(thread, sessionKey, {
-    sidePanel,
-    onThreadState: handleThreadState,
-    onCreateWorkspace: setWorkspaceFor,
-  });
+  const clientTools = useCheckArtifactTool(thread);
+  const runEvents = useWebThreadRunEvents(handleThreadState);
   const masks =
     threadMasks?.id === thread.id ? threadMasks.piiMasks : thread.piiMasks;
 
@@ -94,7 +79,20 @@ export default function ChatPage({
             )
           }
         >
-          <TrackedConversation config={config} threadId={thread.id} />
+          <ThreadProvider
+            key={sessionKey}
+            threadId={thread.id}
+            clientTools={clientTools}
+            events={runEvents}
+          >
+            <TrackedConversation
+              sessionKey={sessionKey}
+              thread={thread}
+              clientTools={clientTools.registry}
+              sidePanel={sidePanel}
+              onCreateWorkspace={setWorkspaceFor}
+            />
+          </ThreadProvider>
         </ChatInterfaceLayout>
       </ProductiveOutcomeProvider>
       <CreateChatWorkspaceDialog
@@ -108,80 +106,18 @@ export default function ChatPage({
   );
 }
 
-interface WebChatConfigOptions {
-  readonly sidePanel: ReturnType<typeof useChatSidePanel>;
-  readonly onThreadState: (thread: ChatThreadState) => void;
-  readonly onCreateWorkspace: (threadId: string) => void;
-}
-
-type WebChatConfig = ChatConfig<ArtifactCheckContext, ArtifactCheckOutcome>;
-
-function useWebChatConfig(
-  thread: Thread,
-  sessionKey: string,
-  { sidePanel, onThreadState, onCreateWorkspace }: WebChatConfigOptions,
-): WebChatConfig {
-  const { transitions } = sidePanel;
-  const data = useWebConversationData(thread, onCreateWorkspace);
-  const contextSummary = useContextHintSummary(thread.id, thread.workspaceId);
-  return {
-    sessionKey,
-    layout: 'page',
-    ...useWebThreadResources(thread),
-    ...data,
-    artifactPanel: {
-      open: sidePanel.isOpen,
-      toggle: transitions.toggleArtifactPanel,
-    },
-    contextHint: {
-      summary: contextSummary,
-      open: () => transitions.changeTab('context'),
-    },
-    toolCards: chatToolCards,
-    clientTools: useCheckArtifactTool(thread),
-    tourTargets: WEB_CHAT_TOUR_TARGETS,
-    events: {
-      ...useWebConversationEvents(),
-      onThreadState,
-      onOpenArtifact: transitions.openArtifactPanel,
-    },
-  };
-}
-
-function useWebThreadResources(thread: Thread) {
-  const knowledgeBases = useKnowledgeBaseAttachment({ threadId: thread.id });
-  const integrations = useMcpIntegrationAttachment({ threadId: thread.id });
-  return {
-    knowledgeBases: useWebKnowledgeBases({
-      attached: thread.knowledgeBases,
-      attach: (knowledgeBase) =>
-        knowledgeBases.addKnowledgeBase(knowledgeBase.id),
-      detach: knowledgeBases.removeKnowledgeBase,
-    }),
-    integrations: useWebIntegrations({
-      attached: thread.mcpIntegrations,
-      attach: (integration) => integrations.addIntegration(integration.id),
-      detach: integrations.removeIntegration,
-    }),
-  };
-}
-
-function useWebConversationEvents(): ChatConfig['events'] {
+function useWebThreadRunEvents(
+  onThreadState: (thread: ChatThreadState) => void,
+): ThreadRunEvents {
   const { t } = useTranslation('chat');
-  const navigate = useNavigate();
-  const router = useRouter();
   return {
-    ...useWebChatEvents(),
     observeRun: useWebRunObserver(),
     onRunError: useRunErrorHandler(),
     onError: (error) => {
       console.error('Error in shared chat conversation:', error);
       showError(t('chat.errorSendMessage'));
     },
-    onThreadDeleted: () => {
-      void router.invalidate();
-      void navigate({ to: '/chat' });
-    },
+    onThreadState,
   };
 }
 
@@ -233,11 +169,25 @@ function useChatSidePanel(
   return { isOpen: state.isOpen, transitions, panel };
 }
 
+interface TrackedConversationProps {
+  readonly sessionKey: string;
+  readonly thread: Thread;
+  readonly clientTools: ThreadRootProps['clientTools'];
+  readonly sidePanel: ReturnType<typeof useChatSidePanel>;
+  readonly onCreateWorkspace: (threadId: string) => void;
+}
+
 /** Rendered inside `ProductiveOutcomeProvider`, which the outcome tracking reads. */
-function TrackedConversation(
-  props: ConversationProps<ArtifactCheckContext, ArtifactCheckOutcome>,
-) {
+function TrackedConversation({
+  sessionKey,
+  thread,
+  clientTools,
+  sidePanel: { isOpen, transitions },
+  onCreateWorkspace,
+}: TrackedConversationProps) {
+  const contextSummary = useContextHintSummary(thread.id, thread.workspaceId);
   const trackOutcome = useTrackProductiveOutcome();
+  const { onNavigate, hrefFor } = useWebChatEvents();
   const handleMessageCopied = useCallback(
     (role: 'user' | 'assistant') => {
       if (role === 'assistant') {
@@ -254,16 +204,25 @@ function TrackedConversation(
     [trackOutcome],
   );
   return (
-    <Conversation
-      {...props}
-      config={{
-        ...props.config,
+    <ChatConversation
+      sessionKey={sessionKey}
+      root={{
+        toolCards: chatToolCards,
+        clientTools,
         events: {
-          ...props.config.events,
+          onOpenArtifact: transitions.openArtifactPanel,
           onMessageCopied: handleMessageCopied,
           onCodeCopied: handleCodeCopied,
+          onNavigate,
+          hrefFor,
         },
       }}
+      artifactPanel={{ open: isOpen, toggle: transitions.toggleArtifactPanel }}
+      contextHint={{
+        summary: contextSummary,
+        open: () => transitions.changeTab('context'),
+      }}
+      onCreateWorkspace={onCreateWorkspace}
     />
   );
 }
