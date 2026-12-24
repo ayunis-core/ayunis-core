@@ -1,3 +1,4 @@
+/* The Office pane's thin scrollbars, as in the web app. */
 @layer base {
   * {
     scrollbar-width: thin;

@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import type {
-  ChatThreadState,
-  CompactChatFrameProps,
-} from '@ayunis/chat/surface';
+import type { ChatThreadState } from '@ayunis/chat/engine';
+import type { OfficeThreadToolsProps } from '@ayunis/office-addin/chat-pane';
 import type {
   OutlookToolDependencies,
   OutlookToolOutcome,
@@ -10,23 +8,16 @@ import type {
 import { OutlookToolBridgeContext } from '@/outlook/model/outlook-tool-bridge';
 import { useStandaloneOutlookTools } from '@/outlook/lib/use-standalone-outlook-tools';
 
-export type OutlookChatFrameProps = CompactChatFrameProps<
-  OutlookToolDependencies,
-  OutlookToolOutcome
->;
-
 const NO_STATE: Pick<ChatThreadState, 'messages' | 'piiMasks'> = {
   messages: [],
   piiMasks: [],
 };
 
-export function PaneConversation({
+/** The mail tools of the open chat, which follow its messages. */
+export function OutlookThreadTools({
   threadId,
-  renderScreen,
-}: Readonly<{
-  threadId: string;
-  renderScreen: OutlookChatFrameProps['renderScreen'];
-}>) {
+  children,
+}: OfficeThreadToolsProps<OutlookToolDependencies, OutlookToolOutcome>) {
   const [threadState, setThreadState] = useState<ChatThreadState>();
   const current = threadState?.id === threadId ? threadState : NO_STATE;
   const { bridge, dispatch } = useStandaloneOutlookTools({
@@ -37,10 +28,7 @@ export function PaneConversation({
 
   return (
     <OutlookToolBridgeContext.Provider value={bridge}>
-      {renderScreen({
-        clientTools: dispatch,
-        events: { onThreadState: setThreadState },
-      })}
+      {children({ clientTools: dispatch, onThreadState: setThreadState })}
     </OutlookToolBridgeContext.Provider>
   );
 }

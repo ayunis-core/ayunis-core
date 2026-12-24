@@ -111,9 +111,6 @@ importers:
       i18next:
         specifier: ^26.4.0
         version: 26.4.2(typescript@6.0.3)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1602,12 +1599,21 @@ importers:
       '@ayunis/api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@ayunis/chat':
+        specifier: workspace:*
+        version: link:../chat
       '@ayunis/ui':
         specifier: workspace:*
         version: link:../ui
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.104.5(@types/react@19.3.0)(react@19.3.1)
       axios:
         specifier: 'catalog:'
         version: 1.20.0
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
       zod:
         specifier: ^4.5.4
         version: 4.5.4

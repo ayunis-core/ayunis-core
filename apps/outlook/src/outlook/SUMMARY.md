@@ -12,23 +12,22 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   canonical brand and signed-out presentation; its signed-in child remains the
   Outlook application boundary. Sign-out and expiry dispose the principal's
   local run state and query cache.
-  Canonical chat translation resources come from `@ayunis/chat`; Outlook adds
-  only the mail-draft and mail-starter translation overlay it owns.
-- `ui/OutlookChatApp.tsx` mounts the session's chat runtime
-  (`ChatRuntimeProvider` from `@ayunis/chat/engine`, keyed by the session) and
-  supplies the session, pane frame, mail greeting and starter prompts to
-  `CompactChat`. The chat package owns the signed-in cache, drafts, runs and
-  screen selection. Outlook owns the
-  frame around the new-chat and history screens, including the Back to start
-  and Sign out actions. The pane does not follow the selected email: switching
-  emails keeps the current screen, and the pane has one new-chat draft. Back
-  to start and empty History preserve that draft; an explicit New Chat cancels
-  and clears it. Outlook attaches the open email to every message as its
-  `messageContext`, captured when the user sends, so a run acts on no other
-  email, also a new chat's first run when the user switched emails while the
-  chat was being created.
-  Outlook supplies `CompactChat` with the Office microphone acquirer, which
-  requests consent on supported clients and offers a reload on the first grant.
+  Canonical chat translation resources come from `@ayunis/chat` and the
+  pane's own from `@ayunis/office-addin`; Outlook adds only the mail-draft and
+  mail-starter translation overlay it owns.
+- `ui/OutlookChatApp.tsx` renders the Office chat pane (`OfficeChatPane` from
+  `@ayunis/office-addin/chat-pane`) with the mail greeting, the mail starter
+  prompts, the open email as context and the mail tools. The pane owns the
+  layout, navigation, history, drafts, sign-out and session cleanup; Outlook
+  has none of its own. The pane does not follow the selected email: switching
+  emails keeps the current screen, and the pane has one new-chat draft.
+  Outlook attaches the open email to every message as its `messageContext`,
+  captured when the user sends, so a run acts on no other email, also a new
+  chat's first run when the user switched emails while the chat was being
+  created.
+- `ui/OutlookThreadTools.tsx` gives the pane the open chat's mail tools: it
+  follows the chat's messages and masks, and provides the tool bridge the
+  draft cards read.
 - `lib/watch-outlook-item.ts` relays Outlook's item changes to the mail tools,
   so a draft card stops offering a reply once the pane shows another email.
 - `lib/use-standalone-outlook-tools.ts` registers the Office.js executors and

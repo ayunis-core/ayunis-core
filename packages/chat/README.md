@@ -19,17 +19,9 @@ anonymous button, upload menu with the audio picker, prompt recall,
 paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
 the academy, unavailable-model and provider-fault notices. It has no slots.
 
-Signed-in task panes use `CompactChat` from the same entry point, inside a
-`ChatRuntimeProvider` keyed by the session. Supply a principal/session key,
-end and sign-out callbacks, new-chat content, and an outer frame. The package
-owns the pane's query client, screen selection and errors, and resets the
-session's runtime when the session ends. The frame places the canonical
-screen using `renderScreen` and can supply typed tool and card registrations
-or events. `messageContext` captures the host's context, such as the open
-email, whenever the user sends; the client tools of that message's run
-receive it. Leaving the new chat for History or a new chat stops a chat
-still being created. A host can observe the thread opening and apply its own
-platform navigation policy through the pane's typed controls.
+Office task panes don't render the screens: `OfficeChatPane` from
+`@ayunis/office-addin/chat-pane` composes the pane's new chat, conversation
+and history from the [UI parts](#ui-parts).
 
 Tool cards are registered by tool name (`@ayunis/chat/tool-cards`). A
 registration can also supply an action label, mark a tool as creating an
@@ -119,8 +111,8 @@ new chat's first message when the host context changed while the chat was
 being created.
 
 `.dependency-cruiser.cjs` keeps the engine free of UI: `src/engine` imports
-no layer, no compact chat, nothing from `@ayunis/ui` (not even its toast) and
-no stylesheet. The UI reaches the engine only through its entry point,
+no layer, nothing from `@ayunis/ui` (not even its toast) and no
+stylesheet. The UI reaches the engine only through its entry point,
 `src/engine/index.ts`.
 
 ## UI parts
@@ -191,8 +183,8 @@ acts on.
   `.Pagination`. `History.Item` links to the chat and offers Delete;
   its `children` add actions, which read their chat with `useHistoryItem`.
 
-The package's screens, and with them `CompactChat`, are composed from
-these parts.
+The package's screens and the Office chat pane are composed from these
+parts.
 
 ## Structure
 
@@ -439,9 +431,9 @@ the history's pages. It runs with the package's `test` script in CI.
 | Entry point                                                | Exports                                                                                                                                                                                                                                          | Why a host needs it                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ayunis/chat/engine`                                      | `createChatRuntime`, `ChatRuntimeProvider`, `ThreadProvider`, `useThread`, `useComposer`, `useCapabilities`, `useHistory`, `chatHistoryQuery`, the `ChatClient` types and `ChatCreatedThread`                                                    | Every surface mounts the session's runtime at its root; Web also drives its runtime from the sidebar and on sign-out, and opens a created chat                                                                                                                                                                                                                                                                    |
-| `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, the `ChatClient` types, `createClientToolRegistry`, `chatHistoryQuery`, `useContentScrollHeader`                                                                                   | Every surface renders the screens from a `ChatConfig`; Outlook registers its client tools, Web prefetches the history in its route loader, and both frame their own pages with the scroll header                                                                                                                                                                                                                  |
-| `@ayunis/chat/ui`                                          | `Thread`, `Message`, `MessageActions`, `UserMessage`, `AssistantMessage`, `SystemMessage`, `useMessage`, `Composer`, `NewChat`, `useNewChat`, `History`, `useHistoryItem`, `ToolCall`, `Markdown`, `Citation`, `PiiText`, `Notices`              | A surface composes its own screens from the parts and mounts `Notices.Outlet` at its root; the package's screens use them today                                                                                                                                                                                                                                                                                   |
-| `@ayunis/chat/pieces`                                      | Temporary: the workspace picker, pin buttons, Move to workspace, the conversation header and its thread actions menu, the context hint, unread tabs, onboarding hint and welcome, pinned skills, the knowledge base, integration and skill menus | Pieces one surface uses that still live in the package, so Web and Office compose their screens from the parts; AYC-2693 moves them out and removes this entry                                                                                                                                                                                                                                                    |
+| `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, the `ChatClient` types, `createClientToolRegistry`, `chatHistoryQuery`, `useContentScrollHeader`                                                                                   | Web renders the screens from a `ChatConfig` and prefetches the history in its route loader; Outlook and Excel register their client tools; Web and the Office chat pane frame their pages with the scroll header                                                                                                                                                                                                  |
+| `@ayunis/chat/ui`                                          | `Thread`, `Message`, `MessageActions`, `UserMessage`, `AssistantMessage`, `SystemMessage`, `useMessage`, `Composer`, `NewChat`, `useNewChat`, `History`, `useHistoryItem`, `ToolCall`, `Markdown`, `Citation`, `PiiText`, `Notices`              | A surface composes its own screens from the parts and mounts `Notices.Outlet` at its root; the package's screens and the Office chat pane use them                                                                                                                                                                                                                                                                |
+| `@ayunis/chat/pieces`                                      | Temporary: the workspace picker, pin buttons, Move to workspace, the conversation header and its thread actions menu, the context hint, unread tabs, onboarding hint and welcome, pinned skills, the knowledge base, integration and skill menus | Pieces one surface uses that still live in the package, so Web and Office compose their screens from the parts (the Office chat pane uses the conversation header); AYC-2693 moves them out and removes this entry                                                                                                                                                                                                |
 | `@ayunis/chat/user-client`                                 | `createUserChatClient`                                                                                                                                                                                                                           | Web, Outlook and Excel connect the chat to the signed-in user's API                                                                                                                                                                                                                                                                                                                                               |
 | `@ayunis/chat/surface.css`, `markdown.css`, `composer.css` | The screens' styles                                                                                                                                                                                                                              | Hosts load the package styles through their Tailwind stylesheet                                                                                                                                                                                                                                                                                                                                                   |
 | `@ayunis/chat/runs`                                        | The run endpoint and observer types, `ClientToolDispatch`, `latestToolMessages`, `listClientToolCalls`                                                                                                                                           | A host types its `observeRun` and its client tools; Outlook reads tool calls for its mail tools                                                                                                                                                                                                                                                                                                                   |
