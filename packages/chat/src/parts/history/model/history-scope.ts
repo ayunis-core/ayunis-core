@@ -2,9 +2,12 @@ import { createContext, useContext } from 'react';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
 import type { useHistory } from '#/engine/index.ts';
 
+/** The page the history shows and its loading, failure and empty states. */
+export type HistoryState = ReturnType<typeof useHistory>;
+
 /** What the history's parts share: the page, deletion and how a chat opens. */
 export interface HistoryScope {
-  readonly history: ReturnType<typeof useHistory>;
+  readonly history: HistoryState;
   readonly deletingId: string | undefined;
   readonly deleteThread: (threadId: string) => void;
   readonly onSelect: (threadId: string) => void;
@@ -17,6 +20,11 @@ export function useHistoryScope(): HistoryScope {
   const scope = useContext(HistoryScopeContext);
   if (!scope) throw new Error('Render the history parts inside History.Root');
   return scope;
+}
+
+/** The surrounding history's state, e.g. for a host's own empty state. */
+export function useHistoryState(): HistoryState {
+  return useHistoryScope().history;
 }
 
 /** The chat a history item shows. */

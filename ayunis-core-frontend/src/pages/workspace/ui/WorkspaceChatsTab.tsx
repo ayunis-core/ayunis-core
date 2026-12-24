@@ -1,8 +1,12 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Trash2 } from 'lucide-react';
-import { PaginationControls } from '@ayunis/ui/blocks/pagination';
-import { Button } from '@ayunis/ui/components/button';
+import { MessageSquare } from 'lucide-react';
+import {
+  History,
+  useHistoryItem,
+  useHistoryState,
+  type HistoryPaginationProps,
+} from '@ayunis/chat/ui';
 import {
   Empty,
   EmptyDescription,
@@ -16,40 +20,63 @@ import {
   useFavorites,
   useToggleFavorite,
 } from '@/features/favorites';
-import { useConfirmation } from '@/widgets/confirmation-modal';
-import { usePaginationLabels } from '@/shared/hooks/usePaginationLabels';
-import { ChatListItem } from '@/shared/ui/chat-list-item';
 import { PinButton } from '@/shared/ui/pin-button';
-import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
 
 interface WorkspaceChatsTabProps {
-  chats: GetThreadsResponseDtoItem[];
   workspaceId: string;
   chatSearch?: string;
   chatPage: number;
-  chatPagination: { total?: number; limit: number; offset: number };
-  onDeleteChat: (threadId: string) => void;
 }
 
 export function WorkspaceChatsTab({
-  chats,
   workspaceId,
   chatSearch,
   chatPage,
-  chatPagination,
-  onDeleteChat,
 }: Readonly<WorkspaceChatsTabProps>) {
-  const paginationLabels = usePaginationLabels();
-  const { t } = useTranslation('workspace');
-  const { t: tChats } = useTranslation('chats');
-  const { confirm } = useConfirmation();
-  const { favorites } = useFavorites();
-  const sortedChats = sortFavoritesFirst(chats, favorites, 'thread');
-  const totalPages = Math.ceil(
-    (chatPagination.total ?? 0) / chatPagination.limit,
-  );
+  const navigate = useNavigate();
+  const router = useRouter();
+  const pageLocation = (page: number) =>
+    ({
+      to: '/workspaces/$workspaceId',
+      params: { workspaceId },
+      search: { search: chatSearch || undefined, page },
+    }) as const;
 
-  if (chats.length === 0 && !chatSearch && chatPage === 1) {
+  return (
+    <History.Root
+      filters={{ workspaceId }}
+      search={chatSearch}
+      pagination={{
+        page: chatPage,
+        onPage: (page) => void navigate(pageLocation(page)),
+      }}
+      onSelect={(threadId) =>
+        void navigate({ to: '/chats/$threadId', params: { threadId } })
+      }
+      hrefFor={(threadId) =>
+        router.buildLocation({ to: '/chats/$threadId', params: { threadId } })
+          .href
+      }
+      // The tab's count comes from the route loader.
+      onThreadDeleted={() => void router.invalidate()}
+    >
+      <WorkspaceChats
+        pageLink={(page, children) => (
+          <Link {...pageLocation(page)}>{children}</Link>
+        )}
+      />
+    </History.Root>
+  );
+}
+
+function WorkspaceChats({
+  pageLink,
+}: Readonly<{ pageLink: HistoryPaginationProps['renderLink'] }>) {
+  const { t } = useTranslation('workspace');
+  const { chats, empty } = useHistoryState();
+  const { favorites } = useFavorites();
+
+  if (empty) {
     return (
       <Empty data-testid="workspace-chats-empty">
         <EmptyMedia variant="icon">
@@ -63,81 +90,40 @@ export function WorkspaceChatsTab({
     );
   }
 
-  function handleDelete(chat: GetThreadsResponseDtoItem) {
-    const title = chat.title ?? t('chat.untitled');
-    confirm({
-      title: tChats('card.confirmDelete.title'),
-      description: tChats('card.confirmDelete.description', { title }),
-      confirmText: tChats('card.confirmDelete.confirmText'),
-      cancelText: tChats('card.confirmDelete.cancelText'),
-      variant: 'destructive',
-      onConfirm: () => onDeleteChat(chat.id),
-    });
-  }
-
   return (
     <div className="flex flex-col gap-3">
-      {chats.length === 0 ? (
+      {chats?.length === 0 ? (
         <p className="text-muted-foreground">{t('page.noChatResults')}</p>
       ) : null}
-      {sortedChats.map((chat) => (
-        <WorkspaceChatRow key={chat.id} chat={chat} onDelete={handleDelete} />
-      ))}
-      <PaginationControls
-        className="mt-6"
-        currentPage={chatPage}
-        totalPages={totalPages}
-        labels={paginationLabels}
-        renderLink={(page, children) => (
-          <Link
-            to="/workspaces/$workspaceId"
-            params={{ workspaceId }}
-            search={{ search: chatSearch || undefined, page }}
-          >
-            {children}
-          </Link>
-        )}
-      />
+      <History.List
+        order={(page) => sortFavoritesFirst([...page], favorites, 'thread')}
+      >
+        <WorkspaceChatRow />
+      </History.List>
+      <History.Pagination renderLink={pageLink} />
     </div>
   );
 }
 
-interface WorkspaceChatRowProps {
-  chat: GetThreadsResponseDtoItem;
-  onDelete: (chat: GetThreadsResponseDtoItem) => void;
-}
-
-function WorkspaceChatRow({ chat, onDelete }: Readonly<WorkspaceChatRowProps>) {
+function WorkspaceChatRow() {
   const { t } = useTranslation('workspace');
   const { t: tChats } = useTranslation('chats');
+  const { chat } = useHistoryItem();
   const { favorites } = useFavorites();
   const { toggle: toggleFavorite } = useToggleFavorite();
   const isPinned = isFavorite(favorites, chat.id, 'thread');
 
   return (
-    <ChatListItem
-      chat={chat}
+    <History.Item
       testId={`workspace-chat-${chat.id}`}
       untitledLabel={t('chat.untitled')}
-      anonymousLabel={tChats('card.anonymous')}
-      actions={
-        <>
-          <PinButton
-            isPinned={isPinned}
-            pinLabel={tChats('card.pin')}
-            unpinLabel={tChats('card.unpin')}
-            onToggle={() => toggleFavorite('thread', chat.id)}
-          />
-          <Button
-            variant="destructive-ghost"
-            size="icon"
-            aria-label={tChats('card.confirmDelete.title')}
-            onClick={() => onDelete(chat)}
-          >
-            <Trash2 />
-          </Button>
-        </>
-      }
-    />
+    >
+      <PinButton
+        isPinned={isPinned}
+        pinLabel={tChats('card.pin')}
+        unpinLabel={tChats('card.unpin')}
+        onToggle={() => toggleFavorite('thread', chat.id)}
+      />
+    </History.Item>
   );
 }
