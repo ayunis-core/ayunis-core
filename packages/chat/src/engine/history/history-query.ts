@@ -1,7 +1,17 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { ThreadsControllerFindAllParams } from '@ayunis/api-client/schemas';
 import type { ChatClient } from '#/engine/client/chat-client.ts';
 
 const CHAT_HISTORY_PAGE_SIZE = 20;
+
+/**
+ * Further parameters of the chat list the history passes on. It pages
+ * itself and takes the search and workspaces as its own options.
+ */
+export type ChatHistoryFilters = Omit<
+  ThreadsControllerFindAllParams,
+  'limit' | 'offset' | 'search' | 'workspaceIds'
+>;
 
 export interface ChatHistoryPageRequest {
   /** Matches a chat's title or content. */
@@ -10,6 +20,7 @@ export interface ChatHistoryPageRequest {
   readonly workspaceIds?: readonly string[];
   /** 1-based. */
   readonly page: number;
+  readonly filters?: ChatHistoryFilters;
 }
 
 /**
@@ -19,9 +30,10 @@ export interface ChatHistoryPageRequest {
  */
 export function chatHistoryQuery(
   client: ChatClient,
-  { search, workspaceIds, page }: ChatHistoryPageRequest,
+  { search, workspaceIds, page, filters }: ChatHistoryPageRequest,
 ) {
   const params = {
+    ...filters,
     ...(search ? { search } : {}),
     ...(workspaceIds?.length ? { workspaceIds: [...workspaceIds] } : {}),
     limit: CHAT_HISTORY_PAGE_SIZE,

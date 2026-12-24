@@ -7,10 +7,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@ayunis/ui/components/sidebar';
-import { useThreads } from '@/widgets/app-sidebar/api';
 import { useDeleteThread } from '@/features/thread-run';
 import { useFavorites } from '@/features/favorites';
 import { Button } from '@ayunis/ui/components/button';
+import { useHistory } from '@ayunis/chat/engine';
+import { ThreadType } from '@ayunis/api-client/schemas';
 import { useTranslation } from 'react-i18next';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { RenameThreadDialog } from '@/widgets/rename-thread-dialog';
@@ -65,9 +66,13 @@ function EmptyChats() {
 export function ChatsSidebarGroup() {
   const { t } = useTranslation('common');
   const [showRoutineThreads, setShowRoutineThreads] = useShowRoutineThreads();
-  const { threads, isLoading, hasMore } = useThreads({
-    hideRoutineThreads: !showRoutineThreads,
+  const recent = useHistory({
+    filters: showRoutineThreads ? undefined : { type: ThreadType.chat },
   });
+  // A failed load shows as no chats.
+  const threads = recent.chats ?? [];
+  const isLoading = !recent.chats && !recent.failed;
+  const hasMore = recent.pageCount > 1;
   const { confirm } = useConfirmation();
   const { deleteChat } = useDeleteThread({});
   const params = useParams({ strict: false });

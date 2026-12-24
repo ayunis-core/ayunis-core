@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle } from 'lucide-react';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
@@ -116,20 +116,36 @@ function opensInPlace(event: MouseEvent, href: string | undefined): boolean {
   );
 }
 
+export interface ItemProps {
+  /** Further actions before Delete. */
+  readonly children?: ReactNode;
+  /** Whether the row offers Delete; it does by default. */
+  readonly deletable?: boolean;
+  /** The title of a chat without one. */
+  readonly untitledLabel?: string;
+  readonly testId?: string;
+}
+
 /**
  * A chat's row: its title links to the chat, then its date and Delete with
- * a confirmation. `children` are further actions before Delete.
+ * a confirmation.
  */
-export function Item({ children }: Readonly<{ children?: ReactNode }>) {
+export function Item({
+  children,
+  deletable = true,
+  untitledLabel,
+  testId = 'chat-card',
+}: ItemProps) {
   const { t } = useTranslation('chats');
   const { onSelect, hrefFor, deleteThread } = useHistoryScope();
   const { chat, deleting } = useHistoryItem();
   const href = hrefFor?.(chat.id);
+  const untitled = untitledLabel ?? t('card.untitled');
   return (
     <ChatHistoryEntry
       chat={chat}
-      testId="chat-card"
-      untitledLabel={t('card.untitled')}
+      testId={testId}
+      untitledLabel={untitled}
       anonymousLabel={t('card.anonymous')}
       renderTitle={(title, className) => (
         <a
@@ -147,22 +163,34 @@ export function Item({ children }: Readonly<{ children?: ReactNode }>) {
       actions={
         <>
           {children}
-          <ChatHistoryDeleteAction
-            title={chat.title || t('card.untitled')}
-            busy={deleting}
-            onDelete={() => deleteThread(chat.id)}
-          />
+          {deletable && (
+            <ChatHistoryDeleteAction
+              title={chat.title || untitled}
+              busy={deleting}
+              onDelete={() => deleteThread(chat.id)}
+            />
+          )}
         </>
       }
     />
   );
 }
 
+export interface PaginationProps extends PartProps {
+  readonly compact?: boolean;
+  /**
+   * Renders each page as a link, e.g. to the page's address, instead of a
+   * button that moves the history there.
+   */
+  readonly renderLink?: (page: number, children: ReactNode) => ReactElement;
+}
+
 /** Moves between the pages once they have loaded. */
 export function Pagination({
   className,
   compact,
-}: PartProps & { readonly compact?: boolean }) {
+  renderLink,
+}: PaginationProps) {
   const { t } = useTranslation('common');
   const { history } = useHistoryScope();
   if (!history.chats) return null;
@@ -178,7 +206,7 @@ export function Pagination({
       }}
       currentPage={history.page}
       totalPages={history.pageCount}
-      onPageChange={history.setPage}
+      {...(renderLink ? { renderLink } : { onPageChange: history.setPage })}
     />
   );
 }

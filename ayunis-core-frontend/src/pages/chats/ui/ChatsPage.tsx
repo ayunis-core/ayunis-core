@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { History } from '@ayunis/chat/surface';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
@@ -9,8 +8,8 @@ import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeade
 import { CreateChatWorkspaceDialog } from '@/widgets/chat-workspace-menu';
 import { useWorkspaces, type Workspace } from '@/features/workspaces';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
-import { useChatsHistoryConfig } from '@/pages/chats/hooks/useChatsHistoryConfig';
 import ChatsFilters from './ChatsFilters';
+import ChatsHistory from './ChatsHistory';
 import ChatsWorkspaceFilter from './ChatsWorkspaceFilter';
 
 interface ChatsPageProps {
@@ -29,10 +28,6 @@ export default function ChatsPage({
   const navigate = useNavigate();
   const [empty, setEmpty] = useState(false);
   const [workspaceFor, setWorkspaceFor] = useState<string>();
-  const config = useChatsHistoryConfig({
-    sessionKey,
-    onCreateWorkspace: setWorkspaceFor,
-  });
   const { workspaces, isLoading: workspacesLoading } = useWorkspaces();
   // A workspace deleted since it was selected is not in the menu, so it must
   // not keep filtering the list where it can no longer be unchecked.
@@ -46,22 +41,19 @@ export default function ChatsPage({
     [workspaceIds, workspaces, workspacesLoading],
   );
   const history = (
-    <History
-      config={config}
+    <ChatsHistory
+      sessionKey={sessionKey}
       search={search}
       workspaceIds={activeWorkspaceIds}
-      pagination={{
-        page,
-        onPage: (next) =>
-          void navigate({
-            to: '/chats',
-            search: { search, workspaceIds, page: next },
-          }),
-      }}
-      onSelect={(threadId) =>
-        void navigate({ to: '/chats/$threadId', params: { threadId } })
+      page={page}
+      onPage={(next) =>
+        void navigate({
+          to: '/chats',
+          search: { search, workspaceIds, page: next },
+        })
       }
       onEmptyChange={setEmpty}
+      onCreateWorkspace={setWorkspaceFor}
     />
   );
 

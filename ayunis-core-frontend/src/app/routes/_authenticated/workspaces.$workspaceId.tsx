@@ -1,12 +1,11 @@
 import { anonymousModeDefaultQueryOptions } from '@/features/anonymous-mode-default';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
+import { chatHistoryQuery } from '@ayunis/chat/engine';
 import { WorkspacePage } from '@/pages/workspace';
 import {
   workspacesControllerFindOne,
   getWorkspacesControllerFindOneQueryKey,
-  threadsControllerFindAll,
-  getThreadsControllerFindAllQueryKey,
   modelsControllerIsEmbeddingModelEnabled,
   getModelsControllerIsEmbeddingModelEnabledQueryKey,
 } from '@ayunis/api-client/endpoints';
@@ -14,9 +13,8 @@ import {
   defaultModelSelectionQueryOptions,
   toComposerValue,
 } from '@/widgets/model-select-options';
+import { userChatClient } from '@/features/chat-surface';
 import { searchParamString } from '@/shared/lib/search-params';
-
-const WORKSPACE_CHATS_LIMIT = 20;
 
 const searchSchema = z.object({
   search: searchParamString.optional(),
@@ -50,12 +48,6 @@ export const Route = createFileRoute('/_authenticated/workspaces/$workspaceId')(
       context: { queryClient },
     }) => {
       await queryClient.query(anonymousModeDefaultQueryOptions());
-      const chatsParams = {
-        workspaceId,
-        search: search || undefined,
-        limit: WORKSPACE_CHATS_LIMIT,
-        offset: (page - 1) * WORKSPACE_CHATS_LIMIT,
-      };
 
       const workspace = await queryClient
         .query({
@@ -66,10 +58,15 @@ export const Route = createFileRoute('/_authenticated/workspaces/$workspaceId')(
           throw redirect({ to: '/workspaces' });
         });
 
-      const chats = await queryClient.query({
-        queryKey: getThreadsControllerFindAllQueryKey(chatsParams),
-        queryFn: () => threadsControllerFindAll(chatsParams),
-      });
+      // The chats tab's history loads the same page; loading it first keeps
+      // the tab from showing a loading state on navigation.
+      const chats = await queryClient.query(
+        chatHistoryQuery(userChatClient, {
+          filters: { workspaceId },
+          search,
+          page,
+        }),
+      );
 
       const [defaultSelection] = await Promise.all([
         queryClient
@@ -82,9 +79,7 @@ export const Route = createFileRoute('/_authenticated/workspaces/$workspaceId')(
 
       return {
         workspace,
-        chats: chats.data,
         chatCount: chats.pagination.total ?? chats.data.length,
-        chatPagination: chats.pagination,
         chatSearch: search,
         chatPage: page,
         selectedModelId: toComposerValue(defaultSelection),
@@ -95,23 +90,14 @@ export const Route = createFileRoute('/_authenticated/workspaces/$workspaceId')(
 
 function RouteComponent() {
   const { tab = 'chats' } = Route.useSearch();
-  const {
-    workspace,
-    chats,
-    chatCount,
-    chatPagination,
-    chatSearch,
-    chatPage,
-    selectedModelId,
-  } = Route.useLoaderData();
+  const { workspace, chatCount, chatSearch, chatPage, selectedModelId } =
+    Route.useLoaderData();
   return (
     <WorkspacePage
       key={workspace.id}
       workspace={workspace}
       activeTab={tab}
-      chats={chats}
       chatCount={chatCount}
-      chatPagination={chatPagination}
       chatSearch={chatSearch}
       chatPage={chatPage}
       selectedModelId={selectedModelId}

@@ -6,5 +6,7 @@ export {
   List,
   Loading,
   Pagination,
+  type ItemProps,
   type ListProps,
+  type PaginationProps,
 } from './history-parts';
