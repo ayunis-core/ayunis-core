@@ -18,10 +18,21 @@ vi.mock('react-i18next', () => ({
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mocks.navigate,
 }));
-vi.mock('@/widgets/chat-input/api/useWebResourceMenus', () => ({
-  useWebKnowledgeBases: () => undefined,
-  useWebIntegrations: () => undefined,
-}));
+vi.mock('@/widgets/chat-input/api/useWebResourceMenus', () => {
+  const menu = {
+    items: [],
+    status: 'ready',
+    attached: [],
+    attach: () => undefined,
+    detach: () => undefined,
+  };
+  return {
+    useNewChatResources: () => ({
+      knowledgeBases: { ...menu, create: () => undefined },
+      integrations: menu,
+    }),
+  };
+});
 
 const model = {
   id: 'medium',

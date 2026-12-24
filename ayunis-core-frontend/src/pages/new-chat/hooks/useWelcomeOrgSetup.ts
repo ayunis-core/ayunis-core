@@ -1,15 +1,13 @@
-import type { ChatOnboardingOrgSetup } from '@ayunis/chat/surface';
 import {
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   useModelsControllerGetAvailableLanguageModels,
 } from '@ayunis/api-client';
 import { useSaveWelcomeModels } from '@/pages/new-chat/api/useSaveWelcomeModels';
 import { useCompleteOrgSetup } from '@/pages/new-chat/api/useCompleteOrgSetup';
+import type { NewChatOrgSetup } from '@/pages/new-chat/model/new-chat-onboarding';
 
 /** The admin's org setup in the welcome; undefined while it is not due. */
-export function useWelcomeOrgSetup(
-  due: boolean,
-): ChatOnboardingOrgSetup | undefined {
+export function useWelcomeOrgSetup(due: boolean): NewChatOrgSetup | undefined {
   const { data: models } = useModelsControllerGetAvailableLanguageModels({
     query: {
       queryKey: getModelsControllerGetAvailableLanguageModelsQueryKey(),

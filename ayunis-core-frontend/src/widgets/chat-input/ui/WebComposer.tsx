@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
   useComposer,
   useComposerEnvironment,
@@ -11,16 +10,13 @@ import {
   SkillBadge,
 } from '@ayunis/chat/pieces';
 import { Composer } from '@ayunis/chat/ui';
-import {
-  OnboardingTourTarget,
-  TOUR_TARGET,
-  type TourTargetName,
-} from '@/widgets/onboarding';
+import { TOUR_TARGET } from '@/widgets/onboarding';
 import type {
   WebIntegrations,
   WebKnowledgeBases,
   WebSelectedSkill,
 } from '@/widgets/chat-input/model/web-resource-menus';
+import { ComposerTourTarget } from './ComposerTourTarget';
 
 export interface WebComposerProps {
   readonly knowledgeBases: WebKnowledgeBases;
@@ -31,25 +27,6 @@ export interface WebComposerProps {
   readonly initialModel?: string;
   /** What a new chat starts with besides its message. */
   readonly startOptions?: ChatStartOptions;
-}
-
-// The composer's entrance (a 200 ms delay plus a 700 ms lift) must finish
-// before the tour measures a target inside it.
-const COMPOSER_SETTLE_MS = 900;
-
-function TourTarget({
-  name,
-  settles = true,
-  children,
-}: Readonly<{ name: TourTargetName; settles?: boolean; children: ReactNode }>) {
-  return (
-    <OnboardingTourTarget
-      name={name}
-      settleMs={settles ? COMPOSER_SETTLE_MS : undefined}
-    >
-      {children}
-    </OnboardingTourTarget>
-  );
 }
 
 /**
@@ -71,7 +48,7 @@ export function WebComposer({
       initialModel={initialModel}
       startOptions={startOptions}
     >
-      <TourTarget name={TOUR_TARGET.chatComposer}>
+      <ComposerTourTarget name={TOUR_TARGET.chatComposer}>
         <Composer.Frame>
           <Composer.Attachments
             knowledgeBases={knowledgeBases}
@@ -80,17 +57,17 @@ export function WebComposer({
           <Composer.Input placeholder={placeholder} />
           <Composer.Toolbar>
             <Composer.ToolbarGroup>
-              <TourTarget name={TOUR_TARGET.chatUpload}>
+              <ComposerTourTarget name={TOUR_TARGET.chatUpload}>
                 <Composer.AddAttachment>
                   <ResourceMenus
                     knowledgeBases={knowledgeBases}
                     integrations={integrations}
                   />
                 </Composer.AddAttachment>
-              </TourTarget>
-              <TourTarget name={TOUR_TARGET.anonymousMode}>
+              </ComposerTourTarget>
+              <ComposerTourTarget name={TOUR_TARGET.anonymousMode}>
                 <Composer.Anonymous />
-              </TourTarget>
+              </ComposerTourTarget>
               {skill && (
                 <SkillBadge skillName={skill.name} onRemove={skill.clear} />
               )}
@@ -98,7 +75,7 @@ export function WebComposer({
             <ToolbarEnd />
           </Composer.Toolbar>
         </Composer.Frame>
-      </TourTarget>
+      </ComposerTourTarget>
     </Composer.Root>
   );
 }
@@ -107,9 +84,9 @@ function ToolbarEnd() {
   return (
     <Composer.ToolbarEnd>
       <div className="min-w-0">
-        <TourTarget name={TOUR_TARGET.modelSelector} settles={false}>
+        <ComposerTourTarget name={TOUR_TARGET.modelSelector} settles={false}>
           <Composer.ModelPicker />
-        </TourTarget>
+        </ComposerTourTarget>
       </div>
       <Composer.ToolbarGroup>
         <VoiceControl />
@@ -147,9 +124,9 @@ function VoiceControl() {
   const { voice } = useComposerEnvironment();
   if (!voice) return null;
   return (
-    <TourTarget name={TOUR_TARGET.voiceInput}>
+    <ComposerTourTarget name={TOUR_TARGET.voiceInput}>
       <Composer.Voice />
-    </TourTarget>
+    </ComposerTourTarget>
   );
 }
 
@@ -166,8 +143,8 @@ function useComposerBusy() {
 function SendControl() {
   if (useComposerBusy()) return <Composer.Send />;
   return (
-    <TourTarget name={TOUR_TARGET.sendMessage}>
+    <ComposerTourTarget name={TOUR_TARGET.sendMessage}>
       <Composer.Send />
-    </TourTarget>
+    </ComposerTourTarget>
   );
 }

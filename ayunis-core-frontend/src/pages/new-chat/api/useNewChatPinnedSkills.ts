@@ -2,13 +2,15 @@ import {
   useSkillsControllerFindAll,
   useWorkspaceContextControllerFindContext,
 } from '@ayunis/api-client/endpoints';
-import type { ChatMenuStatus, ChatPinnedSkill } from '@ayunis/chat/surface';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
+import type { NewChatPinnedSkill } from '@/pages/new-chat/model/useNewChatSelection';
+
+type PinnedSkillsStatus = 'loading' | 'error' | 'ready';
 
 function workspaceStatus(
   workspaceId: string | null,
   query: { isPending: boolean; isError: boolean },
-): ChatMenuStatus {
+): PinnedSkillsStatus {
   if (!workspaceId) return 'ready';
   if (query.isError) return 'error';
   return query.isPending ? 'loading' : 'ready';
@@ -16,8 +18,8 @@ function workspaceStatus(
 
 /** The user's pinned skills, plus the active pins of the selected workspace. */
 export function useNewChatPinnedSkills(workspaceId: string | null): {
-  items: ChatPinnedSkill[];
-  status: ChatMenuStatus;
+  items: NewChatPinnedSkill[];
+  status: PinnedSkillsStatus;
 } {
   const { data: skillsResponse } = useSkillsControllerFindAll(
     personalSkillListParams,
