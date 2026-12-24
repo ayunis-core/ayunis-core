@@ -6,6 +6,7 @@ import {
   chatHistoryPageCount,
   chatHistoryPageInRange,
   chatHistoryQuery,
+  type ChatHistoryFilters,
 } from './history-query';
 
 /** A page the host keeps, e.g. in its URL. */
@@ -22,6 +23,12 @@ export interface HistoryOptions {
   readonly workspaceIds?: readonly string[];
   /** Without it, the history keeps its page itself. */
   readonly pagination?: HistoryPagination;
+  /**
+   * Scopes the history, e.g. to one routine's chats. Unlike a search, a
+   * scope doesn't make the list `filtered`, so a scope without chats is
+   * `empty`.
+   */
+  readonly filters?: ChatHistoryFilters;
 }
 
 function useHistoryPage(pagination: HistoryPagination | undefined) {
@@ -39,11 +46,12 @@ export function useHistory({
   search,
   workspaceIds,
   pagination,
+  filters,
 }: HistoryOptions) {
   const [page, setPage] = useHistoryPage(pagination);
   const client = useChatClient();
   const query = useQuery(
-    chatHistoryQuery(client, { search, workspaceIds, page }),
+    chatHistoryQuery(client, { search, workspaceIds, page, filters }),
   );
   const pageInRange = chatHistoryPageInRange(
     page,

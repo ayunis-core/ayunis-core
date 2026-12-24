@@ -25,6 +25,7 @@ export {
 } from '#/engine/drafts/use-chat-draft.ts';
 export {
   chatHistoryQuery,
+  type ChatHistoryFilters,
   type ChatHistoryPageRequest,
 } from '#/engine/history/history-query.ts';
 export {
