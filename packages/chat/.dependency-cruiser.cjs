@@ -99,12 +99,12 @@ module.exports = {
     {
       name: 'engine-no-ui',
       comment:
-        'engine/ holds the chat state and its runs; it imports no part of the UI: no layer, no compact chat and no stylesheet',
+        'engine/ holds the chat state and its runs; it imports no part of the UI: no layer and no stylesheet',
       severity: 'error',
       from: { path: '^src/engine/' },
       to: {
         path: [
-          '^src/(shared|features|widgets|parts|screens|compact-chat)/',
+          '^src/(shared|features|widgets|parts|screens)/',
           '\\.css$',
         ],
       },
@@ -124,7 +124,7 @@ module.exports = {
         'The UI reaches the engine only through its entry point, src/engine/index.ts, never its internal files',
       severity: 'error',
       from: {
-        path: '^src/(shared|features|widgets|parts|screens|compact-chat)/',
+        path: '^src/(shared|features|widgets|parts|screens)/',
       },
       to: { path: '^src/engine/', pathNot: '^src/engine/index\\.ts$' },
     },
@@ -169,13 +169,6 @@ module.exports = {
     // ═══════════════════════════════════════════════════════════════════════════
     // GENERAL RULES
     // ═══════════════════════════════════════════════════════════════════════════
-    {
-      name: 'layers-no-compact-composition',
-      comment: 'The compact chat composes the screens above the slice layers.',
-      severity: 'error',
-      from: { path: '^src/(engine|shared|features|widgets|parts|screens)/' },
-      to: { path: '^src/compact-chat/' },
-    },
     {
       name: 'backend-only-through-chat-client',
       comment:

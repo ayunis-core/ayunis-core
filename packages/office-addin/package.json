@@ -7,7 +7,10 @@
     "./auth": "./src/auth.ts",
     "./auth-shell": "./src/auth-shell.tsx",
     "./brand-full-light.svg": "./src/brand-full-light.svg",
+    "./chat-pane": "./src/chat-pane.tsx",
+    "./chat-pane.css": "./src/chat-pane.css",
     "./greeting": "./src/greeting.ts",
+    "./i18n": "./src/i18n.ts",
     "./language": "./src/language.ts",
     "./microphone": "./src/microphone.ts",
     "./mount": "./src/mount.tsx",
@@ -25,8 +28,11 @@
   },
   "dependencies": {
     "@ayunis/api-client": "workspace:*",
+    "@ayunis/chat": "workspace:*",
     "@ayunis/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
     "axios": "catalog:",
+    "lucide-react": "catalog:",
     "zod": "^4.5.4"
   },
   "peerDependencies": {

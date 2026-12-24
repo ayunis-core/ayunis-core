@@ -1,25 +1,25 @@
 # Excel add-in host
 
-`apps/excel` is the thin Excel task-pane host. It owns Office host support,
-the pane frame, and the adapter boundary through which
-workbook features use Office.js.
+`apps/excel` is the thin Excel task-pane host. It owns Office host support
+and the adapter boundary through which workbook features use Office.js.
 
 The host creates one `@ayunis/office-addin` runtime with Excel's client, login
 path, refresh-token key, API base URL, and i18n factory. The runtime owns
 session creation, shared API transport configuration, Office.js readiness,
 dialog sign-in, bearer-session restore/refresh/sign-out, and display-language
 synchronization. Its signed-in child remains the Excel application boundary
-and gives `@ayunis/chat` a session runtime (`ChatRuntimeProvider`, keyed by
-the session) and a session, content and frame through `CompactChat`.
-The shared pane owns the session cache, drafts, navigation and cleanup,
-including the host's snapshot cleanup callback. The package owns all three
-chat screens (`NewChat`, `Conversation`, and `History`), their data access,
-composer, timeline, attachments, citations, speech controls, run lifecycle,
-and presentation. Excel supplies its time-aware workbook greetings, approved
-starter text, one typed `excel__read_range` client-tool registration, the
-`create_spreadsheet` proposal card, the `excel__edit_worksheet` edit card, the
-`excel__delete_worksheet` deletion card, and host events. Optional Web features are
-omitted.
+and renders the Office chat pane (`OfficeChatPane` from
+`@ayunis/office-addin/chat-pane`), the same pane Outlook renders: a New chat
+heading with History, History with Back to start and Sign out, and one
+new-chat draft that Back to start keeps. The pane owns the session cache,
+drafts, navigation, history and cleanup, including the host's snapshot
+cleanup callback; Excel has no pane layout, navigation or history of its own.
+The chat parts own the data access, composer, timeline, attachments,
+citations, speech controls, run lifecycle and presentation. Excel supplies
+its time-aware workbook greetings, approved starter text, one typed
+`excel__read_range` client-tool registration, the `create_spreadsheet`
+proposal card, the `excel__edit_worksheet` edit card and the
+`excel__delete_worksheet` deletion card.
 
 `@ayunis/office-addin` owns the canonical brand, authentication state machine,
 and signed-out shell. Excel keeps its host support check outside the shared
@@ -151,7 +151,7 @@ dependency-checked. Its dependency rules reject Web and Outlook implementation
 imports. The pane delegates microphone consent to `@ayunis/office-addin` on
 supported web clients before the shared chat records. The first grant offers a user-initiated
 reload, so the pane stays open while a draft is being edited. Shared chat
-translations and styles come from `@ayunis/chat`. Its
+translations and styles come from `@ayunis/chat` and `@ayunis/office-addin`. Its
 public assets contain the generic Ayunis ribbon icons referenced by the Excel
 manifest; the manifest itself is rendered and feature-gated by the backend's
 Office add-ins module.

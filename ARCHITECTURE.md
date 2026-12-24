@@ -160,12 +160,14 @@ available to a surface when its entry grants it.
 
 ## Frontend (React + Feature-Sliced Design)
 
-The [Outlook app](apps/outlook/src/outlook/SUMMARY.md) owns its Office shell,
-navigation, bearer session, and mail tools. Both hosts render the chat from
-the workspace [`@ayunis/chat`](packages/chat/README.md) package's screens
-(`NewChat`, `Conversation`, `History`, and Web's embedded `NewChatComposer`),
-each configured by one `ChatConfig` that carries data and events but no UI;
-the hosts own only the frame around them. Each host mounts the package's
+The [Outlook](apps/outlook/src/outlook/SUMMARY.md) and
+[Excel](apps/excel/src/excel/SUMMARY.md) apps render one Office chat pane from
+[`@ayunis/office-addin`](packages/office-addin/SUMMARY.md), composed from the
+parts of the workspace [`@ayunis/chat`](packages/chat/README.md) package; they
+own only their Office tools, starters, greeting and current item. The web app
+renders the package's screens (`NewChat`, `Conversation`, `History`, and the
+embedded `NewChatComposer`), each configured by one `ChatConfig` that carries
+data and events but no UI, and owns only the frame around them. Each host mounts the package's
 session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`) once at its
 app or pane root, which holds every run of the session. The web app and Outlook build
 separately and are served by the same backend image.

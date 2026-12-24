@@ -1,5 +1,6 @@
 import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { officeAddinTranslationResources } from '@ayunis/office-addin/i18n';
 import { resolveOfficeAddinLanguage } from '@ayunis/office-addin/language';
 import { compactChatTranslationResources } from '@ayunis/chat/i18n';
 import deOutlook from '@/outlook/locales/de/outlook.json';
@@ -34,6 +35,7 @@ export function createOutlookI18n(displayLanguage: string): i18n {
     resources: {
       de: {
         ...compactChatTranslationResources.de,
+        ...officeAddinTranslationResources.de,
         outlook: deOutlook,
         chat: withOutlookChat(
           compactChatTranslationResources.de.chat,
@@ -42,6 +44,7 @@ export function createOutlookI18n(displayLanguage: string): i18n {
       },
       en: {
         ...compactChatTranslationResources.en,
+        ...officeAddinTranslationResources.en,
         outlook: enOutlook,
         chat: withOutlookChat(
           compactChatTranslationResources.en.chat,

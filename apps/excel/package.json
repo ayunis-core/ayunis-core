@@ -44,7 +44,6 @@
     "@ayunis/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "i18next": "^26.4.0",
-    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-i18next": "^15.5.3"
