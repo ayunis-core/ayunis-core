@@ -1,26 +1,18 @@
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { PanelRight, ShieldCheck } from 'lucide-react';
-import type { ChatViewConfig } from '@ayunis/chat/surface';
-import { ThreadActionsMenu } from '@ayunis/chat/pieces';
-import { Badge } from '@ayunis/ui/components/badge';
+import { PanelRight } from 'lucide-react';
+import { Thread, ThreadMenu, useThreadMenu } from '@ayunis/chat/ui';
 import { Button } from '@ayunis/ui/components/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@ayunis/ui/components/tooltip';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
-import { useAssignThreadToWorkspace } from '@/widgets/chat-workspace-menu';
+import { ChatWorkspaceSubmenu } from '@/widgets/chat-workspace-menu';
 import {
   isFavorite,
   useFavorites,
   useToggleFavorite,
 } from '@/features/favorites';
-import { useWorkspaces } from '@/features/workspaces';
 import { PinButton } from '@/shared/ui/pin-button';
 import { useChatBreadcrumbs } from '@/pages/chat/hooks/useChatBreadcrumbs';
-import type { Thread } from '@/pages/chat/model/openapi';
+import type { Thread as ChatThread } from '@/pages/chat/model/openapi';
 import { ChatOriginBadge } from './ChatOriginBadge';
 
 export interface ChatArtifactPanelToggle {
@@ -29,8 +21,7 @@ export interface ChatArtifactPanelToggle {
 }
 
 interface ChatConversationHeaderProps {
-  readonly sessionKey: string;
-  readonly thread: Thread;
+  readonly thread: ChatThread;
   readonly title?: string;
   readonly artifactPanel: ChatArtifactPanelToggle;
   readonly onCreateWorkspace: (threadId: string) => void;
@@ -38,30 +29,27 @@ interface ChatConversationHeaderProps {
 
 /** The open chat's breadcrumbs and badges, its pin, actions and side panel toggle. */
 export function ChatConversationHeader({
-  sessionKey,
   thread,
   title,
   artifactPanel,
   onCreateWorkspace,
 }: ChatConversationHeaderProps) {
   const breadcrumbs = useChatBreadcrumbs(thread, title);
-  const menuConfig = useThreadMenuConfig(sessionKey, thread, onCreateWorkspace);
   return (
     <ContentAreaHeader
       breadcrumbs={breadcrumbs}
       badge={
         <>
-          {thread.isAnonymous && <AnonymousBadge />}
+          <Thread.AnonymousBadge />
           <ChatOriginBadge origin={thread.origin} />
         </>
       }
       action={
         <div className="flex items-center gap-1">
           <ChatPinButton threadId={thread.id} />
-          <ThreadActionsMenu
-            config={menuConfig}
-            thread={thread}
-            title={title}
+          <ChatThreadMenu
+            workspaceId={thread.workspaceId}
+            onCreateWorkspace={onCreateWorkspace}
           />
           <ArtifactPanelButton {...artifactPanel} />
         </div>
@@ -70,36 +58,48 @@ export function ChatConversationHeader({
   );
 }
 
-/** What the package's thread actions menu reads: Move to workspace and the deletion's way out. */
-function useThreadMenuConfig(
-  sessionKey: string,
-  thread: Pick<Thread, 'id' | 'workspaceId'>,
-  onCreateWorkspace: (threadId: string) => void,
-): ChatViewConfig {
+/** Rename, Move to workspace and Delete; a deleted chat leaves for a new one. */
+function ChatThreadMenu({
+  workspaceId,
+  onCreateWorkspace,
+}: Readonly<{
+  workspaceId?: string | null;
+  onCreateWorkspace: (threadId: string) => void;
+}>) {
   const navigate = useNavigate();
   const router = useRouter();
-  const { workspaces } = useWorkspaces();
-  const { mutate: assignToWorkspace } = useAssignThreadToWorkspace();
-  const moveThread = (threadId: string, workspaceId: string | null) =>
-    assignToWorkspace({ threadId, workspaceId });
-  return {
-    sessionKey,
-    layout: 'page',
-    workspaces: {
-      items: workspaces,
-      selected: thread.workspaceId ?? null,
-      select: (workspaceId) => moveThread(thread.id, workspaceId),
-      moveThread,
-      create: (threadId = thread.id) => onCreateWorkspace(threadId),
-    },
-    events: {
-      onNewChat: () => void navigate({ to: '/chat' }),
-      onThreadDeleted: () => {
+  return (
+    <ThreadMenu.Root
+      onThreadDeleted={() => {
         void router.invalidate();
         void navigate({ to: '/chat' });
-      },
-    },
-  };
+      }}
+    >
+      <ThreadMenu.Rename />
+      <MoveToWorkspace
+        workspaceId={workspaceId}
+        onCreateWorkspace={onCreateWorkspace}
+      />
+      <ThreadMenu.Delete />
+    </ThreadMenu.Root>
+  );
+}
+
+function MoveToWorkspace({
+  workspaceId,
+  onCreateWorkspace,
+}: Readonly<{
+  workspaceId?: string | null;
+  onCreateWorkspace: (threadId: string) => void;
+}>) {
+  const { threadId, openDialog } = useThreadMenu();
+  return (
+    <ChatWorkspaceSubmenu
+      threadId={threadId}
+      workspaceId={workspaceId}
+      onCreateNew={() => openDialog(() => onCreateWorkspace(threadId))}
+    />
+  );
 }
 
 function ChatPinButton({ threadId }: Readonly<{ threadId: string }>) {
@@ -113,21 +113,6 @@ function ChatPinButton({ threadId }: Readonly<{ threadId: string }>) {
       unpinLabel={t('sidebar.unpinChat')}
       onToggle={() => toggle('thread', threadId)}
     />
-  );
-}
-
-function AnonymousBadge() {
-  const { t } = useTranslation('chat');
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Badge variant="secondary">
-          <ShieldCheck className="h-3 w-3" />
-          {t('chat.anonymousMode')}
-        </Badge>
-      </TooltipTrigger>
-      <TooltipContent>{t('chat.anonymousModeTooltip')}</TooltipContent>
-    </Tooltip>
   );
 }
 

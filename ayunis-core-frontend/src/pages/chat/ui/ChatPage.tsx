@@ -86,7 +86,6 @@ export default function ChatPage({
             events={runEvents}
           >
             <TrackedConversation
-              sessionKey={sessionKey}
               thread={thread}
               clientTools={clientTools.registry}
               sidePanel={sidePanel}
@@ -170,7 +169,6 @@ function useChatSidePanel(
 }
 
 interface TrackedConversationProps {
-  readonly sessionKey: string;
   readonly thread: Thread;
   readonly clientTools: ThreadRootProps['clientTools'];
   readonly sidePanel: ReturnType<typeof useChatSidePanel>;
@@ -179,7 +177,6 @@ interface TrackedConversationProps {
 
 /** Rendered inside `ProductiveOutcomeProvider`, which the outcome tracking reads. */
 function TrackedConversation({
-  sessionKey,
   thread,
   clientTools,
   sidePanel: { isOpen, transitions },
@@ -205,7 +202,6 @@ function TrackedConversation({
   );
   return (
     <ChatConversation
-      sessionKey={sessionKey}
       root={{
         toolCards: chatToolCards,
         clientTools,

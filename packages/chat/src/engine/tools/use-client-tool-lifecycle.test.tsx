@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
-import { createClientToolRegistry } from '#/surface.ts';
+import { createClientToolRegistry } from '#/tool-cards.ts';
 import { createChatRunLifecycle } from '#/engine/runs/run-lifecycle.ts';
 import { useChatRunLifecycle } from '#/engine/runs/use-chat-run-lifecycle.ts';
 import { useClientToolLifecycle } from './use-client-tool-lifecycle';

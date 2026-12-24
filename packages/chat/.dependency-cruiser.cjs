@@ -1,9 +1,16 @@
+/**
+ * A module path that names a surface, as a word of a kebab-case or a
+ * PascalCase file or folder name, e.g. `outlook-pane.tsx` or `ExcelTools.tsx`.
+ */
+const SURFACE_NAMED =
+  '(^|[/._-])(web|outlook|excel|word|powerpoint|office|visitor|embedded)([/._-]|$)|(Web|Outlook|Excel|Word|PowerPoint|Office|Visitor|Embedded)([A-Z/._-]|$)';
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
     // ═══════════════════════════════════════════════════════════════════════════
     // FEATURE-SLICED DESIGN — Layer hierarchy (top to bottom), as in the frontend:
-    // screens → parts → widgets → features → shared
+    // parts → widgets → features → shared
     // Each layer can only import from layers BELOW it.
     // ═══════════════════════════════════════════════════════════════════════════
 
@@ -31,13 +38,6 @@ module.exports = {
       from: { path: '^src/shared/' },
       to: { path: '^src/parts/' },
     },
-    {
-      name: 'shared-no-screens',
-      comment: 'shared/ cannot import from screens/',
-      severity: 'error',
-      from: { path: '^src/shared/' },
-      to: { path: '^src/screens/' },
-    },
 
     // ─────────────────────────────────────────────────────────────────────────────
     // FEATURES — Can only import from shared
@@ -56,13 +56,6 @@ module.exports = {
       from: { path: '^src/features/' },
       to: { path: '^src/parts/' },
     },
-    {
-      name: 'features-no-screens',
-      comment: 'features/ cannot import from screens/',
-      severity: 'error',
-      from: { path: '^src/features/' },
-      to: { path: '^src/screens/' },
-    },
 
     // ─────────────────────────────────────────────────────────────────────────────
     // WIDGETS — Can import from features and shared only
@@ -73,24 +66,6 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/widgets/' },
       to: { path: '^src/parts/' },
-    },
-    {
-      name: 'widgets-no-screens',
-      comment: 'widgets/ cannot import from screens/',
-      severity: 'error',
-      from: { path: '^src/widgets/' },
-      to: { path: '^src/screens/' },
-    },
-
-    // ─────────────────────────────────────────────────────────────────────────────
-    // PARTS — The composable parts of @ayunis/chat/ui; below the screens
-    // ─────────────────────────────────────────────────────────────────────────────
-    {
-      name: 'parts-no-screens',
-      comment: 'parts/ cannot import from screens/',
-      severity: 'error',
-      from: { path: '^src/parts/' },
-      to: { path: '^src/screens/' },
     },
 
     // ─────────────────────────────────────────────────────────────────────────────
@@ -103,10 +78,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/engine/' },
       to: {
-        path: [
-          '^src/(shared|features|widgets|parts|screens)/',
-          '\\.css$',
-        ],
+        path: ['^src/(shared|features|widgets|parts)/', '\\.css$'],
       },
     },
     {
@@ -124,7 +96,7 @@ module.exports = {
         'The UI reaches the engine only through its entry point, src/engine/index.ts, never its internal files',
       severity: 'error',
       from: {
-        path: '^src/(shared|features|widgets|parts|screens)/',
+        path: '^src/(shared|features|widgets|parts)/',
       },
       to: { path: '^src/engine/', pathNot: '^src/engine/index\\.ts$' },
     },
@@ -137,12 +109,12 @@ module.exports = {
       comment:
         'Another slice is reached through its index.ts, never its internal files',
       severity: 'error',
-      from: { path: '^src/(features|widgets|parts|screens)/([^/]+)/' },
+      from: { path: '^src/(features|widgets|parts)/([^/]+)/' },
       to: {
-        path: '^src/(features|widgets|parts|screens)/[^/]+/',
+        path: '^src/(features|widgets|parts)/[^/]+/',
         pathNot: [
           '^src/$1/$2/',
-          '^src/(features|widgets|parts|screens)/[^/]+/index\\.ts$',
+          '^src/(features|widgets|parts)/[^/]+/index\\.ts$',
         ],
       },
     },
@@ -153,8 +125,8 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/[^/]+\\.ts$' },
       to: {
-        path: '^src/(features|widgets|parts|screens)/[^/]+/',
-        pathNot: '^src/(features|widgets|parts|screens)/[^/]+/index\\.ts$',
+        path: '^src/(features|widgets|parts)/[^/]+/',
+        pathNot: '^src/(features|widgets|parts)/[^/]+/index\\.ts$',
       },
     },
     {
@@ -162,7 +134,7 @@ module.exports = {
       comment:
         'Layers import each other directly; the entry points are for hosts only',
       severity: 'error',
-      from: { path: '^src/(engine|shared|features|widgets|parts|screens)/' },
+      from: { path: '^src/(engine|shared|features|widgets|parts)/' },
       to: { path: '^src/[^/]+\\.ts$' },
     },
 
@@ -172,15 +144,9 @@ module.exports = {
     {
       name: 'backend-only-through-chat-client',
       comment:
-        'The chat reaches the backend through the injected ChatClient. Only the user adapter imports endpoints, transport or uploads; generated schemas stay allowed. The unread hooks are Web-only and move to the frontend in AYC-2693.',
+        'The chat reaches the backend through the injected ChatClient. Only the user adapter imports endpoints, transport or uploads; generated schemas stay allowed.',
       severity: 'error',
-      from: {
-        path: '^src/',
-        pathNot: [
-          '^src/user-client/',
-          '^src/screens/new-chat/api/use-unread-(notifications|release-notes)\\.ts$',
-        ],
-      },
+      from: { path: '^src/', pathNot: '^src/user-client/' },
       to: {
         path: '^(\\.\\./api-client|node_modules/@ayunis/api-client)/',
         pathNot: 'src/generated/ayunisCoreAPI\\.schemas\\.ts$',
@@ -195,12 +161,34 @@ module.exports = {
       to: { path: '^src/user-client(/|\\.ts$)' },
     },
     {
-      name: 'no-host-apps',
+      name: 'no-hosts',
       comment:
-        'Host configuration flows into the chat package through its public API.',
+        'Neither the engine nor the UI imports a host: Web, the Office apps and the Office pane compose the chat from its entry points, never the reverse.',
       severity: 'error',
       from: { path: '^src/' },
-      to: { path: '^\\.\\./\\.\\./(ayunis-core-frontend|apps)/' },
+      to: {
+        path: [
+          '^\\.\\./\\.\\./(ayunis-core-frontend|apps)/',
+          '^\\.\\./office-addin/',
+          '(^|/)(node_modules/)?(@ayunis/(office-addin|outlook|excel)|core-frontend-tanstack)(/|$)',
+        ],
+      },
+    },
+    {
+      name: 'no-surface-names',
+      comment:
+        'Package code names no surface: no module of the package, and nothing it imports, is named after one. A surface composes its own screen from the parts.',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: SURFACE_NAMED },
+    },
+    {
+      name: 'no-surface-named-modules',
+      comment:
+        'Package code names no surface: a module named after one belongs to that surface.',
+      severity: 'error',
+      from: { path: ['^src/.*(' + SURFACE_NAMED + ')'] },
+      to: {},
     },
     {
       name: 'no-circular-dependencies',

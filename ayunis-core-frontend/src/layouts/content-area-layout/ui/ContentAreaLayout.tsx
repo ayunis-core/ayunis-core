@@ -1,5 +1,5 @@
 import React from 'react';
-import { useContentScrollHeader } from '@ayunis/chat/surface';
+import { useContentScrollHeader } from '@ayunis/chat/ui';
 
 interface ContentAreaLayoutProps {
   contentHeader?: React.ReactNode;

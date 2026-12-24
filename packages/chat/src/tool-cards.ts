@@ -9,3 +9,7 @@ export {
   type ToolCallRef,
   type ToolCallResultSubmission,
 } from '#/shared/model/tool-call-result.ts';
+export {
+  createClientToolRegistry,
+  type ClientToolRegistration,
+} from '#/shared/model/client-tools.ts';

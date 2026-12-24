@@ -1,23 +1,23 @@
 import type { ComponentType, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  findThreadModel,
   ThreadProvider,
-  useComposerModels,
   useThread,
   type ChatThreadState,
   type ConversationThreadState,
   type ThreadRunEvents,
 } from '@ayunis/chat/engine';
-import { ConversationHeader } from '@ayunis/chat/pieces';
-import type {
-  ChatViewConfig,
-  ClientToolRegistration,
-} from '@ayunis/chat/surface';
 import type { ClientToolDispatch } from '@ayunis/chat/runs';
-import { Notices, Thread, type ThreadRootProps } from '@ayunis/chat/ui';
+import type { ClientToolRegistration } from '@ayunis/chat/tool-cards';
+import {
+  Notices,
+  Thread,
+  useThreadModel,
+  type ThreadRootProps,
+} from '@ayunis/chat/ui';
 import { Button } from '@ayunis/ui/components/button';
 import { PaneComposer } from './chat-pane-composer';
+import { ConversationHeader } from './chat-pane-conversation-header';
 
 /** What an app adds to a chat: the tools its messages run and their cards. */
 export interface OfficeChatTools<Context = unknown, Outcome = unknown> {
@@ -48,9 +48,14 @@ export interface ConversationViewProps<Context, Outcome> {
   readonly ThreadTools?: OfficeThreadTools<Context, Outcome>;
   readonly messageContext?: () => unknown;
   readonly events: Omit<ThreadRunEvents, 'onThreadState'>;
-  /** The header's Rename and Delete, and its New chat. */
-  readonly header: ChatViewConfig;
+  readonly onNewChat: () => void;
+  readonly onThreadDeleted: (threadId: string) => void;
 }
+
+type ScreenActions = Pick<
+  ConversationViewProps<unknown, unknown>,
+  'onNewChat' | 'onThreadDeleted'
+>;
 
 /** An open chat: its header, messages and composer, with the app's tools. */
 export function ConversationView<Context, Outcome>(
@@ -80,7 +85,8 @@ function Conversation<Context, Outcome>({
   tools,
   messageContext,
   events,
-  header,
+  onNewChat,
+  onThreadDeleted,
 }: ConversationViewProps<Context, Outcome>) {
   return (
     <ThreadProvider
@@ -89,21 +95,26 @@ function Conversation<Context, Outcome>({
       events={{ ...events, onThreadState: tools?.onThreadState }}
       messageContext={messageContext}
     >
-      <ConversationScreen tools={tools} header={header} />
+      <ConversationScreen
+        tools={tools}
+        actions={{ onNewChat, onThreadDeleted }}
+      />
     </ThreadProvider>
   );
 }
 
 function ConversationScreen<Context, Outcome>({
   tools,
-  header,
+  actions,
 }: Readonly<{
   tools?: OfficeChatTools<Context, Outcome>;
-  header: ChatViewConfig;
+  actions: ScreenActions;
 }>) {
   const thread = useThread();
   if (thread.kind === 'thread') {
-    return <ConversationThread tools={tools} header={header} thread={thread} />;
+    return (
+      <ConversationThread tools={tools} actions={actions} thread={thread} />
+    );
   }
   if (thread.kind === 'loading' && thread.failed) {
     return <ConversationLoadError onRetry={thread.retry} />;
@@ -113,11 +124,11 @@ function ConversationScreen<Context, Outcome>({
 
 function ConversationThread<Context, Outcome>({
   tools,
-  header,
+  actions,
   thread,
 }: Readonly<{
   tools?: OfficeChatTools<Context, Outcome>;
-  header: ChatViewConfig;
+  actions: ScreenActions;
   thread: ConversationThreadState;
 }>) {
   return (
@@ -130,26 +141,17 @@ function ConversationThread<Context, Outcome>({
       </Thread.Viewport>
       <Thread.Header>
         <ConversationHeader
-          config={header}
-          thread={thread.thread}
           title={thread.title}
+          onNewChat={actions.onNewChat}
+          onThreadDeleted={actions.onThreadDeleted}
         />
       </Thread.Header>
       <Thread.Footer>
         <Thread.ScrollToBottom />
-        <ConversationComposer onNewChat={header.events.onNewChat} />
+        <ConversationComposer onNewChat={actions.onNewChat} />
       </Thread.Footer>
     </Thread.Root>
   );
-}
-
-/** Whether the session's models loaded without the one the chat runs on. */
-function useModelUnavailable(): boolean {
-  const thread = useThread();
-  const models = useComposerModels();
-  if (thread.kind !== 'thread') return false;
-  const model = findThreadModel(models.models, thread.thread);
-  return Boolean(thread.thread.permittedModelId && models.loaded && !model);
 }
 
 /**
@@ -160,7 +162,7 @@ function ConversationComposer({
   onNewChat,
 }: Readonly<{ onNewChat: () => void }>) {
   const { t } = useTranslation('chat');
-  const unavailable = useModelUnavailable();
+  const { unavailable } = useThreadModel();
   if (unavailable) {
     return <Notices.UnavailableModel onNewChat={onNewChat} />;
   }

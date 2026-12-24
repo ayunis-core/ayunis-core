@@ -31,28 +31,33 @@ export default tseslint.config(
         {
           selector:
             ':matches(Identifier, JSXIdentifier)[name=/^(web|outlook|excel|powerpoint|office|visitor|embedded)$/i]',
-          message: 'Configure chat through ChatConfig data.',
+          message:
+            'Package code names no surface; a surface composes its own screen from the parts.',
         },
         {
           // Keep this case-sensitive: /i would make [A-Z] match lowercase.
           selector:
             ':matches(Identifier, JSXIdentifier)[name=/(^|[_$])(outlook|excel|power[Pp]oint|office|visitor|embedded)([_$]|[A-Z])|(Outlook|Excel|PowerPoint|Office|Visitor|Embedded)($|[_$]|[A-Z])|(^|[_$])(OUTLOOK|EXCEL|POWERPOINT|OFFICE|VISITOR|EMBEDDED)($|[_$])/]',
-          message: 'Configure chat through ChatConfig data.',
+          message:
+            'Package code names no surface; a surface composes its own screen from the parts.',
         },
         {
           selector:
             ':matches(Identifier, JSXIdentifier)[name=/(^|[_$])isWeb($|[_$])|(^|[_$])isWeb(Pane|Host|Chat|Surface|App|Client)($|[_$]|[A-Z])|(^|[_$])(web|word)(Pane|Host|Chat|Surface|App|Client)($|[_$]|[A-Z])|(Web|Word)(Pane|Host|Chat|Surface|App|Client)($|[_$]|[A-Z])|^(WEB|WORD)(_(PANE|HOST|CHAT|SURFACE|APP|CLIENT))?$/]',
-          message: 'Configure chat through ChatConfig data.',
+          message:
+            'Package code names no surface; a surface composes its own screen from the parts.',
         },
         {
           selector:
             'Literal[value=/^(web|outlook|excel|powerpoint|word|office|visitor|embedded)($|[ _.:-])/i]',
-          message: 'Keep surface names in the host configuration.',
+          message:
+            'Package code names no surface; keep surface names in the surface.',
         },
         {
           selector:
             'TemplateElement[value.raw=/^(web|outlook|excel|powerpoint|word|office|visitor|embedded)($|[ _.:-])/i]',
-          message: 'Keep surface names in the host configuration.',
+          message:
+            'Package code names no surface; keep surface names in the surface.',
         },
       ],
       'no-console': ['error', { allow: ['warn', 'error'] }],
