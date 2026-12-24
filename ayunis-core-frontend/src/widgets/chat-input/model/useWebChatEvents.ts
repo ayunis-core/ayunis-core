@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import type { ChatEvents, ChatNavigationTarget } from '@ayunis/chat/surface';
-import { showError } from '@/shared/lib/toast';
+import type { ChatNavigationTarget } from '@ayunis/chat/surface';
 
 /** The Web address of a place the chat links to. */
 export function webChatHref(target: ChatNavigationTarget): string {
@@ -24,16 +23,14 @@ export function webChatHref(target: ChatNavigationTarget): string {
   }
 }
 
-export function useWebChatEvents(): Pick<
-  ChatEvents,
-  'onNewChat' | 'onNavigate' | 'hrefFor' | 'onError'
-> {
+/** Opens the places the chat links to. */
+export function useWebChatEvents(): {
+  onNavigate: (target: ChatNavigationTarget) => void;
+  hrefFor: (target: ChatNavigationTarget) => string;
+} {
   const navigate = useNavigate();
   return {
-    onNewChat: () => void navigate({ to: '/chat' }),
     onNavigate: (target) => void navigate({ href: webChatHref(target) }),
     hrefFor: webChatHref,
-    onError: (error) =>
-      showError(error instanceof Error ? error.message : String(error)),
   };
 }

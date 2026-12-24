@@ -1,16 +1,13 @@
-import { NewChatComposer, type ChatStartOrigin } from '@ayunis/chat/surface';
+import type { CreateThreadDto } from '@ayunis/api-client/schemas';
+import { ThreadProvider } from '@ayunis/chat/engine';
+import { Notices } from '@ayunis/chat/ui';
 import {
-  WEB_CHAT_TOUR_TARGETS,
-  useChatResourceSelection,
+  WebComposer,
+  newChatStartOptions,
+  useNewChatResources,
   useWebChatEvents,
-  useWebIntegrations,
-  useWebKnowledgeBases,
 } from '@/widgets/chat-input';
 import { useWebChatCreated } from '@/features/chat-initiation';
-import type {
-  IntegrationSummary,
-  KnowledgeBaseSummary,
-} from '@/shared/contexts/chat/chatContext';
 
 /** What a route loads before the composer renders, so its model is preselected. */
 export interface ChatStarterDefaults {
@@ -20,14 +17,14 @@ export interface ChatStarterDefaults {
 
 interface ChatStarterProps extends ChatStarterDefaults {
   workspaceId?: string;
-  origin?: ChatStartOrigin;
+  origin?: NonNullable<CreateThreadDto['origin']>;
   placeholder?: string;
 }
 
 /**
  * The full chat composer embedded in a page other than the new-chat page.
- * The package starts the chat with the workspace and origin fixed, and it
- * opens right away.
+ * It starts the chat with the workspace and origin fixed, and the chat opens
+ * right away, without the new chat's settle.
  */
 export function ChatStarter({
   workspaceId,
@@ -35,27 +32,25 @@ export function ChatStarter({
   placeholder,
   selectedModelId,
 }: Readonly<ChatStarterProps>) {
-  const selectedKnowledgeBases =
-    useChatResourceSelection<KnowledgeBaseSummary>();
-  const selectedIntegrations = useChatResourceSelection<IntegrationSummary>();
-  const knowledgeBases = useWebKnowledgeBases(selectedKnowledgeBases);
-  const integrations = useWebIntegrations(selectedIntegrations);
+  const resources = useNewChatResources();
   const onThreadCreated = useWebChatCreated();
-  const events = useWebChatEvents();
+  const { onNavigate } = useWebChatEvents();
 
   return (
-    <NewChatComposer
-      config={{
-        layout: 'page',
-        knowledgeBases,
-        integrations,
-        tourTargets: WEB_CHAT_TOUR_TARGETS,
-        events: { ...events, onThreadCreated },
-      }}
-      workspaceId={workspaceId}
-      origin={origin}
-      initialModel={selectedModelId}
-      placeholder={placeholder}
-    />
+    <ThreadProvider threadId={null} onThreadCreated={onThreadCreated}>
+      <div>
+        <Notices.AcademyGate
+          className="mb-2"
+          onOpenAcademy={() => onNavigate({ kind: 'academy' })}
+        />
+        <WebComposer
+          knowledgeBases={resources.knowledgeBases}
+          integrations={resources.integrations}
+          placeholder={placeholder}
+          initialModel={selectedModelId}
+          startOptions={newChatStartOptions({ workspaceId, origin }, resources)}
+        />
+      </div>
+    </ThreadProvider>
   );
 }
