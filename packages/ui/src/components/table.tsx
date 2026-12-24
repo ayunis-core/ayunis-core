@@ -12,7 +12,7 @@ function Table({
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto rounded-[14px] bg-surface shadow-sm"
+      className="relative w-full overflow-x-auto rounded-[14px] bg-surface"
     >
       <table
         data-slot="table"
