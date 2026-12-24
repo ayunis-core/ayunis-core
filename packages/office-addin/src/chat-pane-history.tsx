@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useContentScrollHeader } from '@ayunis/chat/surface';
-import { History } from '@ayunis/chat/ui';
+import { History, useContentScrollHeader } from '@ayunis/chat/ui';
 import { Button } from '@ayunis/ui/components/button';
 import { PaneHeading } from './chat-pane-heading';
 

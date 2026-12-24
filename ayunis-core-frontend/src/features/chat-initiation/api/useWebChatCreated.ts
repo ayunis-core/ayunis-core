@@ -9,7 +9,7 @@ import {
 } from '@ayunis/api-client/endpoints';
 import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatCreatedThread } from '@ayunis/chat/engine';
-import type { ChatStartOrigin } from '@ayunis/chat/surface';
+import type { ChatStartOrigin } from '@/features/chat-initiation/model/chat-start-origin';
 import {
   threadInteractionContext,
   trackOpenPanelEvent,

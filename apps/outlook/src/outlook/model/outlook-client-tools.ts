@@ -1,7 +1,7 @@
 import {
   createClientToolRegistry,
   type ClientToolRegistration,
-} from '@ayunis/chat/surface';
+} from '@ayunis/chat/tool-cards';
 import {
   executeOutlookTool,
   isOutlookDraftTool,

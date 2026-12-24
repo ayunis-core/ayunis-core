@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getNotificationsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatCreatedThread, ChatStartOptions } from '@ayunis/chat/engine';
-import type { ChatStartOrigin } from '@ayunis/chat/surface';
+import type { ChatStartOrigin } from '@/features/chat-initiation/model/chat-start-origin';
 import { useWebChatCreated } from './useWebChatCreated';
 
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), track: vi.fn() }));

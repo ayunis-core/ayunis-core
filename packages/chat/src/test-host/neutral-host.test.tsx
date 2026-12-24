@@ -20,24 +20,23 @@ import {
   vi,
 } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
-import {
-  Conversation,
-  createClientToolRegistry,
-  History,
-  NewChat,
-  NewChatComposer,
-  type ChatConfig,
-} from '#/surface.ts';
+import { createClientToolRegistry } from '#/tool-cards.ts';
 import type { RunEndpoints, RunMessagePayload } from '#/runs.ts';
 import { ChatRuntimeProvider, createChatRuntime } from '#/engine.ts';
 import { Notices } from '#/ui.ts';
+import {
+  HostConversation,
+  HostChatStarter,
+  HostHistory,
+  HostNewChat,
+  type HostConfig,
+} from './compositions';
 import { serveChatBackend, storedChat } from './serve-api';
 import { servedChatClient } from './serve-chat-api';
 
 /*
- * A neutral host: it knows no surface and renders the package screens in a
- * session's runtime from a `ChatConfig` alone, switching between them as a
- * host frame would.
+ * A neutral host: it knows no surface, composes its screens from the parts
+ * in a session's runtime, and switches between them as a host frame would.
  */
 
 vi.mock('@ayunis/ui/lib/toast', () => ({
@@ -53,12 +52,12 @@ function NeutralHost({
   config,
   initial,
 }: Readonly<{
-  config: ChatConfig;
+  config: HostConfig;
   initial: View;
 }>) {
   const [view, setView] = useState<View>(initial);
   const open = (threadId: string) => setView({ kind: 'thread', threadId });
-  const hostConfig: ChatConfig = {
+  const hostConfig: HostConfig = {
     ...config,
     events: {
       ...config.events,
@@ -81,16 +80,13 @@ function NeutralHost({
         </button>
       </nav>
       {view.kind === 'new' && (
-        <NewChat
-          config={hostConfig}
-          content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
-        />
+        <HostNewChat config={hostConfig} greeting="Hello" />
       )}
       {view.kind === 'thread' && (
-        <Conversation config={hostConfig} threadId={view.threadId} />
+        <HostConversation config={hostConfig} threadId={view.threadId} />
       )}
       {view.kind === 'history' && (
-        <History config={hostConfig} onSelect={open} />
+        <HostHistory config={hostConfig} onSelect={open} />
       )}
     </>
   );
@@ -148,7 +144,7 @@ const text = (threadId: string, id: string, value: string) =>
 function renderHost(
   transport: RunEndpoints,
   initial: View,
-  config: Partial<ChatConfig> = {},
+  config: Partial<HostConfig> = {},
 ) {
   const runtime = createChatRuntime(servedChatClient(transport));
   const client = new QueryClient({
@@ -162,7 +158,7 @@ function renderHost(
       </ChatRuntimeProvider>
     </QueryClientProvider>
   );
-  const chatConfig: ChatConfig = {
+  const chatConfig: HostConfig = {
     sessionKey: 'user-1',
     layout: 'narrow',
     events: { onNewChat: vi.fn() },
@@ -220,7 +216,7 @@ beforeEach(() => {
   ]);
 });
 
-describe('a host configuring the chat only through ChatConfig', () => {
+describe('a host composing the chat from the parts', () => {
   it('starts a chat from the new chat and streams its first answer in the conversation', async () => {
     const pending = stream();
     const request = vi.fn<RunEndpoints['send']>(() =>
@@ -594,8 +590,8 @@ describe('a host configuring the chat only through ChatConfig', () => {
   });
 });
 
-describe('the embedded new-chat composer', () => {
-  it('starts a chat in its fixed workspace from ChatConfig alone', async () => {
+describe('a composer embedded in a host page', () => {
+  it('starts a chat with the host’s start options and reports it', async () => {
     const onThreadCreated = vi.fn();
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -607,12 +603,19 @@ describe('the embedded new-chat composer', () => {
             send: () => Promise.resolve(new Response('')),
           })}
         >
-          <NewChatComposer
+          <HostChatStarter
             config={{
               layout: 'page',
               events: { onNewChat: vi.fn(), onThreadCreated },
             }}
-            workspaceId="workspace-1"
+            startOptions={{
+              thread: {
+                origin: {
+                  kind: 'notification',
+                  notificationId: 'notification-1',
+                },
+              },
+            }}
           />
         </ChatRuntimeProvider>
       </QueryClientProvider>,
@@ -630,7 +633,7 @@ describe('the embedded new-chat composer', () => {
       ({ method, url }) => method === 'POST' && url === '/threads',
     );
     expect(JSON.parse(String(created?.data))).toMatchObject({
-      workspaceId: 'workspace-1',
+      origin: { kind: 'notification', notificationId: 'notification-1' },
     });
     const started = onThreadCreated.mock.calls[0][0] as {
       thread: GetThreadResponseDto;

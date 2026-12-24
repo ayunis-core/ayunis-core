@@ -1,6 +1,10 @@
 export * as Composer from '#/parts/composer/ui/composer.ts';
 export type { ComposerRootProps } from '#/parts/composer/ui/composer-root.tsx';
-export { useComposerScope } from '#/parts/composer/model/composer-scope.ts';
+export {
+  useComposerScope,
+  useComposerStatus,
+  type ComposerStatus,
+} from '#/parts/composer/model/composer-scope.ts';
 export {
   NewChatLinkContext,
   type NewChatComposerHandle,

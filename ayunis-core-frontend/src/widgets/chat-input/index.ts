@@ -1,4 +1,8 @@
-export { useWebChatEvents } from './model/useWebChatEvents';
+export {
+  useWebChatEvents,
+  type WebChatLinks,
+  type WebChatTarget,
+} from './model/useWebChatEvents';
 export { newChatStartOptions } from './model/new-chat-start';
 export {
   useNewChatResources,

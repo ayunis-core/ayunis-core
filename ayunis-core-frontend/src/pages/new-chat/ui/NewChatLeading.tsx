@@ -1,10 +1,11 @@
 import { useComposerEnvironment } from '@ayunis/chat/engine';
-import { OnboardingHint, WorkspacePicker } from '@ayunis/chat/pieces';
 import { Notices, useNewChat } from '@ayunis/chat/ui';
 import { TOUR_TARGET } from '@/widgets/onboarding';
 import { useWorkspaces } from '@/features/workspaces';
 import type { OnboardingChatState } from '@/pages/new-chat/hooks/useOnboardingChat';
 import type { NewChatSelectionState } from '@/pages/new-chat/model/useNewChatSelection';
+import { OnboardingHint } from './OnboardingHint';
+import { WorkspacePicker } from './WorkspacePicker';
 
 interface NewChatLeadingProps {
   readonly selection: NewChatSelectionState;

@@ -1,8 +1,7 @@
 import type { ClientToolExecution } from '#/engine/index.ts';
 import type { ToolCardRegistration } from './tool-cards';
 
-export type { ClientToolCall, ClientToolExecutor } from '#/engine/index.ts';
-
+/** A client tool's executor and, with `render`, the card its calls show as. */
 export interface ClientToolRegistration<
   Context,
   Outcome,

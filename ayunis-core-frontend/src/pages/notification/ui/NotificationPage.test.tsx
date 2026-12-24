@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ChatStartOrigin } from '@ayunis/chat/surface';
+import type { ChatStartOrigin } from '@/features/chat-initiation';
 import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
 import NotificationPage from './NotificationPage';
 
@@ -30,10 +30,8 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@/widgets/markdown', () => ({
   Markdown: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('@ayunis/chat/notifications', () => ({
-  NotificationTypeIcon: () => null,
-}));
 vi.mock('@/features/notifications', async () => ({
+  NotificationTypeIcon: () => null,
   NotificationMedia: (
     await import('@/features/notifications/ui/NotificationMedia')
   ).NotificationMedia,

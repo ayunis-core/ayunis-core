@@ -10,15 +10,13 @@ import {
 import type { SourceCitationResponseDto } from '@ayunis/api-client/schemas';
 import { useChatClient } from '#/engine/index.ts';
 import { Markdown, type SourceCitation } from '#/shared/ui/markdown/index.ts';
-import type { ChatEvents } from '#/shared/config/chat-config.ts';
+import type { ChatNavigation } from '#/shared/model/chat-navigation.ts';
 import { RecordingCitationDetails } from './recording-citation-details';
-
-type CitationEvents = Pick<ChatEvents, 'onNavigate' | 'hrefFor'>;
 
 interface SourceCitationDialogProps {
   readonly threadId: string;
   readonly selectedCitation: SourceCitation;
-  readonly events: CitationEvents;
+  readonly events: ChatNavigation;
   readonly onClose: () => void;
 }
 
@@ -68,7 +66,7 @@ interface CitationDialogBodyProps {
   readonly citation: SourceCitationResponseDto | null;
   readonly isLoading: boolean;
   readonly error: unknown;
-  readonly events: CitationEvents;
+  readonly events: ChatNavigation;
 }
 
 function CitationDialogBody({
@@ -102,7 +100,7 @@ function CitationDialogBody({
 function CitationContent({
   citation,
   events,
-}: Readonly<{ citation: SourceCitationResponseDto; events: CitationEvents }>) {
+}: Readonly<{ citation: SourceCitationResponseDto; events: ChatNavigation }>) {
   const { t } = useTranslation('chat');
 
   return (

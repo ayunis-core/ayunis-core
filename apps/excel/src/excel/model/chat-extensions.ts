@@ -1,10 +1,8 @@
 import { createElement } from "react";
 import {
   createClientToolRegistry,
-  type ClientToolRegistration,
-} from "@ayunis/chat/surface";
-import {
   createToolCardRegistry,
+  type ClientToolRegistration,
   type ToolCardRegistration,
 } from "@ayunis/chat/tool-cards";
 import type { ClientToolDispatch } from "@ayunis/chat/runs";
