@@ -2,34 +2,12 @@ import type {
   ChatConfig,
   ChatStartOrigin,
 } from '#/shared/config/chat-config.ts';
+import { ThreadProvider } from '#/engine/index.ts';
+import { Notices } from '#/parts/notices/index.ts';
 import {
-  useComposerEnvironment,
-  StartComposer,
-} from '#/widgets/composer/index.ts';
-import { AcademyGateNotice } from '#/features/model-presentation/index.ts';
-import {
-  ThreadProvider,
-  useComposer,
-  type ChatStartOptions,
-} from '#/engine/index.ts';
-import { useCreatedThreadReport } from '#/screens/new-chat/model/use-created-thread-report.ts';
-
-export interface NewChatContext {
-  readonly workspaceId?: string;
-  readonly origin?: ChatStartOrigin;
-}
-
-/** What a new chat starts with besides its message: what the surface attached. */
-export function startOptionsFrom(
-  config: Pick<ChatConfig, 'knowledgeBases' | 'integrations'>,
-  { workspaceId, origin }: NewChatContext,
-): ChatStartOptions {
-  return {
-    thread: { workspaceId, origin },
-    knowledgeBases: config.knowledgeBases?.attached ?? [],
-    integrations: config.integrations?.attached ?? [],
-  };
-}
+  ConfiguredComposer,
+  startOptionsFrom,
+} from '#/screens/composer/index.ts';
 
 export interface NewChatComposerProps {
   readonly config: Pick<
@@ -57,52 +35,30 @@ export interface NewChatComposerProps {
  */
 export function NewChatComposer(props: NewChatComposerProps) {
   const { config } = props;
-  const report = useCreatedThreadReport(0, config.events.onThreadCreated);
+  const { onNavigate } = config.events;
   return (
     <ThreadProvider
       threadId={null}
       messageContext={config.messageContext}
-      onThreadCreated={report.created}
+      onThreadCreated={config.events.onThreadCreated}
     >
-      <StartingComposer {...props} />
-    </ThreadProvider>
-  );
-}
-
-function StartingComposer(props: NewChatComposerProps) {
-  const { config } = props;
-  const environment = useComposerEnvironment();
-  const composer = useComposer();
-  if (composer.kind !== 'new') throw new Error('Not a new chat');
-  const { onNavigate } = config.events;
-  return (
-    <div>
-      {environment.academyGated && (
-        <AcademyGateNotice
+      <div>
+        <Notices.AcademyGate
           className="mb-2"
           onOpenAcademy={
             onNavigate ? () => onNavigate({ kind: 'academy' }) : undefined
           }
         />
-      )}
-      <StartComposer
-        config={config}
-        draft={composer.draft}
-        initialModel={props.initialModel}
-        placeholder={props.placeholder}
-        busy={composer.busy}
-        onStart={(start, accepted) =>
-          composer.send(
-            start,
-            accepted,
-            startOptionsFrom(config, {
-              workspaceId: props.workspaceId,
-              origin: props.origin,
-            }),
-          )
-        }
-        onStop={composer.stop}
-      />
-    </div>
+        <ConfiguredComposer
+          config={config}
+          initialModel={props.initialModel}
+          placeholder={props.placeholder}
+          startOptions={startOptionsFrom(config, {
+            workspaceId: props.workspaceId,
+            origin: props.origin,
+          })}
+        />
+      </div>
+    </ThreadProvider>
   );
 }

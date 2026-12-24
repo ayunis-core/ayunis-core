@@ -8,6 +8,7 @@ import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface AnonymousButtonProps {
+  className?: string;
   isAnonymous: boolean;
   onAnonymousChange?: (isAnonymous: boolean) => void;
   isDisabled?: boolean;
@@ -15,6 +16,7 @@ interface AnonymousButtonProps {
 }
 
 export function AnonymousButton({
+  className,
   isAnonymous,
   onAnonymousChange,
   isDisabled,
@@ -42,6 +44,7 @@ export function AnonymousButton({
         <Button
           variant={effectiveIsAnonymous ? 'default' : 'outline'}
           size="icon"
+          className={className}
           disabled={effectiveIsDisabled}
           onClick={() => onAnonymousChange?.(!isAnonymous)}
           aria-label={getTooltipContent()}

@@ -7,64 +7,71 @@ import { PendingImageThumbnail } from '#/features/attachments/index.ts';
 
 export type ChatInputSubmissionState = 'idle' | 'submitting' | 'streaming';
 
-interface ChatComposerProps {
-  readonly state: ChatInputSubmissionState;
-  readonly dragging: boolean;
-  readonly animateHeight: boolean;
-  readonly textarea: ComponentProps<typeof TextareaAutosize>;
-  readonly attachments?: ReactNode;
-  readonly images: ReadonlyArray<{
-    id: string;
-    preview: string;
-    file: Pick<File, 'name'>;
-  }>;
-  readonly onRemoveImage: (imageId: string) => void;
-  readonly actions: ReactNode;
-}
-
-export function ChatComposer(props: ChatComposerProps) {
-  const { state, dragging, attachments, images, onRemoveImage, actions } =
-    props;
-
+/** The composer's card; its children stack from attachments down to the toolbar. */
+export function ComposerCard({
+  state,
+  dragging,
+  className,
+  children,
+}: Readonly<{
+  state: ChatInputSubmissionState;
+  dragging: boolean;
+  className?: string;
+  children?: ReactNode;
+}>) {
   return (
     <Card
       className={cn(
         'chat-input-shell__card py-3 sm:py-4',
         dragging && 'border-2 border-dashed border-primary bg-primary/5',
         state !== 'idle' && !dragging && 'bg-card',
+        className,
       )}
+      data-dragging={dragging}
     >
       <CardContent className="px-(--chat-input-content-padding)">
-        <div className="chat-input-body flex flex-col gap-4">
-          {attachments && (
-            <ChatInputExpandable show>{attachments}</ChatInputExpandable>
-          )}
-          {images.length > 0 && (
-            <ChatInputExpandable show>
-              <div className="flex flex-wrap gap-2 items-center pt-0">
-                {images.map((image) => (
-                  <PendingImageThumbnail
-                    key={image.id}
-                    image={image}
-                    onRemove={onRemoveImage}
-                  />
-                ))}
-              </div>
-            </ChatInputExpandable>
-          )}
-          <ComposerTextarea {...props} />
-          {actions}
-        </div>
+        <div className="chat-input-body flex flex-col gap-4">{children}</div>
       </CardContent>
     </Card>
   );
 }
 
-function ComposerTextarea({
-  textarea,
+export function PendingImages({
+  images,
+  onRemove,
+}: Readonly<{
+  images: ReadonlyArray<{
+    id: string;
+    preview: string;
+    file: Pick<File, 'name'>;
+  }>;
+  onRemove: (imageId: string) => void;
+}>) {
+  if (images.length === 0) return null;
+  return (
+    <ChatInputExpandable show>
+      <div className="flex flex-wrap gap-2 items-center pt-0">
+        {images.map((image) => (
+          <PendingImageThumbnail
+            key={image.id}
+            image={image}
+            onRemove={onRemove}
+          />
+        ))}
+      </div>
+    </ChatInputExpandable>
+  );
+}
+
+export function ComposerTextarea({
   state,
   animateHeight,
-}: Pick<ChatComposerProps, 'textarea' | 'state' | 'animateHeight'>) {
+  className,
+  ...textarea
+}: ComponentProps<typeof TextareaAutosize> & {
+  readonly state: ChatInputSubmissionState;
+  readonly animateHeight: boolean;
+}) {
   return (
     <TextareaAutosize
       {...textarea}
@@ -78,12 +85,14 @@ function ComposerTextarea({
         state !== 'idle' && 'opacity-90',
         state === 'submitting' && 'cursor-not-allowed',
         state === 'streaming' && 'cursor-text',
+        className,
       )}
       data-testid="input"
     />
   );
 }
 
+export { ChatInputExpandable } from './ChatInputExpandable';
 export { canSubmitMessage } from '#/widgets/composer/lib/can-submit-message.ts';
 export {
   createMemoryChatDraftStorage,

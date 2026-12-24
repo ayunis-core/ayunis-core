@@ -99,16 +99,23 @@ module.exports = {
     {
       name: 'engine-no-ui',
       comment:
-        'engine/ holds the chat state and its runs; it imports no part of the UI: no layer, no compact chat, no design-system component and no stylesheet',
+        'engine/ holds the chat state and its runs; it imports no part of the UI: no layer, no compact chat and no stylesheet',
       severity: 'error',
       from: { path: '^src/engine/' },
       to: {
         path: [
           '^src/(shared|features|widgets|parts|screens|compact-chat)/',
-          '^\\.\\./ui/src/(components|blocks|hooks)/',
           '\\.css$',
         ],
       },
+    },
+    {
+      name: 'engine-no-design-system',
+      comment:
+        'The engine raises notices (runtime.notices) instead of showing them; it imports nothing from @ayunis/ui, not even its toast',
+      severity: 'error',
+      from: { path: '^src/engine/' },
+      to: { path: '^(\\.\\./ui|node_modules/@ayunis/ui)/' },
     },
 
     {

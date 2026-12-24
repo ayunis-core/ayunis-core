@@ -13,12 +13,12 @@ import { useComposerAttachmentSelection } from '#/features/attachments/index.ts'
 import { useVoiceRecording } from './ChatComposer';
 import { useChatAction } from '#/widgets/composer/lib/use-chat-action.ts';
 import { showError } from '#/shared/lib/chat-toasts.ts';
-import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
 import { useChatClient, type ChatClient } from '#/engine/index.ts';
 
 const TRANSCRIPTION_TIMEOUT_MS = 30_000;
 
 export function AttachmentFields({
+  className,
   disabled,
   closeMenu,
   images,
@@ -26,6 +26,7 @@ export function AttachmentFields({
   onImages,
   menuActions,
 }: Readonly<{
+  className?: string;
   disabled: boolean;
   closeMenu: boolean;
   images: boolean;
@@ -46,6 +47,7 @@ export function AttachmentFields({
 
   return (
     <AttachmentMenu
+      className={className}
       disabled={disabled}
       closeMenu={closeMenu}
       onFiles={onFiles || images ? selectFiles : undefined}
@@ -69,12 +71,19 @@ async function transcribe(
   return text;
 }
 
+/** Device access a host may supply; `null` ends the attempt without recording. */
+export type MicrophoneAcquirer = (
+  signal: AbortSignal,
+) => Promise<MediaStream | null>;
+
 export function VoiceField({
+  className,
   onTranscript,
   acquireMicrophone,
 }: Readonly<{
+  className?: string;
   onTranscript: (text: string) => void;
-  acquireMicrophone: ChatViewConfig['acquireMicrophone'];
+  acquireMicrophone?: MicrophoneAcquirer;
 }>) {
   const { t } = useTranslation('common');
   const client = useChatClient();
@@ -99,15 +108,22 @@ export function VoiceField({
     else void voice.startRecording();
   }
   return (
-    <ToolbarMicrophone recording={recording} busy={busy} toggle={toggle} />
+    <ToolbarMicrophone
+      className={className}
+      recording={recording}
+      busy={busy}
+      toggle={toggle}
+    />
   );
 }
 
 function ToolbarMicrophone({
+  className,
   recording,
   busy,
   toggle,
 }: Readonly<{
+  className?: string;
   recording: boolean;
   busy: boolean;
   toggle: () => void;
@@ -126,9 +142,14 @@ function ToolbarMicrophone({
             type="button"
             variant={recording ? 'destructive' : 'outline'}
             size="icon"
-            className={cn('rounded-full', recording && 'animate-pulse')}
+            className={cn(
+              'rounded-full',
+              recording && 'animate-pulse',
+              className,
+            )}
             aria-label={label}
             data-testid="chat-input-microphone"
+            data-recording={recording}
             onClick={toggle}
             disabled={busy}
           >

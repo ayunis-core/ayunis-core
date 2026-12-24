@@ -20,12 +20,11 @@ import {
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   upload: vi.fn(),
-  toast: vi.fn(),
+  notice: vi.fn(),
 }));
 vi.mock('@ayunis/api-client/source-upload', () => ({
   uploadSourceFile: mocks.upload,
 }));
-vi.mock('@ayunis/ui/lib/toast', () => ({ toast: { error: mocks.toast } }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -72,6 +71,7 @@ function createdChats() {
 
 function setup(options: { messageContext?: () => unknown } = {}) {
   const runtime = createChatRuntime(servedChatClient());
+  runtime.notices.subscribe(mocks.notice);
   const startRun = vi
     .spyOn(runtime.runs, 'startThreadRun')
     .mockImplementation(() => undefined);
@@ -272,10 +272,11 @@ describe('a new chat', () => {
     await sendAndSettle(result, withFiles('haushalt.pdf', 'broken.pdf'));
 
     expect(signals.every((signal) => signal.aborted)).toBe(true);
-    expect(mocks.toast).toHaveBeenCalledWith(
-      'sources.failedToAdd',
-      expect.anything(),
-    );
+    expect(mocks.notice).toHaveBeenCalledWith({
+      level: 'error',
+      ns: 'common',
+      key: 'sources.failedToAdd',
+    });
     expect(chat.onThreadCreated).not.toHaveBeenCalled();
     expect(result.current.composer.busy).toBe(false);
   });
@@ -290,7 +291,7 @@ describe('a new chat', () => {
     act(() => result.current.composer.stop());
     await act(async () => resolve());
 
-    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(mocks.notice).not.toHaveBeenCalled();
     expect(chat.onThreadCreated).not.toHaveBeenCalled();
     expect(chat.startRun).not.toHaveBeenCalled();
     expect(result.current.composer.busy).toBe(false);
@@ -306,10 +307,11 @@ describe('a new chat', () => {
 
     await sendAndSettle(result, { ...start, mode: 'auto' });
 
-    expect(mocks.toast).toHaveBeenCalledWith(
-      'chat.errorModeUnavailable',
-      expect.anything(),
-    );
+    expect(mocks.notice).toHaveBeenCalledWith({
+      level: 'error',
+      ns: 'chat',
+      key: 'chat.errorModeUnavailable',
+    });
     expect(chat.onThreadCreated).not.toHaveBeenCalled();
   });
 

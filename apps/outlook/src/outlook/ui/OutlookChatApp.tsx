@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
 import { ChatRuntimeProvider } from '@ayunis/chat/engine';
 import { CompactChat } from '@ayunis/chat/surface';
+import { Notices } from '@ayunis/chat/ui';
 import { createUserChatClient } from '@ayunis/chat/user-client';
 import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';
@@ -89,6 +90,7 @@ function MailChat({ session, sessionKey }: PaneProps) {
   ].map((prompt) => ({ label: prompt, prompt }));
   return (
     <ChatRuntimeProvider key={sessionKey} client={chatClient}>
+      <Notices.Outlet />
       <CompactChat
         session={{
           key: sessionKey,

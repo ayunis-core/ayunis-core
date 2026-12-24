@@ -31,6 +31,7 @@ import {
 } from '#/surface.ts';
 import type { RunEndpoints, RunMessagePayload } from '#/runs.ts';
 import { ChatRuntimeProvider, createChatRuntime } from '#/engine.ts';
+import { Notices } from '#/ui.ts';
 import { serveChatBackend, storedChat } from './serve-api';
 import { servedChatClient } from './serve-chat-api';
 
@@ -156,7 +157,10 @@ function renderHost(
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
-      <ChatRuntimeProvider runtime={runtime}>{children}</ChatRuntimeProvider>
+      <ChatRuntimeProvider runtime={runtime}>
+        <Notices.Outlet />
+        {children}
+      </ChatRuntimeProvider>
     </QueryClientProvider>
   );
   const chatConfig: ChatConfig = {
@@ -233,6 +237,7 @@ it('runs a compact pane with only a session, content and frame, and cleans up on
   const client = servedChatClient();
   const renderPane = (onSessionEnd: () => void) => (
     <ChatRuntimeProvider key={session.key} client={client}>
+      <Notices.Outlet />
       <CompactChat
         session={session}
         content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}

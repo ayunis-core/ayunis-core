@@ -31,7 +31,7 @@ interface DeletionNotices {
 }
 
 function useThreadDeletion(
-  config: Pick<ChatConfig, 'events'>,
+  onThreadDeleted: ((threadId: string) => void) | undefined,
   notices: DeletionNotices,
 ) {
   const queryClient = useQueryClient();
@@ -42,7 +42,7 @@ function useThreadDeletion(
     onSuccess: (_data, threadId) => {
       drafts.write(threadId, '');
       notices.onDeleted?.();
-      config.events.onThreadDeleted?.(threadId);
+      onThreadDeleted?.(threadId);
       // After the host left the chat, so an open conversation doesn't refetch it.
       queryClient.removeQueries({
         queryKey: client.keys.thread(threadId),
@@ -72,7 +72,7 @@ function useThreadDeletion(
 /** Deletes the open chat from its header menu. */
 export function useDeleteThread(config: Pick<ChatConfig, 'events'>) {
   const { t } = useTranslation('chat');
-  return useThreadDeletion(config, {
+  return useThreadDeletion(config.events.onThreadDeleted, {
     onFailed: (error) => {
       console.error('Failed to delete thread', error);
       showError(t('chat.errorDeleteThread'));
@@ -81,9 +81,11 @@ export function useDeleteThread(config: Pick<ChatConfig, 'events'>) {
 }
 
 /** Deletes a chat from the history and says whether that worked. */
-export function useDeleteHistoryChat(config: Pick<ChatConfig, 'events'>) {
+export function useDeleteHistoryChat(
+  onThreadDeleted?: (threadId: string) => void,
+) {
   const { t } = useTranslation('chats');
-  return useThreadDeletion(config, {
+  return useThreadDeletion(onThreadDeleted, {
     onDeleted: () => showSuccess(t('delete.success')),
     onFailed: (error) =>
       showError(
