@@ -165,9 +165,9 @@ The [Outlook](apps/outlook/src/outlook/SUMMARY.md) and
 [`@ayunis/office-addin`](packages/office-addin/SUMMARY.md), composed from the
 parts of the workspace [`@ayunis/chat`](packages/chat/README.md) package; they
 own only their Office tools, starters, greeting and current item. The web app
-renders the package's screens (`NewChat`, `Conversation`, `History`, and the
-embedded `NewChatComposer`), each configured by one `ChatConfig` that carries
-data and events but no UI, and owns only the frame around them. Each host mounts the package's
+composes its new chat, conversation, history and embedded composers in
+`ayunis-core-frontend` from the same parts, with its Web-only pieces around
+them. Each host mounts the package's
 session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`) once at its
 app or pane root, which holds every run of the session. The web app and Outlook build
 separately and are served by the same backend image.
