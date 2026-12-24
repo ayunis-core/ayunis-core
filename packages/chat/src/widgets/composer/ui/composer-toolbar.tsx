@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { cn } from '@ayunis/ui/lib/cn';
 import {
   ACCEPTED_AUDIO_PICKER_TYPES,
   ACCEPTED_FILE_PICKER_TYPES,
@@ -25,28 +26,8 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 
-export function ComposerToolbar({
-  leading,
-  model,
-  trailing,
-}: Readonly<{ leading: ReactNode; model: ReactNode; trailing: ReactNode }>) {
-  return (
-    <div
-      data-testid="chat-input-toolbar"
-      className="flex min-w-0 items-center gap-1 sm:gap-2"
-    >
-      <div className="flex shrink-0 items-center gap-1 sm:gap-2">{leading}</div>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
-        <div className="min-w-0">{model}</div>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          {trailing}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function AttachmentMenu({
+  className,
   disabled,
   closeMenu,
   onFiles,
@@ -54,6 +35,7 @@ export function AttachmentMenu({
   accept = ACCEPTED_FILE_PICKER_TYPES,
   menuActions,
 }: Readonly<{
+  className?: string;
   disabled: boolean;
   closeMenu: boolean;
   onFiles?: (files: File[]) => void;
@@ -82,6 +64,7 @@ export function AttachmentMenu({
         />
       )}
       <AttachmentMenuTrigger
+        className={className}
         disabled={disabled || (!onFiles && !menuActions)}
         closeMenu={closeMenu}
         onPick={() => files.current?.click()}
@@ -123,21 +106,25 @@ function AttachmentInput({
   );
 }
 
+interface AttachmentMenuTriggerProps {
+  readonly className?: string;
+  readonly disabled: boolean;
+  readonly closeMenu: boolean;
+  readonly onPick: () => void;
+  readonly onPickAudio?: () => void;
+  readonly hasFiles: boolean;
+  readonly menuActions?: ReactNode;
+}
+
 function AttachmentMenuTrigger({
+  className,
   disabled,
   closeMenu,
   onPick,
   onPickAudio,
   hasFiles,
   menuActions,
-}: Readonly<{
-  disabled: boolean;
-  closeMenu: boolean;
-  onPick: () => void;
-  onPickAudio?: () => void;
-  hasFiles: boolean;
-  menuActions?: ReactNode;
-}>) {
+}: AttachmentMenuTriggerProps) {
   const { t } = useTranslation('common');
   const label = t('chatInput.addButtonTooltip');
   const [open, setOpen] = useState(false);
@@ -152,6 +139,7 @@ function AttachmentMenuTrigger({
             <Button
               size="icon"
               variant="outline"
+              className={className}
               disabled={disabled}
               aria-label={label}
             >
@@ -203,11 +191,13 @@ function AttachmentUploadItems({
 }
 
 export function ToolbarSendButton({
+  className,
   isStreaming,
   canSend,
   submit,
   onStop,
 }: Readonly<{
+  className?: string;
   isStreaming: boolean;
   canSend: boolean;
   submit: () => void;
@@ -226,8 +216,12 @@ export function ToolbarSendButton({
           <Button
             type="button"
             size="icon"
-            className={`chat-input-send-button chat-input-send-button--${state} rounded-full`}
+            className={cn(
+              `chat-input-send-button chat-input-send-button--${state} rounded-full`,
+              className,
+            )}
             aria-label={label}
+            data-state={state}
             data-testid={isStreaming ? 'cancel' : 'send'}
             disabled={isStreaming ? !onStop : !canSend}
             onClick={isStreaming ? onStop : submit}

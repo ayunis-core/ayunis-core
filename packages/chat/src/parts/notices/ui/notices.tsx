@@ -1,8 +1,12 @@
 import {
+  AcademyGateNotice,
   ProviderFaultNotice,
   UnavailableModelNotice,
 } from '#/features/model-presentation/index.ts';
+import { useComposerEnvironment } from '#/engine/index.ts';
 import { useThreadModel } from '#/parts/notices/model/use-thread-model.ts';
+
+export { Outlet } from './notice-outlet';
 
 /** Warns that the thread's model currently has a fault at its provider. */
 export function ProviderFault({ className }: Readonly<{ className?: string }>) {
@@ -24,4 +28,19 @@ export function UnavailableModel({
   const { unavailable } = useThreadModel();
   if (!unavailable) return null;
   return <UnavailableModelNotice className={className} onNewChat={onNewChat} />;
+}
+
+/**
+ * Says that the user needs the academy certificate before they can send,
+ * with a way to the academy when `onOpenAcademy` is given.
+ */
+export function AcademyGate({
+  className,
+  onOpenAcademy,
+}: Readonly<{ className?: string; onOpenAcademy?: () => void }>) {
+  const { academyGated } = useComposerEnvironment();
+  if (!academyGated) return null;
+  return (
+    <AcademyGateNotice className={className} onOpenAcademy={onOpenAcademy} />
+  );
 }

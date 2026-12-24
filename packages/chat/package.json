@@ -19,6 +19,7 @@
     "./i18n": "./src/i18n.ts",
     "./model-presentation": "./src/model-presentation.ts",
     "./new-chat": "./src/new-chat.ts",
+    "./pieces": "./src/pieces.ts",
     "./notifications": "./src/notifications.ts",
     "./upload-policy": "./src/upload-policy.ts",
     "./source-errors": "./src/source-errors.ts",

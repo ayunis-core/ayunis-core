@@ -1,4 +1,3 @@
-import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen } from 'lucide-react';
 import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
@@ -15,88 +14,16 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import type {
   ChatFavorites,
-  ChatViewConfig,
   ChatWorkspaces,
 } from '#/shared/config/chat-config.ts';
 import { PinButton } from '#/shared/ui/conversation-header-controls.tsx';
-import { ChatHistoryEntry } from './ChatHistoryEntry';
-import { ChatHistoryDeleteAction } from '#/features/thread-actions/index.ts';
 import {
   WorkspacePickerMenuWithCreate,
   useMenuDialogTransition,
 } from '#/features/workspaces/index.ts';
 
-interface HistoryRowProps {
-  readonly chat: GetThreadsResponseDtoItem;
-  readonly config: ChatViewConfig;
-  readonly deleting: boolean;
-  readonly onSelect: (threadId: string) => void;
-  readonly onDelete: (threadId: string) => void;
-}
-
-/** A plain click opens the chat in place; a modified one is left to the browser. */
-function opensInPlace(event: MouseEvent, href: string | undefined): boolean {
-  if (!href) return true;
-  return (
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey
-  );
-}
-
-export function HistoryRow({
-  chat,
-  config,
-  deleting,
-  onSelect,
-  onDelete,
-}: HistoryRowProps) {
-  const { t } = useTranslation('chats');
-  const href = config.events.hrefFor?.({ kind: 'thread', threadId: chat.id });
-  return (
-    <ChatHistoryEntry
-      chat={chat}
-      testId="chat-card"
-      untitledLabel={t('card.untitled')}
-      anonymousLabel={t('card.anonymous')}
-      renderTitle={(title, className) => (
-        <a
-          href={href ?? `#chat-${chat.id}`}
-          className={className}
-          onClick={(event) => {
-            if (!opensInPlace(event, href)) return;
-            event.preventDefault();
-            onSelect(chat.id);
-          }}
-        >
-          {title}
-        </a>
-      )}
-      actions={
-        <>
-          {config.favorites && (
-            <HistoryPinButton favorites={config.favorites} threadId={chat.id} />
-          )}
-          {config.workspaces && (
-            <HistoryWorkspaceButton
-              workspaces={config.workspaces}
-              chat={chat}
-            />
-          )}
-          <ChatHistoryDeleteAction
-            title={chat.title || t('card.untitled')}
-            busy={deleting}
-            onDelete={() => onDelete(chat.id)}
-          />
-        </>
-      }
-    />
-  );
-}
-
-function HistoryPinButton({
+/** Pins or unpins a history row's chat. */
+export function HistoryPinButton({
   favorites,
   threadId,
 }: Readonly<{ favorites: ChatFavorites; threadId: string }>) {
@@ -111,7 +38,8 @@ function HistoryPinButton({
   );
 }
 
-function HistoryWorkspaceButton({
+/** Moves a history row's chat to a workspace, or out of one. */
+export function HistoryWorkspaceButton({
   workspaces,
   chat,
 }: Readonly<{ workspaces: ChatWorkspaces; chat: GetThreadsResponseDtoItem }>) {

@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   useIsMutating,
   useMutation,
@@ -8,11 +7,10 @@ import {
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/engine/thread/chat-source-attachment.ts';
 import {
-  showComposerError,
   sourceRemoveErrorKey,
   sourceUploadErrorKey,
 } from '#/engine/lib/composer-errors.ts';
-import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
+import { useChatRuntime } from '#/engine/runtime/chat-runtime-provider.tsx';
 
 interface PendingUpload {
   readonly id: string;
@@ -68,9 +66,8 @@ function useCreateThreadSource(
   threadId: string,
   pending: ReturnType<typeof usePendingUploads>,
 ) {
-  const { t } = useTranslation('common');
   const queryClient = useQueryClient();
-  const client = useChatClient();
+  const { client, notices } = useChatRuntime();
   const threadKey = client.keys.thread(threadId);
   const refreshThread = () =>
     queryClient.invalidateQueries({ queryKey: threadKey });
@@ -98,7 +95,13 @@ function useCreateThreadSource(
         pending.remove(id);
       }
     },
-    onError: (error) => showComposerError(t(sourceUploadErrorKey(error))),
+    // Raised to the session: an upload can fail after the user left the chat.
+    onError: (error) =>
+      notices.raise({
+        level: 'error',
+        ns: 'common',
+        key: sourceUploadErrorKey(error),
+      }),
     // A failed completion may still have committed; reconcile before another send.
     onSettled: (_result, error) => (error ? refreshThread() : undefined),
   });
@@ -112,9 +115,8 @@ export function useThreadSources(
   threadId: string,
   sources: readonly ChatSourceAttachment[],
 ) {
-  const { t } = useTranslation('common');
   const queryClient = useQueryClient();
-  const client = useChatClient();
+  const { client, notices } = useChatRuntime();
   const pending = usePendingUploads();
   const create = useCreateThreadSource(threadId, pending);
   const uploading =
@@ -128,7 +130,11 @@ export function useThreadSources(
       client.sources
         .remove(threadId, sourceId)
         .catch((error: unknown) =>
-          showComposerError(t(sourceRemoveErrorKey(error))),
+          notices.raise({
+            level: 'error',
+            ns: 'common',
+            key: sourceRemoveErrorKey(error),
+          }),
         )
         .finally(
           () =>

@@ -1,27 +1,12 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   ChatSkills,
   ChatViewConfig,
 } from '#/shared/config/chat-config.ts';
-import {
-  useComposerEnvironment,
-  StartComposer,
-  type NewChatSelection,
-  type StartComposerHandle,
-} from '#/widgets/composer/index.ts';
-import { AcademyGateNotice } from '#/features/model-presentation/index.ts';
 import { OnboardingHint } from './OnboardingHint';
 import { OnboardingCurtain } from './OnboardingCurtain';
 import { PinnedSkills } from './PinnedSkills';
-import { NewChatLayout, type NewChatPhase } from './new-chat-layout';
-import { startOptionsFrom } from './new-chat-composer';
 import {
   onboardingChat,
   writesProfile,
@@ -32,18 +17,20 @@ import { useLastDefined } from '#/screens/new-chat/model/use-last-defined.ts';
 import { UnreadUpdatesPanel } from './new-chat-updates';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
 import {
-  useCreatedThreadReport,
-  type CreatedThreadReport,
-} from '#/screens/new-chat/model/use-created-thread-report.ts';
-import {
-  ThreadProvider,
   useComposer,
-  useThread,
+  useComposerEnvironment,
   type ChatStartOptions,
   type NewChatStart,
   type NewThreadComposer,
 } from '#/engine/index.ts';
 import { WorkspacePicker } from '#/features/workspaces/index.ts';
+import type { NewChatComposerHandle } from '#/parts/composer/index.ts';
+import { NewChat as Start, useNewChat } from '#/parts/new-chat/index.ts';
+import { Notices } from '#/parts/notices/index.ts';
+import {
+  ConfiguredComposer,
+  startOptionsFrom,
+} from '#/screens/composer/index.ts';
 
 /** What the new chat says before the user writes. */
 export interface NewChatContent {
@@ -72,15 +59,6 @@ export interface NewChatProps {
   readonly prefill?: NewChatPrefill;
 }
 
-/** --new-chat-settle-duration plus --new-chat-disclaimer-fade-duration, plus a frame. */
-const NEW_CHAT_SETTLE_MS = 1450 + 900 + 80;
-
-const NO_SELECTION: NewChatSelection = {
-  model: null,
-  isAnonymous: false,
-  canStart: false,
-};
-
 /**
  * A chat that doesn't exist yet: greeting, starters and composer, plus the
  * features whose data the surface passes. Sending creates the chat, which
@@ -88,24 +66,18 @@ const NO_SELECTION: NewChatSelection = {
  */
 export function NewChat(props: NewChatProps) {
   const { config } = props;
-  const report = useCreatedThreadReport(
-    config.layout === 'page' ? NEW_CHAT_SETTLE_MS : 0,
-    config.events.onThreadCreated,
-  );
   return (
-    <ThreadProvider
+    <Start.Root
       key={config.sessionKey}
-      threadId={null}
+      layout={config.layout}
       draftKey={props.draftKey}
       messageContext={config.messageContext}
-      onThreadCreated={report.created}
+      onThreadCreated={config.events.onThreadCreated}
     >
-      <NewChatSession {...props} report={report} />
-    </ThreadProvider>
+      <NewChatSession {...props} />
+    </Start.Root>
   );
 }
-
-type SessionProps = NewChatProps & { readonly report: CreatedThreadReport };
 
 function useNewChatComposer(): NewThreadComposer {
   const composer = useComposer();
@@ -113,45 +85,8 @@ function useNewChatComposer(): NewThreadComposer {
   return composer;
 }
 
-/** The chat's start: busy from the send until the chat replaced the view. */
-function useChatStart(report: CreatedThreadReport) {
-  const composer = useNewChatComposer();
-  const thread = useThread();
-  const { cancel } = report;
-  const status = thread.kind === 'new' ? thread.status : 'idle';
-  useEffect(() => {
-    if (status === 'idle') cancel();
-  }, [status, cancel]);
-  return {
-    busy: composer.busy,
-    composer,
-    start(
-      start: NewChatStart,
-      options: ChatStartOptions,
-      accepted?: () => void,
-    ) {
-      report.begin();
-      composer.send(start, accepted, options);
-    },
-    stop(this: void) {
-      // Before the status changes, so a settle ending meanwhile can't report it.
-      cancel();
-      composer.stop();
-    },
-  };
-}
-
-function useBackdropPhase() {
-  const [phase, setPhase] = useState<NewChatPhase>('idle');
-  const hide = useCallback(() => setPhase('hidden'), []);
-  // Once a start began, the backdrop does not come back.
-  const exit = () =>
-    setPhase((current) => (current === 'idle' ? 'exiting' : current));
-  return { phase, exit, hide };
-}
-
 function usePrefill(
-  composer: RefObject<StartComposerHandle | null>,
+  composer: RefObject<NewChatComposerHandle | null>,
   prefill: NewChatPrefill | undefined,
 ) {
   const message = prefill?.message;
@@ -209,26 +144,31 @@ function useCurtain(config: ChatViewConfig) {
   };
 }
 
-function useNewChatOnboarding(
-  config: ChatViewConfig,
-  start: (start: NewChatStart, options: ChatStartOptions) => void,
-) {
+function ignoreSourceStatus() {
+  return undefined;
+}
+
+function useNewChatOnboarding(config: ChatViewConfig) {
   const { t } = useTranslation('chat');
+  const composer = useNewChatComposer();
+  const { selection } = useNewChat();
   const { curtain, open, close } = useCurtain(config);
   // The stage can move on while the welcome is open, e.g. once the admin's
   // setup leaves no model to chat on; the welcome still finishes.
   const welcome = useLastDefined(config.onboarding?.welcome);
+  const hint = config.onboarding?.hint;
   function startOnboarding({ stage, model, isAnonymous }: OnboardingChat) {
-    start(
-      {
-        text: t(`newChat.onboardingHint.${stage}.message`),
-        ...model,
-        isAnonymous,
-        sources: [],
-        onSourceStatus: ignoreSourceStatus,
-      },
-      { thread: { origin: { kind: 'onboarding', stage } } },
-    );
+    const start: NewChatStart = {
+      text: t(`newChat.onboardingHint.${stage}.message`),
+      ...model,
+      isAnonymous,
+      sources: [],
+      onSourceStatus: ignoreSourceStatus,
+    };
+    const options: ChatStartOptions = {
+      thread: { origin: { kind: 'onboarding', stage } },
+    };
+    composer.send(start, undefined, options);
   }
   // A chat that gets to know the user opens with the curtain's transition.
   function requestOnboarding(onboarding: OnboardingChat) {
@@ -239,6 +179,7 @@ function useNewChatOnboarding(
     }
   }
   return {
+    chat: hint ? onboardingChat(hint, selection) : null,
     curtain,
     welcome,
     closeCurtain: close,
@@ -247,49 +188,20 @@ function useNewChatOnboarding(
   };
 }
 
-function ignoreSourceStatus() {
-  return undefined;
-}
-
-function useNewChat(props: SessionProps) {
-  const { config } = props;
-  const [selection, setSelection] = useState(NO_SELECTION);
-  const backdrop = useBackdropPhase();
-  const chat = useChatStart(props.report);
-  function start(
-    start: NewChatStart,
-    options: ChatStartOptions,
-    accepted?: () => void,
-  ) {
-    backdrop.exit();
-    chat.start(start, options, accepted);
-  }
-  const hint = config.onboarding?.hint;
-  return {
-    chat,
-    backdrop,
-    selection,
-    setSelection,
-    start,
-    onboarding: hint ? onboardingChat(hint, selection) : null,
-    ...useNewChatOnboarding(config, start),
-  };
-}
-
-type NewChatState = ReturnType<typeof useNewChat>;
+type Onboarding = ReturnType<typeof useNewChatOnboarding>;
 
 function NewChatLeading({
   config,
-  state,
-}: Readonly<{ config: ChatViewConfig; state: NewChatState }>) {
-  const environment = useComposerEnvironment();
+  onboarding,
+}: Readonly<{ config: ChatViewConfig; onboarding: Onboarding }>) {
+  const { settling } = useNewChat();
+  const { academyGated } = useComposerEnvironment();
   const { workspaces, events, tourTargets } = config;
   const { onNavigate } = events;
-  const { busy } = state.chat;
-  const { onboarding } = state;
+  const { chat } = onboarding;
   return (
     <>
-      {workspaces && !busy && (
+      {workspaces && !settling && (
         <div className="mb-1.5 flex justify-start">
           <WorkspacePicker
             workspaces={workspaces.items}
@@ -300,30 +212,26 @@ function NewChatLeading({
           />
         </div>
       )}
-      {environment.academyGated && (
-        <AcademyGateNotice
-          className="mb-2"
-          onOpenAcademy={
-            onNavigate ? () => onNavigate({ kind: 'academy' }) : undefined
-          }
-        />
-      )}
-      {onboarding && !busy && (
+      <Notices.AcademyGate
+        className="mb-2"
+        onOpenAcademy={
+          onNavigate ? () => onNavigate({ kind: 'academy' }) : undefined
+        }
+      />
+      {chat && !settling && (
         <OnboardingHint
           className="mb-2"
-          stage={onboarding.stage}
-          disabled={environment.academyGated}
-          onStart={() => state.requestOnboarding(onboarding)}
+          stage={chat.stage}
+          disabled={academyGated}
+          onStart={() => onboarding.requestOnboarding(chat)}
         />
       )}
     </>
   );
 }
 
-function NewChatPinnedSkills({
-  config,
-  busy,
-}: Readonly<{ config: ChatViewConfig; busy: boolean }>) {
+function NewChatPinnedSkills({ config }: Readonly<{ config: ChatViewConfig }>) {
+  const { settling } = useNewChat();
   const pinned = config.skills?.pinned;
   if (!pinned) return null;
   return (
@@ -333,103 +241,79 @@ function NewChatPinnedSkills({
         status={pinned.status}
         helpUrl={pinned.helpUrl}
         selectedId={config.skills?.selected?.id}
-        disabled={busy}
+        disabled={settling}
         onSelect={pinned.select}
       />
     </TourTarget>
   );
 }
 
-function NewChatComposerArea({
-  props,
-  state,
-  composer,
-}: Readonly<{
-  props: SessionProps;
-  state: NewChatState;
-  composer: RefObject<StartComposerHandle | null>;
-}>) {
-  const { config } = props;
-  const { chat } = state;
-  return (
-    <StartComposer
-      ref={composer}
-      config={{ ...config, skills: lockedSkills(config.skills, chat.busy) }}
-      draft={chat.composer.draft}
-      initialModel={props.prefill?.model}
-      busy={chat.busy}
-      onStart={(start, accepted) =>
-        state.start(
-          start,
-          startOptionsFrom(config, {
-            workspaceId: config.workspaces?.selected ?? undefined,
-          }),
-          accepted,
-        )
-      }
-      onStop={chat.stop}
-      onSelectionChange={state.setSelection}
-    />
-  );
-}
-
-function NewChatCurtain({ state }: Readonly<{ state: NewChatState }>) {
-  const { curtain, onboarding } = state;
+function NewChatCurtain({ onboarding }: Readonly<{ onboarding: Onboarding }>) {
+  const { curtain, chat } = onboarding;
   if (!curtain) return null;
   return (
     <OnboardingCurtain
       start={curtain}
-      welcome={state.welcome}
-      canChat={Boolean(onboarding)}
-      onStart={() => onboarding && state.startOnboarding(onboarding)}
-      onDone={state.closeCurtain}
+      welcome={onboarding.welcome}
+      canChat={Boolean(chat)}
+      onStart={() => chat && onboarding.startOnboarding(chat)}
+      onDone={onboarding.closeCurtain}
     />
   );
 }
 
-function NewChatSession(props: SessionProps) {
+function NewChatStarters({ content }: Readonly<{ content: NewChatContent }>) {
+  if (content.starterPrompts.length === 0) return null;
+  return (
+    <Start.Starters>
+      {content.starterPrompts.map(({ label, prompt }) => (
+        <Start.Starter key={label} prompt={prompt}>
+          {label}
+        </Start.Starter>
+      ))}
+    </Start.Starters>
+  );
+}
+
+function NewChatSession(props: NewChatProps) {
   const { config, content } = props;
-  const { t } = useTranslation('chat');
-  const composer = useRef<StartComposerHandle>(null);
-  const state = useNewChat(props);
-  const { chat, backdrop } = state;
+  const { composer, settling } = useNewChat();
+  const onboarding = useNewChatOnboarding(config);
   usePrefill(composer, props.prefill);
   return (
     <>
-      <NewChatCurtain state={state} />
-      <NewChatLayout
-        layout={config.layout}
-        title={content.greeting.title}
-        subtitle={content.greeting.subtitle}
-        starters={content.starterPrompts.map(({ label, prompt }) => ({
-          label,
-          disabled: chat.busy || !state.selection.canStart,
-          onSelect: () => composer.current?.sendMessage(prompt),
-        }))}
-        leading={<NewChatLeading config={config} state={state} />}
-        composer={
-          <NewChatComposerArea
-            props={props}
-            state={state}
-            composer={composer}
+      <NewChatCurtain onboarding={onboarding} />
+      <Start.Backdrop />
+      <Start.Stage>
+        <Start.Greeting
+          title={content.greeting.title}
+          subtitle={content.greeting.subtitle}
+        />
+        <NewChatStarters content={content} />
+        <Start.ComposerStack>
+          <NewChatLeading config={config} onboarding={onboarding} />
+          <ConfiguredComposer
+            config={{
+              ...config,
+              skills: lockedSkills(config.skills, settling),
+            }}
+            initialModel={props.prefill?.model}
+            startOptions={startOptionsFrom(config, {
+              workspaceId: config.workspaces?.selected ?? undefined,
+            })}
           />
-        }
-        supporting={
-          config.productUpdates && (
-            <UnreadUpdatesPanel
-              updates={config.productUpdates}
-              links={config.events}
-              isCollapsed={chat.busy}
-            />
-          )
-        }
-        extras={<NewChatPinnedSkills config={config} busy={chat.busy} />}
-        privacyHint={t('newChat.privacyHint')}
-        disclaimer={t('chat.inputDisclaimer')}
-        isSettling={chat.busy}
-        backdropPhase={backdrop.phase}
-        onBackdropExitComplete={backdrop.hide}
-      />
+        </Start.ComposerStack>
+        {config.productUpdates && (
+          <UnreadUpdatesPanel
+            updates={config.productUpdates}
+            links={config.events}
+            isCollapsed={settling}
+          />
+        )}
+        <Start.Dock>
+          <NewChatPinnedSkills config={config} />
+        </Start.Dock>
+      </Start.Stage>
     </>
   );
 }

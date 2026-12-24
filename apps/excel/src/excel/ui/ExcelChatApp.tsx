@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SurfaceScope, type MeResponseDto } from "@ayunis/api-client/schemas";
 import { ChatRuntimeProvider } from "@ayunis/chat/engine";
 import { CompactChat, type CompactChatFrameProps } from "@ayunis/chat/surface";
+import { Notices } from "@ayunis/chat/ui";
 import { createUserChatClient } from "@ayunis/chat/user-client";
 import { createOfficeMicrophoneAcquirer } from "@ayunis/office-addin/microphone";
 import type { OfficeAddinSession } from "@ayunis/office-addin/session";
@@ -75,6 +76,7 @@ function WorkbookChat({ session, sessionKey }: Omit<PaneProps, "user">) {
   );
   return (
     <ChatRuntimeProvider key={sessionKey} client={chatClient}>
+      <Notices.Outlet />
       <CompactChat<ExcelReadRangeDependencies, string>
         session={{
           key: sessionKey,
