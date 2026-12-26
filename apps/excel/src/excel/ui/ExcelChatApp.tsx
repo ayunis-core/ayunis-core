@@ -83,6 +83,7 @@ function WorkbookChat({ session, sessionKey }: Omit<PaneProps, "user">) {
         acquireOfficeMicrophone(signal, {
           message: tCommon("chatInput.microphoneReloadHint"),
           label: tCommon("chatInput.microphoneReload"),
+          unavailable: tCommon("chatInput.microphoneUnavailable"),
         })
       }
       onSessionEnd={workbook.clear}

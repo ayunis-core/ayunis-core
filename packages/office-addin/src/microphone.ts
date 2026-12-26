@@ -1,7 +1,6 @@
 import { toast } from '@ayunis/ui/lib/toast';
 
 const DEVICE_PERMISSION = 'DevicePermissionService';
-const EXCEL_WEB_MICROPHONE_ID = 1;
 
 function requestOutlookPermission(
   devicePermission: Office.DevicePermission,
@@ -39,29 +38,36 @@ function supportsOfficeConsent(outlook: boolean): boolean {
   );
 }
 
-async function microphoneRequiresReload(): Promise<boolean> {
-  if (typeof Office === 'undefined') return false;
+type OfficeConsent = 'capture' | 'reload' | 'unavailable';
 
-  const { host } = Office.context;
-  const outlook = host === Office.HostType.Outlook;
-  if (!supportsOfficeConsent(outlook)) return false;
+// Excel on the web fails the consent call itself for every add-in (OfficeDev/office-js#7092).
+function isOfficeHostFailure(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'GeneralException'
+  );
+}
+
+async function requestOfficeConsent(): Promise<OfficeConsent> {
+  if (typeof Office === 'undefined') return 'capture';
+
+  const outlook = Office.context.host === Office.HostType.Outlook;
+  if (!supportsOfficeConsent(outlook)) return 'capture';
 
   const { devicePermission, DevicePermissionType } = Office;
   const method = outlook ? 'requestPermissionsAsync' : 'requestPermissions';
-  if (typeof devicePermission?.[method] !== 'function') return false;
+  if (typeof devicePermission?.[method] !== 'function') return 'capture';
 
-  const microphone = DevicePermissionType.microphone;
-  // Excel's web SDK can export "microphone" while its host expects the numeric ID.
-  const usesExcelStringId =
-    host === Office.HostType.Excel && String(microphone) === 'microphone';
-  const permissions = [
-    usesExcelStringId ? EXCEL_WEB_MICROPHONE_ID : microphone,
-  ];
+  const permissions = [DevicePermissionType.microphone];
   try {
-    return await (outlook
+    const firstGrant = await (outlook
       ? requestOutlookPermission(devicePermission, permissions)
       : devicePermission.requestPermissions(permissions));
-  } catch {
+    return firstGrant ? 'reload' : 'capture';
+  } catch (error) {
+    if (isOfficeHostFailure(error)) return 'unavailable';
     throw new DOMException(
       'Office denied microphone access',
       'NotAllowedError',
@@ -69,9 +75,10 @@ async function microphoneRequiresReload(): Promise<boolean> {
   }
 }
 
-interface ReloadCopy {
+interface MicrophoneCopy {
   readonly message: string;
   readonly label: string;
+  readonly unavailable: string;
 }
 
 export function createOfficeMicrophoneAcquirer() {
@@ -80,12 +87,18 @@ export function createOfficeMicrophoneAcquirer() {
 
   return async function acquireOfficeMicrophone(
     signal: AbortSignal,
-    copy: ReloadCopy,
+    copy: MicrophoneCopy,
   ): Promise<MediaStream | null> {
-    if (!requiresReload && (await microphoneRequiresReload())) {
-      requiresReload = true;
-    }
+    const consent = requiresReload ? 'reload' : await requestOfficeConsent();
+    requiresReload = consent === 'reload';
     if (signal.aborted) return null;
+    if (consent === 'unavailable') {
+      toast.error(copy.unavailable, {
+        id: 'office-microphone-unavailable',
+        position: 'bottom-center',
+      });
+      return null;
+    }
     if (requiresReload) {
       toast.info(copy.message, {
         id: 'office-microphone-reload',
