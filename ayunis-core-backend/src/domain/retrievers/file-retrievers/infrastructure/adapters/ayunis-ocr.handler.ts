@@ -97,10 +97,9 @@ export class AyunisOcrHandler extends PdfOcrRequestPort {
   }
 }
 
-// A shorter deadline (the batching handler's for single pages, tuned for
-// Mistral stalls) applies to interactive requests only: a background page
-// waits behind interactive ones at the service and would be cut while it
-// waits.
+// A shorter deadline (the batching handler's for single pages) applies to
+// interactive requests only: a background page waits behind interactive ones
+// at the service and would be cut while it waits.
 function deadlineOf(priority: OcrPriority, timeoutMs?: number): number {
   const deadline = TIMEOUT_MS[priority];
   if (priority === OcrPriority.BACKGROUND || timeoutMs === undefined)

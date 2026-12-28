@@ -299,7 +299,7 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
   );
 
   it.each([
-    [OcrPriority.INTERACTIVE, 30_000],
+    [OcrPriority.INTERACTIVE, 60_000],
     [OcrPriority.BACKGROUND, 910_000],
   ])(
     'reads the pages of a %s batch the service gave up on one by one, each with a deadline of %d ms',

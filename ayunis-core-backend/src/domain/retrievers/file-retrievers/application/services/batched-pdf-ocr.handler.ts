@@ -21,6 +21,7 @@ import {
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
+import type { OcrProvider } from 'src/config/retrieval.config';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
 
 // p-queue starts the waiting task with the highest number first, in the
@@ -36,6 +37,7 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
   private readonly maxPages: number;
   private readonly maxBytes: number;
   private readonly concurrency: number;
+  private readonly pageTimeoutMs: number;
   private readonly slots: PQueue;
   private readonly backgroundShare: PQueue;
 
@@ -51,6 +53,10 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
       config.get('retrieval.ocrBatchBytes', 10 * 1024 * 1024),
     );
     this.concurrency = positive(config.get('retrieval.ocrConcurrency', 4));
+    this.pageTimeoutMs =
+      PAGE_TIMEOUT_MS[
+        config.get<OcrProvider>('retrieval.ocrProvider', 'mistral')
+      ];
     this.slots = new PQueue({ concurrency: this.concurrency });
     // Background work holds at most all slots but one, so a chat upload
     // finds one free even behind a bulk load. With a single slot there is
@@ -232,7 +238,7 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
     for (let attempt = 1; ; attempt++) {
       try {
         const result = validateResult(
-          await this.request(file, page.data, 1, options, PAGE_TIMEOUT_MS),
+          await this.request(file, page.data, 1, options, this.pageTimeoutMs),
           1,
         );
         await options.context?.write(key, JSON.stringify(result));
@@ -297,11 +303,16 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
   }
 }
 
-// A healthy single-page request answers within a few seconds; one still
-// unanswered after this long has stalled and is cheaper to send again than to
-// wait for. All three attempts of a page together stay below the deadline of
-// one whole-batch request.
-const PAGE_TIMEOUT_MS = 30_000;
+// A single-page request still unanswered after this long has stalled and is
+// cheaper to send again than to wait for. All three attempts of a page
+// together stay below the deadline of one whole-batch request (Mistral 120 s,
+// ayunis-inference 310 s). A healthy Mistral page answers within a few
+// seconds; ayunis-inference generates up to 8,192 tokens for a dense table,
+// which takes up to about a minute under load (AYI-8).
+const PAGE_TIMEOUT_MS: Record<OcrProvider, number> = {
+  mistral: 30_000,
+  ayunis: 60_000,
+};
 const PAGE_ATTEMPTS = 3;
 
 async function settled<T>(work: Promise<T>): Promise<PromiseSettledResult<T>> {

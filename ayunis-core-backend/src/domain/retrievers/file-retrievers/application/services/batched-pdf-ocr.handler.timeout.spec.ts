@@ -17,6 +17,7 @@ import {
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
 import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
+import type { OcrProvider } from 'src/config/retrieval.config';
 
 const PROVIDER = { provider: 'mistral' };
 
@@ -67,7 +68,7 @@ describe('batched PDF OCR when a request times out', () => {
   }>;
   let fails: (widths: number[], attempt: number) => Error | undefined;
 
-  function handler() {
+  function handler(ocrProvider?: OcrProvider) {
     const ocr = {
       processFile: async (
         file: File,
@@ -94,7 +95,9 @@ describe('batched PDF OCR when a request times out', () => {
         );
       },
     };
-    const config = new ConfigService({ retrieval: { ocrBatchPages: 4 } });
+    const config = new ConfigService({
+      retrieval: { ocrBatchPages: 4, ocrProvider },
+    });
     return new BatchedPdfOcrHandler(
       new QpdfPdfBatcherAdapter(config),
       ocr,
@@ -140,18 +143,28 @@ describe('batched PDF OCR when a request times out', () => {
     },
   );
 
-  it('gives single pages a shorter deadline than a whole batch', async () => {
-    fails = (widths) =>
-      isWholeBatch(widths) ? new ProviderTimeoutError(PROVIDER) : undefined;
+  // ayunis-inference generates up to 8,192 tokens for a dense table, which
+  // takes up to about a minute under load; Mistral's 30 s would cut it off.
+  it.each([
+    ['mistral', 30_000],
+    ['ayunis', 60_000],
+  ] as const)(
+    'gives single pages of %s OCR a shorter deadline than a whole batch (%d ms)',
+    async (ocrProvider, pageDeadlineMs) => {
+      fails = (widths) =>
+        isWholeBatch(widths) ? new ProviderTimeoutError(PROVIDER) : undefined;
 
-    await handler().processFile(await pdfWithPages(4), { context });
+      await handler(ocrProvider).processFile(await pdfWithPages(4), {
+        context,
+      });
 
-    const [whole, ...pages] = requests;
-    expect(whole.timeoutMs).toBeUndefined();
-    expect(pages.map(({ timeoutMs }) => timeoutMs)).toEqual([
-      30_000, 30_000, 30_000, 30_000,
-    ]);
-  });
+      const [whole, ...pages] = requests;
+      expect(whole.timeoutMs).toBeUndefined();
+      expect(pages.map(({ timeoutMs }) => timeoutMs)).toEqual(
+        Array(4).fill(pageDeadlineMs),
+      );
+    },
+  );
 
   it('sends a page that timed out again, up to three times', async () => {
     fails = (widths, attempt) => {
