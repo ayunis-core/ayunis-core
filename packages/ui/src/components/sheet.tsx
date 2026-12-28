@@ -33,11 +33,15 @@ function SheetOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Overlay>): React.ReactElement {
+  // data-[state=closed]:duration-300 must match SheetContent's exit. If the
+  // overlay finishes its exit animation first, a click on the page reaches
+  // the still-mounted panel, which treats it as an outside click and closes
+  // the sheet again when that click reopens it.
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/18 backdrop-blur-[2px]',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/18 backdrop-blur-[2px] data-[state=closed]:duration-300',
         className,
       )}
       {...props}
