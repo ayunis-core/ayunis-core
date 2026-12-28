@@ -81,11 +81,15 @@ function DialogOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>): React.ReactElement {
+  // duration-200 must match DialogContent. If the overlay finishes its exit
+  // animation first, a click on the page reaches the still-mounted content,
+  // which treats it as an outside click and closes the dialog again when
+  // that click reopens it.
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/18 backdrop-blur-[2px]',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/18 backdrop-blur-[2px] duration-200',
         className,
       )}
       {...props}
