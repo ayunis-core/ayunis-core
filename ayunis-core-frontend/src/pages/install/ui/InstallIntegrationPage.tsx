@@ -52,6 +52,7 @@ export default function InstallIntegrationPage({
             title={t('error.missingIdentifier.title')}
             description={t('error.missingIdentifier.description')}
             backTo="/admin-settings/integrations"
+            backSearch={{ tab: 'mcp' }}
             backLabel={t('action.backToIntegrations')}
           />
         </FullScreenMessageLayout>
@@ -103,6 +104,7 @@ function InstallIntegrationContent({
         title={t('error.fetchFailed.title')}
         description={t('error.fetchFailed.description')}
         backTo="/admin-settings/integrations"
+        backSearch={{ tab: 'mcp' }}
         backLabel={t('action.backToIntegrations')}
       />
     );
@@ -359,7 +361,7 @@ function InstallIntegrationCardView({
 
           <CardFooter className="flex gap-3">
             <Button variant="outline" className="flex-1" asChild>
-              <Link to="/admin-settings/integrations">
+              <Link to="/admin-settings/integrations" search={{ tab: 'mcp' }}>
                 {t('action.cancel')}
               </Link>
             </Button>

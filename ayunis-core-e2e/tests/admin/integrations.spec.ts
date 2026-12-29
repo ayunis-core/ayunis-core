@@ -33,6 +33,8 @@ test("edits a custom integration connection without replacing its secret", async
   });
 
   await page.goto("/admin-settings/integrations");
+  await page.getByTestId("integrations-mcp-tab").click();
+  await page.reload();
   const card = page.getByTestId(`integration-card-${integration.id}`);
   await card.getByTestId("integration-actions").click();
   await page.getByTestId("integration-edit-action").click();
@@ -89,7 +91,7 @@ test("closes cleanly after editing an integration that requires user config", as
     orgConfigValues: {},
   });
 
-  await page.goto("/admin-settings/integrations");
+  await page.goto("/admin-settings/integrations?tab=mcp");
   const card = page.getByTestId(`integration-card-${integration.id}`);
   await card.getByTestId("integration-actions").click();
   await page.getByTestId("integration-edit-action").click();
