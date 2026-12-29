@@ -1,10 +1,14 @@
-import { readFile } from 'node:fs/promises';
+import fs, { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { FakeCore, type FakeSession } from './support/fake-core';
 import { selfSignedCertificate, startConnectProxy } from './support/network';
 import { docker, exitCode, logs, startContainer } from './support/docker';
+import { tempDir } from './support/harness';
+import { startHttpMcpServer } from './support/http-mcp-server';
+import { FIXTURES, writeFiles, writeStdioPlugin } from './support/plugins';
 
 const image = process.env.ENVIRONMENT_RUNNER_IMAGE;
 if (image === undefined || image === '') {
@@ -43,7 +47,12 @@ async function bash(session: FakeSession, command: string) {
 
 async function startRunner(
   config: string,
-  options: { dockerArgs?: string[]; env?: Record<string, string> } = {},
+  options: {
+    dockerArgs?: string[];
+    env?: Record<string, string>;
+    files?: Record<string, string>;
+    directories?: Record<string, string>;
+  } = {},
 ) {
   core = await FakeCore.start({ host: '0.0.0.0', urlHost: DOCKER_HOST });
   const name = await startContainer(IMAGE, {
@@ -52,10 +61,60 @@ async function startRunner(
       AYUNIS_SETUP_TOKEN: core.issueSetupToken(),
       ...options.env,
     },
-    files: { [CONFIG_PATH]: config },
+    files: { [CONFIG_PATH]: config, ...options.files },
+    directories: options.directories,
     dockerArgs: options.dockerArgs,
   });
   return { core, name };
+}
+
+/**
+ * /opt/plugins in the container: the Agent Plugins example; `council`, whose
+ * stdio server runs with the image's node and which connects to `ris` over
+ * HTTPS on the Docker host; and `shared`, which the command user may change.
+ */
+async function stagePlugins(risUrl: string): Promise<string> {
+  const plugins = await tempDir(0o755);
+  await fs.cp(
+    path.join(FIXTURES, 'agent-plugins-example'),
+    path.join(plugins, 'example'),
+    { recursive: true },
+  );
+  const council = path.join(plugins, 'council');
+  await writeStdioPlugin(council, 'council', {
+    local: {
+      type: 'stdio',
+      command: 'node',
+      args: ['${PLUGIN_ROOT}/server.mjs'],
+      cwd: '${PLUGIN_DATA}',
+    },
+    ris: {
+      type: 'streamable-http',
+      url: risUrl,
+      headers: { 'X-Tenant': 'rathaus' },
+    },
+  });
+  await writeFiles(council, { 'hooks.json': '{}' });
+  const shared = path.join(plugins, 'shared');
+  await writeStdioPlugin(shared, 'shared', {});
+  await openForAll(plugins);
+  // Anyone may change this plugin's skill, so the AI's commands could too.
+  // eslint-disable-next-line sonarjs/file-permissions
+  await fs.chmod(path.join(shared, 'skills/shared-guide/SKILL.md'), 0o666);
+  return plugins;
+}
+
+/** Files readable and directories enterable by the container's users. */
+async function openForAll(directory: string): Promise<void> {
+  // The container users must be able to read the plugins copied in.
+  // eslint-disable-next-line sonarjs/file-permissions
+  await fs.chmod(directory, 0o755);
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const target = path.join(entry.parentPath, entry.name);
+    if (entry.isDirectory()) await openForAll(target);
+    // eslint-disable-next-line sonarjs/file-permissions
+    else await fs.chmod(target, 0o755);
+  }
 }
 
 const READ_WRITE_SHELL = `files: read-write
@@ -272,5 +331,94 @@ describe('environment runner image', () => {
     ]);
     expect(touch.text).toContain('Read-only file system');
     expect(write.isError).toBe(true);
+  });
+
+  it('loads Agent Plugins: stdio servers run as the plugin user with private PLUGIN_DATA, remote servers are reached from the runner', async () => {
+    const { certPath, tls } = await selfSignedCertificate([DOCKER_HOST]);
+    const ris = await startHttpMcpServer({ host: '0.0.0.0', tls });
+    const plugins = await stagePlugins(
+      `https://${DOCKER_HOST}:${ris.port}/mcp`,
+    );
+    const { core: fake, name } = await startRunner(
+      `${READ_WRITE_SHELL}plugins:\n  - /opt/plugins/example\n  - /opt/plugins/council\n  - /opt/plugins/shared\n`,
+      {
+        env: { NODE_EXTRA_CA_CERTS: CA_PATH },
+        files: { [CA_PATH]: await readFile(certPath, 'utf8') },
+        directories: { '/opt/plugins': plugins },
+      },
+    );
+    const session = await fake.waitForSession(1);
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      text(await session.client.callTool({ name, arguments: args }));
+
+    const server = JSON.parse(await call('council__local__environment')) as {
+      uid: number;
+      gid: number;
+      cwd: string;
+      PLUGIN_DATA: string;
+      runnerVariables: string[];
+    };
+    const secretFile = await call('council__local__remember', {
+      secret: 'token-for-the-council-system',
+    });
+    const credential = await call('council__local__probe', {
+      path: '/var/lib/environment-runner/credential.json',
+    });
+    const commandRead = await bash(session, `cat ${secretFile}`);
+    const commandList = await bash(session, 'ls /var/lib/environment-runner');
+    const commandGroups = await bash(session, 'id -G');
+    const skill = await session.client.callTool({
+      name: 'read',
+      arguments: {
+        path: '/opt/plugins/example/skills/migrate-agent-plugin/SKILL.md',
+      },
+    });
+    const decision = await call('council__ris__lookup', {
+      query: 'Schwimmbad',
+    });
+
+    expect(session.manifest.skills.map((s) => s.name)).toEqual([
+      'migrate-agent-plugin',
+      'council-guide',
+    ]);
+    expect(session.manifest.tools.map((tool) => tool.name)).toEqual(
+      expect.arrayContaining(['council__local__echo', 'council__ris__lookup']),
+    );
+    expect(session.manifest.invalidItems).toEqual([
+      expect.objectContaining({
+        name: 'shared',
+        reason: expect.stringContaining(
+          'the command user can change /opt/plugins/shared/skills/shared-guide/SKILL.md',
+        ),
+      }),
+    ]);
+    expect(session.manifest.warnings).toEqual([
+      expect.objectContaining({
+        name: 'council',
+        message: expect.stringContaining('hooks.json is ignored'),
+      }),
+    ]);
+    expect(server).toMatchObject({
+      uid: 10003,
+      gid: 10003,
+      PLUGIN_DATA: '/var/lib/environment-runner/plugin-data/council',
+      cwd: '/var/lib/environment-runner/plugin-data/council',
+      runnerVariables: [],
+    });
+    expect(secretFile).toBe(
+      '/var/lib/environment-runner/plugin-data/council/secret.txt',
+    );
+    expect(credential).toBe('EACCES');
+    expect(commandRead.isError).toBe(true);
+    expect(commandRead.text).toContain('Permission denied');
+    expect(commandList.text).toContain('Permission denied');
+    expect(commandGroups.text.trim()).toBe('10000');
+    expect(skill.isError).toBeFalsy();
+    expect(text(skill)).toContain('name: migrate-agent-plugin');
+    expect(decision).toBe('Decision about Schwimmbad');
+    expect(ris.requests[0]['x-tenant']).toBe('rathaus');
+    expect(await logs(name)).toContain(
+      '[council/local] fixture server started',
+    );
   });
 });

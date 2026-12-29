@@ -83,7 +83,9 @@
     "noInstructions": "Die Umgebung hat keine AGENTS.md.",
     "invalidTitle": "Von der Umgebung übersprungen",
     "invalidPlugin": "Plugin {{name}}: {{reason}}",
-    "invalidSkill": "Skill {{name}}: {{reason}}"
+    "invalidSkill": "Skill {{name}}: {{reason}}",
+    "warningsTitle": "Nur teilweise geladen",
+    "warning": "{{name}}: {{message}}"
   },
   "delete": {
     "title": "Remote-Umgebung löschen?",

@@ -4,6 +4,7 @@ export const MANIFEST_LIMITS = {
   maxTools: 500,
   maxSkills: 500,
   maxInvalidItems: 500,
+  maxWarnings: 500,
   maxInstructionsLength: 200_000,
   maxToolDescriptionLength: 20_000,
   maxSkillDescriptionLength: 1_024,
@@ -57,6 +58,17 @@ export const manifestInvalidItemSchema = z.object({
   reason: z.string().min(1).max(MANIFEST_LIMITS.maxReasonLength),
 });
 
+/**
+ * Something the runner loaded but only partly used, shown to admins: for
+ * example hooks of an Agent Plugin, which the runner doesn't support.
+ */
+export const manifestWarningSchema = z.object({
+  /** Name of the plugin the warning is about. */
+  name: z.string().min(1).max(200).optional(),
+  path: pathSchema,
+  message: z.string().min(1).max(MANIFEST_LIMITS.maxReasonLength),
+});
+
 export const manifestCapabilitiesSchema = z.object({
   files: z.enum(['read-only', 'read-write']),
   shell: z.boolean(),
@@ -85,10 +97,16 @@ export const environmentManifestSchema = z.object({
   invalidItems: z
     .array(manifestInvalidItemSchema)
     .max(MANIFEST_LIMITS.maxInvalidItems),
+  /** Added after protocol version 1 shipped; older runners leave it out. */
+  warnings: z
+    .array(manifestWarningSchema)
+    .max(MANIFEST_LIMITS.maxWarnings)
+    .optional(),
 });
 
 export type ManifestTool = z.infer<typeof manifestToolSchema>;
 export type ManifestSkill = z.infer<typeof manifestSkillSchema>;
 export type ManifestInvalidItem = z.infer<typeof manifestInvalidItemSchema>;
+export type ManifestWarning = z.infer<typeof manifestWarningSchema>;
 export type ManifestCapabilities = z.infer<typeof manifestCapabilitiesSchema>;
 export type EnvironmentManifest = z.infer<typeof environmentManifestSchema>;

@@ -48,7 +48,8 @@ All endpoints except `register` authenticate with
 `protocolVersion` is an integer (`ENVIRONMENT_PROTOCOL_VERSION`) sent with
 `register` and `open session`. Bump it only for changes an older peer cannot
 ignore: object schemas strip unknown keys, so adding optional fields keeps the
-version.
+version. The manifest's optional `warnings` (plugins the runner loaded only in
+part, for example without their hooks) was added this way.
 
 Core parses runner bodies with `parseRunnerRequest`, which rejects an
 unsupported version before validating anything else and returns the error body

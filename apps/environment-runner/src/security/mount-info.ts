@@ -2,6 +2,9 @@ import { isWithin } from '@/paths';
 export interface MountEntry {
   readonly mountPoint: string;
   readonly readOnly: boolean;
+  /** The filesystem (`major:minor`) and its directory mounted here. */
+  readonly device?: string;
+  readonly root?: string;
 }
 
 /** Parses `/proc/self/mountinfo` (proc(5)). */
@@ -15,6 +18,8 @@ export function parseMountInfo(text: string): MountEntry[] {
       return {
         mountPoint: unescapeMountPath(fields[4] ?? ''),
         readOnly: options.includes('ro'),
+        device: fields[2],
+        root: unescapeMountPath(fields[3] ?? ''),
       };
     });
 }
@@ -55,4 +60,43 @@ export function writableMountsUnder(
   ]
     .filter((mount) => !mount.readOnly)
     .map((mount) => mount.mountPoint);
+}
+
+/**
+ * Whether the mount that contains `target` is read-only and none of its files
+ * are writable through another mount of the same filesystem (for example a
+ * parent directory mounted read-write elsewhere). When several mounts share a
+ * mount point, the one listed last is visible.
+ */
+export function isOnReadOnlyMount(
+  target: string,
+  mounts: readonly MountEntry[],
+): boolean {
+  let containing: MountEntry | undefined;
+  for (const mount of mounts) {
+    if (
+      isWithin(mount.mountPoint, target) &&
+      (containing === undefined ||
+        mount.mountPoint.length >= containing.mountPoint.length)
+    ) {
+      containing = mount;
+    }
+  }
+  if (!containing?.readOnly) return false;
+  return !hasWritableAlias(containing, mounts);
+}
+
+function hasWritableAlias(
+  mount: MountEntry,
+  mounts: readonly MountEntry[],
+): boolean {
+  const { device, root } = mount;
+  if (device === undefined || root === undefined) return false;
+  return mounts.some(
+    (other) =>
+      !other.readOnly &&
+      other.device === device &&
+      other.root !== undefined &&
+      (isWithin(other.root, root) || isWithin(root, other.root)),
+  );
 }

@@ -1,60 +1,117 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
 import {
   type EnvironmentManifest,
   environmentManifestSchema,
+  MANIFEST_LIMITS,
+  type ManifestCapabilities,
+  type ManifestInvalidItem,
+  type ManifestSkill,
+  type ManifestTool,
+  type ManifestWarning,
 } from '@ayunis/environment-protocol';
-import type { WorkspaceTool } from '@ayunis/workspace-tools';
 import { z } from 'zod';
 
-import type { RunnerConfig } from '@/config/runner-config';
 import { FatalError } from '@/fatal-error';
-import type { Logger } from '@/log';
-import { loadInstructions } from './instructions';
-import { scanSkills } from './skills';
 
-const SKILLS_DIRECTORY = path.join('.agents', 'skills');
+const MAX_NAME_LENGTH = 200;
+const MAX_TITLE_LENGTH = 200;
 
 /**
- * What the host offers, read once at start: changes on the host apply after
- * the runner restarts.
+ * Collects what the host offers within the manifest's limits. Names must be
+ * unique: a later tool or skill with a taken name, or one beyond the limit,
+ * is refused with the reason so the caller can report and skip it.
  */
-export async function buildManifest(
-  config: RunnerConfig,
-  tools: readonly WorkspaceTool[],
-  logger: Logger,
-): Promise<EnvironmentManifest> {
-  const canonicalWorkingDirectory = await fs.realpath(config.workingDirectory);
-  const skills = await scanSkills(
-    path.join(config.workingDirectory, SKILLS_DIRECTORY),
-    canonicalWorkingDirectory,
-  );
-  for (const item of skills.invalidItems) {
-    logger.warn(`Skipping the skill at ${item.path}: ${item.reason}`);
-  }
-  const manifest: EnvironmentManifest = {
-    capabilities: {
-      files: config.files,
-      shell: config.shell !== undefined,
-    },
-    tools: tools.map((tool) => ({
+export class ManifestBuilder {
+  private readonly tools: ManifestTool[] = [];
+  private readonly skills: ManifestSkill[] = [];
+  private readonly invalidItems: ManifestInvalidItem[] = [];
+  private readonly warnings: ManifestWarning[] = [];
+
+  constructor(
+    private readonly capabilities: ManifestCapabilities,
+    private readonly instructions: string | null,
+  ) {}
+
+  /** Undefined when added, otherwise why the tool is refused. */
+  addTool(tool: ManifestTool): string | undefined {
+    if (this.tools.some((other) => other.name === tool.name)) {
+      return `Another tool is already named ${tool.name}.`;
+    }
+    if (this.tools.length >= MANIFEST_LIMITS.maxTools) {
+      return `More than ${MANIFEST_LIMITS.maxTools} tools; this one is skipped.`;
+    }
+    const title = tool.title?.trim().slice(0, MAX_TITLE_LENGTH);
+    this.tools.push({
       name: tool.name,
-      description: tool.description,
-    })),
-    instructions: await loadInstructions(
-      config.workingDirectory,
-      canonicalWorkingDirectory,
-      logger,
-    ),
-    skills: skills.skills,
-    invalidItems: skills.invalidItems,
-  };
-  const parsed = environmentManifestSchema.safeParse(manifest);
-  if (!parsed.success) {
-    throw new FatalError(
-      `The environment's manifest is invalid:\n${z.prettifyError(parsed.error)}`,
-    );
+      ...(title ? { title } : {}),
+      ...(tool.description !== undefined && {
+        description: tool.description.slice(
+          0,
+          MANIFEST_LIMITS.maxToolDescriptionLength,
+        ),
+      }),
+    });
+    return undefined;
   }
-  return parsed.data;
+
+  /** Undefined when added, otherwise why the skill is refused. */
+  addSkill(skill: ManifestSkill): string | undefined {
+    const taken = this.skills.find((other) => other.name === skill.name);
+    if (taken !== undefined) {
+      return `Another skill named ${skill.name} is already offered from ${taken.path}.`;
+    }
+    if (this.skills.length >= MANIFEST_LIMITS.maxSkills) {
+      return `More than ${MANIFEST_LIMITS.maxSkills} skills; this one is skipped.`;
+    }
+    this.skills.push({
+      name: skill.name,
+      description: skill.description,
+      path: skill.path,
+    });
+    return undefined;
+  }
+
+  addInvalidItem(item: ManifestInvalidItem): void {
+    if (this.invalidItems.length >= MANIFEST_LIMITS.maxInvalidItems) return;
+    this.invalidItems.push({
+      kind: item.kind,
+      ...(item.name !== undefined && {
+        name: item.name.slice(0, MAX_NAME_LENGTH),
+      }),
+      path: clampPath(item.path),
+      reason: item.reason.slice(0, MANIFEST_LIMITS.maxReasonLength),
+    });
+  }
+
+  addWarning(warning: ManifestWarning): void {
+    if (this.warnings.length >= MANIFEST_LIMITS.maxWarnings) return;
+    this.warnings.push({
+      ...(warning.name !== undefined && {
+        name: warning.name.slice(0, MAX_NAME_LENGTH),
+      }),
+      path: clampPath(warning.path),
+      message: warning.message.slice(0, MANIFEST_LIMITS.maxReasonLength),
+    });
+  }
+
+  build(): EnvironmentManifest {
+    const manifest: EnvironmentManifest = {
+      capabilities: this.capabilities,
+      tools: this.tools,
+      instructions: this.instructions,
+      skills: this.skills,
+      invalidItems: this.invalidItems,
+      ...(this.warnings.length > 0 && { warnings: this.warnings }),
+    };
+    const parsed = environmentManifestSchema.safeParse(manifest);
+    if (!parsed.success) {
+      throw new FatalError(
+        `The environment's manifest is invalid:\n${z.prettifyError(parsed.error)}`,
+      );
+    }
+    return parsed.data;
+  }
+}
+
+function clampPath(value: string): string {
+  return value.slice(0, MANIFEST_LIMITS.maxPathLength);
 }

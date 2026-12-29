@@ -3,6 +3,7 @@ import type {
   WorkspaceToolName,
   WorkspaceToolProgress,
 } from '@ayunis/workspace-tools';
+import type { Progress } from '@modelcontextprotocol/client';
 import {
   type CallToolResult,
   type Protocol,
@@ -12,9 +13,11 @@ import {
   // eslint-disable-next-line sonarjs/deprecation
   Server,
   type ServerContext,
+  type Tool,
 } from '@modelcontextprotocol/server';
 
 import type { RunnerConfig } from '@/config/runner-config';
+import type { PluginTool } from '@/plugins/plugin-servers';
 
 const RUNNER_SERVER_NAME = 'ayunis-environment-runner';
 
@@ -38,50 +41,86 @@ export function unavailableToolReasons(
   return reasons;
 }
 
-/**
- * The runner's single MCP server: lists the tools and runs calls, reporting
- * progress of long commands and stopping a call when Core cancels it.
- */
-export function createToolServer(options: {
+interface ToolServerOptions {
   readonly tools: readonly WorkspaceTool[];
+  readonly pluginTools?: readonly PluginTool[];
   readonly unavailable: ReadonlyMap<string, string>;
   readonly version: string;
-}): Protocol<ServerContext> {
-  const tools = new Map(options.tools.map((tool) => [tool.name, tool]));
+}
+
+/**
+ * The runner's single MCP server: lists the built-in and plugin tools and
+ * runs calls, reporting progress and stopping a call when Core cancels it.
+ */
+export function createToolServer(
+  options: ToolServerOptions,
+): Protocol<ServerContext> {
+  const pluginTools = new Map(
+    (options.pluginTools ?? []).map((tool) => [tool.name, tool]),
+  );
   // eslint-disable-next-line sonarjs/deprecation
   const server = new Server(
     { name: RUNNER_SERVER_NAME, version: options.version },
     { capabilities: { tools: {} } },
   );
   server.setRequestHandler('tools/list', () => ({
-    tools: options.tools.map((tool) => ({
-      name: tool.name,
-      description: tool.description,
-      inputSchema: tool.inputSchema as { type: 'object' },
-    })),
+    tools: [
+      ...options.tools.map((tool): Tool => ({
+        name: tool.name,
+        description: tool.description,
+        inputSchema: tool.inputSchema as Tool['inputSchema'],
+      })),
+      ...[...pluginTools.values()].map((tool) => tool.definition),
+    ],
   }));
+  const callBuiltIn = builtInCaller(options, [...pluginTools.keys()]);
   server.setRequestHandler('tools/call', async (request, ctx) => {
     const { name, arguments: input } = request.params;
+    const pluginTool = pluginTools.get(name);
+    if (pluginTool === undefined) {
+      return server.projectCallToolResult(
+        await callBuiltIn(name, input ?? {}, ctx),
+        undefined,
+      );
+    }
+    const result = await pluginTool.call(input ?? {}, {
+      signal: ctx.mcpReq.signal,
+      onProgress: pluginProgressReporter(ctx),
+    });
+    return server.projectCallToolResult(
+      result,
+      pluginTool.definition.outputSchema,
+    );
+  });
+  return server;
+}
+
+function builtInCaller(
+  options: ToolServerOptions,
+  pluginToolNames: readonly string[],
+) {
+  const tools = new Map(options.tools.map((tool) => [tool.name, tool]));
+  return async (
+    name: string,
+    input: Record<string, unknown>,
+    ctx: ServerContext,
+  ): Promise<CallToolResult> => {
     const tool = tools.get(name as WorkspaceToolName);
     if (tool === undefined) {
       return errorResult(
         options.unavailable.get(name) ??
-          `Unknown tool ${name}. Available tools: ${[...tools.keys()].join(', ')}.`,
+          `Unknown tool ${name}. Available tools: ${[...tools.keys(), ...pluginToolNames].join(', ')}.`,
       );
     }
-    const result = await tool.execute(input ?? {}, {
+    const result = await tool.execute(input, {
       signal: ctx.mcpReq.signal,
       onProgress: progressReporter(ctx),
     });
-    return server.projectCallToolResult(
-      {
-        content: [{ type: 'text', text: result.text }],
-        isError: result.isError,
-      },
-      undefined,
-    );
-  });
-  return server;
+    return {
+      content: [{ type: 'text', text: result.text }],
+      isError: result.isError,
+    };
+  };
 }
 
 function errorResult(text: string): CallToolResult {
@@ -91,17 +130,39 @@ function errorResult(text: string): CallToolResult {
 function progressReporter(
   ctx: ServerContext,
 ): ((progress: WorkspaceToolProgress) => void) | undefined {
+  const notify = progressNotifier(ctx);
+  if (notify === undefined) return undefined;
+  return ({ elapsedMs, outputBytes }) =>
+    notify({
+      progress: elapsedMs,
+      message: `Running for ${Math.round(elapsedMs / 1000)} s, ${outputBytes} bytes of output so far`,
+    });
+}
+
+/** Passes a plugin server's progress on to Core under Core's token. */
+function pluginProgressReporter(
+  ctx: ServerContext,
+): ((progress: Progress) => void) | undefined {
+  const notify = progressNotifier(ctx);
+  if (notify === undefined) return undefined;
+  return ({ progress, total, message }) =>
+    notify({
+      progress,
+      ...(total !== undefined && { total }),
+      ...(message !== undefined && { message }),
+    });
+}
+
+function progressNotifier(
+  ctx: ServerContext,
+): ((progress: Progress) => void) | undefined {
   const progressToken = ctx.mcpReq._meta?.progressToken;
   if (progressToken === undefined) return undefined;
-  return ({ elapsedMs, outputBytes }) => {
+  return (progress) => {
     ctx.mcpReq
       .notify({
         method: 'notifications/progress',
-        params: {
-          progressToken,
-          progress: elapsedMs,
-          message: `Running for ${Math.round(elapsedMs / 1000)} s, ${outputBytes} bytes of output so far`,
-        },
+        params: { progressToken, ...progress },
       })
       .catch(() => undefined);
   };

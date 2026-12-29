@@ -91,13 +91,7 @@ class HttpCoreApi implements CoreApi {
   private readonly dispatcher: EnvHttpProxyAgent;
 
   constructor(private readonly options: CoreApiOptions) {
-    const tls = trustOptions(options.proxy.extraCaCertificates);
-    this.dispatcher = new EnvHttpProxyAgent({
-      httpProxy: options.proxy.httpProxy,
-      httpsProxy: options.proxy.httpsProxy,
-      noProxy: options.proxy.noProxy,
-      ...(tls && { connect: tls, requestTls: tls, proxyTls: tls }),
-    });
+    this.dispatcher = createProxyDispatcher(options.proxy);
   }
 
   async register(
@@ -204,6 +198,20 @@ function requestSignal(init: SendOptions<unknown>): AbortSignal | undefined {
       : [AbortSignal.timeout(init.timeoutMs)]),
   ];
   return signals.length > 0 ? AbortSignal.any(signals) : undefined;
+}
+
+/**
+ * Honors HTTP(S)_PROXY and NO_PROXY as configured, and trusts the additional
+ * certificates from NODE_EXTRA_CA_CERTS.
+ */
+export function createProxyDispatcher(proxy: ProxyConfig): EnvHttpProxyAgent {
+  const tls = trustOptions(proxy.extraCaCertificates);
+  return new EnvHttpProxyAgent({
+    httpProxy: proxy.httpProxy,
+    httpsProxy: proxy.httpsProxy,
+    noProxy: proxy.noProxy,
+    ...(tls && { connect: tls, requestTls: tls, proxyTls: tls }),
+  });
 }
 
 /** Trusts Node's bundled roots plus the extra certificates, if any. */

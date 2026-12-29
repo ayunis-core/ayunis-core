@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TriangleAlert } from 'lucide-react';
+import { Info, TriangleAlert } from 'lucide-react';
 import type {
   EnvironmentInvalidItemDto,
   EnvironmentManifestDto,
   EnvironmentResponseDto,
+  EnvironmentWarningDto,
 } from '@ayunis/api-client';
 import {
   Alert,
@@ -109,7 +110,7 @@ function InvalidItems({
       <AlertDescription>
         <ul className="space-y-1">
           {items.map((item) => (
-            <li key={`${item.kind}:${item.path}`}>
+            <li key={`${item.kind}:${item.path}:${item.reason}`}>
               {t(
                 item.kind === 'plugin'
                   ? 'manifest.invalidPlugin'
@@ -124,11 +125,35 @@ function InvalidItems({
   );
 }
 
+function Warnings({ items }: Readonly<{ items: EnvironmentWarningDto[] }>) {
+  const { t } = useTranslation('admin-settings-environments');
+  if (items.length === 0) return null;
+  return (
+    <Alert data-testid="environment-warnings">
+      <Info />
+      <AlertTitle>{t('manifest.warningsTitle')}</AlertTitle>
+      <AlertDescription>
+        <ul className="space-y-1">
+          {items.map((item) => (
+            <li key={`${item.path}:${item.message}`}>
+              {t('manifest.warning', {
+                name: item.name ?? item.path,
+                message: item.message,
+              })}
+            </li>
+          ))}
+        </ul>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 function Manifest({ manifest }: Readonly<ManifestProps>) {
   const { t } = useTranslation('admin-settings-environments');
   return (
     <CardContent className="space-y-6">
       <InvalidItems items={manifest.invalidItems} />
+      <Warnings items={manifest.warnings} />
       <Capabilities manifest={manifest} />
       <Section title={t('manifest.tools')} testId="environment-tools">
         <NamedList

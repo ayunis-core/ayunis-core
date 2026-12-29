@@ -33702,6 +33702,13 @@
             "items": {
               "$ref": "#/components/schemas/EnvironmentInvalidItemDto"
             }
+          },
+          "warnings": {
+            "description": "Parts the environment loaded only in part, such as plugin hooks it ignores",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentWarningDto"
+            }
           }
         },
         "required": [
@@ -33709,7 +33716,8 @@
           "tools",
           "instructions",
           "skills",
-          "invalidItems"
+          "invalidItems",
+          "warnings"
         ]
       },
       "EnvironmentSkillDto": {
@@ -33738,6 +33746,22 @@
           }
         },
         "required": ["name"]
+      },
+      "EnvironmentWarningDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Plugin the warning is about"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["path", "message"]
       }
     }
   }

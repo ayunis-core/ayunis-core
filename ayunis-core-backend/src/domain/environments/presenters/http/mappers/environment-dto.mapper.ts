@@ -75,5 +75,10 @@ function toEnvironmentManifestDto(
       path,
       reason,
     })),
+    warnings: (manifest.warnings ?? []).map(({ name, path, message }) => ({
+      name,
+      path,
+      message,
+    })),
   };
 }

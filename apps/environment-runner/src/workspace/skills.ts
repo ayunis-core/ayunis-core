@@ -1,10 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import {
-  MANIFEST_LIMITS,
-  type ManifestInvalidItem,
-  type ManifestSkill,
+import type {
+  ManifestInvalidItem,
+  ManifestSkill,
 } from '@ayunis/environment-protocol';
 
 import { describeError } from '@/log';
@@ -15,30 +14,41 @@ import { parseSkillFrontmatter } from './skill-frontmatter';
 const SKILL_FILE = 'SKILL.md';
 const MAX_SKILL_FILE_BYTES = 1024 * 1024;
 
+export interface ScannedSkill extends ManifestSkill {
+  /** The skill's canonical directory, which `read` must be able to open. */
+  readonly directory: string;
+}
+
 export interface SkillScan {
-  readonly skills: ManifestSkill[];
+  readonly skills: ScannedSkill[];
   readonly invalidItems: ManifestInvalidItem[];
+}
+
+export interface SkillBoundary {
+  /** Everything must resolve inside this canonical directory. */
+  readonly canonicalRoot: string;
+  /** How reasons name the boundary, e.g. "the working directory". */
+  readonly description: string;
 }
 
 /**
  * Finds the skills in `skillsDirectory`: each immediate child directory with
- * a `SKILL.md`. Paths are reported as the environment's `read` tool sees
- * them. Everything must resolve inside `canonicalBoundary`; an invalid skill
- * is skipped with its reason and the others still load.
+ * a `SKILL.md`. Paths are canonical, so the environment's `read` tool opens
+ * them as reported. An invalid skill is skipped with its reason and the
+ * others still load.
  */
 export async function scanSkills(
   skillsDirectory: string,
-  canonicalBoundary: string,
+  boundary: SkillBoundary,
 ): Promise<SkillScan> {
   const scan: SkillScan = { skills: [], invalidItems: [] };
   const canonicalRoot = await fs.realpath(skillsDirectory).catch(() => null);
   if (canonicalRoot === null) return scan;
-  if (!isWithin(canonicalBoundary, canonicalRoot)) {
+  if (!isWithin(boundary.canonicalRoot, canonicalRoot)) {
     scan.invalidItems.push({
       kind: 'skill',
       path: skillsDirectory,
-      reason:
-        'The skills directory is a symbolic link to a location outside the working directory.',
+      reason: `The skills directory is a symbolic link to a location outside ${boundary.description}.`,
     });
     return scan;
   }
@@ -58,41 +68,34 @@ export async function scanSkills(
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
   for (const name of names) {
-    await addSkill(scan, skillsDirectory, name, canonicalBoundary);
+    await addSkill(scan, path.join(canonicalRoot, name), boundary);
   }
   return scan;
 }
 
 async function addSkill(
   scan: SkillScan,
-  skillsDirectory: string,
-  directoryName: string,
-  canonicalBoundary: string,
+  skillDirectory: string,
+  boundary: SkillBoundary,
 ): Promise<void> {
-  const file = path.join(skillsDirectory, directoryName, SKILL_FILE);
+  const directoryName = path.basename(skillDirectory);
+  const file = path.join(skillDirectory, SKILL_FILE);
   const content = await readContainedFile(
-    canonicalBoundary,
+    boundary.canonicalRoot,
     file,
     MAX_SKILL_FILE_BYTES,
   );
   if (content.kind === 'missing') return;
   const invalid = (reason: string) => {
-    if (scan.invalidItems.length >= MANIFEST_LIMITS.maxInvalidItems) return;
     scan.invalidItems.push({
       kind: 'skill',
-      name: directoryName.slice(0, 200),
+      name: directoryName,
       path: file,
-      reason: reason.slice(0, MANIFEST_LIMITS.maxReasonLength),
+      reason,
     });
   };
   if (content.kind === 'invalid') {
     invalid(content.reason);
-    return;
-  }
-  if (scan.skills.length >= MANIFEST_LIMITS.maxSkills) {
-    invalid(
-      `More than ${MANIFEST_LIMITS.maxSkills} skills; this one is skipped.`,
-    );
     return;
   }
   try {
@@ -100,7 +103,12 @@ async function addSkill(
       content.text,
       directoryName,
     );
-    scan.skills.push({ name, description, path: file });
+    scan.skills.push({
+      name,
+      description,
+      path: content.canonical,
+      directory: path.dirname(content.canonical),
+    });
   } catch (error) {
     invalid(describeError(error));
   }

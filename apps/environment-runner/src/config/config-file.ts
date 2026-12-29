@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 /** The image's command user and the group it shares with the runner user. */
 const IMAGE_COMMAND_USER = { uid: 10002, gid: 10000 } as const;
+/**
+ * The image's user for stdio MCP servers of plugins. Its group may enter the
+ * state directory to reach the plugins' data; the command user's group may not.
+ */
+const IMAGE_PLUGIN_USER = { uid: 10003, gid: 10003 } as const;
 /** The command user's home in the image; `environment.set` can override it. */
 export const IMAGE_COMMAND_HOME = '/home/command';
 
@@ -76,6 +81,10 @@ export const configFileSchema = z.strictObject({
   workingDirectory: z.string().min(1).default('/workspace'),
   files: z.enum(['read-only', 'read-write']).default('read-only'),
   shell: shellSchema.prefault({}),
-  /** Agent Plugin paths. Accepted now, loaded by a later runner version. */
+  /** Absolute paths of Agent Plugin directories. */
   plugins: z.array(z.string().min(1)).default([]),
+  /** The OS user that runs the plugins' stdio MCP servers. */
+  pluginUser: z
+    .strictObject({ uid: userIdSchema, gid: userIdSchema })
+    .default(IMAGE_PLUGIN_USER),
 });

@@ -19,6 +19,11 @@ export interface ContainerOptions {
   readonly env: Readonly<Record<string, string>>;
   /** Copied into the container before it starts, keyed by container path. */
   readonly files?: Readonly<Record<string, string>>;
+  /**
+   * Local directories copied into the container before it starts, keyed by
+   * container path; its parent must exist. Owned by root, modes kept.
+   */
+  readonly directories?: Readonly<Record<string, string>>;
   readonly dockerArgs?: readonly string[];
 }
 
@@ -52,6 +57,9 @@ export async function startContainer(
   for (const [target, content] of Object.entries(options.files ?? {})) {
     const source = path.join(staging, path.basename(target));
     await fs.writeFile(source, content, { mode: 0o644 });
+    await docker('cp', source, `${name}:${target}`);
+  }
+  for (const [target, source] of Object.entries(options.directories ?? {})) {
     await docker('cp', source, `${name}:${target}`);
   }
   await docker('start', name);

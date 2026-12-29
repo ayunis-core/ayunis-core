@@ -99,6 +99,9 @@ importers:
       '@ayunis/workspace-tools':
         specifier: workspace:*
         version: link:../../packages/workspace-tools
+      '@modelcontextprotocol/client':
+        specifier: 'catalog:'
+        version: 2.0.0
       '@modelcontextprotocol/server':
         specifier: 'catalog:'
         version: 2.4.0
@@ -115,9 +118,6 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
-      '@modelcontextprotocol/client':
-        specifier: 'catalog:'
-        version: 2.0.0
       '@types/node':
         specifier: ^24.12.2
         version: 24.19.2

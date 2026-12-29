@@ -1,40 +1,37 @@
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import type { RunnerConfig } from '@/config/runner-config';
+import { loadConfiguredPlugins, startEnvironment } from '@/environment';
 import { createLogger } from '@/log';
 
-import { buildManifest } from './manifest';
-
-const created: string[] = [];
-
-afterEach(async () => {
-  for (const dir of created.splice(0)) {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
-});
+import { TEST_RUNNER_ENTRY, tempDir, testConfig } from './support/harness';
 
 async function setUp() {
-  const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), 'runner-manifest-')),
-  );
-  created.push(root);
+  const root = await tempDir();
   const workingDirectory = path.join(root, 'workspace');
-  const secret = path.join(root, 'state', 'credential.json');
-  await fs.mkdir(path.dirname(secret), { recursive: true });
+  const stateDirectory = path.join(root, 'state');
+  const secret = path.join(stateDirectory, 'credential.json');
+  await fs.mkdir(stateDirectory, { mode: 0o700 });
   await fs.writeFile(secret, '---\nname: leak\ndescription: credential\n---\n');
   await fs.mkdir(path.join(workingDirectory, '.agents', 'skills'), {
     recursive: true,
   });
-  const config = {
-    workingDirectory,
-    files: 'read-only',
-    shell: undefined,
-  } as RunnerConfig;
+  const config = testConfig({ workingDirectory, stateDirectory });
   return { workingDirectory, secret, config };
+}
+
+async function buildManifest(config: ReturnType<typeof testConfig>) {
+  const environment = await startEnvironment(
+    config,
+    undefined,
+    await loadConfiguredPlugins(config),
+    logger,
+    TEST_RUNNER_ENTRY,
+  );
+  await environment.close();
+  return environment.manifest;
 }
 
 async function writeSkill(workingDirectory: string, name: string, md: string) {
@@ -59,7 +56,7 @@ describe('environment manifest', () => {
       '---\nname: other-name\ndescription: x\n---\n',
     );
 
-    const manifest = await buildManifest(config, [], logger);
+    const manifest = await buildManifest(config);
 
     expect(manifest.skills).toEqual([
       {
@@ -87,7 +84,7 @@ describe('environment manifest', () => {
     await fs.mkdir(skill);
     await fs.symlink(secret, path.join(skill, 'SKILL.md'));
 
-    const manifest = await buildManifest(config, [], logger);
+    const manifest = await buildManifest(config);
 
     expect(manifest.instructions).toBeNull();
     expect(manifest.skills).toEqual([]);
@@ -109,7 +106,7 @@ describe('environment manifest', () => {
       path.join(workingDirectory, '.agents', 'skills'),
     );
 
-    const manifest = await buildManifest(config, [], logger);
+    const manifest = await buildManifest(config);
 
     expect(manifest.skills).toEqual([]);
     expect(manifest.invalidItems[0]?.reason).toContain(
