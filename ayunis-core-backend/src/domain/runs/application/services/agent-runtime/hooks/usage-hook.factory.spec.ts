@@ -98,6 +98,14 @@ function rateLimitedOnOpenStream(): ModelProviderError {
   });
 }
 
+function silentStreamTimeout(): ModelProviderError {
+  return new ModelProviderError({
+    kind: 'timeout',
+    stage: 'stream_consumption',
+    cause: new Error('response did not start'),
+  });
+}
+
 function usageHookFactory(collectCritical: jest.Mock): UsageHookFactory {
   const paidCalls = aPaidCallFixture();
   paidCalls.usage.mockImplementation(collectCritical);
@@ -586,26 +594,117 @@ describe('UsageHookFactory', () => {
     expect(collectCritical).not.toHaveBeenCalled();
   });
 
-  it('fails closed when a paid stream breaks for a non-admission reason without usage', async () => {
+  it.each([
+    [
+      'a silent stream that timed out',
+      async function* (): AsyncGenerator<ProviderChunk> {
+        yield* [];
+        throw silentStreamTimeout();
+      },
+    ],
+    [
+      'a stream that ended without a single chunk',
+      async function* (): AsyncGenerator<ProviderChunk> {
+        yield* [];
+      },
+    ],
+  ])('retries %s and bills only the answer', async (_, silentCall) => {
+    const logger = createLoggerMock();
+    const collectCritical = jest.fn().mockResolvedValue(undefined);
+    const factory = usageHookFactory(collectCritical);
+    const stream = jest
+      .fn()
+      .mockImplementationOnce(silentCall)
+      .mockImplementationOnce(async function* () {
+        yield {
+          textDelta: 'The office opens at 8.',
+          usage: { inputTokens: 12, outputTokens: 6 },
+          finishReason: 'stop' as const,
+        };
+      });
+
+    const events = await collectEvents(
+      run({
+        instructions: 'Answer municipal service questions.',
+        model: { name: 'runtime-resolved-provider', stream },
+        messages,
+        hooks: [
+          factory.create({
+            billing,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
+        ],
+        retry: { maxRetries: 1, backoff: { initialDelayMs: 0 } },
+      }),
+    );
+
+    expect(stream).toHaveBeenCalledTimes(2);
+    expect(events.at(-1)).toMatchObject({
+      type: 'run_end',
+      status: 'completed',
+    });
+    expect(collectCritical).toHaveBeenCalledTimes(1);
+    expect(collectCritical).toHaveBeenCalledWith(recordedChatUsage(12, 6));
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'mistral-large-4',
+        providerConsumptionStarted: false,
+      }),
+      'Usage unknown for a model call that returned nothing',
+    );
+  });
+
+  it('reports a provider that stays silent as a provider failure, not an accounting failure', async () => {
+    const collectCritical = jest.fn();
+    const factory = usageHookFactory(collectCritical);
+
+    const events = await collectEvents(
+      run({
+        instructions: 'Answer municipal service questions.',
+        model: {
+          name: 'runtime-resolved-provider',
+          async *stream() {
+            yield* [];
+            throw silentStreamTimeout();
+          },
+        },
+        messages,
+        hooks: [
+          factory.create({
+            billing,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
+        ],
+        retry: { maxRetries: 0 },
+      }),
+    );
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'error', code: 'PROVIDER_FAILED' }),
+    );
+    expect(collectCritical).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when a paid stream breaks after its first chunk without usage', async () => {
     const collectCritical = jest.fn();
     const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
-      yield* [];
+      yield {
+        toolCallDeltas: [{ index: 0, id: 'lookup-1', name: 'lookup_permit' }],
+      };
       throw new ModelProviderError({
         kind: 'server',
         stage: 'stream_consumption',
         cause: new Error('upstream stream failed'),
       });
     });
-    const provider: ModelProvider = {
-      name: 'runtime-resolved-provider',
-      stream,
-    };
 
-    const completedEvents = await collectEvents(
+    const events = await collectEvents(
       run({
         instructions: 'Answer municipal service questions.',
-        model: provider,
+        model: { name: 'runtime-resolved-provider', stream },
         messages,
         hooks: [
           factory.create({
@@ -619,7 +718,7 @@ describe('UsageHookFactory', () => {
     );
 
     expect(stream).toHaveBeenCalledTimes(1);
-    expect(completedEvents).toContainEqual(
+    expect(events).toContainEqual(
       expect.objectContaining({
         type: 'error',
         code: 'HOOK_FAILED',

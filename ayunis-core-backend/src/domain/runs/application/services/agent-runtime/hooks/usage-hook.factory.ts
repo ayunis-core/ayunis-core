@@ -55,11 +55,35 @@ export class UsageHookFactory {
     model: LanguageModel,
     pricing: TokenPricing,
   ): boolean {
-    if (!requiresReportedUsage(ctx.outcome)) return true;
+    if (!ctx.outcome.providerConsumptionStarted) {
+      // Nothing arrived, so nothing was paid for that the user got. Failing the
+      // hook would end the run before the runtime's retry (AYC-1449).
+      if (pricing.isPaid && reachedInference(ctx.outcome)) {
+        this.warnUsageUnknown(
+          ctx,
+          model,
+          'Usage unknown for a model call that returned nothing',
+        );
+      }
+      return true;
+    }
     if (!endedByConsumer(ctx.outcome)) return false;
     if (!pricing.isPaid) return true;
     // The run is already over for the user, so failing the hook would only
     // turn a closed tab into an incident without recovering the usage.
+    this.warnUsageUnknown(
+      ctx,
+      model,
+      'Usage unknown for a model call the consumer ended',
+    );
+    return true;
+  }
+
+  private warnUsageUnknown(
+    ctx: AfterModelCallContext,
+    model: LanguageModel,
+    message: string,
+  ): void {
     this.logger.warn(
       {
         execution_path: 'agent_runtime',
@@ -72,9 +96,8 @@ export class UsageHookFactory {
         providerConsumptionStarted: ctx.outcome.providerConsumptionStarted,
         producedOutput: ctx.outcome.producedOutput,
       },
-      'Usage unknown for a model call the consumer ended',
+      message,
     );
-    return true;
   }
 }
 
@@ -101,16 +124,17 @@ function endedByConsumer(outcome: ModelCallOutcome): boolean {
   return outcome.type === 'consumer_abandoned' || outcome.type === 'aborted';
 }
 
-function requiresReportedUsage(outcome: ModelCallOutcome): boolean {
-  if (outcome.providerConsumptionStarted || outcome.outputState === 'final') {
-    return true;
+/**
+ * Whether the provider may have started, and billed, the inference of a call
+ * that returned nothing. Not when it refused the request: before opening the
+ * stream, or with a rate limit on the open one, as Azure does.
+ */
+function reachedInference(outcome: ModelCallOutcome): boolean {
+  if (outcome.type === 'provider_failure') {
+    return (
+      outcome.providerFailure.stage === 'stream_consumption' &&
+      outcome.providerFailure.kind !== 'rate_limit'
+    );
   }
-  // Azure can report a token rate limit on an already-open stream. The request
-  // was refused before inference, so there is no usage to account for and the
-  // call stays retryable.
-  return (
-    outcome.type === 'provider_failure' &&
-    outcome.providerFailure.stage === 'stream_consumption' &&
-    outcome.providerFailure.kind !== 'rate_limit'
-  );
+  return outcome.type === 'rejected';
 }
