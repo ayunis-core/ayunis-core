@@ -423,6 +423,9 @@ const baseOutcome = (
   producedOutput: result.producedOutput,
   visibleOutput,
   durationMs: Date.now() - startedAt,
+  ...(result.firstChunkAt !== undefined && {
+    responseStartMs: result.firstChunkAt - startedAt,
+  }),
 });
 
 const isAbort = (error: unknown, scope: ModelCallScope): boolean => {

@@ -127,6 +127,7 @@ export class ModelCallObservabilityHookFactory {
         reportedToEstimatedRatio: Number(
           (reportedInputTokens / request.estimatedInputTokens).toFixed(3),
         ),
+        responseStartMs: outcome.responseStartMs,
       },
       'Context budget estimate compared with provider input tokens',
     );
