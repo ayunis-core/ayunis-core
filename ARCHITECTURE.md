@@ -21,6 +21,7 @@ ayunis-core/
 ├── packages/agent-runtime/    # Bare agent loop and hook contracts
 ├── packages/agent-extensions/ # Composable capabilities and resource lifetime
 ├── packages/environment-protocol/ # Core ↔ environment runner contract and MCP transports
+├── packages/workspace-tools/  # read, write, edit and bash for a working directory
 ├── packages/ui/               # Shared React design-system primitives
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
@@ -57,6 +58,11 @@ future @ayunis/agent-harness
   hooks.
 - A future `@ayunis/agent-harness` may provide opinionated assemblies and
   defaults on top of the lower layers and accept additional runtime extensions.
+
+[`@ayunis/workspace-tools`](packages/workspace-tools/README.md) stands outside
+this stack: plain `read`, `write`, `edit` and `bash` tool definitions over
+injected filesystem and command operations, for the environment runner and
+for hosts that wrap them as runtime tools.
 
 Runtime extensions are not **Agent Plugins**. Agent Plugins v1 is a portable
 filesystem package standard centered on `plugin.json`, Agent Skills, and
