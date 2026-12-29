@@ -88,6 +88,8 @@ interface ModelCallOutcomeBase<
   /** At least one content event was exposed to the consumer. */
   readonly visibleOutput: boolean;
   readonly durationMs: number;
+  /** Time until the first chunk arrived; absent when none did. */
+  readonly responseStartMs?: number;
 }
 
 type ModelCallOutcomeOf<MessageType, UsageType, ErrorType, FailureType> =

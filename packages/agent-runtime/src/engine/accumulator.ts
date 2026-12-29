@@ -20,6 +20,7 @@ export interface ModelCallResult {
   finishReason: FinishReason;
   invalidToolCallSnapshots: ToolCallSnapshot[];
   providerConsumptionStarted: boolean;
+  firstChunkAt?: number;
   producedOutput: boolean;
 }
 
@@ -39,9 +40,11 @@ export class ChunkAccumulator {
   private usage: Usage = {};
   private finishReason: FinishReason = null;
   private providerConsumptionStarted = false;
+  private firstChunkAt?: number;
 
   accept(chunk: ProviderChunk): ToolCallSnapshot[] {
     this.providerConsumptionStarted = true;
+    this.firstChunkAt ??= Date.now();
     this.acceptThinking(chunk);
     this.acceptText(chunk);
     const toolCallSnapshots = this.acceptToolCalls(chunk);
@@ -111,6 +114,7 @@ export class ChunkAccumulator {
       finishReason: this.finishReason,
       invalidToolCallSnapshots: toolCalls.invalidSnapshots,
       providerConsumptionStarted: this.providerConsumptionStarted,
+      firstChunkAt: this.firstChunkAt,
       producedOutput: this.producedOutput(),
     };
   }
@@ -122,6 +126,7 @@ export class ChunkAccumulator {
       finishReason: this.finishReason,
       invalidToolCallSnapshots: [],
       providerConsumptionStarted: this.providerConsumptionStarted,
+      firstChunkAt: this.firstChunkAt,
       producedOutput: this.producedOutput(),
     };
   }
