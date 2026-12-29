@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": [
+    "src/index.ts",
+    "src/mcp-client/index.ts",
+    "src/mcp-server/index.ts"
+  ],
+  "project": ["src/**/*.ts"],
+  "ignore": ["**/*.spec.ts"]
+}

@@ -20,6 +20,7 @@ ayunis-core/
 ├── packages/inference/        # Provider-agnostic inference contracts
 ├── packages/agent-runtime/    # Bare agent loop and hook contracts
 ├── packages/agent-extensions/ # Composable capabilities and resource lifetime
+├── packages/environment-protocol/ # Core ↔ environment runner contract and MCP transports
 ├── packages/ui/               # Shared React design-system primitives
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
