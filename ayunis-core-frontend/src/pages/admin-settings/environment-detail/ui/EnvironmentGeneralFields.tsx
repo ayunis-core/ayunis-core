@@ -22,6 +22,11 @@ interface FieldProps {
   form: UseFormReturn<EnvironmentFormFields>;
 }
 
+interface GeneralFieldsProps extends FieldProps {
+  /** Used while the description is empty. */
+  descriptionFromInstructions: string | null;
+}
+
 function NameField({ form }: Readonly<FieldProps>) {
   const { t } = useTranslation('admin-settings-environments');
   return (
@@ -46,7 +51,10 @@ function NameField({ form }: Readonly<FieldProps>) {
   );
 }
 
-function DescriptionField({ form }: Readonly<FieldProps>) {
+function DescriptionField({
+  form,
+  descriptionFromInstructions,
+}: Readonly<GeneralFieldsProps>) {
   const { t } = useTranslation('admin-settings-environments');
   return (
     <FormField
@@ -59,10 +67,18 @@ function DescriptionField({ form }: Readonly<FieldProps>) {
             <Textarea
               {...field}
               rows={3}
-              placeholder={t('detail.descriptionPlaceholder')}
+              placeholder={
+                descriptionFromInstructions ??
+                t('detail.descriptionPlaceholder')
+              }
               data-testid="environment-description"
             />
           </FormControl>
+          {descriptionFromInstructions && (
+            <FormDescription data-testid="environment-description-fallback">
+              {t('detail.descriptionFromInstructions')}
+            </FormDescription>
+          )}
           <FormMessage />
         </FormItem>
       )}
@@ -96,7 +112,10 @@ function InstructionsField({ form }: Readonly<FieldProps>) {
   );
 }
 
-export function EnvironmentGeneralFields({ form }: Readonly<FieldProps>) {
+export function EnvironmentGeneralFields({
+  form,
+  descriptionFromInstructions,
+}: Readonly<GeneralFieldsProps>) {
   const { t } = useTranslation('admin-settings-environments');
 
   return (
@@ -106,7 +125,10 @@ export function EnvironmentGeneralFields({ form }: Readonly<FieldProps>) {
       </CardHeader>
       <CardContent className="space-y-4">
         <NameField form={form} />
-        <DescriptionField form={form} />
+        <DescriptionField
+          form={form}
+          descriptionFromInstructions={descriptionFromInstructions}
+        />
         <InstructionsField form={form} />
       </CardContent>
     </Card>

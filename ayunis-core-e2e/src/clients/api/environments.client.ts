@@ -37,7 +37,8 @@ export function requestEnvironments(
 
 /**
  * Raw responses of every environment admin route, for asserting the status a
- * principal gets: list, create, get, update, new setup token, delete.
+ * principal gets: list, create, get, update, new setup token, disconnect,
+ * delete.
  */
 export function requestEnvironmentRoutes(
   api: APIRequestContext,
@@ -51,6 +52,7 @@ export function requestEnvironmentRoutes(
     api.get(`${base}/${environmentId}`),
     api.patch(`${base}/${environmentId}`, { data: { name: "Taken over" } }),
     api.post(`${base}/${environmentId}/setup-token`),
+    api.post(`${base}/${environmentId}/disconnect`),
     api.delete(`${base}/${environmentId}`),
   ]);
 }

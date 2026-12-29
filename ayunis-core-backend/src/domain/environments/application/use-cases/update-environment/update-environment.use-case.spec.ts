@@ -5,6 +5,7 @@ import {
 } from 'src/common/context/testing/context.fixtures';
 import { UserRole } from 'src/common/context/role.object';
 import type { EnvironmentsRepository } from 'src/domain/environments/application/ports/environments.repository.port';
+import type { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { EnvironmentTeamNotFoundError } from 'src/domain/environments/application/environments.errors';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
@@ -41,6 +42,7 @@ describe(UpdateEnvironmentUseCase.name, () => {
     };
     const useCase = new UpdateEnvironmentUseCase(
       repository as unknown as EnvironmentsRepository,
+      { isOnline: () => false } as unknown as EnvironmentLinksRegistry,
       findTeams as unknown as FindTeamsByIdsAndOrgIdUseCase,
       createMockContextService(aUserContext({ orgId, role: UserRole.ADMIN })),
     );
@@ -64,7 +66,7 @@ describe(UpdateEnvironmentUseCase.name, () => {
   it("assigns the organization's own teams", async () => {
     const { useCase } = setup();
 
-    const environment = await useCase.execute(assign([ownTeam.id]));
+    const { environment } = await useCase.execute(assign([ownTeam.id]));
 
     expect(environment.assignments.teamIds).toEqual([ownTeam.id]);
   });

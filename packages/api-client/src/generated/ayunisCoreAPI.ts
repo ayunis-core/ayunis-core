@@ -40560,3 +40560,69 @@ export const useEnvironmentsControllerIssueSetupToken = <TError = void,
       return useMutation(getEnvironmentsControllerIssueSetupTokenMutationOptions(options), queryClient);
     }
 
+/**
+ * @summary Disconnect a remote environment: revokes its runner's credential and ends its session
+ */
+export const environmentsControllerDisconnect = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentResponseDto>(
+      {url: `/environments/${id}/disconnect`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerDisconnectMutationKey = () => ['environmentsControllerDisconnect'] as const;
+
+export const getEnvironmentsControllerDisconnectMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDisconnect>>, TError,EnvironmentsControllerDisconnectMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDisconnect>>, TError,EnvironmentsControllerDisconnectMutationVariables, TContext> => {
+
+const mutationKey = getEnvironmentsControllerDisconnectMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof environmentsControllerDisconnect>>, EnvironmentsControllerDisconnectMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  environmentsControllerDisconnect(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnvironmentsControllerDisconnectMutationResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerDisconnect>>>
+
+    export type EnvironmentsControllerDisconnectMutationError = void
+    export type EnvironmentsControllerDisconnectMutationVariables = {id: string}
+
+    /**
+ * @summary Disconnect a remote environment: revokes its runner's credential and ends its session
+ */
+export const useEnvironmentsControllerDisconnect = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDisconnect>>, TError,EnvironmentsControllerDisconnectMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof environmentsControllerDisconnect>>,
+        TError,
+        EnvironmentsControllerDisconnectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnvironmentsControllerDisconnectMutationOptions(options), queryClient);
+    }
+

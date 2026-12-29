@@ -13,7 +13,7 @@ import {
 } from '@ayunis/ui/components/item';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { EmptyState } from '@/widgets/empty-state';
-import { formatDate } from '@/shared/lib/format-date';
+import { formatDateTime } from '@/shared/lib/format-date';
 import { useEnvironments } from '@/pages/admin-settings/integrations-settings/api/useEnvironments';
 
 function useAccessLabel() {
@@ -27,14 +27,22 @@ function useAccessLabel() {
   };
 }
 
+function useStatusLabel() {
+  const { t } = useTranslation('admin-settings-environments');
+  return ({ online, lastSeenAt }: EnvironmentResponseDto): string => {
+    if (online) return t('list.online');
+    if (lastSeenAt) {
+      return t('list.offline', { date: formatDateTime(lastSeenAt) });
+    }
+    return t('list.neverConnected');
+  };
+}
+
 function EnvironmentRow({
   environment,
 }: Readonly<{ environment: EnvironmentResponseDto }>) {
-  const { t } = useTranslation('admin-settings-environments');
   const accessLabel = useAccessLabel();
-  const status = environment.lastSeenAt
-    ? t('list.lastConnected', { date: formatDate(environment.lastSeenAt) })
-    : t('list.neverConnected');
+  const statusLabel = useStatusLabel();
 
   return (
     <Item variant="outline" asChild>
@@ -49,7 +57,7 @@ function EnvironmentRow({
         <ItemContent>
           <ItemTitle>{environment.name}</ItemTitle>
           <ItemDescription>
-            {[status, accessLabel(environment)].join(' · ')}
+            {[statusLabel(environment), accessLabel(environment)].join(' · ')}
           </ItemDescription>
         </ItemContent>
         <ItemActions>

@@ -7,6 +7,7 @@ import {
   EnvironmentNotFoundError,
   UnexpectedEnvironmentError,
 } from 'src/domain/environments/application/environments.errors';
+import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { DeleteEnvironmentCommand } from './delete-environment.command';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class DeleteEnvironmentUseCase {
 
   constructor(
     private readonly environmentsRepository: EnvironmentsRepository,
+    private readonly links: EnvironmentLinksRegistry,
     private readonly contextService: ContextService,
   ) {}
 
@@ -32,5 +34,6 @@ export class DeleteEnvironmentUseCase {
     if (!deleted) {
       throw new EnvironmentNotFoundError(command.environmentId);
     }
+    this.links.end(command.environmentId);
   }
 }

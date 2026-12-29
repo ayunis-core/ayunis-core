@@ -1,5 +1,9 @@
 import type { UUID } from 'crypto';
-import type { Environment } from 'src/domain/environments/domain/environment.entity';
+import type {
+  Environment,
+  EnvironmentManifestSnapshot,
+} from 'src/domain/environments/domain/environment.entity';
+import type { RunnerCredential } from 'src/domain/environments/application/models/runner-credential.model';
 import type { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
 
 export interface EnvironmentChanges {
@@ -13,6 +17,12 @@ export interface EnvironmentChanges {
 export interface SetupTokenChange {
   hash: string;
   expiresAt: Date;
+}
+
+export interface RunnerActivity {
+  seenAt: Date;
+  /** Replaces the stored manifest; omitted, it stays. */
+  manifest?: EnvironmentManifestSnapshot;
 }
 
 /**
@@ -54,4 +64,37 @@ export abstract class EnvironmentsRepository {
 
   /** `false` when the organization has no such environment. */
   abstract delete(id: UUID, orgId: UUID): Promise<boolean>;
+
+  /** The organization of the environment a setup token was issued for. */
+  abstract findOrgIdBySetupTokenHash(
+    setupTokenHash: string,
+  ): Promise<UUID | null>;
+
+  /**
+   * Exchanges an unexpired setup token for a credential in one conditional
+   * write: the token is used up and the previous credential replaced. Of
+   * concurrent exchanges of the same token at most one succeeds; `null` for
+   * an unknown, used or expired token.
+   */
+  abstract exchangeSetupToken(
+    setupTokenHash: string,
+    credentialHash: string,
+    now: Date,
+  ): Promise<RunnerCredential | null>;
+
+  abstract findRunnerCredential(
+    credentialHash: string,
+  ): Promise<RunnerCredential | null>;
+
+  /**
+   * Records that the runner holding the credential was seen; `false` when the
+   * credential was revoked or replaced meanwhile.
+   */
+  abstract recordRunnerActivity(
+    credential: RunnerCredential,
+    activity: RunnerActivity,
+  ): Promise<boolean>;
+
+  /** Revokes the runner's credential; `null` for another org's environment. */
+  abstract revokeCredential(id: UUID, orgId: UUID): Promise<Environment | null>;
 }

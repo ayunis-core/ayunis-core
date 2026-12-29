@@ -9,6 +9,7 @@ import {
 } from 'src/domain/environments/application/environments.errors';
 import { EnvironmentSetupTokenFactory } from 'src/domain/environments/application/services/environment-setup-token.factory';
 import type { EnvironmentWithSetupToken } from 'src/domain/environments/application/models/environment-with-setup-token.model';
+import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { IssueEnvironmentSetupTokenCommand } from './issue-environment-setup-token.command';
 
 /**
@@ -22,6 +23,7 @@ export class IssueEnvironmentSetupTokenUseCase {
   constructor(
     private readonly environmentsRepository: EnvironmentsRepository,
     private readonly setupTokenFactory: EnvironmentSetupTokenFactory,
+    private readonly links: EnvironmentLinksRegistry,
     private readonly contextService: ContextService,
   ) {}
 
@@ -44,6 +46,10 @@ export class IssueEnvironmentSetupTokenUseCase {
     if (!environment) {
       throw new EnvironmentNotFoundError(command.environmentId);
     }
-    return { environment, setupToken: token.plaintext };
+    return {
+      environment,
+      online: this.links.isOnline(environment.id),
+      setupToken: token.plaintext,
+    };
   }
 }

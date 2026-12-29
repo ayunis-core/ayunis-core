@@ -452,7 +452,10 @@ At least one must be configured:
   other value turns that off for all. Off by default; unset, the feature flag
   settings decide (see
   [Letting super admins set feature flags](#letting-super-admins-set-feature-flags)).
-  Environments that already exist are kept while it is off.
+  Environments that already exist are kept while it is off, and their
+  environment runners are disconnected until it is on again. The API must run
+  as a single instance (see
+  [One API instance](#one-api-instance)).
 - `OCR_MAX_CONCURRENCY`: OCR requests in flight per process (default `4`). The
   batches of one long PDF run in parallel and may use every slot, so the total
   against the Mistral account is this value times the number of API and worker
@@ -665,6 +668,19 @@ deployment needs no extra ports or proxy changes. The
 [setup guide](apps/environment-runner/README.md) covers the `docker run`
 command, proxies, the state volume and what the AI can access with the shell
 on.
+
+### One API instance
+
+With remote environments enabled, the API process keeps the session of every
+connected environment runner in memory, as it does for running chats. Run the
+API as a single instance: behind several instances, a runner's requests and
+the chats that use it can reach different processes. A restart ends every
+session; runners open a new one by themselves.
+
+Runners use ordinary HTTPS requests to `/api/environment-runner/…`: Core
+answers each long poll within 25 seconds, below nginx's default
+`proxy_read_timeout` of 60 seconds, and there is no WebSocket or streaming
+response to configure.
 
 ## Configuration Updates
 

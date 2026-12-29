@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, Unplug } from 'lucide-react';
 import type { EnvironmentResponseDto } from '@ayunis/api-client';
 import { Button } from '@ayunis/ui/components/button';
 import {
@@ -14,14 +14,13 @@ import {
   EnvironmentSetupTokenDialog,
   type IssuedSetupToken,
 } from '@/widgets/environment-setup-token-dialog';
-import { formatDate } from '@/shared/lib/format-date';
+import { formatDateTime } from '@/shared/lib/format-date';
+import { useDisconnectEnvironment } from '@/pages/admin-settings/environment-detail/api/useDisconnectEnvironment';
 import { useIssueEnvironmentSetupToken } from '@/pages/admin-settings/environment-detail/api/useIssueEnvironmentSetupToken';
+import { EnvironmentStatus } from './EnvironmentStatus';
 
-function formatDateTime(date: string): string {
-  return new Date(date).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+interface EnvironmentProps {
+  environment: EnvironmentResponseDto;
 }
 
 function useSetupTokenLine(environment: EnvironmentResponseDto): string {
@@ -38,20 +37,11 @@ function useSetupTokenLine(environment: EnvironmentResponseDto): string {
   }
 }
 
-function ConnectionStatus({
-  environment,
-}: Readonly<{ environment: EnvironmentResponseDto }>) {
-  const { t } = useTranslation('admin-settings-environments');
+function ConnectionStatus({ environment }: Readonly<EnvironmentProps>) {
   const tokenLine = useSetupTokenLine(environment);
   return (
     <CardContent className="space-y-1 text-sm">
-      <p data-testid="environment-connection-status">
-        {environment.lastSeenAt
-          ? t('detail.lastConnected', {
-              date: formatDate(environment.lastSeenAt),
-            })
-          : t('detail.neverConnected')}
-      </p>
+      <EnvironmentStatus environment={environment} />
       <p
         className="text-muted-foreground"
         data-testid="environment-setup-token-status"
@@ -63,9 +53,28 @@ function ConnectionStatus({
   );
 }
 
+function DisconnectButton({ environment }: Readonly<EnvironmentProps>) {
+  const { t } = useTranslation('admin-settings-environments');
+  const { disconnectEnvironment, isDisconnecting } = useDisconnectEnvironment(
+    environment.id,
+  );
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => disconnectEnvironment(environment.name)}
+      disabled={isDisconnecting}
+      data-testid="environment-disconnect"
+    >
+      <Unplug className="h-4 w-4" />
+      {t('detail.disconnect')}
+    </Button>
+  );
+}
+
 export function EnvironmentConnectionCard({
   environment,
-}: Readonly<{ environment: EnvironmentResponseDto }>) {
+}: Readonly<EnvironmentProps>) {
   const { t } = useTranslation('admin-settings-environments');
   const [issued, setIssued] = useState<IssuedSetupToken | null>(null);
   const { issueSetupToken, isIssuing } = useIssueEnvironmentSetupToken(
@@ -81,7 +90,10 @@ export function EnvironmentConnectionCard({
     <Card>
       <CardHeader>
         <CardTitle>{t('detail.connection')}</CardTitle>
-        <CardAction>
+        <CardAction className="flex gap-2">
+          {environment.hasCredential && (
+            <DisconnectButton environment={environment} />
+          )}
           <Button
             type="button"
             variant="outline"

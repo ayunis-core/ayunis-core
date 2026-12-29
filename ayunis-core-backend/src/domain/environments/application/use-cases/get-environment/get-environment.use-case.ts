@@ -7,7 +7,8 @@ import {
   EnvironmentNotFoundError,
   UnexpectedEnvironmentError,
 } from 'src/domain/environments/application/environments.errors';
-import type { Environment } from 'src/domain/environments/domain/environment.entity';
+import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { GetEnvironmentQuery } from './get-environment.query';
 
 @Injectable()
@@ -16,11 +17,12 @@ export class GetEnvironmentUseCase {
 
   constructor(
     private readonly environmentsRepository: EnvironmentsRepository,
+    private readonly links: EnvironmentLinksRegistry,
     private readonly contextService: ContextService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedEnvironmentError)
-  async execute(query: GetEnvironmentQuery): Promise<Environment> {
+  async execute(query: GetEnvironmentQuery): Promise<EnvironmentWithStatus> {
     const { orgId } = getRequiredUserContext(this.contextService);
     this.logger.log(
       { orgId, environmentId: query.environmentId },
@@ -33,6 +35,6 @@ export class GetEnvironmentUseCase {
     if (!environment) {
       throw new EnvironmentNotFoundError(query.environmentId);
     }
-    return environment;
+    return { environment, online: this.links.isOnline(environment.id) };
   }
 }

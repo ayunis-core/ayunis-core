@@ -9,7 +9,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "build:deps": "pnpm --filter @ayunis-core/connect-sdk --filter @ayunis/spreadsheet-format --filter @ayunis/inference --filter @ayunis/provider-anthropic --filter @ayunis/provider-openai --filter @ayunis/provider-mistral --filter @ayunis/provider-gemini --filter @ayunis/provider-ollama --filter @ayunis/agent-runtime run build && pnpm --filter @ayunis/artifact-sandbox run build:reference",
+    "build:deps": "pnpm --filter @ayunis-core/connect-sdk --filter @ayunis/spreadsheet-format --filter @ayunis/environment-protocol --filter @ayunis/inference --filter @ayunis/provider-anthropic --filter @ayunis/provider-openai --filter @ayunis/provider-mistral --filter @ayunis/provider-gemini --filter @ayunis/provider-ollama --filter @ayunis/agent-runtime run build && pnpm --filter @ayunis/artifact-sandbox run build:reference",
     "prebuild": "pnpm run build:deps",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\"",
@@ -63,6 +63,7 @@
     "@appsignal/nodejs": "^3.8.1",
     "@ayunis/agent-runtime": "workspace:*",
     "@ayunis/artifact-sandbox": "workspace:*",
+    "@ayunis/environment-protocol": "workspace:*",
     "@ayunis/inference": "workspace:*",
     "@ayunis/provider-anthropic": "workspace:*",
     "@ayunis/provider-gemini": "workspace:*",
@@ -173,6 +174,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/server": "catalog:",
     "@nestjs/cli": "^12.0.10",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.2.0",
