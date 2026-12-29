@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.103.0](https://github.com/ayunis-core/ayunis-core/compare/v2.102.0...v2.103.0) (2026-12-29)
+
+
+### Features
+
+* **runs:** log how long a model call takes to start answering (AYC-2390) ([#3016](https://github.com/ayunis-core/ayunis-core/issues/3016)) ([410a6c1](https://github.com/ayunis-core/ayunis-core/commit/410a6c1d819c44906a512e278e54994796553723))
+
+
+### Bug Fixes
+
+* **runs:** retry model calls the provider never answered (AYC-1449) ([#3015](https://github.com/ayunis-core/ayunis-core/issues/3015)) ([40e7ae8](https://github.com/ayunis-core/ayunis-core/commit/40e7ae8cae9ab9ad72abed6c503a8e70c4e50f33))
+
 ## [2.102.0](https://github.com/ayunis-core/ayunis-core/compare/v2.101.0...v2.102.0) (2026-12-28)
 
 
