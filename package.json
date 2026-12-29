@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.33.2",
   "scripts": {
     "prepare": "husky install",
-    "build:surfaces": "pnpm --filter core-frontend-tanstack run build && pnpm --filter './apps/*' run build && node ayunis-core-frontend/src/shared/scripts/bundle-surfaces.mjs"
+    "build:surfaces": "pnpm --filter core-frontend-tanstack run build && pnpm --filter './apps/*' --filter '!@ayunis/environment-runner' run build && node ayunis-core-frontend/src/shared/scripts/bundle-surfaces.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.12.2",

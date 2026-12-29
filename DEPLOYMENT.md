@@ -10,8 +10,9 @@ This guide covers deploying Ayunis Core to production and managing configuration
 4. [Database Migrations](#database-migrations)
 5. [MCP Integration Setup](#mcp-integration-setup)
 6. [Outlook Add-in](#outlook-add-in)
-7. [Configuration Updates](#configuration-updates)
-8. [Troubleshooting](#troubleshooting)
+7. [Remote Environments](#remote-environments)
+8. [Configuration Updates](#configuration-updates)
+9. [Troubleshooting](#troubleshooting)
 
 ## Initial Deployment
 
@@ -654,6 +655,16 @@ download the file and install it with
 Exchange Server supports Outlook API requirement sets up to Mailbox 1.5, which
 is what the add-in requires. Microsoft documents pinning the add-in pane for
 Microsoft 365 subscribers only.
+
+## Remote Environments
+
+Municipalities connect their own files and tools as remote environments by
+running the environment runner (`ghcr.io/ayunis-core/environment-runner`) on
+their infrastructure. It connects out to Ayunis's API over HTTPS; the Ayunis
+deployment needs no extra ports or proxy changes. The
+[setup guide](apps/environment-runner/README.md) covers the `docker run`
+command, proxies, the state volume and what the AI can access with the shell
+on.
 
 ## Configuration Updates
 
