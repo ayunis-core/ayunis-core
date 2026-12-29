@@ -12,7 +12,8 @@
     "oparlEnabled": "Ratsinformationssysteme (OParl)",
     "excelAddinEnabled": "Excel-Add-in",
     "readAloudEnabled": "Vorlesen",
-    "slideDecksEnabled": "Präsentationen"
+    "slideDecksEnabled": "Präsentationen",
+    "remoteEnvironmentsEnabled": "Remote-Umgebungen"
   },
   "setting": {
     "default": "Standard",

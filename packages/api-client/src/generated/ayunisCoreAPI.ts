@@ -87,6 +87,7 @@ import type {
   CreateCreditRateDto,
   CreateCustomIntegrationDto,
   CreateEmbeddingModelRequestDto,
+  CreateEnvironmentDto,
   CreateImageGenerationModelRequestDto,
   CreateInviteDto,
   CreateInviteResponseDto,
@@ -126,6 +127,8 @@ import type {
   EditUserMessageDto,
   EmbeddingModelEnabledResponseDto,
   EmbeddingModelResponseDto,
+  EnvironmentResponseDto,
+  EnvironmentWithSetupTokenResponseDto,
   ErrorResponseDto,
   FairUseLimitsResponseDto,
   FeatureTogglesResponseDto,
@@ -379,6 +382,7 @@ import type {
   UpdateCreditRateDto,
   UpdateDocumentDefaultsDto,
   UpdateEmbeddingModelRequestDto,
+  UpdateEnvironmentDto,
   UpdateImageGenerationModelRequestDto,
   UpdateIpAllowlistRequestDto,
   UpdateKnowledgeBaseDto,
@@ -40100,4 +40104,459 @@ export function useArtifactsControllerFindImage<TData = Awaited<ReturnType<typeo
 
 
 
+
+/**
+ * @summary List the organization's remote environments
+ */
+export const environmentsControllerList = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentResponseDto[]>(
+      {url: `/environments`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerListQueryKey = () => {
+    return [
+    `/environments`
+    ] as const;
+    }
+
+
+export const getEnvironmentsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof environmentsControllerList>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEnvironmentsControllerListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof environmentsControllerList>>> = ({ signal }) => environmentsControllerList(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type EnvironmentsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerList>>>
+export type EnvironmentsControllerListQueryError = void
+
+
+export function useEnvironmentsControllerList<TData = Awaited<ReturnType<typeof environmentsControllerList>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof environmentsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof environmentsControllerList>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEnvironmentsControllerList<TData = Awaited<ReturnType<typeof environmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof environmentsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof environmentsControllerList>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEnvironmentsControllerList<TData = Awaited<ReturnType<typeof environmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the organization's remote environments
+ */
+
+export function useEnvironmentsControllerList<TData = Awaited<ReturnType<typeof environmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerList>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getEnvironmentsControllerListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create a remote environment. The setup token is returned only in this response.
+ */
+export const environmentsControllerCreate = (
+    createEnvironmentDto: CreateEnvironmentDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentWithSetupTokenResponseDto>(
+      {url: `/environments`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createEnvironmentDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerCreateMutationKey = () => ['environmentsControllerCreate'] as const;
+
+export const getEnvironmentsControllerCreateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerCreate>>, TError,EnvironmentsControllerCreateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerCreate>>, TError,EnvironmentsControllerCreateMutationVariables, TContext> => {
+
+const mutationKey = getEnvironmentsControllerCreateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof environmentsControllerCreate>>, EnvironmentsControllerCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  environmentsControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnvironmentsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerCreate>>>
+    export type EnvironmentsControllerCreateMutationBody = CreateEnvironmentDto
+    export type EnvironmentsControllerCreateMutationError = void
+    export type EnvironmentsControllerCreateMutationVariables = {data: CreateEnvironmentDto}
+
+    /**
+ * @summary Create a remote environment. The setup token is returned only in this response.
+ */
+export const useEnvironmentsControllerCreate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerCreate>>, TError,EnvironmentsControllerCreateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof environmentsControllerCreate>>,
+        TError,
+        EnvironmentsControllerCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnvironmentsControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get a remote environment
+ */
+export const environmentsControllerGet = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentResponseDto>(
+      {url: `/environments/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerGetQueryKey = (id: string,) => {
+    return [
+    `/environments/${id}`
+    ] as const;
+    }
+
+
+export const getEnvironmentsControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof environmentsControllerGet>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEnvironmentsControllerGetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof environmentsControllerGet>>> = ({ signal }) => environmentsControllerGet(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type EnvironmentsControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerGet>>>
+export type EnvironmentsControllerGetQueryError = void
+
+
+export function useEnvironmentsControllerGet<TData = Awaited<ReturnType<typeof environmentsControllerGet>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof environmentsControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof environmentsControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEnvironmentsControllerGet<TData = Awaited<ReturnType<typeof environmentsControllerGet>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof environmentsControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof environmentsControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useEnvironmentsControllerGet<TData = Awaited<ReturnType<typeof environmentsControllerGet>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a remote environment
+ */
+
+export function useEnvironmentsControllerGet<TData = Awaited<ReturnType<typeof environmentsControllerGet>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof environmentsControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getEnvironmentsControllerGetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Change the name, description, instructions or assignments of a remote environment
+ */
+export const environmentsControllerUpdate = (
+    id: string,
+    updateEnvironmentDto: UpdateEnvironmentDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentResponseDto>(
+      {url: `/environments/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateEnvironmentDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerUpdateMutationKey = () => ['environmentsControllerUpdate'] as const;
+
+export const getEnvironmentsControllerUpdateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerUpdate>>, TError,EnvironmentsControllerUpdateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerUpdate>>, TError,EnvironmentsControllerUpdateMutationVariables, TContext> => {
+
+const mutationKey = getEnvironmentsControllerUpdateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof environmentsControllerUpdate>>, EnvironmentsControllerUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  environmentsControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnvironmentsControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerUpdate>>>
+    export type EnvironmentsControllerUpdateMutationBody = UpdateEnvironmentDto
+    export type EnvironmentsControllerUpdateMutationError = void
+    export type EnvironmentsControllerUpdateMutationVariables = {id: string;data: UpdateEnvironmentDto}
+
+    /**
+ * @summary Change the name, description, instructions or assignments of a remote environment
+ */
+export const useEnvironmentsControllerUpdate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerUpdate>>, TError,EnvironmentsControllerUpdateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof environmentsControllerUpdate>>,
+        TError,
+        EnvironmentsControllerUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnvironmentsControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete a remote environment
+ */
+export const environmentsControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/environments/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerDeleteMutationKey = () => ['environmentsControllerDelete'] as const;
+
+export const getEnvironmentsControllerDeleteMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDelete>>, TError,EnvironmentsControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDelete>>, TError,EnvironmentsControllerDeleteMutationVariables, TContext> => {
+
+const mutationKey = getEnvironmentsControllerDeleteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof environmentsControllerDelete>>, EnvironmentsControllerDeleteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  environmentsControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnvironmentsControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerDelete>>>
+
+    export type EnvironmentsControllerDeleteMutationError = void
+    export type EnvironmentsControllerDeleteMutationVariables = {id: string}
+
+    /**
+ * @summary Delete a remote environment
+ */
+export const useEnvironmentsControllerDelete = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerDelete>>, TError,EnvironmentsControllerDeleteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof environmentsControllerDelete>>,
+        TError,
+        EnvironmentsControllerDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnvironmentsControllerDeleteMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Issue a new setup token, replacing the previous one. Returned only in this response.
+ */
+export const environmentsControllerIssueSetupToken = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<EnvironmentWithSetupTokenResponseDto>(
+      {url: `/environments/${id}/setup-token`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getEnvironmentsControllerIssueSetupTokenMutationKey = () => ['environmentsControllerIssueSetupToken'] as const;
+
+export const getEnvironmentsControllerIssueSetupTokenMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>, TError,EnvironmentsControllerIssueSetupTokenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>, TError,EnvironmentsControllerIssueSetupTokenMutationVariables, TContext> => {
+
+const mutationKey = getEnvironmentsControllerIssueSetupTokenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>, EnvironmentsControllerIssueSetupTokenMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  environmentsControllerIssueSetupToken(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnvironmentsControllerIssueSetupTokenMutationResult = NonNullable<Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>>
+
+    export type EnvironmentsControllerIssueSetupTokenMutationError = void
+    export type EnvironmentsControllerIssueSetupTokenMutationVariables = {id: string}
+
+    /**
+ * @summary Issue a new setup token, replacing the previous one. Returned only in this response.
+ */
+export const useEnvironmentsControllerIssueSetupToken = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>, TError,EnvironmentsControllerIssueSetupTokenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof environmentsControllerIssueSetupToken>>,
+        TError,
+        EnvironmentsControllerIssueSetupTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEnvironmentsControllerIssueSetupTokenMutationOptions(options), queryClient);
+    }
 

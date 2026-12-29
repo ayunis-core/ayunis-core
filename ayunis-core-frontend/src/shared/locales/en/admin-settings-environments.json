@@ -1,0 +1,98 @@
+{
+  "list": {
+    "create": "Create environment",
+    "emptyTitle": "No remote environments yet",
+    "emptyDescription": "A remote environment gives chats files, commands and tools from your own infrastructure. It runs on your server and connects to Ayunis Core from there.",
+    "loadError": "The remote environments could not be loaded.",
+    "retry": "Try again",
+    "neverConnected": "Never connected",
+    "lastConnected": "Last connected: {{date}}",
+    "accessOrganization": "Whole organization",
+    "accessTeams_one": "{{count}} team",
+    "accessTeams_other": "{{count}} teams",
+    "accessNone": "Not assigned"
+  },
+  "createDialog": {
+    "title": "Create remote environment",
+    "description": "Next, you get the command that starts the environment on your server.",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Council minutes",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "What the environment contains and when to use it",
+    "cancel": "Cancel",
+    "create": "Create",
+    "creating": "Creating …"
+  },
+  "setupToken": {
+    "title": "Set up the environment",
+    "description": "Run this command on the server the environment should run on. Replace {{placeholder}} with the directory the environment should provide.",
+    "warningTitle": "Visible only now",
+    "warning": "The setup token is shown only once. It is valid for 24 hours and can be used once.",
+    "commandLabel": "Install command",
+    "tokenLabel": "Setup token",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyError": "Copying failed.",
+    "done": "Done"
+  },
+  "detail": {
+    "breadcrumb": "Integrations",
+    "connection": "Connection",
+    "neverConnected": "Never connected",
+    "lastConnected": "Last connected: {{date}}",
+    "tokenActive": "Setup token valid until {{date}}",
+    "tokenExpired": "The setup token has expired. Create a new one to set up the environment.",
+    "tokenNone": "No setup token pending.",
+    "newToken": "New setup token",
+    "general": "General",
+    "nameLabel": "Name",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "What the environment contains and when to use it",
+    "instructionsLabel": "Instructions",
+    "instructionsDescription": "Additional instructions for working in this environment. They apply alongside the instructions the environment brings itself.",
+    "access": "Access",
+    "accessDescription": "Who may use the environment in chats.",
+    "organizationLabel": "Whole organization",
+    "organizationDescription": "Every member of the organization may use the environment.",
+    "teamsLabel": "Teams",
+    "noTeams": "The organization has no teams yet.",
+    "teamsLoadError": "The teams could not be loaded.",
+    "save": "Save",
+    "saving": "Saving …",
+    "delete": "Delete"
+  },
+  "delete": {
+    "title": "Delete remote environment?",
+    "description": "\"{{name}}\" will be deleted and can no longer connect.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "createSuccess": "Remote environment created",
+    "createError": "The remote environment could not be created.",
+    "nameTaken": "A remote environment with this name already exists.",
+    "updateSuccess": "Changes saved",
+    "updateError": "The changes could not be saved.",
+    "teamNotFound": "A selected team no longer exists. Reload the page.",
+    "notFound": "The remote environment no longer exists.",
+    "tokenError": "The setup token could not be created.",
+    "deleteSuccess": "Remote environment deleted",
+    "deleteError": "The remote environment could not be deleted."
+  },
+  "validation": {
+    "name": {
+      "isNotEmpty": "Enter a name.",
+      "maxLength": "The name can be at most 100 characters long.",
+      "invalid": "Invalid name"
+    },
+    "description": {
+      "maxLength": "The description can be at most 1000 characters long.",
+      "invalid": "Invalid description"
+    },
+    "instructions": {
+      "maxLength": "The instructions can be at most 10000 characters long.",
+      "invalid": "Invalid instructions"
+    },
+    "invalid": "Invalid input"
+  }
+}

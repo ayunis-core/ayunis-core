@@ -99,6 +99,7 @@ import { Route as AuthenticatedSuperAdminSettingsSkillsIndexRouteImport } from '
 import { Route as AuthenticatedSuperAdminSettingsSuperAdminsIndexRouteImport } from './routes/_authenticated/super-admin-settings.super-admins.index'
 import { Route as AuthenticatedSuperAdminSettingsUsersIndexRouteImport } from './routes/_authenticated/super-admin-settings.users.index'
 import { Route as AuthenticatedWorkspacesWorkspaceIdMembersRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.members'
+import { Route as AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRouteImport } from './routes/_authenticated/admin-settings.integrations.environments.$id'
 import { Route as AuthenticatedAdminSettingsModelsTeamsIdRouteImport } from './routes/_authenticated/admin-settings.models.teams.$id'
 import { Route as AuthenticatedSettingsIntegrationsOauthCallbackRouteImport } from './routes/_authenticated/settings.integrations_.oauth.callback'
 import { Route as AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.knowledge-bases.$knowledgeBaseId'
@@ -622,6 +623,12 @@ const AuthenticatedWorkspacesWorkspaceIdMembersRoute =
     path: '/workspaces/$workspaceId/members',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute =
+  AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRouteImport.update({
+    id: '/integrations/environments/$id',
+    path: '/integrations/environments/$id',
+    getParentRoute: () => AuthenticatedAdminSettingsRoute,
+  } as any)
 const AuthenticatedAdminSettingsModelsTeamsIdRoute =
   AuthenticatedAdminSettingsModelsTeamsIdRouteImport.update({
     id: '/models/teams/$id',
@@ -753,6 +760,7 @@ export interface FileRoutesByFullPath {
   '/super-admin-settings/skills/': typeof AuthenticatedSuperAdminSettingsSkillsIndexRoute
   '/super-admin-settings/super-admins/': typeof AuthenticatedSuperAdminSettingsSuperAdminsIndexRoute
   '/super-admin-settings/users/': typeof AuthenticatedSuperAdminSettingsUsersIndexRoute
+  '/admin-settings/integrations/environments/$id': typeof AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute
   '/admin-settings/models/teams/$id': typeof AuthenticatedAdminSettingsModelsTeamsIdRoute
   '/settings/integrations/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
@@ -847,6 +855,7 @@ export interface FileRoutesByTo {
   '/super-admin-settings/skills': typeof AuthenticatedSuperAdminSettingsSkillsIndexRoute
   '/super-admin-settings/super-admins': typeof AuthenticatedSuperAdminSettingsSuperAdminsIndexRoute
   '/super-admin-settings/users': typeof AuthenticatedSuperAdminSettingsUsersIndexRoute
+  '/admin-settings/integrations/environments/$id': typeof AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute
   '/admin-settings/models/teams/$id': typeof AuthenticatedAdminSettingsModelsTeamsIdRoute
   '/settings/integrations/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
@@ -946,6 +955,7 @@ export interface FileRoutesById {
   '/_authenticated/super-admin-settings/skills/': typeof AuthenticatedSuperAdminSettingsSkillsIndexRoute
   '/_authenticated/super-admin-settings/super-admins/': typeof AuthenticatedSuperAdminSettingsSuperAdminsIndexRoute
   '/_authenticated/super-admin-settings/users/': typeof AuthenticatedSuperAdminSettingsUsersIndexRoute
+  '/_authenticated/admin-settings/integrations/environments/$id': typeof AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute
   '/_authenticated/admin-settings/models/teams/$id': typeof AuthenticatedAdminSettingsModelsTeamsIdRoute
   '/_authenticated/settings/integrations_/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/_authenticated/workspaces_/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
@@ -1045,6 +1055,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/skills/'
     | '/super-admin-settings/super-admins/'
     | '/super-admin-settings/users/'
+    | '/admin-settings/integrations/environments/$id'
     | '/admin-settings/models/teams/$id'
     | '/settings/integrations/oauth/callback'
     | '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId'
@@ -1139,6 +1150,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/skills'
     | '/super-admin-settings/super-admins'
     | '/super-admin-settings/users'
+    | '/admin-settings/integrations/environments/$id'
     | '/admin-settings/models/teams/$id'
     | '/settings/integrations/oauth/callback'
     | '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId'
@@ -1237,6 +1249,7 @@ export interface FileRouteTypes {
     | '/_authenticated/super-admin-settings/skills/'
     | '/_authenticated/super-admin-settings/super-admins/'
     | '/_authenticated/super-admin-settings/users/'
+    | '/_authenticated/admin-settings/integrations/environments/$id'
     | '/_authenticated/admin-settings/models/teams/$id'
     | '/_authenticated/settings/integrations_/oauth/callback'
     | '/_authenticated/workspaces_/$workspaceId/knowledge-bases/$knowledgeBaseId'
@@ -1899,6 +1912,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspacesWorkspaceIdMembersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin-settings/integrations/environments/$id': {
+      id: '/_authenticated/admin-settings/integrations/environments/$id'
+      path: '/integrations/environments/$id'
+      fullPath: '/admin-settings/integrations/environments/$id'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminSettingsRoute
+    }
     '/_authenticated/admin-settings/models/teams/$id': {
       id: '/_authenticated/admin-settings/models/teams/$id'
       path: '/models/teams/$id'
@@ -1965,6 +1985,7 @@ interface AuthenticatedAdminSettingsRouteChildren {
   AuthenticatedAdminSettingsLetterheadsIndexRoute: typeof AuthenticatedAdminSettingsLetterheadsIndexRoute
   AuthenticatedAdminSettingsModelsIndexRoute: typeof AuthenticatedAdminSettingsModelsIndexRoute
   AuthenticatedAdminSettingsTeamsIndexRoute: typeof AuthenticatedAdminSettingsTeamsIndexRoute
+  AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute: typeof AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute
   AuthenticatedAdminSettingsModelsTeamsIdRoute: typeof AuthenticatedAdminSettingsModelsTeamsIdRoute
 }
 
@@ -2005,6 +2026,8 @@ const AuthenticatedAdminSettingsRouteChildren: AuthenticatedAdminSettingsRouteCh
       AuthenticatedAdminSettingsModelsIndexRoute,
     AuthenticatedAdminSettingsTeamsIndexRoute:
       AuthenticatedAdminSettingsTeamsIndexRoute,
+    AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute:
+      AuthenticatedAdminSettingsIntegrationsEnvironmentsIdRoute,
     AuthenticatedAdminSettingsModelsTeamsIdRoute:
       AuthenticatedAdminSettingsModelsTeamsIdRoute,
   }

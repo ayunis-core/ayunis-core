@@ -60,6 +60,10 @@ const SETTABLE_FEATURE_ENV: Record<
     variable: 'FEATURE_SLIDE_DECKS_ENABLED',
     builtInDefault: false,
   },
+  [FeatureFlag.RemoteEnvironments]: {
+    variable: 'FEATURE_REMOTE_ENVIRONMENTS_ENABLED',
+    builtInDefault: false,
+  },
 };
 
 export const parseServerFeatureSetting = (

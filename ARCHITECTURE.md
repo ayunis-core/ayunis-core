@@ -124,6 +124,7 @@ available to a surface when its entry grants it.
 | [connectors](ayunis-core-backend/src/domain/connectors/SUMMARY.md)                   | Connections    | Per-org connections to external products, encrypted credentials, one module per provider (flagged)            |
 | [knowledge-base-sync](ayunis-core-backend/src/domain/knowledge-base-sync/SUMMARY.md) | Synced Sources | Knowledge base locations synced from an external system or a website; connector locations flagged             |
 | [oparl](ayunis-core-backend/src/domain/oparl/SUMMARY.md)                             | Council Data   | Council information mirror (OParl), global data outside org scope, searched in chat by linked orgs (flagged)  |
+| [environments](ayunis-core-backend/src/domain/environments/SUMMARY.md)               | Remote Systems | Remote environments org admins connect from their own infrastructure, and who may use them (flagged)          |
 
 ### IAM Modules — Identity & Access Management
 

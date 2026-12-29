@@ -18637,6 +18637,214 @@
         "summary": "Get an image a deck shows by its name",
         "tags": ["artifacts"]
       }
+    },
+    "/environments": {
+      "get": {
+        "operationId": "EnvironmentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnvironmentResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          }
+        },
+        "summary": "List the organization's remote environments",
+        "tags": ["environments"]
+      },
+      "post": {
+        "operationId": "EnvironmentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnvironmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentWithSetupTokenResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          },
+          "409": {
+            "description": "The name is already taken"
+          }
+        },
+        "summary": "Create a remote environment. The setup token is returned only in this response.",
+        "tags": ["environments"]
+      }
+    },
+    "/environments/{id}": {
+      "get": {
+        "operationId": "EnvironmentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          }
+        },
+        "summary": "Get a remote environment",
+        "tags": ["environments"]
+      },
+      "patch": {
+        "operationId": "EnvironmentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEnvironmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          },
+          "409": {
+            "description": "The name is already taken"
+          }
+        },
+        "summary": "Change the name, description, instructions or assignments of a remote environment",
+        "tags": ["environments"]
+      },
+      "delete": {
+        "operationId": "EnvironmentsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          }
+        },
+        "summary": "Delete a remote environment",
+        "tags": ["environments"]
+      }
+    },
+    "/environments/{id}/setup-token": {
+      "post": {
+        "operationId": "EnvironmentsController_issueSetupToken",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentWithSetupTokenResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          }
+        },
+        "summary": "Issue a new setup token, replacing the previous one. Returned only in this response.",
+        "tags": ["environments"]
+      }
     }
   },
   "info": {
@@ -18722,6 +18930,11 @@
             "type": "boolean",
             "description": "The assistant can create and change presentations",
             "default": false
+          },
+          "remoteEnvironmentsEnabled": {
+            "type": "boolean",
+            "description": "Org admins can manage remote environments",
+            "default": false
           }
         },
         "required": [
@@ -18734,7 +18947,8 @@
           "connectorsEnabled",
           "oparlEnabled",
           "excelAddinEnabled",
-          "slideDecksEnabled"
+          "slideDecksEnabled",
+          "remoteEnvironmentsEnabled"
         ]
       },
       "CreateOrgRequestDto": {
@@ -32643,7 +32857,8 @@
           "oparlEnabled",
           "excelAddinEnabled",
           "readAloudEnabled",
-          "slideDecksEnabled"
+          "slideDecksEnabled",
+          "remoteEnvironmentsEnabled"
         ]
       },
       "OrgFeatureFlagResponseDto": {
@@ -33197,6 +33412,156 @@
           }
         },
         "required": ["id", "name", "contentType", "sizeBytes"]
+      },
+      "CreateEnvironmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique within the organization. Surrounding whitespace is removed.",
+            "example": "Ratsprotokolle",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "What the environment contains and when to use it.",
+            "maxLength": 1000
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Instructions from Ayunis Core for working in the environment.",
+            "maxLength": 10000
+          }
+        },
+        "required": ["name"]
+      },
+      "EnvironmentAssignmentsDto": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": "boolean",
+            "description": "Everyone in the organization may use the environment."
+          },
+          "teamIds": {
+            "description": "Teams whose members may use the environment.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["organization", "teamIds"]
+      },
+      "EnvironmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignments": {
+            "$ref": "#/components/schemas/EnvironmentAssignmentsDto"
+          },
+          "setupTokenStatus": {
+            "description": "none: no setup token is waiting to be used (never issued or already used).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentSetupTokenStatus"
+              }
+            ]
+          },
+          "setupTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When a runner was last connected; null if never."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "instructions",
+          "assignments",
+          "setupTokenStatus",
+          "setupTokenExpiresAt",
+          "lastSeenAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "EnvironmentSetupTokenStatus": {
+        "type": "string",
+        "enum": ["none", "active", "expired"],
+        "description": "none: no setup token is waiting to be used (never issued or already used)."
+      },
+      "EnvironmentWithSetupTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentResponseDto"
+          },
+          "setupToken": {
+            "type": "string",
+            "description": "The setup token. Returned only in this response; valid for 24 hours and for one use."
+          }
+        },
+        "required": ["environment", "setupToken"]
+      },
+      "UpdateEnvironmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique within the organization. Surrounding whitespace is removed.",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "description": "Send null or an empty string to remove it.",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Send null or an empty string to remove them.",
+            "maxLength": 10000,
+            "nullable": true
+          },
+          "assignments": {
+            "description": "Replaces every assignment of the environment.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentAssignmentsDto"
+              }
+            ]
+          }
+        }
       }
     }
   }

@@ -97,7 +97,9 @@ import deAdminSettingsAcademy from './shared/locales/de/admin-settings-academy.j
 import enAdminSettingsAnonymization from './shared/locales/en/admin-settings-anonymization.json';
 import deAdminSettingsAnonymization from './shared/locales/de/admin-settings-anonymization.json';
 import enAdminSettingsOparl from './shared/locales/en/admin-settings-oparl.json';
+import enAdminSettingsEnvironments from './shared/locales/en/admin-settings-environments.json';
 import deAdminSettingsOparl from './shared/locales/de/admin-settings-oparl.json';
+import deAdminSettingsEnvironments from './shared/locales/de/admin-settings-environments.json';
 import enAdminSettingsRoles from './shared/locales/en/admin-settings-roles.json';
 import deAdminSettingsRoles from './shared/locales/de/admin-settings-roles.json';
 import enAdminSettingsRetention from './shared/locales/en/admin-settings-retention.json';
@@ -166,6 +168,7 @@ const resources = {
     'admin-settings-academy': enAdminSettingsAcademy,
     'admin-settings-anonymization': enAdminSettingsAnonymization,
     'admin-settings-oparl': enAdminSettingsOparl,
+    'admin-settings-environments': enAdminSettingsEnvironments,
     'admin-settings-roles': enAdminSettingsRoles,
     'admin-settings-retention': enAdminSettingsRetention,
     'admin-settings-letterheads': enAdminSettingsLetterheads,
@@ -224,6 +227,7 @@ const resources = {
     'admin-settings-academy': deAdminSettingsAcademy,
     'admin-settings-anonymization': deAdminSettingsAnonymization,
     'admin-settings-oparl': deAdminSettingsOparl,
+    'admin-settings-environments': deAdminSettingsEnvironments,
     'admin-settings-roles': deAdminSettingsRoles,
     'admin-settings-retention': deAdminSettingsRetention,
     'admin-settings-letterheads': deAdminSettingsLetterheads,

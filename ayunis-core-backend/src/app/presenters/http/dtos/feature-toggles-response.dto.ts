@@ -67,4 +67,10 @@ export class FeatureTogglesResponseDto {
     default: false,
   })
   slideDecksEnabled: boolean;
+
+  @ApiProperty({
+    description: 'Org admins can manage remote environments',
+    default: false,
+  })
+  remoteEnvironmentsEnabled: boolean;
 }

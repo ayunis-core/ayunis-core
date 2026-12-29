@@ -51,6 +51,7 @@ import { OfficeAddinsModule } from 'src/domain/office-addins/office-addins.modul
 import { ConnectorsModule } from 'src/domain/connectors/connectors.module';
 import { KnowledgeBaseSyncModule } from 'src/domain/knowledge-base-sync/knowledge-base-sync.module';
 import { OparlModule } from 'src/domain/oparl/oparl.module';
+import { EnvironmentsModule } from 'src/domain/environments/environments.module';
 import { IamModule } from 'src/iam/iam.module';
 
 import { AuthProvider } from 'src/config/authentication.config';
@@ -118,6 +119,7 @@ import { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/applicati
     ConnectorsModule,
     KnowledgeBaseSyncModule,
     OparlModule,
+    EnvironmentsModule,
     AdventCalendarModule,
     IamModule.register({
       authProvider:
