@@ -22,6 +22,7 @@ import { UpdateEnvironmentUseCase } from 'src/domain/environments/application/us
 import { PostgresEnvironmentsRepository } from 'src/domain/environments/infrastructure/persistence/postgres/postgres-environments.repository';
 import { EnvironmentAssignmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment-assignment.record';
 import { EnvironmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment.record';
+import { AccessibleEnvironmentsController } from 'src/domain/environments/presenters/http/accessible-environments.controller';
 import { EnvironmentRunnerController } from 'src/domain/environments/presenters/http/environment-runner.controller';
 import { EnvironmentsController } from 'src/domain/environments/presenters/http/environments.controller';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
@@ -35,7 +36,11 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     OrgsModule,
     TeamsApplicationModule,
   ],
-  controllers: [EnvironmentsController, EnvironmentRunnerController],
+  controllers: [
+    EnvironmentsController,
+    AccessibleEnvironmentsController,
+    EnvironmentRunnerController,
+  ],
   providers: [
     {
       provide: EnvironmentsRepository,

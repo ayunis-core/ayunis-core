@@ -8943,6 +8943,23 @@ export interface UpdateEnvironmentDto {
   assignments?: EnvironmentAssignmentsDto;
 }
 
+export interface EnvironmentOffersDto {
+  readFiles: boolean;
+  changeFiles: boolean;
+  runCommands: boolean;
+  /** Tools beyond reading, changing files and running commands */
+  useTools: boolean;
+}
+
+export interface AccessibleEnvironmentResponseDto {
+  id: string;
+  name: string;
+  /** Its runner is connected now */
+  online: boolean;
+  /** What it offered when its runner last connected */
+  offers: EnvironmentOffersDto;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

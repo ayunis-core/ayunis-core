@@ -28,6 +28,7 @@ import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { SessionClient } from 'src/common/context/session-client';
+import { EnvironmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment.record';
 
 @Entity({ name: 'threads' })
 @Check(`"routineId" IS NULL OR "origin" = 'routine'`)
@@ -156,6 +157,19 @@ export class ThreadRecord extends BaseRecord {
     default: () => "'{}'",
   })
   loadedCapabilityIds: string[];
+
+  /**
+   * The remote environment the user allowed this chat to use. Deleting the
+   * environment keeps the chat; only the link goes. Indexed only where set,
+   * which few chats are.
+   */
+  @Index({ where: '"environment_id" IS NOT NULL' })
+  @Column({ name: 'environment_id', type: 'varchar', nullable: true })
+  environmentId: UUID | null;
+
+  @ManyToOne(() => EnvironmentRecord, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'environment_id' })
+  environment?: EnvironmentRecord;
 
   /**
    * Timestamp of the most recent conversation activity (last message added).

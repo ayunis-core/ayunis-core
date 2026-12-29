@@ -26,6 +26,7 @@ export enum ThreadErrorCode {
   INVALID_PAST_MESSAGE_PATTERN = 'INVALID_PAST_MESSAGE_PATTERN',
   PAST_MESSAGE_SEARCH_TIMEOUT = 'PAST_MESSAGE_SEARCH_TIMEOUT',
   COMPACTION_CUT_NOT_IN_THREAD = 'COMPACTION_CUT_NOT_IN_THREAD',
+  THREAD_HAS_OTHER_ENVIRONMENT = 'THREAD_HAS_OTHER_ENVIRONMENT',
   UNEXPECTED_THREAD_ERROR = 'UNEXPECTED_THREAD_ERROR',
 }
 
@@ -55,6 +56,18 @@ export class ThreadNotFoundError extends ThreadError {
         ...(userId && { userId }),
         ...metadata,
       },
+    );
+  }
+}
+
+/** A chat uses at most one remote environment. */
+export class ThreadHasOtherEnvironmentError extends ThreadError {
+  constructor(threadId: string) {
+    super(
+      'The chat already uses another remote environment',
+      ThreadErrorCode.THREAD_HAS_OTHER_ENVIRONMENT,
+      409,
+      { threadId },
     );
   }
 }

@@ -33,6 +33,7 @@ import type {
   AcademyProgressResponseDto,
   AcceptInviteDto,
   AcceptInviteResponseDto,
+  AccessibleEnvironmentResponseDto,
   ActiveSubscriptionResponseDto,
   ActiveThreadRunResponseDto,
   AddGlobalPiiWhitelistWordsRequestDto,
@@ -40625,4 +40626,97 @@ export const useEnvironmentsControllerDisconnect = <TError = void,
       > => {
       return useMutation(getEnvironmentsControllerDisconnectMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary List the remote environments the signed-in user may use in chats, with what each offers
+ */
+export const accessibleEnvironmentsControllerList = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<AccessibleEnvironmentResponseDto[]>(
+      {url: `/accessible-environments`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getAccessibleEnvironmentsControllerListQueryKey = () => {
+    return [
+    `/accessible-environments`
+    ] as const;
+    }
+
+
+export const getAccessibleEnvironmentsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAccessibleEnvironmentsControllerListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>> = ({ signal }) => accessibleEnvironmentsControllerList(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AccessibleEnvironmentsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>>
+export type AccessibleEnvironmentsControllerListQueryError = void
+
+
+export function useAccessibleEnvironmentsControllerList<TData = Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAccessibleEnvironmentsControllerList<TData = Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAccessibleEnvironmentsControllerList<TData = Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the remote environments the signed-in user may use in chats, with what each offers
+ */
+
+export function useAccessibleEnvironmentsControllerList<TData = Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof accessibleEnvironmentsControllerList>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAccessibleEnvironmentsControllerListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

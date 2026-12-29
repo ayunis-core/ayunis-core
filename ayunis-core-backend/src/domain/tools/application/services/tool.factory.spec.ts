@@ -223,7 +223,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
       expect(types).toContain(ToolType.LOAD_TOOLS);
 
-      expect(types).toHaveLength(70);
+      expect(types).toHaveLength(71);
     });
   });
 });

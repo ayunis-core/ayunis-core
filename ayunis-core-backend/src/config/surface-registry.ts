@@ -89,6 +89,7 @@ export const SURFACE_REGISTRY = {
         'memory',
         'chatHistory',
         'mcpActivation',
+        'remoteEnvironment',
         'mcp',
       ],
     },

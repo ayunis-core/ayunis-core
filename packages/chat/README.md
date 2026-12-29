@@ -38,6 +38,10 @@ gets the `failure` with the stored error code. Other tools show failed calls
 like finished ones.
 Cards receive the tool call, its result, streaming state and an optional
 `onOpenArtifact` callback. The host decides how to open an artifact.
+Calls held for the user's confirmation get the package's confirmation card
+instead: `request_environment` the remote-environment card (name and what the
+environment offers, from `GET /accessible-environments`, without "Always
+allow"), every other call the generic card.
 
 `@ayunis/chat/runs` provides the session's run lifecycle and the transport
 contract. A host supplies its send endpoint and can supply follow and cancel

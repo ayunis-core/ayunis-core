@@ -32,6 +32,11 @@ export class Thread {
   compaction: ThreadCompaction | null;
   /** Ids of the run capabilities the chat loaded on demand; they stay loaded. */
   loadedCapabilityIds: string[];
+  /**
+   * The remote environment the user allowed this chat to use; at most one,
+   * null when none was attached or it was deleted.
+   */
+  environmentId: UUID | null;
   lastActivityAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -53,6 +58,7 @@ export class Thread {
     contextTokens?: number;
     compaction?: ThreadCompaction | null;
     loadedCapabilityIds?: string[];
+    environmentId?: UUID | null;
     lastActivityAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
@@ -73,6 +79,7 @@ export class Thread {
     this.contextTokens = params.contextTokens ?? 0;
     this.compaction = params.compaction ?? null;
     this.loadedCapabilityIds = params.loadedCapabilityIds ?? [];
+    this.environmentId = params.environmentId ?? null;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
     // A freshly created thread's last activity is its creation time; it is

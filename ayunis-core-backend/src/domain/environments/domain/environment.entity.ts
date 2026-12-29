@@ -2,6 +2,10 @@ import type { EnvironmentManifest } from '@ayunis/environment-protocol';
 import { randomUUID, type UUID } from 'crypto';
 import { descriptionFromInstructions } from './description-from-instructions';
 import { EnvironmentAssignments } from './environment-assignments';
+import {
+  environmentOffers,
+  type EnvironmentOffers,
+} from './environment-offers';
 import { SetupTokenStatus } from './setup-token-status.enum';
 
 /**
@@ -80,6 +84,11 @@ export class Environment {
       this.manifest?.instructions ?? null,
       Environment.DESCRIPTION_MAX_LENGTH,
     );
+  }
+
+  /** What the environment's runner offered when it last connected. */
+  offers(): EnvironmentOffers {
+    return environmentOffers(this.manifest);
   }
 
   /** The admin's description, or the one from `AGENTS.md` while it is empty. */

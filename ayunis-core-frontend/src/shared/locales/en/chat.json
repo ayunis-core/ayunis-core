@@ -150,6 +150,7 @@
         "activate_skill": "Activated skill",
         "load_tools": "Loaded tools",
         "activate_mcp": "Activated integration",
+        "request_environment": "Requested remote environment",
         "get_memory": "Read memory",
         "set_memory": "Updated memory",
         "chat_list": "Listed past chats",
@@ -509,6 +510,18 @@
       "alwaysAllow": "Always allow",
       "confirmed": "Confirmed",
       "rejected": "Rejected"
+    },
+    "environmentRequest": {
+      "label": "Remote environment",
+      "intro": "The AI asks to use this environment in this chat.",
+      "offersIntro": "If you allow it, the AI can:",
+      "offers": {
+        "readFiles": "Read files",
+        "changeFiles": "Change files",
+        "runCommands": "Run commands",
+        "useTools": "Use tools"
+      },
+      "unavailable": "This environment is not available to you right now."
     },
     "askUser": {
       "multiSelectHint": "You can pick several",

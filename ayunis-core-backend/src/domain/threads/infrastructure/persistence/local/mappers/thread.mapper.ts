@@ -53,10 +53,10 @@ export class ThreadMapper {
         (assignment) => this.kbAssignmentMapper.toRecord(assignment, thread.id),
       );
     }
-    // contextTokens and loadedCapabilityIds stay unset: only
-    // updateContextTokens and addLoadedCapabilityIds write them, so saving a
-    // thread loaded earlier cannot restore an older measurement or drop a
-    // capability loaded since.
+    // contextTokens, loadedCapabilityIds and environmentId stay unset: only
+    // updateContextTokens, addLoadedCapabilityIds and attachEnvironment write
+    // them, so saving a thread loaded earlier cannot restore an older
+    // measurement, drop a capability loaded since or detach an environment.
     record.lastActivityAt = thread.lastActivityAt;
     record.createdAt = thread.createdAt;
     record.updatedAt = thread.updatedAt;
@@ -79,6 +79,7 @@ export class ThreadMapper {
       client: threadEntity.client,
       contextTokens: threadEntity.contextTokens,
       loadedCapabilityIds: threadEntity.loadedCapabilityIds,
+      environmentId: threadEntity.environmentId,
       messages: this.mapMessages(threadEntity),
       lastActivityAt: threadEntity.lastActivityAt ?? threadEntity.createdAt,
       createdAt: threadEntity.createdAt,

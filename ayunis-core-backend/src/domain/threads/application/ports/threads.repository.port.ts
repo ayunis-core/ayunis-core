@@ -85,6 +85,16 @@ export interface AddLoadedCapabilityIdsParams {
   capabilityIds: readonly string[];
 }
 
+export interface AttachEnvironmentParams {
+  threadId: UUID;
+  userId: UUID;
+  environmentId: UUID;
+}
+
+/** `other_attached`: the chat already uses another environment. */
+export type AttachEnvironmentResult =
+  'attached' | 'other_attached' | 'not_found';
+
 export interface AddMcpIntegrationsParams {
   threadId: UUID;
   userId: UUID;
@@ -184,6 +194,15 @@ export abstract class ThreadsRepository {
   abstract addLoadedCapabilityIds(
     params: AddLoadedCapabilityIdsParams,
   ): Promise<void>;
+  /**
+   * Attaches the environment in one statement that succeeds only while the
+   * thread has no environment or already this one, so concurrent requests
+   * never leave a chat with two. `not_found` when the user cannot reach the
+   * thread.
+   */
+  abstract attachEnvironment(
+    params: AttachEnvironmentParams,
+  ): Promise<AttachEnvironmentResult>;
   abstract addSourceAssignment(params: {
     threadId: UUID;
     userId: UUID;

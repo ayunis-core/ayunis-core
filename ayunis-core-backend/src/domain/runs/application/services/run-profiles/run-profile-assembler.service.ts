@@ -12,7 +12,10 @@ import { FindMcpToolAllowancesUseCase } from 'src/domain/mcp/application/use-cas
 import { FindMcpToolAllowancesQuery } from 'src/domain/mcp/application/use-cases/find-mcp-tool-allowances/find-mcp-tool-allowances.query';
 import { BackendToolAdapter } from 'src/domain/runs/application/services/agent-runtime/backend-tool.adapter';
 import type { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
-import { requiresApproval } from 'src/domain/runs/application/services/agent-runtime/runtime-tool.policy';
+import {
+  alwaysRequiresApproval,
+  requiresApproval,
+} from 'src/domain/runs/application/services/agent-runtime/runtime-tool.policy';
 import type {
   CapabilityCatalogEntry,
   CapabilityHookFactory,
@@ -165,22 +168,26 @@ export class RunProfileAssembler {
     profile: RunProfile,
     tools: readonly Tool[],
   ): Promise<ReadonlySet<string>> {
+    const confirmedEveryTime = tools
+      .filter(alwaysRequiresApproval)
+      .map((tool) => tool.name);
     const mcpTools = tools.filter(
       (tool): tool is McpIntegrationTool => tool instanceof McpIntegrationTool,
     );
     if (!profile.asksForToolConfirmation || mcpTools.length === 0) {
-      return new Set();
+      return new Set(confirmedEveryTime);
     }
     const allowances = await this.findMcpToolAllowancesUseCase.execute(
       new FindMcpToolAllowancesQuery([
         ...new Set(mcpTools.map((tool) => tool.integrationId)),
       ]),
     );
-    return new Set(
-      mcpTools
+    return new Set([
+      ...confirmedEveryTime,
+      ...mcpTools
         .filter((tool) => requiresApproval(tool, allowances))
         .map((tool) => tool.name),
-    );
+    ]);
   }
 }
 

@@ -34,6 +34,7 @@ import { MemoryModule } from 'src/domain/memory/memory.module';
 import { ChatSettingsModule } from 'src/domain/chat-settings/chat-settings.module';
 import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-masks.module';
 import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/anonymization-settings.module';
+import { EnvironmentsModule } from 'src/domain/environments/environments.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     ChatSettingsModule,
     ThreadPiiMasksModule,
     AnonymizationSettingsModule,
+    EnvironmentsModule,
   ],
   providers: [
     // Use cases

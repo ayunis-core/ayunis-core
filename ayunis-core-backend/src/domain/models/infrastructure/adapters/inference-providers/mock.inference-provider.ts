@@ -23,6 +23,7 @@ import { mockPastChatsResponse } from './mock-past-chats-response';
 import { mockMarketplaceSearchResponse } from './mock-marketplace-search-response';
 import { mockToolGroupsReport } from './mock-load-tools-response';
 import { mockScriptedToolCallResponse } from './mock-scripted-tool-call-response';
+import { mockRequestEnvironmentResponse } from './mock-request-environment-response';
 import {
   mockNotifyRoutineResponse,
   mockQuoteNotificationResponse,
@@ -46,7 +47,7 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * slow tool preparation, paginated research, source citations,
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
- * the E2E MCP server's tool,
+ * the E2E MCP server's tool, a remote environment request,
  * the Outlook and Excel panes' quick actions, a JSX artifact with the
  * spec's own source, a slow answer or compaction
  * summary, a recording search, list or turn listing, a recording's speaker
@@ -155,6 +156,17 @@ function mockRetrievalToolResponse(
   );
 }
 
+/** Tools of the systems the organization connected: MCP integrations and remote environments. */
+function mockConnectionToolResponse(
+  request: ProviderRequest,
+  userText: string,
+): AsyncIterable<ProviderChunk> | null {
+  return (
+    mockMcpToolResponse(request, userText) ??
+    mockRequestEnvironmentResponse(request, userText)
+  );
+}
+
 function mockExternalToolResponse(
   request: ProviderRequest,
   userText: string,
@@ -162,7 +174,7 @@ function mockExternalToolResponse(
   return (
     mockAnonymizationExceptionResponse(request, userText) ??
     mockCreateJsxResponse(request, userText) ??
-    mockMcpToolResponse(request, userText) ??
+    mockConnectionToolResponse(request, userText) ??
     mockOutlookToolResponse(request, userText) ??
     mockExcelToolResponse(request, userText) ??
     mockMemoryResponse(request, userText) ??

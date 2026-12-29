@@ -6,6 +6,8 @@ import { Thread } from 'src/domain/threads/domain/thread.entity';
 import {
   AddLoadedCapabilityIdsParams,
   AddMcpIntegrationsParams,
+  AttachEnvironmentParams,
+  AttachEnvironmentResult,
   ExpiredThreadRef,
   FindExpiredThreadRefsParams,
   FindPastChatParams,
@@ -32,6 +34,7 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 import { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
 import { addLoadedCapabilityIds } from './queries/add-loaded-capability-ids';
+import { attachEnvironment } from './queries/attach-environment';
 import { findThreadCitationContext } from './queries/find-thread-citation-context';
 import { applyThreadListFilters } from './queries/apply-thread-list-filters';
 import { applyThreadListRelations } from './queries/apply-thread-list-relations';
@@ -318,6 +321,13 @@ export class LocalThreadsRepository extends ThreadsRepository {
     return addLoadedCapabilityIds(this.threadRepository, params);
   }
 
+  attachEnvironment(
+    params: AttachEnvironmentParams,
+  ): Promise<AttachEnvironmentResult> {
+    this.logger.log({ ...params }, 'attachEnvironment');
+    return attachEnvironment(this.threadRepository, params);
+  }
+
   async addSourceAssignment(params: {
     threadId: UUID;
     userId: UUID;
@@ -340,14 +350,7 @@ export class LocalThreadsRepository extends ThreadsRepository {
     userId: UUID;
     permittedModelId: UUID;
   }): Promise<void> {
-    this.logger.log(
-      {
-        threadId: params.threadId,
-        userId: params.userId,
-        permittedModelId: params.permittedModelId,
-      },
-      'updateModel',
-    );
+    this.logger.log({ ...params }, 'updateModel');
     const result = await this.threadRepository
       .createQueryBuilder()
       .update(ThreadRecord)
@@ -431,14 +434,7 @@ export class LocalThreadsRepository extends ThreadsRepository {
     userId: UUID;
     workspaceId: UUID | null;
   }): Promise<void> {
-    this.logger.log(
-      {
-        threadId: params.threadId,
-        userId: params.userId,
-        workspaceId: params.workspaceId,
-      },
-      'assignToWorkspace',
-    );
+    this.logger.log({ ...params }, 'assignToWorkspace');
     const result = await this.threadRepository.update(
       accessibleThread(params.threadId, params.userId),
       { workspaceId: params.workspaceId },

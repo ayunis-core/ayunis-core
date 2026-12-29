@@ -29,6 +29,7 @@ import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.ent
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
+import { RequestEnvironmentTool } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -135,6 +136,15 @@ export function requiresExclusiveExecution(tool: Tool): boolean {
     tool instanceof EditJsxTool ||
     tool instanceof EditDeckTool
   );
+}
+
+/**
+ * Tools whose every call waits for the user's confirmation, in every profile,
+ * and that the user can never always allow: requesting a remote environment
+ * grants the chat access to the organization's systems.
+ */
+export function alwaysRequiresApproval(tool: Tool): boolean {
+  return tool instanceof RequestEnvironmentTool;
 }
 
 /**

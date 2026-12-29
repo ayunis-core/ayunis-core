@@ -70,6 +70,8 @@ import { OparlCapability } from 'src/domain/runs/application/services/run-capabi
 import { LegalReferencesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/legal-references.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
+import { RemoteEnvironmentCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/remote-environment.capability';
+import { EnvironmentsModule } from 'src/domain/environments/environments.module';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { ToolLoaderCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/tool-loader.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
@@ -150,6 +152,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     PermissionsModule,
     OrgsModule,
     FeatureFlagsModule,
+    EnvironmentsModule,
   ],
   controllers: [
     RunsController,
@@ -230,6 +233,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     LegalReferencesCapability,
     McpCapability,
     McpActivationCapability,
+    RemoteEnvironmentCapability,
     SkillUseCapability,
     ToolLoaderCapability,
     SkillManagementCapability,
