@@ -14,6 +14,17 @@ Examples:
 
 The question is "Has this change made the existing compromise inappropriate?", not "Could this architecture be more generic?"
 
+## Business rules belong in the domain
+
+Flag a use case, application service or `application/util/` helper that decides a business rule from entity state, or repeats a rule that exists elsewhere, when this PR adds or changes that rule. Name the entity method or the function in `domain/` it belongs in.
+
+Do not flag access checks, loading and saving, the order of steps, atomic database updates for state that concurrent requests change, or existing rules the PR does not touch.
+
+Examples:
+
+- **Flag:** a use case computes `subscription.noOfSeats - users - invites` and throws when it is below 1. That is a method on the subscription, with the used seats passed in.
+- **Do not flag:** a use case counts users and invites through other modules' use cases and passes the numbers to the entity.
+
 ## Existing backend checks
 
 - Modules should depend on each other's use cases when they need something from another module. A module should never import the repository or any other port of another module directly. Instead, the other module should expose a use case which the first module uses

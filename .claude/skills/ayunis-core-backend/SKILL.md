@@ -30,7 +30,7 @@ From another module, import only its use cases (with their commands, queries and
 
 Layers: `domain/` imports no other layer; `application/` imports no `infrastructure/` or `presenters/`; ports import no use cases or services; presenters call use cases only (no infrastructure, ports or services); infrastructure imports no presenters or services, and only its inbound adapters (queue consumers in `queue/`, scheduled tasks in `tasks/`, passport strategies in `adapters/strategies/`) call use cases; `src/common` imports nothing from `src/domain` or `src/iam`. New files use the fixed folder names and file suffixes listed under "Backend architecture rules" in [ARCHITECTURE.md](../../ARCHITECTURE.md) (e.g. `application/use-cases/<name>/<name>.use-case.ts`, `application/models/*.model.ts`).
 
-`pnpm run deps:check` enforces all of this in pre-commit and CI: dependency-cruiser checks the imports, `scripts/check-architecture.ts` checks root-module exports, folder names and file suffixes. Both baselines of known violations (`.dependency-cruiser-known-violations.json`, `.architecture-known-violations.json`) are empty, so every violation fails. Never add an entry to get a change through.
+`pnpm run deps:check` enforces all of this in pre-commit and CI: dependency-cruiser checks the imports, `scripts/check-architecture.ts` checks root-module exports, folder names, file suffixes and assignments to domain fields. A violation fails unless it is in a baseline of known violations (`.dependency-cruiser-known-violations.json`, `.architecture-known-violations.json`). Only the `entity-state` list has entries: assignments that existed before the rule. Never add an entry to get a change through; when you fix one, remove it with `pnpm run deps:baseline`.
 
 **The injection point must be module A's application layer (a use case or service) — never an infrastructure adapter. Infrastructure must not import use cases** (enforced by the `adapters-no-use-cases` dependency-cruiser rule; inbound/driving adapters — queue consumers, scheduled tasks and passport strategies — are exempt). If an adapter seems to need another module's functionality because the relevant data only appears mid-fetch, restructure so the adapter returns raw data and the application layer makes the cross-module call (e.g. the Cheerio URL adapter returns raw bytes, and `RetrieveUrlUseCase` decides whether to delegate PDFs to the file-retrieval use case).
 
@@ -47,11 +47,24 @@ Assign each responsibility to one layer before implementation:
 - **Presenter DTOs** validate transport input completely, including conditional requirements and exact confirmation values.
 - **Controllers** translate validated HTTP input, invoke use cases, and translate results. They do not repeat DTO validation, make business decisions, or query repositories.
 - **Application models** hold data and behavior shared across commands or use cases without becoming domain state. Put them under `application/models/`.
-- **Application services/use cases** coordinate policy decisions and cross-module calls. Prefer a service when multiple entry points enforce the same policy.
-- **Domain objects** own business invariants intrinsic to persisted domain state.
+- **Domain** makes every business decision. A rule about one entity is a method on it (`subscription.cancel(now)`). A rule across entities is a pure function in `domain/`: data in, decision out, no I/O. Facts from other modules come in as plain values (a user count, not `User[]`).
+- **Use cases** run one operation: check access, load, call the domain, save, emit events.
+- **Application services** hold steps shared by several use cases that need I/O, access checks, or technical state such as caches and locks. They contain no business rules.
+- **`util/`** holds technical helpers only, never business rules.
 - **Infrastructure records and mappers** mirror persistence; they do not decide application policy.
 
-Before finalizing the design, check for the same policy or entity lookup in adjacent controllers and use cases. Consolidate duplicated decisions at the narrowest shared application boundary and avoid loading the same entity twice in one request path.
+Details for business rules:
+
+- `application/` never assigns fields of domain classes; it calls a method that applies the rule (`deps:check` enforces this).
+- Reuse alone is no reason for a service. A shared rule goes into the domain; only shared steps with I/O go into a service.
+- Domain functions are plain exports in a file named after the rule. Use static methods only to create an instance of their class.
+- Errors the domain throws live in `domain/`, because it can't import from `application/`.
+- State that concurrent requests change, such as lockout counters, stays an atomic database update in the repository. Don't turn it into load, change, save.
+- Quick test: logic you can test without mocks belongs in the domain.
+
+Older modules still keep rules in use cases, services and `util/`. Don't copy that placement. When you change such a rule, move that rule into the domain; leave the rest of the module alone.
+
+Before finalizing the design, check for the same rule or entity lookup in adjacent controllers and use cases. Consolidate duplicated decisions in the domain and avoid loading the same entity twice in one request path.
 
 ## ConfigService access — match the `registerAs` namespace
 

@@ -54,7 +54,7 @@ Every domain module ships a `SUMMARY.md`. Read it first when editing an existing
 ```text
 [module]/
 ├── SUMMARY.md           # ← Read this first; required for every module
-├── domain/              # Pure entities, no decorators
+├── domain/              # Entities and domain functions with the business rules, no decorators
 ├── application/
 │   ├── use-cases/       # Business operations
 │   ├── services/        # Reusable application services, registries, factories, mappers
@@ -70,31 +70,24 @@ Every domain module ships a `SUMMARY.md`. Read it first when editing an existing
 └── [module].module.ts   # NestJS wiring
 ```
 
-### Extract module services by responsibility
+### Extract technical responsibilities into services
 
-Keep each class focused on one cohesive responsibility. When a change introduces substantial state, lifecycle management, policy, coordination, caching, pooling, retrying, throttling, or other independently testable behavior, extract it into a dedicated injectable service in the same module instead of growing the existing use case or adapter.
+Business rules go into `domain/`, never into a service: see "Place Responsibilities Before Writing Code" in the `ayunis-core-backend` skill. This section covers everything else.
 
-Use cases orchestrate reusable application services. Infrastructure adapters stay focused on translating between an application port and an external technology.
+Keep each class focused on one cohesive responsibility. When a change adds substantial lifecycle management, caching, pooling, retrying, throttling, or steps with I/O that several use cases share, extract it into a dedicated injectable service in the same module instead of growing the existing use case or adapter.
 
 Place the extracted service according to what it owns:
 
-- **`application/services/`** — reusable application or domain policy consumed by use cases.
+- **`application/services/`** — steps shared by several use cases that need I/O, access checks, or technical state.
 - **`infrastructure/.../*.service.ts`** — technical behavior tied to an SDK, transport, process lifecycle, cache, pool, queue, or another external mechanism. Application code depends on an application port rather than importing the concrete infrastructure service directly.
 
-Before extending an existing class, ask:
-
-1. Does the new behavior have a separate reason to change?
-2. Does it own independent state or lifecycle?
-3. Can it be named and tested independently?
-4. Could more than one operation or use case need it?
-
-If any answer is yes, prefer a dedicated module service, test it directly, and register it with the NestJS module. Keep a small behavior inline only when it is inseparable from the class's primary responsibility.
+Extract when the behavior has its own reason to change, owns state or a lifecycle, or is needed by more than one use case. Keep small behavior inline when it is inseparable from the class's primary responsibility.
 
 ### File & class naming
 
 Suffixes carry structural meaning — the wrong one silently breaks the layer contract readers rely on and triggers review churn. **Before naming a new file, grep how the suffix is already used** (`find src -name "*.<suffix>.ts"`) and match that role.
 
-- **`*.service.ts`** — application-layer domain service (`application/services/`). In `infrastructure/`, only for adapters wrapping an *external* capability (encryption, export, transcription, queue) — never a persistence read helper.
+- **`*.service.ts`** — application service (`application/services/`): shared steps with I/O, access checks or technical state, no business rules. In `infrastructure/`, only for adapters wrapping an *external* capability (encryption, export, transcription, queue) — never a persistence read helper.
 - **`*.repository.ts`** — port-backed persistence adapter. **Must `extends` an abstract port** (every `*Repository` does). No port → it is not a repository.
 - **`*.query.ts`** — query-input DTO in the application layer: the parameter object for a query use case (`GetXQuery`). Not a persistence read class.
 - **`*.command.ts`** — command-input DTO in the application layer: the parameter object for a write use case.
@@ -155,7 +148,7 @@ Use a real PostgreSQL rollback test for multi-statement atomicity.
 - [ ] DTOs have validation decorators
 - [ ] New entities have proper mappers
 - [ ] New module has a `SUMMARY.md` at its root (the repo convention; missing files are flagged by Bugbot)
-- [ ] New stateful or reusable responsibilities are extracted into dedicated module services
+- [ ] Business rules live in `domain/`; new technical state and shared I/O steps are in dedicated module services
 - [ ] Changed persistence paths have no avoidable round trips, check-then-act races, or N+1 queries
 
 ## Anti-Patterns
