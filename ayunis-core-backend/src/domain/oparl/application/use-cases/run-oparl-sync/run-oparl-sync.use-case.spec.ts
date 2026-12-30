@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
+import type { OparlListingOutcome } from 'src/domain/oparl/domain/oparl-reconciliation';
 import { OparlSystem } from 'src/domain/oparl/domain/oparl-system.entity';
 import {
   OparlSyncKind,
@@ -13,7 +14,6 @@ import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/
 import { OparlSyncInterruptedError } from 'src/domain/oparl/application/oparl.errors';
 import type {
   OparlSyncContext,
-  OparlSyncOutcome,
   OparlSyncService,
 } from 'src/domain/oparl/application/services/oparl-sync.service';
 import { RunOparlSyncCommand } from './run-oparl-sync.command';
@@ -40,7 +40,7 @@ function aSystem(state: {
 
 function setup(
   system: OparlSystem,
-  sync: (context: OparlSyncContext) => Promise<OparlSyncOutcome>,
+  sync: (context: OparlSyncContext) => Promise<OparlListingOutcome>,
   unlisted = [{ type: OparlEntityType.PAPER, total: 970, removed: 3 }],
 ) {
   const runs = new Map<UUID, OparlSyncRun>();
@@ -182,7 +182,7 @@ describe('RunOparlSyncUseCase', () => {
     ['failed', () => Promise.reject(new Error('connection terminated'))],
   ])(
     'queues the document job of a system once its run %s, so its new files become searchable',
-    async (_status, sync: () => Promise<OparlSyncOutcome>) => {
+    async (_status, sync: () => Promise<OparlListingOutcome>) => {
       const system = aSystem({ lastFullSyncAt: null });
       const { useCase, jobs } = setup(system, sync);
 

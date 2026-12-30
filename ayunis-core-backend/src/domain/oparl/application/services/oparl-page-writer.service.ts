@@ -3,10 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import type { OparlTypeCounts } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type {
-  ExtractedObjects,
-  MirrorObject,
-} from 'src/domain/oparl/application/models/oparl-object.model';
+import { preferredForms } from 'src/domain/oparl/domain/oparl-object-forms';
+import type { ExtractedObjects } from 'src/domain/oparl/application/models/oparl-object.model';
 import {
   OparlMirrorRepository,
   type OparlMirrorScope,
@@ -31,28 +29,6 @@ function isIdentified(item: unknown): boolean {
   if (typeof item !== 'object' || item === null) return false;
   const { id } = item as { id?: unknown };
   return typeof id === 'string' && id.length > 0;
-}
-
-function modifiedTime(object: MirrorObject): number {
-  return object.oparlModified ? Date.parse(object.oparlModified) : -Infinity;
-}
-
-/** One object per type and OParl ID: the listed form, else the latest embedded one. */
-function dedupe(objects: MirrorObject[]): Map<OparlEntityType, MirrorObject[]> {
-  const byType = new Map<OparlEntityType, Map<string, MirrorObject>>();
-  for (const object of objects) {
-    const ofType = byType.get(object.type) ?? new Map<string, MirrorObject>();
-    byType.set(object.type, ofType);
-    const kept = ofType.get(object.oparlId);
-    const replaces =
-      !kept ||
-      (kept.embedded &&
-        (!object.embedded || modifiedTime(object) > modifiedTime(kept)));
-    if (replaces) ofType.set(object.oparlId, object);
-  }
-  return new Map(
-    [...byType].map(([type, ofType]) => [type, [...ofType.values()]]),
-  );
 }
 
 function add(counts: OparlTypeCounts, type: OparlEntityType, n: number): void {
@@ -152,7 +128,7 @@ export class OparlPageWriter {
     listingRunId: UUID | null,
     result: OparlPageResult,
   ): Promise<void> {
-    const byType = dedupe(extracted.objects);
+    const byType = preferredForms(extracted.objects);
     // A listed location is kept only as the place of something, so the rest go first.
     const types = [...byType.keys()].sort(
       (a, b) =>

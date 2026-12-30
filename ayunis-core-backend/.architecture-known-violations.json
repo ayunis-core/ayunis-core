@@ -16,7 +16,6 @@
     "src/domain/knowledge-bases/application/use-cases/update-knowledge-base/update-knowledge-base.use-case.ts sets AbstractKnowledgeBase.description",
     "src/domain/knowledge-bases/application/use-cases/update-knowledge-base/update-knowledge-base.use-case.ts sets AbstractKnowledgeBase.name",
     "src/domain/knowledge-bases/application/use-cases/update-knowledge-base/update-knowledge-base.use-case.ts sets AbstractKnowledgeBase.updatedAt",
-    "src/domain/oparl/application/use-cases/run-oparl-sync/run-oparl-sync.use-case.ts sets OparlSyncRun.stats",
     "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.contextTokens",
     "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.messages",
     "src/domain/runs/application/services/artifact-tool-assembler.service.ts sets Tool.descriptionLong",

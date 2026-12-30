@@ -18,8 +18,11 @@ import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/app
 import { RetrieveFileContentCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
 import {
+  fileSkipReason,
+  isReadableFileType,
   OparlFileSkipReason,
   OparlFileTextStatus,
+  type OparlReadableFileType,
 } from 'src/domain/oparl/domain/oparl-file-text';
 import type {
   OparlFileText,
@@ -35,9 +38,7 @@ import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-
 /** `unchanged`: the bytes are the ones read before, nothing to extract. */
 export type OparlFileReadResult = OparlFileText | 'unchanged';
 
-// Audio, spreadsheets and emails are left out: transcription costs, and
-// they are rarely what a council publishes.
-const EXTENSIONS: Partial<Record<DetectedFileType, string>> = {
+const EXTENSIONS: Record<OparlReadableFileType, string> = {
   pdf: FILE_EXTENSIONS.PDF,
   txt: FILE_EXTENSIONS.TXT,
   html: FILE_EXTENSIONS.HTML,
@@ -47,18 +48,14 @@ const EXTENSIONS: Partial<Record<DetectedFileType, string>> = {
   odp: FILE_EXTENSIONS.ODP,
 };
 
-function isSupported(type: DetectedFileType): boolean {
-  return EXTENSIONS[type] !== undefined;
-}
-
 /**
  * A name the retriever types as `type` whatever the RIS called the file:
  * it types text by extension only.
  */
-function retrievalName(fileName: string, type: DetectedFileType): string {
+function retrievalName(fileName: string, type: OparlReadableFileType): string {
   return detectFileType('', fileName) === type
     ? fileName
-    : `${fileName}${EXTENSIONS[type] ?? ''}`;
+    : `${fileName}${EXTENSIONS[type]}`;
 }
 
 function normalizedMime(mimeType: string | null): string {
@@ -93,19 +90,6 @@ function skipped(
   return { status: OparlFileTextStatus.SKIPPED, reason, contentHash, error };
 }
 
-/** What the metadata alone says is not to be downloaded. */
-function skipByMetadata(
-  file: OparlPendingFile,
-  fileName: string,
-): OparlFileText | null {
-  if (file.size !== null && file.size > MAX_SOURCE_FILE_SIZE_BYTES)
-    return skipped(OparlFileSkipReason.TOO_LARGE);
-  const type = typeOf(file.mimeType, fileName);
-  if (type !== 'unknown' && !isSupported(type))
-    return skipped(OparlFileSkipReason.UNSUPPORTED_TYPE);
-  return null;
-}
-
 /**
  * Downloads a mirrored file and extracts its text, the text layer first and
  * OCR only without one, under the upload limits (size, pages). Remote and
@@ -129,8 +113,11 @@ export class OparlFileTextReader {
     const url = file.accessUrl ?? file.downloadUrl;
     if (!url) return skipped(OparlFileSkipReason.UNREADABLE, null, 'No URL');
     const fileName = fileNameOf(file, url);
-    const skip = skipByMetadata(file, fileName);
-    if (skip) return skip;
+    const skipReason = fileSkipReason(
+      { size: file.size, type: typeOf(file.mimeType, fileName) },
+      MAX_SOURCE_FILE_SIZE_BYTES,
+    );
+    if (skipReason) return skipped(skipReason);
 
     let download: OparlDownload;
     try {
@@ -167,7 +154,7 @@ export class OparlFileTextReader {
       metadataType === 'unknown'
         ? typeOf(download.contentType, fileName)
         : metadataType;
-    if (!isSupported(type))
+    if (!isReadableFileType(type))
       return skipped(OparlFileSkipReason.UNSUPPORTED_TYPE, contentHash);
     const fileType =
       getCanonicalMimeType(type) ??
