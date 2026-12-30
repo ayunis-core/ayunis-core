@@ -1,0 +1,48 @@
+{
+  "name": "@ayunis/visual-answers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./reference": {
+      "types": "./dist/reference.d.ts",
+      "import": "./dist/reference.js",
+      "require": "./dist/reference.cjs"
+    }
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "deps:check": "madge --circular --extensions ts src"
+  },
+  "dependencies": {
+    "@types/mdast": "^4.0.4",
+    "mdast-util-directive": "^3.0.0",
+    "micromark-extension-directive": "^4.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-sonarjs": "^4.2.1",
+    "madge": "^8.0.0",
+    "prettier": "^3.9.6",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
+    "vitest": "^4.1.11"
+  }
+}

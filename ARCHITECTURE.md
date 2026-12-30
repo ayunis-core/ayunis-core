@@ -24,6 +24,7 @@ ayunis-core/
 ├── packages/environment-protocol/ # Core ↔ environment runner contract and MCP transports
 ├── packages/workspace-tools/  # read, write, edit and bash for a working directory
 ├── packages/ui/               # Shared React design-system primitives
+├── packages/visual-answers/   # Syntax and model reference of the visuals in chat answers
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
 └── docker-compose.yml         # Local dev infrastructure
@@ -187,7 +188,9 @@ product updates, the artifact panel and the context hint. Each host mounts the
 package's session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`)
 once at its app or pane root, which holds every run of the session. The web
 app and the Office apps build separately and are served by the same backend
-image.
+image. [`@ayunis/visual-answers`](packages/visual-answers/SUMMARY.md) defines
+the cards, columns and lists an answer's Markdown may contain: the parser the
+chat uses and the reference the model is taught with.
 
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**
 

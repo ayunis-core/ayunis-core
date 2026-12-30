@@ -1,0 +1,51 @@
+import type { ComponentType } from 'react';
+import type { Components } from 'react-markdown';
+import type { VisualElementName } from '@ayunis/visual-answers';
+import type { VisualProps } from './visual-element';
+import { VisualCard, VisualColumn, VisualColumns } from './VisualCard';
+import { VisualCheckItem, VisualChecklist } from './VisualChecklist';
+import {
+  VisualItem,
+  VisualItemContent,
+  VisualItemLabel,
+  VisualItems,
+  VisualItemText,
+  VisualItemTitle,
+  VisualList,
+  VisualSkeleton,
+} from './VisualList';
+import {
+  VisualBadge,
+  VisualBadges,
+  VisualBody,
+  VisualHeader,
+  VisualTitle,
+} from './visual-parts';
+import { VisualProgress } from './VisualProgress';
+
+const COMPONENTS: {
+  readonly [Name in VisualElementName]: ComponentType<VisualProps<Name>>;
+} = {
+  'visual-card': VisualCard,
+  'visual-columns': VisualColumns,
+  'visual-column': VisualColumn,
+  'visual-list': VisualList,
+  'visual-header': VisualHeader,
+  'visual-title': VisualTitle,
+  'visual-body': VisualBody,
+  'visual-items': VisualItems,
+  'visual-item': VisualItem,
+  'visual-item-label': VisualItemLabel,
+  'visual-item-content': VisualItemContent,
+  'visual-item-title': VisualItemTitle,
+  'visual-item-text': VisualItemText,
+  'visual-checklist': VisualChecklist,
+  'visual-check-item': VisualCheckItem,
+  'visual-badges': VisualBadges,
+  'visual-badge': VisualBadge,
+  'visual-progress': VisualProgress,
+  'visual-skeleton': VisualSkeleton,
+};
+
+/** The visuals' elements as react-markdown components. */
+export const VISUAL_COMPONENTS = COMPONENTS as Components;

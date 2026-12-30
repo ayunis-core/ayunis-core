@@ -208,6 +208,8 @@ session lacks its capability or the message lacks what it acts on.
   the menu has closed.
 - `ToolCall` shows a call with its registered card, or its confirmation
   card; `Markdown`, `Citation` and `PiiText` render text as the chat does.
+  With `renderVisuals`, which only an assistant's answer sets, `Markdown`
+  also shows the [visuals](#visuals) an answer contains.
 - `Notices.ProviderFault` and `Notices.UnavailableModel` warn about the
   thread's model (`useThreadModel` says which model it runs on and whether it
   was withdrawn), `Notices.AcademyGate` about a missing academy certificate.
@@ -275,17 +277,29 @@ instead: `request_environment` the remote-environment card (name and what the
 environment offers, from `GET /accessible-environments`, without "Always
 allow"), every other call the generic card.
 
+## Visuals
+
+An answer can contain cards, columns and lists as blocks of its Markdown.
+[`@ayunis/visual-answers`](../visual-answers/SUMMARY.md) parses them into
+elements; `src/shared/ui/visuals` has one component per element, typed
+against `VisualElements`, so an element without a component doesn't compile.
+What only decorates or controls carries `NOT_CONTENT`
+(`src/shared/lib/copy-excluded.ts`): copying and reading aloud leave it out.
+The design system's Storybook (`./storybook up`) shows every visual under
+"Chat/Visual answers", light and dark, at chat width and at 360 px, and at
+any point of a stream (`src/test-host/visual-answers.stories.tsx`).
+
 ## Structure
 
 `src` follows the frontend's Feature-Sliced Design, with the layers that apply
 to a library (no `app/`, routes, layouts or screens):
 
-| Layer      | Slices                                                                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `parts`    | `thread` (`Thread`, `Message`, `MessageActions`), `thread-menu`, `composer`, `new-chat`, `history`, `notices`, `text` (`PiiText`)       |
-| `widgets`  | `composer`, `timeline`, `message-list`, `history-list`                                                                                  |
-| `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `model-presentation`, `ask-user`     |
-| `shared`   | `model` (registries, navigation targets), `lib` (Markdown plugins, UI helpers), `ui` (Markdown, links, dialogs, the scroll frame's CSS) |
+| Layer      | Slices                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `parts`    | `thread` (`Thread`, `Message`, `MessageActions`), `thread-menu`, `composer`, `new-chat`, `history`, `notices`, `text` (`PiiText`)                |
+| `widgets`  | `composer`, `timeline`, `message-list`, `history-list`                                                                                           |
+| `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `model-presentation`, `ask-user`              |
+| `shared`   | `model` (registries, navigation targets), `lib` (Markdown plugins, UI helpers), `ui` (Markdown, visuals, links, dialogs, the scroll frame's CSS) |
 
 Below the layers, `src/engine` holds the [engine](#engine): `client`
 (`ChatClient` and the session data hooks), `runtime`, `runs` (run lifecycle,

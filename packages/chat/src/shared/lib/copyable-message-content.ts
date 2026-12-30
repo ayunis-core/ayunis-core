@@ -1,4 +1,6 @@
-const LINE_NUMBER_SELECTOR = '.react-syntax-highlighter-line-number';
+import { COPY_EXCLUDED_ATTRIBUTE } from './copy-excluded.ts';
+
+const EXCLUDED_SELECTOR = `.react-syntax-highlighter-line-number, [${COPY_EXCLUDED_ATTRIBUTE}]`;
 
 export function copyableMessageContent(element: Element): {
   html: string;
@@ -9,7 +11,7 @@ export function copyableMessageContent(element: Element): {
     return { html: '', text: '' };
   }
 
-  clone.querySelectorAll(LINE_NUMBER_SELECTOR).forEach((node) => {
+  clone.querySelectorAll(EXCLUDED_SELECTOR).forEach((node) => {
     node.remove();
   });
 

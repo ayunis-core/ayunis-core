@@ -1,0 +1,158 @@
+import { createInstance } from 'i18next';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { VISUAL_EXAMPLES } from '@ayunis/visual-answers';
+import { cn } from '@ayunis/ui/lib/cn';
+import { compactChatTranslationResources } from '#/i18n.ts';
+import {
+  Markdown,
+  PiiMaskProvider,
+  SourceCitationProvider,
+  type PiiMaskEntry,
+} from '#/markdown.ts';
+
+/*
+ * Every visual of an answer as the chat shows it, light and dark, at chat
+ * width and at 360 px. They run in the design system's Storybook.
+ */
+
+const i18n = createInstance();
+void i18n.use(initReactI18next).init({
+  lng: 'de',
+  resources: compactChatTranslationResources,
+  defaultNS: 'chat',
+});
+
+const MASKS: PiiMaskEntry[] = [
+  {
+    id: 'story-mask',
+    token: '{{pii:PERSON_NAME_1}}',
+    value: 'Elif Kaya',
+    category: 'person_name',
+    unmasked: false,
+  },
+];
+
+const TONES = `:::card[Alle Töne]
+::badge[Entwurf]
+::badge[In Prüfung]{tone=info}
+::badge[Bewilligt]{tone=success}
+::badge[Unterlagen fehlen]{tone=warning}
+::badge[Abgelehnt]{tone=danger}
+
+:::
+
+:::list{layout=cards}
+- {icon=circle-check tone=success} **Vorteil** Keine Wartezeit.
+- {icon=triangle-alert tone=warning} **Zu beachten** Frist bis 31. März.
+- {icon=circle-x tone=danger} **Nachteil** Nur mit Online-Ausweis.
+- {icon=info tone=neutral} **Hinweis** Gilt nicht für Vereine.
+:::`;
+
+const INLINE_CONTENT = `:::card[Antrag von {{pii:PERSON_NAME_1}}]{icon=user}
+::badge[Mitarbeiter:innen]{tone=info}
+Termin um 10:30 Uhr, siehe {{source:123e4567-e89b-12d3-a456-426614174000|Wohngeldsatzung S. 3}} und {{url:https://www.gesetze-im-internet.de/wogg/}}.
+
+| Unterlage | Frist |
+| --- | --- |
+| Einkommensnachweis | 4 Wochen |
+| Donaudampfschifffahrtsgesellschaftskapitänspatent | 2 Wochen |
+
+1. Erst lesen
+2. Dann **unterschreiben**
+:::`;
+
+const ANSWER = `So läuft ein Wohngeldantrag bei Ihnen ab:
+
+${VISUAL_EXAMPLES.numberedList}
+
+Diese Unterlagen liegen schon vor:
+
+${VISUAL_EXAMPLES.card}
+
+Den Antrag können Sie auf zwei Wegen stellen:
+
+${VISUAL_EXAMPLES.columns}
+
+Bei Fragen hilft das Bürgerbüro.`;
+
+function Chat({
+  children,
+  narrow,
+  isStreaming,
+}: Readonly<{ children: string; narrow?: boolean; isStreaming?: boolean }>) {
+  return (
+    <I18nextProvider i18n={i18n}>
+      <PiiMaskProvider masks={MASKS} onUnmaskRequest={() => undefined}>
+        <SourceCitationProvider onCitationClick={() => undefined}>
+          <div className="flex flex-wrap items-start gap-4">
+            {['', 'dark'].map((theme) => (
+              <div
+                key={theme}
+                className={cn(
+                  'theme-core bg-background p-4 text-foreground',
+                  theme,
+                  narrow ? 'w-[360px]' : 'w-[768px]',
+                )}
+              >
+                <Markdown
+                  isStreaming={isStreaming}
+                  renderLegalReferences
+                  renderSourceCitations
+                  renderUrlReferences
+                  renderVisuals
+                >
+                  {children}
+                </Markdown>
+              </div>
+            ))}
+          </div>
+        </SourceCitationProvider>
+      </PiiMaskProvider>
+    </I18nextProvider>
+  );
+}
+
+export default {
+  title: 'Chat/Visual answers',
+  component: Chat,
+  parameters: { layout: 'fullscreen' },
+  argTypes: { narrow: { control: 'boolean' } },
+};
+
+export const Answer = { args: { children: ANSWER } };
+export const AnswerNarrow = { args: { children: ANSWER, narrow: true } };
+export const Card = { args: { children: VISUAL_EXAMPLES.card } };
+export const Columns = { args: { children: VISUAL_EXAMPLES.columns } };
+export const NumberedList = {
+  args: { children: VISUAL_EXAMPLES.numberedList },
+};
+export const LabelledList = {
+  args: { children: VISUAL_EXAMPLES.labelledList },
+};
+export const IconRows = {
+  args: {
+    children: VISUAL_EXAMPLES.iconCards.replace(' layout=cards', ''),
+  },
+};
+export const IconCards = { args: { children: VISUAL_EXAMPLES.iconCards } };
+export const Tones = { args: { children: TONES } };
+export const InlineContent = { args: { children: INLINE_CONTENT } };
+export const InlineContentNarrow = {
+  args: { children: INLINE_CONTENT, narrow: true },
+};
+
+/** Drag `characters` to see the answer at any point of its stream. */
+export const Streaming = {
+  args: { characters: 330 },
+  argTypes: {
+    characters: { control: { type: 'range', min: 0, max: ANSWER.length } },
+  },
+  render: ({
+    characters,
+    narrow,
+  }: Readonly<{ characters: number; narrow?: boolean }>) => (
+    <Chat narrow={narrow} isStreaming={characters < ANSWER.length}>
+      {ANSWER.slice(0, characters)}
+    </Chat>
+  ),
+};

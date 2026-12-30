@@ -46,6 +46,8 @@ From the repository root, run Storybook in the background with:
 ./storybook down
 ```
 
+It also shows the stories of `packages/chat`.
+
 Use `STORYBOOK_PORT=<port>` to override the default port (`6006`).
 
 ## Validation

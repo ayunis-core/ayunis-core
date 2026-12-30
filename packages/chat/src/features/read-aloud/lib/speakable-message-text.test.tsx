@@ -43,7 +43,9 @@ function renderMessage(markdown: string, extra?: React.ReactNode) {
     <PiiMaskProvider masks={masks} onUnmaskRequest={vi.fn()}>
       <SourceCitationProvider onCitationClick={vi.fn()}>
         <div data-copyable="true">
-          <Markdown renderSourceCitations>{markdown}</Markdown>
+          <Markdown renderSourceCitations renderVisuals>
+            {markdown}
+          </Markdown>
         </div>
         {extra}
       </SourceCitationProvider>
@@ -111,6 +113,16 @@ describe('speakableMessageText', () => {
 
     expect(text).toContain('Die Frist beträgt vier Wochen');
     expect(text).not.toContain('Satzung S. 3');
+  });
+
+  it('reads the content of visuals, names as their category, and no controls', () => {
+    const text = renderMessage(
+      ':::card[Antrag von {{pii:PERSON_NAME_1}}]{icon=user}\n::badge[Neu]\n- [x] Mietvertrag\n:::\n\n:::list{marker=number}\n- **Prüfen** Zwei Wochen\n:::',
+    );
+
+    expect(text).toMatch(
+      /^Antrag von \[person_name\]\s*Neu\s*Mietvertrag\s*Prüfen\s*Zwei Wochen$/,
+    );
   });
 
   it('strips markdown symbols that were not rendered', () => {
