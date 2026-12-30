@@ -4,6 +4,7 @@ import { InvitesRepository } from 'src/iam/invites/application/ports/invites.rep
 import { CreateBulkInvitesCommand } from 'src/iam/invites/application/use-cases/create-bulk-invites/create-bulk-invites.command';
 import { FindUsersByEmailsQuery } from 'src/iam/users/application/use-cases/find-users-by-emails/find-users-by-emails.query';
 import { FindUsersByEmailsUseCase } from 'src/iam/users/application/use-cases/find-users-by-emails/find-users-by-emails.use-case';
+import { findBlockedEmailProvider } from 'src/iam/users/domain/email-provider';
 
 export interface BulkInviteValidationError {
   row: number;
@@ -97,8 +98,7 @@ function rowError(
   userEmails: Set<string>,
 ): BulkInviteValidationError | null {
   const email = originalEmail.toLowerCase();
-  const provider = email.split('@')[1]?.split('.')[0];
-  if (provider && blacklist.includes(provider)) {
+  if (findBlockedEmailProvider(email, blacklist)) {
     return validationError(
       row,
       originalEmail,

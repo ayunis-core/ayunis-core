@@ -43,7 +43,7 @@ describe('CreateUserUseCase', () => {
 
     configService = {
       get: jest.fn().mockImplementation((key: string) => {
-        if (key === 'auth.emailProviderBlacklist') return ['tempmail.com'];
+        if (key === 'auth.emailProviderBlacklist') return ['gmail'];
         return undefined;
       }),
     } as unknown as jest.Mocked<ConfigService>;
@@ -107,7 +107,7 @@ describe('CreateUserUseCase', () => {
   it('should not emit UserCreatedEvent when email provider is blacklisted', async () => {
     const blacklistedCommand = new CreateUserCommand({
       ...validCommand,
-      email: 'user@tempmail.com',
+      email: 'user@Gmail.com',
     });
 
     await expect(useCase.execute(blacklistedCommand)).rejects.toThrow(

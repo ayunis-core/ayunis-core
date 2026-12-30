@@ -17,6 +17,7 @@ import { RegisterUserCommand } from './register-user.command';
 import { CreateAdminUserUseCase } from 'src/iam/users/application/use-cases/create-admin-user/create-admin-user.use-case';
 import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';
 import { CreateOrgUseCase } from 'src/iam/orgs/application/use-cases/create-org/create-org.use-case';
+import { UserEmailProviderBlacklistedError } from 'src/iam/users/application/users.errors';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/common/context/role.object';
 import { Org } from 'src/iam/orgs/domain/org.entity';
@@ -36,6 +37,8 @@ describe('RegisterUserUseCase', () => {
   let mockFindUserByEmailUseCase: Partial<FindUserByEmailUseCase>;
   let mockSendConfirmationEmailUseCase: { execute: jest.Mock };
   let mockConfigService: { get: jest.Mock };
+  const defaultConfig = (key: string): unknown =>
+    key === 'auth.emailProviderBlacklist' ? ['gmail'] : false;
 
   beforeAll(async () => {
     mockCreateAdminUserUseCase = {
@@ -54,7 +57,7 @@ describe('RegisterUserUseCase', () => {
       execute: jest.fn(),
     };
     mockConfigService = {
-      get: jest.fn().mockReturnValue(false),
+      get: jest.fn().mockImplementation(defaultConfig),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -93,7 +96,7 @@ describe('RegisterUserUseCase', () => {
   });
   beforeEach(() => {
     jest.clearAllMocks();
-    mockConfigService.get.mockReturnValue(false);
+    mockConfigService.get.mockImplementation(defaultConfig);
   });
 
   it('should be defined', () => {
@@ -198,6 +201,23 @@ describe('RegisterUserUseCase', () => {
     );
   });
 
+  it('creates no organization when the email provider is blocked', async () => {
+    const command = new RegisterUserCommand({
+      userName: 'test',
+      email: 'test@Gmail.com',
+      password: 'validPassword123',
+      orgName: 'Test Org',
+      hasAcceptedMarketing: false,
+    });
+
+    jest.spyOn(mockIsValidPasswordUseCase, 'execute').mockResolvedValue(true);
+
+    await expect(useCase.execute(command)).rejects.toThrow(
+      UserEmailProviderBlacklistedError,
+    );
+    expect(mockCreateOrgUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('should throw AuthenticationFailedError for unexpected errors', async () => {
     const command = new RegisterUserCommand({
       userName: 'test',
@@ -237,8 +257,8 @@ describe('RegisterUserUseCase', () => {
       hasAcceptedMarketing: false,
     });
 
-    mockConfigService.get.mockImplementation(
-      (key: string) => key === 'emails.hasConfig',
+    mockConfigService.get.mockImplementation((key: string) =>
+      key === 'emails.hasConfig' ? true : defaultConfig(key),
     );
     jest.spyOn(mockIsValidPasswordUseCase, 'execute').mockResolvedValue(true);
     jest.spyOn(mockCreateOrgUseCase, 'execute').mockResolvedValue(mockOrg);

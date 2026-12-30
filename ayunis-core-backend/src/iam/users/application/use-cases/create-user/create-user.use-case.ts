@@ -12,6 +12,7 @@ import {
   UserEmailProviderBlacklistedError,
   UserInvalidInputError,
 } from 'src/iam/users/application/users.errors';
+import { findBlockedEmailProvider } from 'src/iam/users/domain/email-provider';
 import { User } from 'src/iam/users/domain/user.entity';
 
 @Injectable()
@@ -76,12 +77,12 @@ export class CreateUserUseCase {
   }
 
   private assertEmailProviderAllowed(email: string): void {
-    const emailProvider = email.split('@')[1];
-    const blacklist = this.configService.get<string[]>(
-      'auth.emailProviderBlacklist',
-    )!;
-    if (blacklist.includes(emailProvider)) {
-      throw new UserEmailProviderBlacklistedError(emailProvider);
+    const blockedProvider = findBlockedEmailProvider(
+      email,
+      this.configService.get<string[]>('auth.emailProviderBlacklist')!,
+    );
+    if (blockedProvider) {
+      throw new UserEmailProviderBlacklistedError(blockedProvider);
     }
   }
 
