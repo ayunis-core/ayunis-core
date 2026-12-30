@@ -3,15 +3,23 @@ import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { cn } from '@ayunis/ui/lib/cn';
 import { NOT_CONTENT } from '#/shared/lib/copy-excluded.ts';
 import { ChartPlaceholder } from './ChartPlaceholder';
+import { DrawingPlaceholder } from './DrawingPlaceholder';
 import { TaskFrame } from './task-scope';
 import type { VisualProps } from './visual-element';
-import { CONTENT, IconTile, SURFACE } from './visual-parts';
+import {
+  CONTENT,
+  HYPHENATED,
+  IconTile,
+  SURFACE,
+  TITLE_HYPHENATED,
+} from './visual-parts';
 
 type Layout = VisualProps<'visual-items'>['layout'];
 
 const LayoutContext = createContext<Layout>('rows');
 
 export function VisualList({
+  lang,
   pending,
   tasks,
   tasksDone,
@@ -19,6 +27,7 @@ export function VisualList({
 }: VisualProps<'visual-list'>) {
   return (
     <TaskFrame
+      lang={lang}
       tasks={tasks}
       tasksDone={tasksDone}
       className="@container my-4 flex flex-col gap-2"
@@ -101,7 +110,12 @@ export function VisualItemLabel({
   children,
 }: VisualProps<'visual-item-label'>) {
   return (
-    <p className="m-0! w-fit max-w-full rounded-md bg-accent px-2 py-0.5 text-xs font-medium leading-5 text-primary-soft-foreground">
+    <p
+      className={cn(
+        HYPHENATED,
+        'm-0! w-fit max-w-full rounded-md bg-accent px-2 py-0.5 text-xs font-medium leading-5 text-primary-soft-foreground',
+      )}
+    >
       {children}
     </p>
   );
@@ -127,7 +141,7 @@ export function VisualItemTitle({
   children,
 }: VisualProps<'visual-item-title'>) {
   return (
-    <p className="m-0! leading-snug font-semibold">
+    <p className={cn(TITLE_HYPHENATED, 'm-0! leading-snug font-semibold')}>
       <strong>{children}</strong>
     </p>
   );
@@ -149,6 +163,9 @@ export function VisualSkeleton({ shape }: VisualProps<'visual-skeleton'>) {
   };
   if (shape === 'chart') {
     return <ChartPlaceholder {...placeholder} className="my-4" />;
+  }
+  if (shape === 'schedule' || shape === 'flowchart') {
+    return <DrawingPlaceholder shape={shape} />;
   }
   return shape === 'item' ? (
     <ListRow {...placeholder}>

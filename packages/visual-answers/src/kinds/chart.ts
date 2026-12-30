@@ -1,56 +1,30 @@
-import type { Nodes, Table, TableCell, TableRow } from 'mdast';
+import type { Table, TableCell } from 'mdast';
 import { oneOf, type BuildVisual } from '#/directive.ts';
-import { paragraph, visual, type BlockNode } from '#/nodes.ts';
+import { textOf, visual } from '#/nodes.ts';
 import { CHART_TYPES, type ChartType } from '#/vocabulary.ts';
 import { body, skeleton, title } from './header.ts';
 import { readColumns } from './table-numbers.ts';
+import { asPlainTable, readTable } from './table.ts';
 
 /** A table as a chart; one without usable numbers stays a table. */
 export const chart: BuildVisual = (
-  { label, attributes, children },
+  directive,
   { pending, render, isCutOff },
 ) => {
   if (pending) return [skeleton('chart')];
-  const at = children.findIndex((block) => block.type === 'table');
-  const { table, notes } = readTable(children.at(at), isCutOff);
+  const { label, attributes, children } = directive;
+  const { table, others } = readTable(children, isCutOff);
   const series = table ? markSeries(table) : [];
-  if (!table || series.length === 0) {
-    return [
-      ...(label ? [paragraph([{ type: 'strong', children: label }])] : []),
-      ...render(children),
-    ];
-  }
+  if (!table || series.length === 0) return asPlainTable(directive, render);
   const type = oneOf(CHART_TYPES, attributes.type) ?? 'bar';
-  const others = children.filter((_, index) => index !== at);
   return [
     visual('visual-chart', { type: drawableAs(type, series) }, [
       ...(label ? [title(label)] : []),
       visual('visual-chart-data', {}, [table]),
-      ...body(render([...notes, ...others])),
+      ...body(render(others)),
     ]),
   ];
 };
-
-/**
- * The rows with data. The row an answer stopped in may lack digits, and a
- * sentence right below the table is a row of one cell in Markdown.
- */
-function readTable(
-  table: BlockNode | undefined,
-  isCutOff: (row: TableRow) => boolean,
-) {
-  if (table?.type !== 'table') return { notes: [] };
-  const rows = table.children.filter((row) => !isCutOff(row));
-  const end = rows.map((row) => row.children.length > 1).lastIndexOf(true) + 1;
-  return {
-    table: { ...table, children: rows.slice(0, end) },
-    notes: rows.slice(end).flatMap((row) => row.children.map(toParagraph)),
-  };
-}
-
-function toParagraph(cell: TableCell): BlockNode {
-  return paragraph(cell.children);
-}
 
 type Series = readonly (number | null)[];
 
@@ -88,9 +62,4 @@ function drawableAs(type: ChartType, series: readonly Series[]): ChartType {
     values.every((value) => value >= 0) &&
     values.some((value) => value > 0);
   return areShares ? 'pie' : 'bar';
-}
-
-function textOf(node: Nodes): string {
-  if ('value' in node) return node.value;
-  return 'children' in node ? node.children.map(textOf).join('') : '';
 }

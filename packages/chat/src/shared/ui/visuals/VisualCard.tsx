@@ -4,6 +4,7 @@ import type { VisualProps } from './visual-element';
 import { SURFACE } from './visual-parts';
 
 export function VisualCard({
+  lang,
   pending,
   tasks,
   tasksDone,
@@ -11,6 +12,7 @@ export function VisualCard({
 }: VisualProps<'visual-card'>) {
   return (
     <TaskFrame
+      lang={lang}
       tasks={tasks}
       tasksDone={tasksDone}
       className={cn(SURFACE, 'my-4 flex flex-col gap-3 p-4')}
@@ -23,12 +25,13 @@ export function VisualCard({
 }
 
 export function VisualColumns({
+  lang,
   pending,
   count,
   children,
 }: VisualProps<'visual-columns'>) {
   return (
-    <div className="@container my-4" aria-busy={pending}>
+    <div lang={lang} className="@container my-4" aria-busy={pending}>
       <div
         className={cn(
           'grid gap-3 @md:grid-cols-2',

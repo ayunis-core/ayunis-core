@@ -9,6 +9,7 @@ import {
   withoutUnfinishedMarker,
   type RemarkVisualsOptions,
 } from '@ayunis/visual-answers';
+import { CodeCopiedContext } from '#/shared/model/code-copied.ts';
 import { VISUAL_COMPONENTS } from '#/shared/ui/visuals/index.ts';
 import DefaultCodeBlock, { type CodeBlockProps } from './Codeblock';
 import PiiMaskInline from './PiiMaskInline';
@@ -96,7 +97,6 @@ interface AnchorComponentProps {
 const RenderImagesContext = createContext(true);
 const CodeBlockContext =
   createContext<ComponentType<CodeBlockProps>>(DefaultCodeBlock);
-const CodeCopiedContext = createContext<(() => void) | undefined>(undefined);
 
 function MarkdownSpan(props: Readonly<SpanComponentProps>) {
   const token = props['data-pii-token'];

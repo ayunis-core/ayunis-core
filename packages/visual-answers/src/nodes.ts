@@ -1,4 +1,4 @@
-import type { Paragraph, PhrasingContent, RootContent } from 'mdast';
+import type { Nodes, Paragraph, PhrasingContent, RootContent } from 'mdast';
 import type { VisualElementName, VisualElements } from '#/elements.ts';
 
 /**
@@ -53,6 +53,11 @@ export function isVisual(
 
 export function paragraph(children: PhrasingContent[]): RootContent {
   return { type: 'paragraph', children, position: rangeOf(children) };
+}
+
+export function textOf(node: Nodes): string {
+  if ('value' in node) return node.value;
+  return 'children' in node ? node.children.map(textOf).join('') : '';
 }
 
 export function startOffset(node: BlockNode): number {

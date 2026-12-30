@@ -1,3 +1,4 @@
+import type { Code } from 'mdast';
 import type { ContainerDirective } from 'mdast-util-directive';
 import { endOffset, startOffset, type BlockNode } from '#/nodes.ts';
 
@@ -16,6 +17,9 @@ const GROWING_MARKER = new RegExp(
 const CUT_OFF_MARKER = new RegExp(
   String.raw`${LINE_START}::+[A-Za-z][\w-]*(?:\[[^\]]*|(?:\[.*\])?\{[^}]*)$`,
 );
+/** The first line of a code block, which may become a flowchart. */
+const GROWING_FENCE = new RegExp(LINE_START + '(?:`{1,2}|`{3,}[\\w-]*)$');
+const FENCE_LINE = /^[ \t>]*`{3,}/gm;
 
 /**
  * Leaves out a marker line the answer has only begun: while it streams, any
@@ -26,24 +30,29 @@ export function withoutUnfinishedMarker(
   streaming: boolean,
 ): string {
   const lastLine = markdown.lastIndexOf('\n') + 1;
-  const marker = streaming ? GROWING_MARKER : CUT_OFF_MARKER;
-  return (
-    markdown.slice(0, lastLine) + markdown.slice(lastLine).replace(marker, '$1')
-  );
+  const before = markdown.slice(0, lastLine);
+  const line = markdown.slice(lastLine);
+  if (!streaming) return before + line.replace(CUT_OFF_MARKER, '$1');
+  const inCode = (before.match(FENCE_LINE)?.length ?? 0) % 2 === 1;
+  const held = inCode ? line : line.replace(GROWING_FENCE, '$1');
+  return before + held.replace(GROWING_MARKER, '$1');
 }
 
 export function isLast(block: BlockNode, source: string): boolean {
   return endOffset(block) >= source.trimEnd().length;
 }
 
-/** Whether a visual runs to the end of the text without its closing line. */
-export function isUnclosed(node: ContainerDirective, source: string): boolean {
+/** Whether a block runs to the end of the text without its closing line. */
+export function isUnclosed(
+  node: ContainerDirective | Code,
+  source: string,
+): boolean {
   if (!isLast(node, source)) return false;
   const raw = source.slice(startOffset(node), endOffset(node)).trimEnd();
-  const fence = /^:+/.exec(raw)?.[0].length ?? 0;
-  const lastLine = raw.slice(raw.lastIndexOf('\n') + 1);
-  const closing = /^[\s>]*(:+)$/.exec(lastLine)?.[1].length ?? 0;
-  return closing < fence;
+  const fence = /^(?::+|`+|~+)/.exec(raw)?.[0] ?? '';
+  const lines = raw.split('\n');
+  const closing = /^[\s>]*(:+|`+|~+)$/.exec(lines.at(-1) ?? '')?.[1] ?? '';
+  return lines.length < 2 || !closing.startsWith(fence);
 }
 
 const SINGLE_LINE = new Set(['heading', 'thematicBreak', 'leafDirective']);

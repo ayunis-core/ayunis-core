@@ -5,7 +5,13 @@ import type {
   VisualTone,
 } from '#/vocabulary.ts';
 
-export interface VisualFrameProps {
+/** What every visual's outer element has. */
+export interface VisualLanguageProps {
+  /** The language of its text, where it may not be that of the page. */
+  readonly lang?: string;
+}
+
+export interface VisualFrameProps extends VisualLanguageProps {
   /** The answer is still writing this visual. */
   readonly pending?: boolean;
 }
@@ -58,14 +64,41 @@ export interface VisualElements {
    * Holds its `visual-title`, its `visual-chart-data` and, with other
    * content, a `visual-body`.
    */
-  'visual-chart': { readonly type: ChartType };
+  'visual-chart': VisualLanguageProps & { readonly type: ChartType };
   /**
    * The chart's table: the first column names the values, each column whose
    * header cell has `data-series` is a series, and `data-value` is what a
    * cell of it draws.
    */
   'visual-chart-data': object;
-  'visual-skeleton': { readonly shape: 'text' | 'item' | 'chart' };
+  /** A table of the plan, below its `visual-title` and above other content. */
+  'visual-schedule': VisualLanguageProps;
+  'visual-schedule-table': {
+    readonly periods: number;
+    /** How many letters one period must fit for the bars' words not to break. */
+    readonly letters: number;
+  };
+  /** The top row: what the tracks are, then the periods. */
+  'visual-schedule-periods': object;
+  'visual-schedule-period': object;
+  /** A row that names the tracks below it. */
+  'visual-schedule-group': { readonly periods: number };
+  /** A row with its `visual-schedule-name`, bars and gaps. */
+  'visual-schedule-track': object;
+  'visual-schedule-name': object;
+  /** `accent` tells neighbouring groups apart. */
+  'visual-schedule-bar': {
+    readonly periods: number;
+    readonly accent: 'strong' | 'soft';
+  };
+  /** The periods a bar covers, in words. */
+  'visual-schedule-span': object;
+  'visual-schedule-gap': object;
+  /** Mermaid source; the element's child is its code block. */
+  'visual-flowchart': VisualLanguageProps & { readonly source: string };
+  'visual-skeleton': {
+    readonly shape: 'text' | 'item' | 'chart' | 'schedule' | 'flowchart';
+  };
 }
 
 export type VisualElementName = keyof VisualElements;

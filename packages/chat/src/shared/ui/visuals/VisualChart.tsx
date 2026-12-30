@@ -1,13 +1,11 @@
-import { Children, isValidElement, lazy, type ReactNode } from 'react';
+import { Children, isValidElement, lazy } from 'react';
 import type { ExtraProps } from 'react-markdown';
 import { cn } from '@ayunis/ui/lib/cn';
 import { NOT_CONTENT } from '#/shared/lib/copy-excluded.ts';
 import { usePiiMasks } from '#/shared/ui/markdown/pii-mask-context.tsx';
-import SourceCitationInline from '#/shared/ui/markdown/SourceCitationInline.tsx';
-import UrlReferenceInline from '#/shared/ui/markdown/UrlReferenceInline.tsx';
-import { WithoutControlsContext } from '#/shared/ui/markdown/without-controls-context.ts';
-import { chartContent, type ChartSource } from './chart-content';
+import { chartContent } from './chart-content';
 import { ChartPlaceholder } from './ChartPlaceholder';
+import { Sources, TextVersion } from './beside-drawing';
 import type { VisualProps } from './visual-element';
 import {
   CHART_SURFACE,
@@ -20,6 +18,7 @@ import { VisualBoundary } from './VisualBoundary';
 const ChartDrawing = lazy(() => import('./ChartDrawing'));
 
 export function VisualChart({
+  lang,
   type,
   node,
   children,
@@ -34,7 +33,7 @@ export function VisualChart({
   const table = part(VisualChartData);
   const body = part(VisualBody);
   return (
-    <div className="relative my-4" data-testid="visual-chart">
+    <div lang={lang} className="relative my-4" data-testid="visual-chart">
       <VisualBoundary
         loading={<ChartPlaceholder {...NOT_CONTENT} aria-hidden="true" />}
         fallback={[title, table, body]}
@@ -65,33 +64,4 @@ export function VisualChartData({
   children,
 }: VisualProps<'visual-chart-data'>) {
   return <>{children}</>;
-}
-
-/** Only for copying, reading aloud and screen readers. */
-function TextVersion({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <WithoutControlsContext.Provider value={true}>
-      <div className="sr-only">{children}</div>
-    </WithoutControlsContext.Provider>
-  );
-}
-
-function Sources({ sources }: Readonly<{ sources: readonly ChartSource[] }>) {
-  if (sources.length === 0) return null;
-  return (
-    <p className="flex flex-wrap gap-1.5">
-      {sources.map((source) =>
-        'citation' in source ? (
-          <SourceCitationInline
-            key={source.citation.chunkId + source.citation.label}
-            citation={source.citation}
-          />
-        ) : (
-          <UrlReferenceInline key={source.href} href={source.href}>
-            {source.label}
-          </UrlReferenceInline>
-        ),
-      )}
-    </p>
-  );
 }

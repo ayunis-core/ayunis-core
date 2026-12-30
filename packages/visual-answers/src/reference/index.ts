@@ -21,6 +21,9 @@ Visuals are blocks in your Markdown answer. A block opens with \`:::name[Title]{
 - \`::progress[Label]{value=0-100}\`: a share in percent. Without value, it counts the ticked items of the checklist in its card.
 - \`::button[Label]\`: at the end of a card, sends its label as the user's next message, with the ticked and open items of the card's checklist. Write it as the user's request, such as "Antrag prüfen"; it only sends the message.
 
+- \`:::schedule[Title]\`: who or what happens when, from one Markdown table inside: periods as columns, one row per task, and what happens in the cell. The same text in neighbouring cells becomes one bar; \`x\` draws a bar without text; other cells stay empty. A row with only its first cell filled is the heading of the tasks below it.
+- A \`mermaid\` code block with a \`flowchart\`: processes with decisions or branches. Put every text in double quotes, with \`<br/>\` between a step's title and one short line about it. \`{"…"}\` is a decision, \`(["…"])\` an end. \`:::tone\` after a step colours it; colour only outcomes. Use no other styling, links or HTML. A process without branches is a list.
+
 Titles and labels go in the brackets and may hold inline Markdown and source markers. Attributes take only these values:
 - tone: ${VISUAL_TONES.join(', ')}
 - icon: ${VISUAL_ICONS.join(', ')}

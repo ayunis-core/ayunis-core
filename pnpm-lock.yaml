@@ -27,6 +27,9 @@ catalogs:
     lucide-react:
       specifier: ^1.55.0
       version: 1.55.0
+    mermaid:
+      specifier: ^11.17.2
+      version: 11.17.2
     ollama:
       specifier: ^0.6.3
       version: 0.6.3
@@ -1067,7 +1070,7 @@ importers:
         specifier: ^6.8.0
         version: 6.8.0
       mermaid:
-        specifier: ^11.17.2
+        specifier: 'catalog:'
         version: 11.17.2
       papaparse:
         specifier: ^5.7.0
@@ -1493,6 +1496,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
+      mermaid:
+        specifier: 'catalog:'
+        version: 11.17.2
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@19.3.0)(react@19.3.1)

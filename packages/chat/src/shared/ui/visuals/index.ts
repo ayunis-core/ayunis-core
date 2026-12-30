@@ -27,7 +27,20 @@ import {
   VisualHeader,
   VisualTitle,
 } from './visual-parts';
+import { VisualFlowchart } from './VisualFlowchart';
 import { VisualProgress } from './VisualProgress';
+import {
+  VisualSchedule,
+  VisualScheduleBar,
+  VisualScheduleGap,
+  VisualScheduleGroup,
+  VisualScheduleName,
+  VisualSchedulePeriod,
+  VisualSchedulePeriods,
+  VisualScheduleSpan,
+  VisualScheduleTable,
+  VisualScheduleTrack,
+} from './VisualSchedule';
 
 const COMPONENTS: {
   readonly [Name in VisualElementName]: ComponentType<VisualProps<Name>>;
@@ -55,6 +68,17 @@ const COMPONENTS: {
   'visual-button': VisualButton,
   'visual-chart': VisualChart,
   'visual-chart-data': VisualChartData,
+  'visual-schedule': VisualSchedule,
+  'visual-schedule-table': VisualScheduleTable,
+  'visual-schedule-periods': VisualSchedulePeriods,
+  'visual-schedule-period': VisualSchedulePeriod,
+  'visual-schedule-group': VisualScheduleGroup,
+  'visual-schedule-track': VisualScheduleTrack,
+  'visual-schedule-name': VisualScheduleName,
+  'visual-schedule-bar': VisualScheduleBar,
+  'visual-schedule-span': VisualScheduleSpan,
+  'visual-schedule-gap': VisualScheduleGap,
+  'visual-flowchart': VisualFlowchart,
   'visual-skeleton': VisualSkeleton,
 };
 

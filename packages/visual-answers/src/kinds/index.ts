@@ -6,6 +6,7 @@ import { chart } from './chart.ts';
 import { columns, strayColumn } from './columns.ts';
 import { list } from './list.ts';
 import { progress } from './progress.ts';
+import { schedule } from './schedule.ts';
 
 /**
  * The visuals an answer may contain, by the name on their marker line. A new
@@ -15,7 +16,7 @@ import { progress } from './progress.ts';
 
 /** `:::name[Title]{…}` up to a closing `:::` line. */
 export const CONTAINER_KINDS: ReadonlyMap<string, BuildVisual> = new Map(
-  Object.entries({ card, columns, list, chart }),
+  Object.entries({ card, columns, list, chart, schedule }),
 );
 
 /** `::name[Label]{…}` on one line. */

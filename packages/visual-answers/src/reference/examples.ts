@@ -33,6 +33,26 @@ Mit Termin im Bürgerbüro.
 
 Wohngeld wächst, Elterngeld bleibt stabil.
 :::`,
+  schedule: `:::schedule[Einführung der E-Akte]
+| Aufgabe | Woche 1 | Woche 2 | Woche 3 |
+| --- | --- | --- | --- |
+| **Vorbereitung** | | | |
+| Bestandsaufnahme | Akten sichten | Akten sichten | |
+| Technik | | Einrichten | |
+| **Einführung** | | | |
+| Schulung | | Bürgeramt | Bauamt |
+| Hotline | | | x |
+
+Der Start im Bauamt hängt von der Technik ab.
+:::`,
+  flowchart: `\`\`\`mermaid
+flowchart TD
+  A["Antrag eingegangen<br/>Online oder per Post"] --> B{"Unterlagen vollständig?"}
+  B -->|Ja| C["Anspruch prüfen<br/>Einkommen und Miete"]
+  B -->|Nein| D["Unterlagen nachfordern<br/>Frist: vier Wochen"]:::warning
+  D --> B
+  C --> E(["Bescheid"]):::success
+\`\`\``,
   iconCards: `:::list{marker=icon layout=cards}
 - {icon=users} **Bürgerbüro** Ausweise, Meldungen und Führungszeugnisse.
 - {icon=car} **Zulassungsstelle** Fahrzeuge an-, um- und abmelden.

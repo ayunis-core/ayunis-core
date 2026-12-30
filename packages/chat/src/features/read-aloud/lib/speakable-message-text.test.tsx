@@ -76,6 +76,22 @@ describe('speakableMessageText', () => {
     expect(text).toContain('nicht an [other]');
   });
 
+  it('reads a schedule row by row, with the periods of each bar', () => {
+    const schedule = [
+      ':::schedule[Plan]',
+      '| | Mai | Juni |',
+      '| --- | --- | --- |',
+      '| **Start** | | |',
+      '| {{pii:PERSON_NAME_1}} | Prüfung | Prüfung |',
+      '| Beratung | | x |',
+      ':::',
+    ].join('\n');
+
+    expect(renderMessage(schedule)).toBe(
+      'PlanMai, Juni.Start.[person_name], Mai – Juni: Prüfung.Beratung, Juni.',
+    );
+  });
+
   it('reads a chart as its table, with names in it as their category', async () => {
     const chart = [
       ':::chart[Fälle]{type=bar}',
@@ -180,6 +196,7 @@ describe('hasSpeakableText', () => {
     ['```ts\nconst unfinished = true;', false],
     ['Run this:\n\n```bash\npnpm install\n```', true],
     ['```\ncode\n```\nDone.', true],
+    ['```mermaid\nflowchart TD\nA --> B\n```', true],
     ['Plain answer', true],
   ])('reads %j: %s', (markdown, expected) => {
     expect(hasSpeakableText(markdown)).toBe(expected);

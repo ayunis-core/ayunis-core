@@ -79,7 +79,7 @@
     "lottie-web": "5.12.2",
     "lucide-react": "catalog:",
     "maplibre-gl": "^6.8.0",
-    "mermaid": "^11.17.2",
+    "mermaid": "catalog:",
     "papaparse": "^5.7.0",
     "pdfjs-dist": "^5.5.207",
     "pptxgenjs": "4.0.1",
