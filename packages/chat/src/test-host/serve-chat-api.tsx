@@ -4,7 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getApiTransport } from '@ayunis/api-client/transport';
 import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
-import type { ChatClient } from '#/surface.ts';
+import {
+  ChatRuntimeProvider,
+  createChatRuntime,
+  type ChatClient,
+  type ChatRuntime,
+} from '#/engine.ts';
 import type { RunEndpoints } from '#/runs.ts';
 import { createUserChatClient } from '#/user-client.ts';
 
@@ -23,6 +28,7 @@ export function servedChatClient(runs?: RunEndpoints): ChatClient {
 const CHAT_DEFAULTS: Record<string, unknown> = {
   'GET /models/permitted/language-models': [],
   'GET /models/modes': [],
+  'GET /auth/me': { scopes: [] },
   'GET /feature-toggles': {},
   'GET /academy-access/status': { allowed: true },
   'GET /models/embedding/enabled': { isEmbeddingModelEnabled: false },
@@ -148,10 +154,14 @@ export function answerChatApi(answer: (request: AnsweredRequest) => unknown) {
   });
 }
 
-/** Renders with a fresh query client, as the chat package reads shared data through it. */
+/**
+ * Renders with a fresh query client, as the chat package reads shared data
+ * through it, in a session on the served API unless given another one.
+ */
 export function renderWithQueryClient(
   ui: ReactElement,
   threads: readonly ServedThread[] = [],
+  runtime: ChatRuntime = createChatRuntime(servedChatClient()),
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -159,8 +169,10 @@ export function renderWithQueryClient(
   serveThreads(threads, client);
   function Providers({ children }: Readonly<{ children: ReactNode }>) {
     return (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <ChatRuntimeProvider runtime={runtime}>{children}</ChatRuntimeProvider>
+      </QueryClientProvider>
     );
   }
-  return { client, ...render(ui, { wrapper: Providers }) };
+  return { client, runtime, ...render(ui, { wrapper: Providers }) };
 }

@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@ayunis/ui/components/dialog';
 import type { SourceCitationResponseDto } from '@ayunis/api-client/schemas';
-import { useChatClient } from '#/shared/api/chat-client-context.tsx';
+import { useChatClient } from '#/engine/runtime/chat-runtime-provider.tsx';
 import { Markdown, type SourceCitation } from '#/shared/ui/markdown/index.ts';
 import type { ChatEvents } from '#/shared/config/chat-config.ts';
 import { RecordingCitationDetails } from './recording-citation-details';

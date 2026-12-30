@@ -1,24 +1,15 @@
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import {
-  createMemoryChatDraftStorage,
-  useChatDraft,
-  type ChatDraftStorage,
-} from '#/shared/lib/use-chat-draft.ts';
+  ThreadProvider,
+  useComposer,
+  useThread,
+  type ConversationComposer as ThreadComposerState,
+  type ConversationThreadState,
+} from '#/engine/index.ts';
+import { useSourceProcessingProgress } from '#/engine/thread/api/use-conversation-thread.ts';
 import { ChatSurface } from './chat-surface';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
-import type {
-  ConversationProps,
-  ConversationRuntime,
-  ConversationRuntimeAdapters,
-} from '#/shared/config/chat-conversation-config.ts';
-import type { ConfiguredComposerRef } from '#/widgets/composer/index.ts';
+import type { ConversationProps } from '#/shared/config/chat-conversation-config.ts';
+import type { ChatConfig } from '#/shared/config/chat-config.ts';
 import { ConversationComposer } from './conversation-composer';
 import { ConversationHeader } from '#/widgets/conversation-header/index.ts';
 import {
@@ -30,252 +21,126 @@ import {
   ConversationLoading,
 } from './conversation-states';
 import {
-  createChatRunLifecycle,
-  type ChatRunLifecycle,
-} from '#/shared/lib/run-lifecycle.ts';
-import {
   sourceProcessingRun,
   sourceProcessingSteps,
 } from '#/widgets/timeline/index.ts';
-import { useConversationRun } from '#/screens/conversation/model/use-conversation-run.ts';
-import { useConversationSubmission } from '#/screens/conversation/model/use-conversation-submission.ts';
-import {
-  hasProcessingSource,
-  useActiveRun,
-  useConversationThread,
-  useSourceProcessingProgress,
-} from '#/screens/conversation/api/use-conversation-thread.ts';
 
-/** An existing chat: its header, messages and composer, loaded by the package. */
+/**
+ * An existing chat: its header, messages and composer, loaded by the package
+ * in the session of the surrounding `ChatRuntimeProvider`.
+ */
 export function Conversation<Context, Outcome>(
   props: ConversationProps<Context, Outcome>,
 ) {
+  const { config } = props;
   return (
-    <ChatClientProvider client={props.config.client}>
-      <ConversationSession key={props.config.sessionKey} {...props} />
-    </ChatClientProvider>
+    <ThreadProvider
+      key={config.sessionKey}
+      threadId={props.threadId}
+      clientTools={config.clientTools}
+      events={config.events}
+      messageContext={config.messageContext}
+    >
+      <ConversationScreen config={config} />
+    </ThreadProvider>
   );
 }
 
-function ConversationSession<Context, Outcome>(
-  props: ConversationProps<Context, Outcome>,
-) {
-  const [ownedLifecycle] = useState(() =>
-    createChatRunLifecycle(props.config.client.runs),
-  );
-  const [memoryDrafts] = useState(createMemoryChatDraftStorage);
-  useSessionCleanup(ownedLifecycle);
-  return (
-    <ConversationLoader
-      {...props}
-      lifecycle={props.lifecycle ?? ownedLifecycle}
-      drafts={props.config.drafts ?? memoryDrafts}
-    />
-  );
-}
-
-function useSessionCleanup(lifecycle: ChatRunLifecycle) {
-  const mounted = useRef(false);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      // Strict Mode also replays mount effects without removing the session.
-      queueMicrotask(() => {
-        if (!mounted.current) lifecycle.reset();
-      });
-    };
-  }, [lifecycle]);
-}
-
-type SessionProps<Context, Outcome> = ConversationProps<Context, Outcome> & {
-  readonly lifecycle: ChatRunLifecycle;
-  readonly drafts: ChatDraftStorage;
-};
-
-function useIsThreadStreaming(lifecycle: ChatRunLifecycle, threadId: string) {
-  return useSyncExternalStore(
-    lifecycle.subscribeToActiveThreadRuns,
-    lifecycle.getActiveThreadRunIds,
-    lifecycle.getActiveThreadRunIds,
-  ).has(threadId);
-}
-
-function ConversationLoader<Context, Outcome>(
-  props: SessionProps<Context, Outcome>,
-) {
-  const isStreaming = useIsThreadStreaming(props.lifecycle, props.threadId);
-  const query = useConversationThread(props.threadId, isStreaming);
-  if (query.data?.id === props.threadId) {
-    return <ConversationView {...props} thread={query.data} />;
+function ConversationScreen<Context, Outcome>({
+  config,
+}: Readonly<{ config: ChatConfig<Context, Outcome> }>) {
+  const thread = useThread();
+  if (thread.kind === 'thread') {
+    return <ConversationView config={config} thread={thread} />;
   }
-  if (query.isError) {
-    return (
-      <ConversationLoadError
-        onRetry={() => {
-          void query.refetch();
-        }}
-      />
-    );
+  if (thread.kind === 'loading' && thread.failed) {
+    return <ConversationLoadError onRetry={thread.retry} />;
   }
   return <ConversationLoading />;
 }
 
-type ViewProps<Context, Outcome> = SessionProps<Context, Outcome> & {
-  readonly thread: GetThreadResponseDto;
-};
-
-/** Mirrors the shared run lifecycle into the thread's submission state. */
-function useSubmissionAdapters(
-  props: ViewProps<unknown, unknown>,
-): ConversationRuntimeAdapters {
-  const { lifecycle, config } = props;
-  const { events } = config;
-  const onStartedRun = useCallback<
-    NonNullable<ConversationRuntimeAdapters['onStartedRun']>
-  >(
-    (threadId, run, messageAlreadyLoaded) => {
-      lifecycle.startSubmission(threadId, {
-        text: run.text,
-        images: run.images,
-      });
-      if (messageAlreadyLoaded) lifecycle.clearPendingSubmission(threadId);
-    },
-    [lifecycle],
-  );
-  return {
-    onThreadState: events.onThreadState,
-    onRunError: events.onRunError,
-    observeRun: events.observeRun,
-    onMessageCopied: events.onMessageCopied,
-    onUnauthorized: events.onUnauthorized,
-    onError: events.onError,
-    onMessageReceived: lifecycle.clearPendingSubmission,
-    onStartedRun,
-    onRunSettled: (threadId, outcome) => {
-      lifecycle.completeSubmission(threadId, outcome.failed);
-      events.onRunSettled?.(threadId, outcome);
-    },
-  };
-}
-
-function useConversationRuntime<Context, Outcome>(
-  props: ViewProps<Context, Outcome>,
-): ConversationRuntime<Context, Outcome> {
-  const adapters = useSubmissionAdapters(props as ViewProps<unknown, unknown>);
-  const activeRun = useActiveRun(props.lifecycle, props.thread.id);
-  return {
-    thread: props.thread,
-    activeRun,
-    transport: props.config.client.runs,
-    clientTools: props.config.clientTools,
-    adapters,
-  };
-}
-
-function useProcessingActivity(thread: GetThreadResponseDto) {
-  const processing = hasProcessingSource(thread);
+function useProcessingActivity(
+  thread: GetThreadResponseDto,
+  processing: boolean,
+) {
   const progress = useSourceProcessingProgress(thread.id, processing);
   const steps = sourceProcessingSteps(thread.sources, progress.data);
-  return {
-    processing,
-    unit: steps.length > 0 ? sourceProcessingRun(steps) : undefined,
-  };
+  return steps.length > 0 ? sourceProcessingRun(steps) : undefined;
 }
 
-function useConversationView<Context, Outcome>(
-  props: ViewProps<Context, Outcome>,
-) {
-  const { thread, lifecycle, drafts, config } = props;
-  const run = useConversationRun(lifecycle, useConversationRuntime(props));
-  const composerRef = useRef<ConfiguredComposerRef>(null);
-  const activity = useProcessingActivity(thread);
-  const submission = useConversationSubmission(lifecycle, {
-    threadId: thread.id,
-    isStreaming: run.isStreaming,
-    hasProcessingSources: activity.processing,
-    restore: ({ text, images }) =>
-      composerRef.current?.restoreFailedSubmission(text, [...(images ?? [])]),
-    resumeStartedRun: run.resumeStartedRun,
-  });
+function useConversationComposer(): ThreadComposerState {
+  const composer = useComposer();
+  if (composer.kind !== 'thread') throw new Error('Not an existing chat');
+  return composer;
+}
+
+function ConversationView<Context, Outcome>({
+  config,
+  thread,
+}: Readonly<{
+  config: ChatConfig<Context, Outcome>;
+  thread: ConversationThreadState;
+}>) {
+  const composer = useConversationComposer();
+  return (
+    <ChatSurface
+      resetKey={thread.threadId}
+      header={
+        <ConversationHeader
+          config={config}
+          thread={thread.thread}
+          title={thread.title}
+        />
+      }
+      content={<ConversationContent config={config} thread={thread} />}
+      composer={
+        <ConversationComposer
+          key={thread.threadId}
+          config={config}
+          thread={thread}
+          composer={composer}
+        />
+      }
+    />
+  );
+}
+
+function ConversationContent<Context, Outcome>({
+  config,
+  thread,
+}: Readonly<{
+  config: ChatConfig<Context, Outcome>;
+  thread: ConversationThreadState;
+}>) {
+  const processing = useProcessingActivity(
+    thread.thread,
+    thread.hasProcessingSources,
+  );
   const timeline = useConversationTimeline(
     config.toolCards,
     config.events.onCodeCopied,
     config.clientTools?.registry,
   );
-  const draft = useChatDraft(thread.id, drafts);
-  return { run, draft, composerRef, activity, submission, timeline };
-}
-
-function ConversationView<Context, Outcome>(
-  props: ViewProps<Context, Outcome>,
-) {
-  const { thread, lifecycle, config } = props;
-  const view = useConversationView(props);
-  const { run, submission, activity } = view;
+  const idle = !thread.isStreaming && !thread.isCheckingForRun;
+  const settled = idle && thread.pendingSubmission === null;
   return (
-    <ChatSurface
-      resetKey={thread.id}
-      header={
-        <ConversationHeader
-          config={config}
-          lifecycle={lifecycle}
-          thread={thread}
-          title={run.threadTitle}
-        />
-      }
-      content={
-        <ChatConversationContent
-          config={config}
-          threadId={thread.id}
-          messages={run.messages}
-          masks={run.piiMasks}
-          isStreaming={run.isStreaming}
-          isCompacting={run.isCompacting}
-          canDecide={!run.isStreaming && !run.isCheckingForRun}
-          decide={run.sendToolCallDecisions}
-          submitToolResult={run.submitToolResult}
-          timeline={view.timeline}
-          pendingSubmission={submission.pendingSubmission}
-          processing={activity.unit}
-          showOrb={!activity.processing}
-          canEdit={
-            !run.isStreaming &&
-            !run.isCheckingForRun &&
-            submission.pendingSubmission === null
-          }
-          canRegenerate={
-            !run.isStreaming &&
-            !run.isCheckingForRun &&
-            submission.pendingSubmission === null &&
-            !activity.processing
-          }
-          regenerate={run.regenerate}
-        />
-      }
-      composer={<ViewComposer key={thread.id} props={props} view={view} />}
-    />
-  );
-}
-
-function ViewComposer<Context, Outcome>({
-  props,
-  view,
-}: Readonly<{
-  props: ViewProps<Context, Outcome>;
-  view: ReturnType<typeof useConversationView<Context, Outcome>>;
-}>) {
-  return (
-    <ConversationComposer
-      run={view.run}
-      config={props.config}
-      lifecycle={props.lifecycle}
-      thread={props.thread}
-      draft={view.draft}
-      composerRef={view.composerRef}
-      pendingSubmission={view.submission.pendingSubmission}
-      isDeferred={view.submission.isDeferred}
-      hasProcessingSources={view.activity.processing}
+    <ChatConversationContent
+      config={config}
+      threadId={thread.threadId}
+      messages={thread.messages}
+      masks={thread.piiMasks}
+      isStreaming={thread.isStreaming}
+      isCompacting={thread.isCompacting}
+      canDecide={idle}
+      decide={thread.decide}
+      submitToolResult={thread.submitToolResult}
+      timeline={timeline}
+      pendingSubmission={thread.pendingSubmission}
+      processing={processing}
+      showOrb={!thread.hasProcessingSources}
+      canEdit={settled}
+      canRegenerate={settled && !thread.hasProcessingSources}
+      regenerate={thread.regenerate}
     />
   );
 }

@@ -1,6 +1,5 @@
 import type { ChatConfig } from '@ayunis/chat/surface';
 import { TOUR_TARGET } from '@/widgets/onboarding';
-import { readChatDraft, writeChatDraft } from '@/shared/lib/chat-draft-storage';
 
 export const WEB_CHAT_TOUR_TARGETS = {
   composer: TOUR_TARGET.chatComposer,
@@ -12,5 +11,3 @@ export const WEB_CHAT_TOUR_TARGETS = {
   workspace: TOUR_TARGET.selectWorkspaceInChat,
   pinnedSkills: TOUR_TARGET.pinnedSkills,
 } satisfies ChatConfig['tourTargets'];
-
-export const WEB_CHAT_DRAFTS = { read: readChatDraft, write: writeChatDraft };

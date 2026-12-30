@@ -8,9 +8,7 @@ import {
 import { useThreadsControllerFindOne } from '@ayunis/api-client/endpoints';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { userChatClient } from '@/features/chat-surface';
 import {
-  WEB_CHAT_DRAFTS,
   WEB_CHAT_TOUR_TARGETS,
   useWebChatEvents,
   useWebIntegrations,
@@ -19,7 +17,6 @@ import {
 import { CreateChatWorkspaceDialog } from '@/widgets/chat-workspace-menu';
 import ChatInterfaceLayout from '@/layouts/chat-interface-layout/ui/ChatInterfaceLayout';
 import type { Thread } from '@/pages/chat/model/openapi';
-import { threadRunLifecycle } from '@/features/thread-run';
 import { showError } from '@/shared/lib/toast';
 import { PiiMaskProvider } from '@/widgets/markdown';
 import type { ArtifactPanelHandle } from '@/shared/model/artifact-panel';
@@ -97,11 +94,7 @@ export default function ChatPage({
             )
           }
         >
-          <TrackedConversation
-            config={config}
-            lifecycle={threadRunLifecycle}
-            threadId={thread.id}
-          />
+          <TrackedConversation config={config} threadId={thread.id} />
         </ChatInterfaceLayout>
       </ProductiveOutcomeProvider>
       <CreateChatWorkspaceDialog
@@ -133,9 +126,7 @@ function useWebChatConfig(
   const contextSummary = useContextHintSummary(thread.id, thread.workspaceId);
   return {
     sessionKey,
-    client: userChatClient,
     layout: 'page',
-    drafts: WEB_CHAT_DRAFTS,
     ...useWebThreadResources(thread),
     ...data,
     artifactPanel: {

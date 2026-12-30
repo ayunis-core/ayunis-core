@@ -1,12 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { ChatClient } from '#/shared/api/chat-client.ts';
-import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
-import { createMemoryChatDraftStorage } from '#/shared/lib/use-chat-draft.ts';
+import type { ChatRuntime } from '#/engine/index.ts';
 
 export interface CompactChatSession {
   /** Includes the session generation so same-user reauthentication starts fresh. */
   readonly key: string;
-  readonly client: ChatClient;
   readonly onEnd: (listener: () => void) => () => void;
   readonly signOut: () => Promise<void>;
 }
@@ -23,20 +20,17 @@ function isMissing(error: unknown): boolean {
   );
 }
 
-export function createCompactSession(client: ChatClient) {
+/** The pane's cache, on top of the session's chat runtime. */
+export function createCompactSession(runtime: ChatRuntime) {
+  const { client } = runtime;
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
-  const lifecycle = createChatRunLifecycle(client.runs);
-  const drafts = createMemoryChatDraftStorage();
   return {
     queryClient,
-    client,
-    lifecycle,
-    drafts,
+    runtime,
     reset() {
-      lifecycle.reset();
-      drafts.clear();
+      runtime.reset();
       queryClient.clear();
     },
     async threadExists(this: void, threadId: string) {

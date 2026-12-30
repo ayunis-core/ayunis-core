@@ -2,7 +2,7 @@ import { render as renderUi, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentRunUnit } from '#/widgets/timeline/index.ts';
 import { createRef, type ReactElement, type ReactNode } from 'react';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { ChatRuntimeProvider } from '#/engine/index.ts';
 import { servedChatClient } from '#/test-host/serve-chat-api.tsx';
 import { ReadAloudAction } from './ReadAloudAction';
 
@@ -38,9 +38,9 @@ function unit(overrides: Partial<AgentRunUnit> = {}): AgentRunUnit {
 function render(ui: ReactElement) {
   return renderUi(ui, {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <ChatClientProvider client={servedChatClient()}>
+      <ChatRuntimeProvider client={servedChatClient()}>
         {children}
-      </ChatClientProvider>
+      </ChatRuntimeProvider>
     ),
   });
 }

@@ -7,7 +7,7 @@ export type {
   ChatSessionClient,
   ChatSourcesClient,
   ChatThreadsClient,
-} from '#/shared/api/chat-client.ts';
+} from '#/engine/client/chat-client.ts';
 export type {
   ChatArtifactPanel,
   ChatConfig,
@@ -36,7 +36,6 @@ export type {
   ChatResourceSummary,
   ChatSelectedSkill,
   ChatSkills,
-  ChatStarted,
   ChatStartOrigin,
   ChatThreadState,
   ChatTourTarget,
@@ -62,10 +61,8 @@ export {
   type CompactChatSession,
   type CompactChatView,
 } from '#/compact-chat/index.ts';
-export type {
-  ChatThreadSnapshot,
-  ConversationProps,
-} from '#/shared/config/chat-conversation-config.ts';
+export type { ConversationProps } from '#/shared/config/chat-conversation-config.ts';
+export type { ChatThreadSnapshot } from '#/engine/thread/thread-run-events.ts';
 export {
   NewChat,
   type NewChatContent,
@@ -76,7 +73,6 @@ export {
   NewChatComposer,
   type NewChatComposerProps,
 } from '#/screens/new-chat/index.ts';
-export { stopChatStart } from '#/screens/new-chat/index.ts';
 export {
   History,
   type HistoryPagination,
@@ -85,4 +81,4 @@ export {
 export {
   chatHistoryQuery,
   type ChatHistoryPageRequest,
-} from '#/shared/api/history-query.ts';
+} from '#/engine/history/history-query.ts';

@@ -1,9 +1,7 @@
 import { createContext, useContext } from 'react';
+import type { ToolCallRef } from '#/engine/tools/client-tool-call.ts';
 
-export interface ToolCallRef {
-  readonly id: string;
-  readonly name: string;
-}
+export type { ToolCallRef };
 
 /**
  * How a tool card hands its call back to the model: the result it posts

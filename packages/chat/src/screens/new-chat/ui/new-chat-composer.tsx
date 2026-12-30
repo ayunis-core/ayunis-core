@@ -2,40 +2,30 @@ import type {
   ChatConfig,
   ChatStartOrigin,
 } from '#/shared/config/chat-config.ts';
-import type { ChatStartRequest } from '#/screens/new-chat/model/chat-start.ts';
 import {
   useComposerEnvironment,
   StartComposer,
-  type NewChatStart,
 } from '#/widgets/composer/index.ts';
 import { AcademyGateNotice } from '#/features/model-presentation/index.ts';
-import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
-import { useChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import {
+  ThreadProvider,
+  useComposer,
+  type ChatStartOptions,
+} from '#/engine/index.ts';
+import { useCreatedThreadReport } from '#/screens/new-chat/model/use-created-thread-report.ts';
 
 export interface NewChatContext {
   readonly workspaceId?: string;
   readonly origin?: ChatStartOrigin;
 }
 
-/** The chat a composer's send starts, with what the surface attached. */
-export function chatStartRequest(
-  start: NewChatStart,
+/** What a new chat starts with besides its message: what the surface attached. */
+export function startOptionsFrom(
   config: Pick<ChatConfig, 'knowledgeBases' | 'integrations'>,
-  context: NewChatContext,
-): ChatStartRequest {
+  { workspaceId, origin }: NewChatContext,
+): ChatStartOptions {
   return {
-    text: start.text,
-    images: start.images ?? [],
-    modelId: start.mode ? undefined : start.modelId,
-    mode: start.mode,
-    isAnonymous: start.isAnonymous,
-    workspaceId: context.workspaceId,
-    origin: context.origin,
-    skillId: start.skillId,
-    voiceInput: start.voiceInput,
-    sources: start.sources,
-    onSourceStatus: start.onSourceStatus,
+    thread: { workspaceId, origin },
     knowledgeBases: config.knowledgeBases?.attached ?? [],
     integrations: config.integrations?.attached ?? [],
   };
@@ -45,16 +35,13 @@ export interface NewChatComposerProps {
   readonly config: Pick<
     ChatConfig,
     | 'layout'
-    | 'drafts'
     | 'acquireMicrophone'
     | 'knowledgeBases'
     | 'integrations'
     | 'tourTargets'
     | 'events'
-    | 'client'
+    | 'messageContext'
   >;
-  /** Shares runs with the `Conversation` that opens the started chat. */
-  readonly lifecycle: ChatRunLifecycle;
   /** Files the chat under this workspace. */
   readonly workspaceId?: string;
   /** Why the chat exists, e.g. a notification; a plain chat without it. */
@@ -66,24 +53,27 @@ export interface NewChatComposerProps {
 
 /**
  * A composer embedded in another page that starts a chat with what it was
- * given and reports it through `events.onThreadStarted`, without settling.
+ * given and reports it through `events.onThreadCreated`, without settling.
  */
 export function NewChatComposer(props: NewChatComposerProps) {
+  const { config } = props;
+  const report = useCreatedThreadReport(0, config.events.onThreadCreated);
   return (
-    <ChatClientProvider client={props.config.client}>
+    <ThreadProvider
+      threadId={null}
+      messageContext={config.messageContext}
+      onThreadCreated={report.created}
+    >
       <StartingComposer {...props} />
-    </ChatClientProvider>
+    </ThreadProvider>
   );
 }
 
 function StartingComposer(props: NewChatComposerProps) {
   const { config } = props;
   const environment = useComposerEnvironment();
-  const chat = useChatStart({
-    lifecycle: props.lifecycle,
-    events: config.events,
-    settleMs: 0,
-  });
+  const composer = useComposer();
+  if (composer.kind !== 'new') throw new Error('Not a new chat');
   const { onNavigate } = config.events;
   return (
     <div>
@@ -97,19 +87,21 @@ function StartingComposer(props: NewChatComposerProps) {
       )}
       <StartComposer
         config={config}
+        draft={composer.draft}
         initialModel={props.initialModel}
         placeholder={props.placeholder}
-        busy={chat.busy}
+        busy={composer.busy}
         onStart={(start, accepted) =>
-          void chat.start(
-            chatStartRequest(start, config, {
+          composer.send(
+            start,
+            accepted,
+            startOptionsFrom(config, {
               workspaceId: props.workspaceId,
               origin: props.origin,
             }),
-            accepted,
           )
         }
-        onStop={chat.stop}
+        onStop={composer.stop}
       />
     </div>
   );

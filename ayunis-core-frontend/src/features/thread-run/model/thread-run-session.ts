@@ -1,14 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { getActiveRunsControllerFindActiveQueryKey } from '@ayunis/api-client/endpoints';
 import { setWaitingMessagePrincipal } from '@/shared/lib/waiting-message-storage';
-import { threadRunLifecycle } from './thread-run-lifecycle';
+import { chatRuntime } from './chat-runtime';
 
 let principal: string | undefined;
 
 export function resetThreadRunSession(queryClient: QueryClient): void {
   principal = undefined;
   // Also drops waiting messages and their kept text, and pending submissions.
-  threadRunLifecycle.reset();
+  chatRuntime.reset();
   setWaitingMessagePrincipal(undefined);
   queryClient.removeQueries({
     queryKey: getActiveRunsControllerFindActiveQueryKey(),

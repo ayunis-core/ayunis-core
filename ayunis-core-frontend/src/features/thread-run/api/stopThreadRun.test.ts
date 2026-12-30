@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   forgetStoppedThreadRunsExcept,
   isThreadRunStopped,
-} from '@/features/thread-run/model/thread-run-lifecycle';
+} from '@/features/thread-run/model/chat-runtime';
 import { stopThreadRun } from './stopThreadRun';
 
 const { cancelRun } = vi.hoisted(() => ({ cancelRun: vi.fn() }));

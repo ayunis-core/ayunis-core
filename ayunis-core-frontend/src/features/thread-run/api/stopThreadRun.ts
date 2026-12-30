@@ -1,3 +1,3 @@
-import { threadRunLifecycle } from '@/features/thread-run/model/thread-run-lifecycle';
+import { chatRuntime } from '@/features/thread-run/model/chat-runtime';
 
-export const { stopThreadRun } = threadRunLifecycle;
+export const { stopThreadRun } = chatRuntime.runs;

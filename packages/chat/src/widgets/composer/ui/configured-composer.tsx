@@ -28,7 +28,7 @@ import {
 } from '#/widgets/composer/lib/use-composer-file-drop.ts';
 import { useComposerHeightAnimation } from '#/widgets/composer/lib/use-composer-height-animation.ts';
 import { ComposerActions } from './configured-composer-controls';
-import { showComposerError } from '#/shared/lib/composer-errors.ts';
+import { showComposerError } from '#/engine/lib/composer-errors.ts';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
 import type {
   ConfiguredComposerProps,

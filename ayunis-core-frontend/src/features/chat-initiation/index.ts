@@ -1,1 +1,1 @@
-export { useWebChatStarted } from './api/useWebChatStarted';
+export { useWebChatCreated } from './api/useWebChatCreated';

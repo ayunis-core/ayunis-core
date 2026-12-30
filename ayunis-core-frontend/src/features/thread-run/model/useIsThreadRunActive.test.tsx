@@ -4,7 +4,7 @@ import {
   abortActiveThreadRun,
   registerActiveThreadRun,
   unregisterActiveThreadRun,
-} from '@/features/thread-run/model/thread-run-lifecycle';
+} from '@/features/thread-run/model/chat-runtime';
 import { useIsThreadRunActive } from './useIsThreadRunActive';
 
 const threadA = '00000000-0000-0000-0000-000000000001';

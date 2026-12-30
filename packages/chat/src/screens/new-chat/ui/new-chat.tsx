@@ -10,7 +10,6 @@ import type {
   ChatSkills,
   ChatViewConfig,
 } from '#/shared/config/chat-config.ts';
-import type { ChatStartRequest } from '#/screens/new-chat/model/chat-start.ts';
 import {
   useComposerEnvironment,
   StartComposer,
@@ -22,7 +21,7 @@ import { OnboardingHint } from './OnboardingHint';
 import { OnboardingCurtain } from './OnboardingCurtain';
 import { PinnedSkills } from './PinnedSkills';
 import { NewChatLayout, type NewChatPhase } from './new-chat-layout';
-import { chatStartRequest } from './new-chat-composer';
+import { startOptionsFrom } from './new-chat-composer';
 import {
   onboardingChat,
   writesProfile,
@@ -31,10 +30,19 @@ import {
 import type { OnboardingCurtainStart } from '#/screens/new-chat/model/use-onboarding-curtain.ts';
 import { useLastDefined } from '#/screens/new-chat/model/use-last-defined.ts';
 import { UnreadUpdatesPanel } from './new-chat-updates';
-import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
-import { useChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
-import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import {
+  useCreatedThreadReport,
+  type CreatedThreadReport,
+} from '#/screens/new-chat/model/use-created-thread-report.ts';
+import {
+  ThreadProvider,
+  useComposer,
+  useThread,
+  type ChatStartOptions,
+  type NewChatStart,
+  type NewThreadComposer,
+} from '#/engine/index.ts';
 import { WorkspacePicker } from '#/features/workspaces/index.ts';
 
 /** What the new chat says before the user writes. */
@@ -59,9 +67,7 @@ export interface NewChatProps {
   /** The new chat runs no client tools; a config that has them is fine. */
   readonly config: ChatViewConfig;
   readonly content: NewChatContent;
-  /** Shares runs with the `Conversation` that opens the started chat. */
-  readonly lifecycle: ChatRunLifecycle;
-  /** Keeps the unsent message, and a start in progress, under this key. */
+  /** Keeps the unsent message under this key. */
   readonly draftKey?: string;
   readonly prefill?: NewChatPrefill;
 }
@@ -77,15 +83,62 @@ const NO_SELECTION: NewChatSelection = {
 
 /**
  * A chat that doesn't exist yet: greeting, starters and composer, plus the
- * features whose data the surface passes. Sending starts the chat and reports
- * it through `events.onThreadStarted`.
+ * features whose data the surface passes. Sending creates the chat, which
+ * `events.onThreadCreated` reports once the new chat has settled.
  */
 export function NewChat(props: NewChatProps) {
-  return (
-    <ChatClientProvider client={props.config.client}>
-      <NewChatSession key={props.config.sessionKey} {...props} />
-    </ChatClientProvider>
+  const { config } = props;
+  const report = useCreatedThreadReport(
+    config.layout === 'page' ? NEW_CHAT_SETTLE_MS : 0,
+    config.events.onThreadCreated,
   );
+  return (
+    <ThreadProvider
+      key={config.sessionKey}
+      threadId={null}
+      draftKey={props.draftKey}
+      messageContext={config.messageContext}
+      onThreadCreated={report.created}
+    >
+      <NewChatSession {...props} report={report} />
+    </ThreadProvider>
+  );
+}
+
+type SessionProps = NewChatProps & { readonly report: CreatedThreadReport };
+
+function useNewChatComposer(): NewThreadComposer {
+  const composer = useComposer();
+  if (composer.kind !== 'new') throw new Error('Not a new chat');
+  return composer;
+}
+
+/** The chat's start: busy from the send until the chat replaced the view. */
+function useChatStart(report: CreatedThreadReport) {
+  const composer = useNewChatComposer();
+  const thread = useThread();
+  const { cancel } = report;
+  const status = thread.kind === 'new' ? thread.status : 'idle';
+  useEffect(() => {
+    if (status === 'idle') cancel();
+  }, [status, cancel]);
+  return {
+    busy: composer.busy,
+    composer,
+    start(
+      start: NewChatStart,
+      options: ChatStartOptions,
+      accepted?: () => void,
+    ) {
+      report.begin();
+      composer.send(start, accepted, options);
+    },
+    stop(this: void) {
+      // Before the status changes, so a settle ending meanwhile can't report it.
+      cancel();
+      composer.stop();
+    },
+  };
 }
 
 function useBackdropPhase() {
@@ -158,7 +211,7 @@ function useCurtain(config: ChatViewConfig) {
 
 function useNewChatOnboarding(
   config: ChatViewConfig,
-  start: (request: ChatStartRequest) => void,
+  start: (start: NewChatStart, options: ChatStartOptions) => void,
 ) {
   const { t } = useTranslation('chat');
   const { curtain, open, close } = useCurtain(config);
@@ -166,16 +219,16 @@ function useNewChatOnboarding(
   // setup leaves no model to chat on; the welcome still finishes.
   const welcome = useLastDefined(config.onboarding?.welcome);
   function startOnboarding({ stage, model, isAnonymous }: OnboardingChat) {
-    start({
-      text: t(`newChat.onboardingHint.${stage}.message`),
-      images: [],
-      ...model,
-      isAnonymous,
-      origin: { kind: 'onboarding', stage },
-      sources: [],
-      knowledgeBases: [],
-      integrations: [],
-    });
+    start(
+      {
+        text: t(`newChat.onboardingHint.${stage}.message`),
+        ...model,
+        isAnonymous,
+        sources: [],
+        onSourceStatus: ignoreSourceStatus,
+      },
+      { thread: { origin: { kind: 'onboarding', stage } } },
+    );
   }
   // A chat that gets to know the user opens with the curtain's transition.
   function requestOnboarding(onboarding: OnboardingChat) {
@@ -194,19 +247,22 @@ function useNewChatOnboarding(
   };
 }
 
-function useNewChat(props: NewChatProps) {
+function ignoreSourceStatus() {
+  return undefined;
+}
+
+function useNewChat(props: SessionProps) {
   const { config } = props;
   const [selection, setSelection] = useState(NO_SELECTION);
   const backdrop = useBackdropPhase();
-  const chat = useChatStart({
-    lifecycle: props.lifecycle,
-    events: config.events,
-    draftKey: props.draftKey,
-    settleMs: NEW_CHAT_SETTLE_MS,
-  });
-  function start(request: ChatStartRequest, accepted?: () => void) {
+  const chat = useChatStart(props.report);
+  function start(
+    start: NewChatStart,
+    options: ChatStartOptions,
+    accepted?: () => void,
+  ) {
     backdrop.exit();
-    void chat.start(request, accepted);
+    chat.start(start, options, accepted);
   }
   const hint = config.onboarding?.hint;
   return {
@@ -289,7 +345,7 @@ function NewChatComposerArea({
   state,
   composer,
 }: Readonly<{
-  props: NewChatProps;
+  props: SessionProps;
   state: NewChatState;
   composer: RefObject<StartComposerHandle | null>;
 }>) {
@@ -299,12 +355,13 @@ function NewChatComposerArea({
     <StartComposer
       ref={composer}
       config={{ ...config, skills: lockedSkills(config.skills, chat.busy) }}
-      draftKey={props.draftKey}
+      draft={chat.composer.draft}
       initialModel={props.prefill?.model}
       busy={chat.busy}
       onStart={(start, accepted) =>
         state.start(
-          chatStartRequest(start, config, {
+          start,
+          startOptionsFrom(config, {
             workspaceId: config.workspaces?.selected ?? undefined,
           }),
           accepted,
@@ -330,7 +387,7 @@ function NewChatCurtain({ state }: Readonly<{ state: NewChatState }>) {
   );
 }
 
-function NewChatSession(props: NewChatProps) {
+function NewChatSession(props: SessionProps) {
   const { config, content } = props;
   const { t } = useTranslation('chat');
   const composer = useRef<StartComposerHandle>(null);

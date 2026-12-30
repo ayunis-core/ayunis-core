@@ -1,18 +1,15 @@
+import type { ClientToolExecution } from '#/engine/tools/client-tool-call.ts';
 import type { ToolCardRegistration } from './tool-cards';
 
-export interface ClientToolCall {
-  readonly id: string;
-  readonly name: string;
-  readonly params: Record<string, unknown>;
-}
+export type {
+  ClientToolCall,
+  ClientToolExecutor,
+} from '#/engine/tools/client-tool-call.ts';
 
-export type ClientToolExecutor<Context, Outcome> = (
-  call: ClientToolCall,
-  context: Context,
-) => Promise<Outcome>;
-
-export interface ClientToolRegistration<Context, Outcome> {
-  readonly execute?: ClientToolExecutor<Context, Outcome>;
+export interface ClientToolRegistration<
+  Context,
+  Outcome,
+> extends ClientToolExecution<Context, Outcome> {
   readonly render?: ToolCardRegistration['render'];
 }
 

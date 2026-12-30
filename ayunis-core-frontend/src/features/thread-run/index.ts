@@ -1,6 +1,6 @@
 export { useDeleteThread } from './api/useDeleteThread';
 export { stopThreadRun } from './api/stopThreadRun';
-export { isThreadRunStopped } from '@/features/thread-run/model/thread-run-lifecycle';
+export { isThreadRunStopped } from '@/features/thread-run/model/chat-runtime';
 export {
   activeThreadRunsQueryKey,
   expectActiveThreadRun,
@@ -15,19 +15,13 @@ export {
   isThreadRunActive,
   registerActiveThreadRun,
   unregisterActiveThreadRun,
-} from '@/features/thread-run/model/thread-run-lifecycle';
-export {
-  cancelStartedThreadRun,
-  startThreadRun,
-  takeStartedThreadRun,
-  type StartedRunRequest,
-} from './model/started-thread-run';
+} from '@/features/thread-run/model/chat-runtime';
 export {
   cancelDeferredThreadRun,
   deferThreadRun,
   getDeferredThreadRun,
 } from './model/deferred-thread-run';
-export { threadRunLifecycle } from './model/thread-run-lifecycle';
+export { chatRuntime } from './model/chat-runtime';
 export {
   resetThreadRunSession,
   setThreadRunPrincipal,

@@ -1,4 +1,4 @@
-import { threadRunLifecycle } from './thread-run-lifecycle';
+import { chatRuntime } from './chat-runtime';
 
 export const {
   deferThreadRun,
@@ -6,4 +6,4 @@ export const {
   getDeferredThreadRun,
   startDeferredThreadRun,
   cancelDeferredThreadRun,
-} = threadRunLifecycle;
+} = chatRuntime.runs;
