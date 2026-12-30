@@ -67,7 +67,8 @@ letterheads/
 
 ## Key Behaviors
 
-- Page margins are validated (non-negative, finite) when a `Letterhead` entity is constructed
+- `Letterhead.withChanges` decides what a change keeps, replaces or clears: an omitted field keeps its value, null clears it, and a new continuation page wins over removing the current one. Update and preview both use it.
+- `domain/value-objects/page-margins.ts` holds the margin rule (non-negative, finite) and the default. The `Letterhead` entity enforces it; the controller checks the submitted JSON with the same `isValidMargin` to name the field in its response
 - Uploaded PDFs are validated with `pdf-lib` and must be exactly one page each
 - Create stores the first-page PDF and optional continuation PDF under org-scoped storage paths like `letterheads/<orgId>/<letterheadId>/...`; if a later upload or persistence fails, it removes every PDF uploaded by that attempt
 - Update stores replacement PDFs under immutable revision paths and conditionally persists against the version it read, so concurrent edits cannot restore a superseded object path. It then removes superseded objects. If persistence or a later replacement upload fails, it removes any uncommitted revision while preserving the PDFs still referenced by the database. Cleanup remains best effort so storage failures cannot roll back committed database state.

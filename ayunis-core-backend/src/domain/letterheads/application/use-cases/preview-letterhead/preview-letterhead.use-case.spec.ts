@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { PreviewLetterheadUseCase } from './preview-letterhead.use-case';
 import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
-import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
+import { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
 import { createPageMargins } from 'src/domain/letterheads/domain/value-objects/page-margins';
 
 const letterheadId = randomUUID();
@@ -20,12 +20,16 @@ function setup() {
   const find = {
     execute: jest.fn(
       async () =>
-        ({
+        new Letterhead({
+          orgId: randomUUID(),
+          name: 'Briefpapier',
           firstPageStoragePath: 'first',
           continuationPageStoragePath: 'continuation',
           fontFamily: 'Arial',
           fontSizePt: 11,
-        }) as Letterhead,
+          firstPageMargins: margins,
+          continuationPageMargins: margins,
+        }),
     ),
   };
   const exporter = {

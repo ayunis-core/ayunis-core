@@ -49,7 +49,12 @@ import { PreviewLetterheadDto } from './dtos/preview-letterhead.dto';
 import { PreviewLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/preview-letterhead/preview-letterhead.use-case';
 import { LetterheadResponseDto } from './dtos/letterhead-response.dto';
 import { LetterheadDtoMapper } from './mappers/letterhead-dto.mapper';
-import type { PageMargins } from 'src/domain/letterheads/domain/value-objects/page-margins';
+import {
+  DEFAULT_PAGE_MARGINS,
+  MARGIN_KEYS,
+  isValidMargin,
+  type PageMargins,
+} from 'src/domain/letterheads/domain/value-objects/page-margins';
 
 const LetterheadPdfFilesInterceptor = FileFieldsInterceptor(
   [
@@ -71,16 +76,9 @@ interface MarginsInput {
   right?: unknown;
 }
 
-const MARGIN_KEYS: ReadonlyArray<keyof PageMargins> = [
-  'top',
-  'bottom',
-  'left',
-  'right',
-];
-
 function parseMargins(value: unknown, label: string): PageMargins {
   if (!value) {
-    return { top: 20, bottom: 20, left: 20, right: 20 };
+    return { ...DEFAULT_PAGE_MARGINS };
   }
 
   let parsed: unknown;
@@ -102,7 +100,7 @@ function parseMargins(value: unknown, label: string): PageMargins {
   const margins: Record<string, number> = {};
   for (const key of MARGIN_KEYS) {
     const num = Number(values[key]);
-    if (!Number.isFinite(num) || num < 0) {
+    if (!isValidMargin(num)) {
       throw new BadRequestException(
         `Invalid ${label}: '${key}' must be a finite non-negative number, got '${String(values[key])}'`,
       );

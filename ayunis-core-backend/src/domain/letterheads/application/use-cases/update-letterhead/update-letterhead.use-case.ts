@@ -7,7 +7,7 @@ import { UploadOrgObjectCommand } from 'src/domain/storage/application/use-cases
 import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
 import { DeleteObjectCommand } from 'src/domain/storage/application/use-cases/delete-object/delete-object.command';
 import { LetterheadsRepository } from 'src/domain/letterheads/application/ports/letterheads-repository.port';
-import { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
+import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
 import {
   LetterheadNotFoundError,
   LetterheadUpdateConflictError,
@@ -57,25 +57,27 @@ export class UpdateLetterheadUseCase {
       command.letterheadId,
     );
     if (!existing) throw new LetterheadNotFoundError(command.letterheadId);
-    let firstPageStoragePath = existing.firstPageStoragePath;
-    let continuationPageStoragePath = existing.continuationPageStoragePath;
+    let firstPageStoragePath: string | undefined;
+    let continuationPageStoragePath: string | undefined;
     try {
-      firstPageStoragePath = await this.replaceFirstPage(
+      firstPageStoragePath = await this.uploadReplacement(
         orgId,
-        existing,
+        existing.id,
+        'first page',
+        'first-page.pdf',
         command.firstPagePdfBuffer,
       );
-      continuationPageStoragePath = await this.resolveContinuationPage(
+      continuationPageStoragePath = await this.uploadReplacement(
         orgId,
-        existing,
-        command,
+        existing.id,
+        'continuation page',
+        'continuation.pdf',
+        command.continuationPagePdfBuffer,
       );
       const updated = await this.letterheadsRepository.updateIfUnchanged(
-        this.buildUpdatedLetterhead(
-          existing,
-          command,
-          firstPageStoragePath,
-          continuationPageStoragePath,
+        existing.withChanges(
+          { ...command, firstPageStoragePath, continuationPageStoragePath },
+          new Date(),
         ),
         existing.updatedAt,
       );
@@ -83,10 +85,11 @@ export class UpdateLetterheadUseCase {
       await this.cleanupSupersededPdfs(orgId, existing, updated);
       return updated;
     } catch (error) {
-      await this.cleanupUncommittedPdfs(orgId, existing, [
+      const uncommitted = [
         firstPageStoragePath,
         continuationPageStoragePath,
-      ]);
+      ].filter((path) => path !== undefined);
+      await this.cleanupPdfs(orgId, existing.id, uncommitted);
       throw error;
     }
   }
@@ -96,37 +99,16 @@ export class UpdateLetterheadUseCase {
     return orgId;
   }
 
-  private async replaceFirstPage(
+  private async uploadReplacement(
     orgId: UUID,
-    existing: Letterhead,
+    letterheadId: UUID,
+    label: string,
+    fileName: string,
     buffer?: Buffer,
-  ): Promise<string> {
-    if (!buffer) return existing.firstPageStoragePath;
-    await this.letterheadPdfService.validateSinglePagePdf(buffer, 'first page');
-    return this.uploadPdf(orgId, existing.id, 'first-page.pdf', buffer);
-  }
-
-  private async resolveContinuationPage(
-    orgId: UUID,
-    existing: Letterhead,
-    command: UpdateLetterheadCommand,
-  ): Promise<string | null> {
-    if (command.continuationPagePdfBuffer) {
-      await this.letterheadPdfService.validateSinglePagePdf(
-        command.continuationPagePdfBuffer,
-        'continuation page',
-      );
-      return this.uploadPdf(
-        orgId,
-        existing.id,
-        'continuation.pdf',
-        command.continuationPagePdfBuffer,
-      );
-    }
-    if (!command.removeContinuationPage) {
-      return existing.continuationPageStoragePath;
-    }
-    return null;
+  ): Promise<string | undefined> {
+    if (!buffer) return undefined;
+    await this.letterheadPdfService.validateSinglePagePdf(buffer, label);
+    return this.uploadPdf(orgId, letterheadId, fileName, buffer);
   }
 
   private async cleanupSupersededPdfs(
@@ -143,21 +125,6 @@ export class UpdateLetterheadUseCase {
       existing.continuationPageStoragePath,
     ].filter((path): path is string => Boolean(path) && !retained.has(path));
     await this.cleanupPdfs(orgId, existing.id, superseded);
-  }
-
-  private async cleanupUncommittedPdfs(
-    orgId: UUID,
-    existing: Letterhead,
-    paths: Array<string | null>,
-  ): Promise<void> {
-    const committed = new Set([
-      existing.firstPageStoragePath,
-      existing.continuationPageStoragePath,
-    ]);
-    const uncommitted = paths.filter(
-      (path): path is string => Boolean(path) && !committed.has(path),
-    );
-    await this.cleanupPdfs(orgId, existing.id, uncommitted);
   }
 
   private async cleanupPdfs(
@@ -204,39 +171,5 @@ export class UpdateLetterheadUseCase {
       new UploadOrgObjectCommand(orgId, path, buffer),
     );
     return path;
-  }
-
-  private buildUpdatedLetterhead(
-    existing: Letterhead,
-    command: UpdateLetterheadCommand,
-    firstPageStoragePath: string,
-    continuationPageStoragePath: string | null,
-  ): Letterhead {
-    return new Letterhead({
-      id: existing.id,
-      orgId: existing.orgId,
-      name: command.name ?? existing.name,
-      fontFamily:
-        command.fontFamily === undefined
-          ? existing.fontFamily
-          : command.fontFamily,
-      fontSizePt:
-        command.fontSizePt === undefined
-          ? existing.fontSizePt
-          : command.fontSizePt,
-      description:
-        command.description !== undefined
-          ? command.description
-          : existing.description,
-      firstPageStoragePath,
-      continuationPageStoragePath,
-      firstPageMargins: command.firstPageMargins ?? existing.firstPageMargins,
-      continuationPageMargins:
-        command.continuationPageMargins ?? existing.continuationPageMargins,
-      createdAt: existing.createdAt,
-      updatedAt: new Date(
-        Math.max(Date.now(), existing.updatedAt.getTime() + 1),
-      ),
-    });
   }
 }

@@ -1,4 +1,4 @@
-import { InvalidPageMarginsError } from '../letterhead.errors';
+import { InvalidPageMarginsError } from 'src/domain/letterheads/domain/letterhead.errors';
 
 /**
  * Margins for a page type (first page or continuation pages), in millimeters.
@@ -14,12 +14,23 @@ export interface PageMargins {
   right: number;
 }
 
-const MARGIN_KEYS: ReadonlyArray<keyof PageMargins> = [
+export const MARGIN_KEYS: ReadonlyArray<keyof PageMargins> = [
   'top',
   'bottom',
   'left',
   'right',
 ];
+
+export const DEFAULT_PAGE_MARGINS: Readonly<PageMargins> = {
+  top: 20,
+  bottom: 20,
+  left: 20,
+  right: 20,
+};
+
+export function isValidMargin(value: number): boolean {
+  return Number.isFinite(value) && value >= 0;
+}
 
 /**
  * Creates a validated PageMargins object.
@@ -28,7 +39,7 @@ const MARGIN_KEYS: ReadonlyArray<keyof PageMargins> = [
 export function createPageMargins(input: PageMargins): PageMargins {
   for (const key of MARGIN_KEYS) {
     const value = input[key];
-    if (!Number.isFinite(value) || value < 0) {
+    if (!isValidMargin(value)) {
       throw new InvalidPageMarginsError(key, value);
     }
   }
