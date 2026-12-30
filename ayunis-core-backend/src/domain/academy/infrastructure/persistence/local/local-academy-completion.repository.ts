@@ -6,7 +6,7 @@ import type { UUID } from 'crypto';
 
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
-import type { AcademyTrainingDates } from 'src/domain/academy/application/models/academy-training-dates.model';
+import type { AcademyTrainingDates } from 'src/domain/academy/domain/academy-completion-view';
 import { AcademyCompletionRecord } from './schema/academy-completion.record';
 import { AcademyExternalTrainingRecord } from './schema/academy-external-training.record';
 import { AcademyMapper } from './mappers/academy.mapper';

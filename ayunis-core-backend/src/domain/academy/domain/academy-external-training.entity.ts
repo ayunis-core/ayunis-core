@@ -3,6 +3,11 @@ import { randomUUID } from 'crypto';
 import { CalendarDay } from 'src/common/types/calendar-day';
 import { AcademyCompletion } from './academy-completion.entity';
 
+export enum ExternalTrainingDayRejection {
+  IN_FUTURE = 'in_future',
+  OUTSIDE_VALIDITY = 'outside_validity',
+}
+
 /**
  * A training a member completed outside the Academy, as an org admin recorded
  * it. One row per user. It stands beside the member's own `AcademyCompletion`
@@ -49,5 +54,16 @@ export class AcademyExternalTraining {
 
   expiresAt(): Date {
     return AcademyCompletion.expiryOf(this.completedAt);
+  }
+
+  /** Why this training cannot be recorded at `now`, if at all. */
+  rejectionAt(now: Date): ExternalTrainingDayRejection | null {
+    if (this.completedAt.getTime() > now.getTime()) {
+      return ExternalTrainingDayRejection.IN_FUTURE;
+    }
+    if (this.expiresAt().getTime() <= now.getTime()) {
+      return ExternalTrainingDayRejection.OUTSIDE_VALIDITY;
+    }
+    return null;
   }
 }

@@ -5,6 +5,22 @@ Platform-global learning content for the **Ayunis Core Academy** add-on
 modules, authored centrally by super admins. Learners confirm each chapter after
 watching its videos and build toward whole-academy completion.
 
+## Where the rules live
+
+| Rule                                                      | Place                                                                                                                        |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| When the academy is completed and when a new cycle starts | `evaluateCompletion` in `domain/completion-evaluation.ts`                                                                    |
+| Validity period and expiry                                | `AcademyCompletion`; `AcademyChapterConfirmation.isWithinValidity`                                                           |
+| Replay window of a confirmation                           | `AcademyChapterConfirmation.isReplayable`                                                                                    |
+| Minimum viewing time per module                           | `AcademyChapter.modulesBelow`                                                                                                |
+| Newer of academy completion and external training         | `toAcademyCompletionView` in `domain/academy-completion-view.ts` (repeated in SQL by the `academy_certificate_members` view) |
+| Days an external training can be recorded for             | `AcademyExternalTraining.rejectionAt`                                                                                        |
+| Position of a new item, valid reorder                     | `domain/ordering.ts`                                                                                                         |
+
+Errors the domain throws are in `domain/academy.errors.ts`, the others in
+`application/academy.errors.ts`. Heartbeat time credit is a concurrent counter
+and stays in SQL (`LocalAcademyModuleViewTimeRepository`).
+
 ## Model and completion
 
 - `AcademyChapter` — `{ id, title, description, position, courseModules[] }`.
@@ -146,7 +162,7 @@ the same day cannot replace each other as the recording admin.
 `RemoveExternalTrainingUseCase` deletes the row and is a no-op without one.
 `SetExternalTrainingsUseCase` records trainings for several members with the
 same conditional upsert in bulk and reports, per entry, what that statement
-wrote; both share the day rules in `external-training-day.util.ts`.
+wrote; both share the day rules in `AcademyExternalTraining.rejectionAt`.
 Neither checks who is asking or for whom; the caller (academy-access) does.
 
 ## HTTP
@@ -169,6 +185,6 @@ management configuration.
 
 ## Layout
 
-Standard hexagonal layout: pure entities in `domain/`, ports and use cases in
+Standard hexagonal layout: entities and rules in `domain/`, ports and use cases in
 `application/`, TypeORM records/mappers/repositories and PDF rendering in
 `infrastructure/`, and thin HTTP controllers/DTO mappers in `presenters/http/`.

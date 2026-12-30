@@ -6,10 +6,8 @@ import { ReorderCourseModulesCommand } from './reorder-course-modules.command';
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
-import {
-  ChapterNotFoundError,
-  InvalidReorderError,
-} from 'src/domain/academy/application/academy.errors';
+import { InvalidReorderError } from 'src/domain/academy/domain/academy.errors';
+import { ChapterNotFoundError } from 'src/domain/academy/application/academy.errors';
 
 describe('ReorderCourseModulesUseCase', () => {
   let useCase: ReorderCourseModulesUseCase;

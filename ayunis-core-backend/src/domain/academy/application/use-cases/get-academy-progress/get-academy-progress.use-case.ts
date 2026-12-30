@@ -4,13 +4,12 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
-import { toAcademyCompletionView } from 'src/domain/academy/application/util/academy-completion-view.util';
+import { toAcademyCompletionView } from 'src/domain/academy/domain/academy-completion-view';
 import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
 import type { CalendarDay } from 'src/common/types/calendar-day';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
-import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay.util';
 import { GetAcademyProgressQuery } from './get-academy-progress.query';
 
 export interface ChapterProgressView {
@@ -70,7 +69,7 @@ export class GetAcademyProgressUseCase {
         confirmed: true,
         confirmationValid: confirmation.isWithinValidity(now),
         confirmedAt: confirmation.confirmedAt,
-        replayable: isConfirmationReplayable(confirmation.confirmedAt, now),
+        replayable: confirmation.isReplayable(now),
       })),
       academyCompletedAt,
       academyCompletionExpiresAt: academyCompletedAt

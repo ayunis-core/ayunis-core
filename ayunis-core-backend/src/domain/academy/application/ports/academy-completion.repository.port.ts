@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
-import type { AcademyTrainingDates } from 'src/domain/academy/application/models/academy-training-dates.model';
+import type { AcademyTrainingDates } from 'src/domain/academy/domain/academy-completion-view';
 
 export abstract class AcademyCompletionRepository {
   abstract findByUser(userId: UUID): Promise<AcademyCompletion | null>;
