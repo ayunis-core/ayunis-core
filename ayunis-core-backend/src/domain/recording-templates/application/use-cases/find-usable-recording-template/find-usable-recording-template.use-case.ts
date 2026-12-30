@@ -12,7 +12,7 @@ import {
   BUILT_IN_RECORDING_TEMPLATE,
   BUILT_IN_RECORDING_TEMPLATE_ID,
 } from 'src/domain/recording-templates/domain/built-in-recording-template';
-import { WorkspaceRecordingTemplate } from 'src/domain/recording-templates/domain/workspace-recording-template.entity';
+import { isUsableForRecording } from 'src/domain/recording-templates/domain/recording-template';
 import { FindUsableRecordingTemplateQuery } from './find-usable-recording-template.query';
 
 /**
@@ -46,10 +46,7 @@ export class FindUsableRecordingTemplateUseCase {
     const template = await this.repository.findById(templateId, { lock });
     if (!template) throw new RecordingTemplateNotFoundError(templateId);
     await this.access.requireRead(template);
-    if (
-      template instanceof WorkspaceRecordingTemplate &&
-      template.workspaceId !== recordingWorkspaceId
-    ) {
+    if (!isUsableForRecording(template, recordingWorkspaceId)) {
       throw new RecordingTemplateNotUsableError(templateId);
     }
     return template;

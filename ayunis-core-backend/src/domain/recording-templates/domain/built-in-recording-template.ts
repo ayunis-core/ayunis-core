@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import { BuiltInRecordingTemplateReadOnlyError } from './recording-templates.errors';
 
 /** Reserved for the built-in template, which is not stored. */
 export const BUILT_IN_RECORDING_TEMPLATE_ID: UUID =
@@ -24,3 +25,10 @@ When a section has no content, say so in one short sentence instead of leaving i
 }
 
 export const BUILT_IN_RECORDING_TEMPLATE = new BuiltInRecordingTemplate();
+
+/** Applies to changing and deleting; everyone may read and copy the built-in template. */
+export function assertEditableTemplate(templateId: UUID): void {
+  if (templateId === BUILT_IN_RECORDING_TEMPLATE_ID) {
+    throw new BuiltInRecordingTemplateReadOnlyError();
+  }
+}
