@@ -12,6 +12,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
+import { mergeFixedValues } from 'src/domain/mcp/domain/config-value-merge';
 import {
   assertKnownConfigKeys,
   assertRequiredConfigValues,
@@ -156,7 +157,7 @@ export class InstallMarketplaceIntegrationUseCase {
   ): Promise<MarketplaceMcpIntegration> {
     const serverUrl = this.resolveServerUrl(marketplace, command.serverUrl);
     const configSchema = this.parseConfigSchema(marketplace.configSchema);
-    const mergedValues = this.configService.mergeFixedValues(
+    const mergedValues = mergeFixedValues(
       command.orgConfigValues,
       configSchema.orgFields,
     );

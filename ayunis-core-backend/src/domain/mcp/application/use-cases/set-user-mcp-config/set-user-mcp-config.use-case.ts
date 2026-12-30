@@ -7,6 +7,7 @@ import { McpIntegrationUserConfigRepositoryPort } from 'src/domain/mcp/applicati
 import { ContextService } from 'src/common/context/services/context.service';
 import { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
+import { mergeUserConfigValues } from 'src/domain/mcp/domain/config-value-merge';
 import {
   assertKnownConfigKeys,
   assertRequiredConfigValues,
@@ -70,10 +71,12 @@ export class SetUserMcpConfigUseCase {
       userId,
     );
 
-    const mergedValues = await this.mergeUserConfigValues(
-      existing?.configValues ?? {},
-      command.configValues,
-      userFields,
+    const mergedValues = await this.configService.encryptPlaintextSecrets(
+      mergeUserConfigValues(
+        existing?.configValues ?? {},
+        command.configValues,
+        userFields,
+      ),
     );
 
     assertRequiredConfigValues(userFields, mergedValues);
@@ -126,46 +129,6 @@ export class SetUserMcpConfigUseCase {
     }
 
     return integration;
-  }
-
-  /**
-   * Merges new config values with existing ones, handling the secret mask sentinel.
-   * - If new value is SECRET_MASK → keep existing encrypted value
-   * - If new value is provided and not the mask → encrypt (for secrets) or use as-is
-   * - If field is missing from new values → keep existing value
-   */
-  private async mergeUserConfigValues(
-    // Values are typed as possibly undefined because record lookups of
-    // missing keys yield undefined at runtime.
-    existingValues: Record<string, string | undefined>,
-    providedValues: Record<string, string | undefined>,
-    userFields: ConfigField[],
-  ): Promise<Record<string, string>> {
-    const merged: Record<string, string> = {};
-
-    for (const field of userFields) {
-      const provided = providedValues[field.key];
-      const existing = existingValues[field.key];
-
-      if (provided === SECRET_MASK && existing !== undefined) {
-        merged[field.key] = existing;
-      } else if (provided === SECRET_MASK) {
-        // SECRET_MASK with no existing value — skip, don't store the mask literal
-      } else if (provided?.trim().length === 0) {
-        merged[field.key] = '';
-      } else if (provided !== undefined) {
-        merged[field.key] =
-          field.type === 'secret'
-            ? await this.configService
-                .encryptSecretFields([field], { [field.key]: provided })
-                .then((r) => r[field.key])
-            : provided;
-      } else if (existing !== undefined) {
-        merged[field.key] = existing;
-      }
-    }
-
-    return merged;
   }
 
   private async saveConfig(
