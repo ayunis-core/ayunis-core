@@ -7,7 +7,7 @@ description: "Reference implementation for backend use cases — error handling,
 
 This skill defines the canonical use case structure. Every use case MUST follow this pattern.
 
-The structural rules (error-boundary decorator, error wrapping, single `execute()` method, repository injection via interface) are non-negotiable. Things that **vary by project** — exact import paths, auth context handling, domain model style — are marked with `// ...` placeholders and inline comments.
+The structural rules (error-boundary decorator, error wrapping, single `execute()` method, repository injection via interface) are non-negotiable. Things that **vary by project** — exact import paths, auth context handling — are marked with `// ...` placeholders and inline comments.
 
 ## Structure
 
@@ -41,16 +41,14 @@ export class DoSomethingUseCase {
 
     // 1. Auth context — handling varies by project, see Rule 6 below
 
-    // 2. Precondition checks (existence, permissions, business rules)
+    // 2. Precondition checks (existence, permissions)
     // (multi-tenant projects typically pass userId here for tenant isolation)
     const entity = await this.entityRepository.findOne(command.entityId);
     if (!entity) {
       throw new EntityNotFoundError(command.entityId);
     }
 
-    // 3. Business logic — mutate, orchestrate, call other use cases / repos
-    //    (style varies: rich domain methods like entity.updateName(...), or
-    //    anemic record updates — follow your project's convention)
+    // 3. Call the domain, which decides and changes its own state (see Rule 4)
 
     // 4. Persist and return
     return await this.entityRepository.save(entity);
@@ -93,20 +91,9 @@ Use cases throw `ApplicationError` subclasses. The global exception filter conve
 
 A use case is a single business operation. Don't bundle multiple operations into one class with `execute1()` / `execute2()`. If you need two operations, write two use cases.
 
-### 4. Extract broader responsibilities into application services
+### 4. Orchestrate only; business rules live elsewhere
 
-A use case represents one operation; it must not become the home for a broader capability. Extract cohesive policy, coordination, caching, batching, throttling, lifecycle management, or other independently testable and reusable behavior into a dedicated injectable service in the module.
-
-Place reusable application behavior in `application/services/` and inject that service into each consuming use case. If the behavior is a technical mechanism tied to infrastructure, define an application port and keep the concrete service in infrastructure; use cases must not import concrete adapters.
-
-Extract the responsibility when it has its own reason to change, owns state or lifecycle, can be named and tested independently, or could serve more than one operation. Keep code inline only when it is inseparable from that single use case.
-
-```typescript
-constructor(
-  private readonly policyService: EntityPolicyService,
-  private readonly externalCapability: ExternalCapabilityPort,
-) {}
-```
+A use case coordinates one operation. Where business rules, shared steps and technical mechanisms go is defined by the project's structural conventions skill; in Ayunis Core that is "Place Responsibilities Before Writing Code" in `ayunis-core-backend`. Use cases must not import concrete adapters: put a technical mechanism behind an application port.
 
 ### 5. Inject repositories via the repository class — never database clients directly
 
@@ -157,7 +144,7 @@ if (!entity) {
 
 ### 8. Each module has its own errors file
 
-Errors live in a module-specific errors file (e.g. `application/<module>.errors.ts`):
+Errors live in a module-specific errors file (e.g. `application/<module>.errors.ts`; errors thrown by domain code live in `domain/`):
 
 ```typescript
 // ApplicationError import path varies by project
@@ -217,7 +204,7 @@ When creating or modifying a use case, verify:
 - [ ] Auth context handled per the project's convention (Rule 6)
 - [ ] Preconditions checked before mutations (entity exists, permissions valid)
 - [ ] Repositories injected via DI token (interface), not concrete class
-- [ ] Broader reusable responsibilities are delegated to application services or ports
+- [ ] Business rules and shared steps are placed as the project's structural conventions say (Rule 4)
 - [ ] Use cases do not import concrete infrastructure services or adapters
 - [ ] Module has an `Unexpected*Error` class in its errors file
 - [ ] Logger uses class name, logs entry point with metadata first (error logging is the decorator's job)

@@ -132,7 +132,7 @@ jobs:
 
       # deps:check runs dependency-cruiser (import rules) and then
       # scripts/check-architecture.ts (root-module exports, folder names, file
-      # suffixes), each against its own baseline of known violations.
+      # suffixes, assignments to domain fields), each against its own baseline of known violations.
       - name: Dependency check (backend hexagonal)
         id: deps-backend
         if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}

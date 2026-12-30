@@ -1,6 +1,6 @@
 // Checks the backend architecture rules dependency-cruiser cannot express
-// (rule 1's root-module exports, rule 3's folder names and rule 4's file
-// suffixes; see ARCHITECTURE.md). Like `depcruise --ignore-known`, it fails
+// (rule 1's root-module exports, rule 3's folder names, rule 4's file
+// suffixes and rule 5's entity state; see ARCHITECTURE.md). Like `depcruise --ignore-known`, it fails
 // only on violations missing from the baseline, so stale baseline entries
 // never fail a build.
 //
@@ -8,12 +8,14 @@
 //   ts-node --transpile-only scripts/check-architecture.ts --update-baseline  regenerate the baseline
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { checkEntityState } from './check-architecture-entity-state';
 import { checkRootModuleExports } from './check-architecture-exports';
 
 export const RULES = [
   'root-module-exports',
   'folder-names',
   'file-suffixes',
+  'entity-state',
 ] as const;
 export type Rule = (typeof RULES)[number];
 
@@ -271,6 +273,13 @@ export function checkModuleLayout(root: string, moduleRoot: string) {
     .flatMap((file) => checkModuleFile(moduleRoot, file) ?? []);
 }
 
+function listApplicationFiles(root: string, moduleRoot: string): string[] {
+  return subdirs(root, moduleRoot)
+    .filter((dir) => posix.basename(dir) === 'application')
+    .flatMap((dir) => listFiles(root, dir, new Set()))
+    .filter((file) => file.endsWith('.ts'));
+}
+
 export function findViolations(root: string): Violation[] {
   const { modules, groups } = findModuleRoots(root);
   const rootModuleDirs = new Set([...modules, ...groups]);
@@ -288,6 +297,12 @@ export function findViolations(root: string): Violation[] {
     )) {
       unique.set(`${violation.rule} ${violation.key}`, violation);
     }
+  }
+  const applicationFiles = modules.flatMap((moduleRoot) =>
+    listApplicationFiles(root, moduleRoot),
+  );
+  for (const violation of checkEntityState(root, applicationFiles, modules)) {
+    unique.set(`${violation.rule} ${violation.key}`, violation);
   }
   return [...unique.values()];
 }

@@ -66,13 +66,13 @@ regression in the test's `it(...)` description; that is what the test is for.
 
 | What changed                                      | Where the test goes                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------- |
-| Entity / value-object rule                        | Plain unit spec next to the entity. No Nest module, no mocks.        |
+| Entity, value-object or domain function rule      | Plain unit spec next to the entity. No Nest module, no mocks.        |
 | Decision logic in a use case or service           | Use-case spec through `execute()`, ports stubbed via fixtures.       |
 | Query, lock, upsert, transaction, raw SQL         | `*.integration.spec.ts` against real Postgres.                       |
 | Cross-module or HTTP-to-DB journey, access grants | E2E (`e2e` skill) when lower layers cannot prove it.                 |
 
 When a use-case test would need to mock half the module to reach one decision,
-extract the decision into a domain method or application service and test that
+extract the decision into a domain method or domain function and test that
 directly.
 
 ## Writing use-case specs

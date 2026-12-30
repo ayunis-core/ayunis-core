@@ -79,6 +79,68 @@ write('src/domain/beta/beta.module.ts');
 write('src/domain/rag/gamma/domain/gamma.entity.ts');
 write('src/domain/rag/gamma/oddity/thing.ts');
 write('src/iam/delta/domain/delta.entity.ts');
+write(
+  'tsconfig.json',
+  JSON.stringify({
+    compilerOptions: {
+      module: 'nodenext',
+      strict: true,
+      target: 'ES2023',
+      types: [],
+      paths: { 'src/*': ['./src/*'] },
+    },
+  }),
+);
+write(
+  'src/iam/epsilon/domain/plan.entity.ts',
+  `export abstract class Plan {
+  endsAt: Date | null = null;
+  readonly tags: string[] = [];
+  end(now: Date) { this.endsAt = now; }
+}
+export class SeatPlan extends Plan {
+  constructor(public seats: number, seed: number) { super(); this.seats += seed; }
+  set label(value: string) { this.tags.push(value); }
+}
+export interface PlanDraft { seats: number }
+`,
+);
+write(
+  'src/iam/epsilon/application/use-cases/end-plan/end-plan.use-case.ts',
+  `import { SeatPlan, type PlanDraft } from 'src/iam/epsilon/domain/plan.entity';
+class Progress { done = 0; }
+export async function endPlan(load: () => Promise<SeatPlan>, draft: PlanDraft) {
+  const plan = await load();
+  const progress = new Progress();
+  plan.endsAt = new Date();
+  plan.endsAt ??= null;
+  plan.seats++;
+  plan.end(new Date());
+  plan.label = 'ended';
+  draft.seats = plan.seats;
+  progress.done = 1;
+  return plan.endsAt === null;
+}
+`,
+);
+write(
+  'src/iam/epsilon/application/use-cases/end-plan/end-plan.use-case.spec.ts',
+  `import { SeatPlan } from 'src/iam/epsilon/domain/plan.entity';
+new SeatPlan(1, 0).seats = 2;
+`,
+);
+write(
+  'src/iam/epsilon/infrastructure/persistence/mappers/plan.mapper.ts',
+  `import { SeatPlan } from 'src/iam/epsilon/domain/plan.entity';
+export const map = (plan: SeatPlan) => { plan.seats = 3; };
+`,
+);
+write(
+  'src/domain/beta/application/services/beta.service.ts',
+  `import type { SeatPlan } from 'src/iam/epsilon/domain/plan.entity';
+export const grow = (plan: SeatPlan) => { plan.seats += 1; };
+`,
+);
 
 test('reports every rule violation and nothing that follows the rules', () => {
   assert.deepEqual(toBaseline(findViolations(root)), {
@@ -101,6 +163,11 @@ test('reports every rule violation and nothing that follows the rules', () => {
       'src/domain/alpha/application/use-cases/loose.use-case.ts',
       'src/domain/alpha/infrastructure/persistence/schema/alpha.ts',
       'src/domain/alpha/presenters/http/dtos/alpha-response.ts',
+    ],
+    'entity-state': [
+      'src/domain/beta/application/services/beta.service.ts sets SeatPlan.seats',
+      'src/iam/epsilon/application/use-cases/end-plan/end-plan.use-case.ts sets Plan.endsAt',
+      'src/iam/epsilon/application/use-cases/end-plan/end-plan.use-case.ts sets SeatPlan.seats',
     ],
   });
 });

@@ -240,7 +240,7 @@ the app. The same transport handles streaming and generated requests.
 A **module** is `src/domain/<m>` or `src/iam/<m>`; the submodules under
 `src/domain/rag/*` and `src/domain/retrievers/*` are modules of their own.
 Connector providers (`src/domain/connectors/providers/*`) belong to connectors
-for rule 1 and are modules of their own for rules 2–4. `testing/` fixture
+for rule 1 and are modules of their own for rules 2–5. `testing/` fixture
 folders, `*.module.ts` wiring (covered by the export rule) and nested
 sub-hexagons under `infrastructure/adapters/<name>/application/` are exempt.
 
@@ -280,14 +280,19 @@ sub-hexagons under `infrastructure/adapters/<name>/application/` are exempt.
    → `.mapper.ts`; `infrastructure/tasks/` → `.task.ts`; files directly in
    `presenters/http/` → `.controller.ts`; `presenters/http/**/dtos/` →
    `.dto.ts`.
+5. **Entity state.** Business rules live in `domain/`, as entity methods or
+   pure functions. `application/` never assigns a field of a class declared in
+   a module's `domain/`; it calls a method that applies the rule.
 
 `pnpm run deps:check` in `ayunis-core-backend` enforces them in pre-commit and
 CI: dependency-cruiser (`.dependency-cruiser.cjs`) checks rules 1 and 2, and
-`scripts/check-architecture.ts` checks the export rule and rules 3 and 4. Both
-baselines of known violations (`.dependency-cruiser-known-violations.json`,
-`.architecture-known-violations.json`) are empty, so every violation fails the
-check. Never add an entry to get a change through; the baselines exist only so
-a new rule can land before the code that violates it is fixed.
+`scripts/check-architecture.ts` checks the export rule and rules 3 to 5. A
+violation fails the check unless it is in a baseline of known violations
+(`.dependency-cruiser-known-violations.json`,
+`.architecture-known-violations.json`). Only rule 5 has entries: the
+assignments that existed when it was added. Never add an entry to get a change
+through; the baselines exist only so a new rule can land before the code that
+violates it is fixed. Remove fixed entries with `pnpm run deps:baseline`.
 
 ### Feature-Sliced Design (Frontend)
 
