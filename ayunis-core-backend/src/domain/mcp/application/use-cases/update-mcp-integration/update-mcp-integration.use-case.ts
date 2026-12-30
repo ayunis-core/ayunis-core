@@ -31,10 +31,12 @@ import {
   validateServerUrlUpdate,
 } from 'src/domain/mcp/application/util/mcp-server-url-update.util';
 import {
+  assertCompatibleSchemaChange,
+  clearedUserFieldKeys,
+} from 'src/domain/mcp/domain/config-schema-change';
+import {
   assertKnownConfigKeys,
   assertValidConfigSchema,
-  type ConfigField,
-  normalizeScopes,
   type IntegrationConfigSchema,
 } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
@@ -73,11 +75,14 @@ export class UpdateMcpIntegrationUseCase {
       command.serverUrl,
       command.oauthClient !== undefined,
     );
-    const clearedUserFieldKeys = this.clearedUserFieldKeys(
-      integration,
-      command.configSchema,
-      serverUrlChanged,
-    );
+    const clearedKeys =
+      integration instanceof SchemaConfiguredMcpIntegration
+        ? clearedUserFieldKeys(
+            integration.configSchema,
+            command.configSchema,
+            serverUrlChanged,
+          )
+        : [];
 
     // OAuth state is bound to the current server, so it is replaced before
     // the new URL is committed: if this fails, the URL stays unchanged and a
@@ -91,7 +96,7 @@ export class UpdateMcpIntegrationUseCase {
     await this.applyUpdates(integration, command);
     const saved = await this.txHost.withTransaction(async () => {
       const updated = await this.repository.save(integration);
-      await this.removeUserConfigValues(updated, clearedUserFieldKeys);
+      await this.removeUserConfigValues(updated, clearedKeys);
       return updated;
     });
 
@@ -232,20 +237,11 @@ export class UpdateMcpIntegrationUseCase {
       throw new McpIntegrationNotConfigurableError(integration.id);
     }
 
-    this.ensureAuthenticationConfigurationUnchanged(
-      integration.configSchema,
-      this.completeConfigSchema(integration.configSchema, command.configSchema),
-      integration,
-    );
     const targetSchema = this.completeConfigSchema(
       integration.configSchema,
       command.configSchema,
     );
-    this.ensureExistingFieldsStable(
-      integration.configSchema,
-      targetSchema,
-      integration,
-    );
+    assertCompatibleSchemaChange(integration, targetSchema);
     assertValidConfigSchema(targetSchema, command.name ?? integration.name);
     assertKnownConfigKeys(
       targetSchema.orgFields,
@@ -263,29 +259,6 @@ export class UpdateMcpIntegrationUseCase {
     };
   }
 
-  /**
-   * Saved user secrets were entered for the previous server. Keeping them
-   * across a URL change would send them to whatever host the URL now points
-   * at, so they are cleared together with the values of removed fields.
-   */
-  private clearedUserFieldKeys(
-    integration: McpIntegration,
-    update: UpdateMcpIntegrationCommand['configSchema'],
-    serverUrlChanged: boolean,
-  ): string[] {
-    if (!(integration instanceof SchemaConfiguredMcpIntegration)) return [];
-    const nextKeys = update
-      ? new Set(update.userFields.map((field) => field.key))
-      : undefined;
-    return integration.configSchema.userFields
-      .filter(
-        (field) =>
-          (serverUrlChanged && field.type === 'secret') ||
-          (nextKeys && !nextKeys.has(field.key)),
-      )
-      .map((field) => field.key);
-  }
-
   private async removeUserConfigValues(
     integration: McpIntegration,
     keys: string[],
@@ -295,76 +268,6 @@ export class UpdateMcpIntegrationUseCase {
       integration.id,
       keys,
     );
-  }
-
-  private ensureExistingFieldsStable(
-    current: IntegrationConfigSchema,
-    next: IntegrationConfigSchema,
-    integration: CustomMcpIntegration,
-  ): void {
-    const nextFields = this.indexFieldsByKey(next);
-    for (const field of this.fieldsWithScope(current)) {
-      const nextField = nextFields.get(field.key);
-      if (!nextField) continue;
-      if (nextField.type !== field.type || nextField.scope !== field.scope) {
-        throw new McpValidationFailedError(
-          integration.id,
-          integration.name,
-          'Changing the scope or value type of an existing configuration field is not supported.',
-        );
-      }
-    }
-  }
-
-  private indexFieldsByKey(
-    schema: IntegrationConfigSchema,
-  ): Map<string, ConfigField & { scope: 'organization' | 'user' }> {
-    return new Map(
-      this.fieldsWithScope(schema).map((field) => [field.key, field]),
-    );
-  }
-
-  private fieldsWithScope(
-    schema: IntegrationConfigSchema,
-  ): (ConfigField & { scope: 'organization' | 'user' })[] {
-    return [
-      ...schema.orgFields.map((field) => ({
-        ...field,
-        scope: 'organization' as const,
-      })),
-      ...schema.userFields.map((field) => ({
-        ...field,
-        scope: 'user' as const,
-      })),
-    ];
-  }
-
-  private ensureAuthenticationConfigurationUnchanged(
-    current: IntegrationConfigSchema,
-    next: IntegrationConfigSchema,
-    integration: CustomMcpIntegration,
-  ): void {
-    const currentAuth = JSON.stringify(this.authenticationConfig(current));
-    const nextAuth = JSON.stringify(this.authenticationConfig(next));
-    if (currentAuth !== nextAuth) {
-      throw new McpValidationFailedError(
-        integration.id,
-        integration.name,
-        'Changing the authentication method is not supported.',
-      );
-    }
-  }
-
-  private authenticationConfig(schema: IntegrationConfigSchema): object {
-    return {
-      authType: schema.authType,
-      oauth: schema.oauth
-        ? {
-            clientRegistration: schema.oauth.clientRegistration,
-            scopes: normalizeScopes(schema.oauth.scopes),
-          }
-        : undefined,
-    };
   }
 
   private updateServerUrl(
