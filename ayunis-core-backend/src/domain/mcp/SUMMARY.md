@@ -8,6 +8,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 **Business rules** live in `domain/`:
 
 - `SchemaConfiguredMcpIntegration` — whether users must sign in or enter their own details (`requiresUserAuthorization`) and whether a user has done so (`isAuthorizedFor`: required fields filled and, for OAuth, a token that is valid or refreshable, `McpOAuthUserToken.isUsable`)
+- `oauthClientViolation` — when static OAuth client data is required or refused
 
 **Use Cases:**
 

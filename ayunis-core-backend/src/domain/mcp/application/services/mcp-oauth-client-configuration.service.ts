@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
+import { oauthClientViolation } from 'src/domain/mcp/domain/oauth-client-violation';
 import { McpOAuthClientRegistration } from 'src/domain/mcp/domain/mcp-oauth-client-registration.entity';
 import { McpValidationFailedError } from 'src/domain/mcp/application/mcp.errors';
 import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
@@ -30,17 +31,10 @@ export class McpOAuthClientConfigurationService {
     client?: McpOAuthStaticClientInput,
   ): Promise<void> {
     this.validate(integration, client);
-    const oauth = integration.configSchema.oauth;
-    if (!oauth || oauth.clientRegistration === 'automatic') return;
+    // Only static registration passes the validation with a client.
+    if (!client) return;
 
-    const clientId = client?.clientId.trim();
-    if (!clientId) {
-      this.rejectClient(
-        integration,
-        'Static OAuth client information is required.',
-      );
-    }
-    const encryptedClientSecret = client?.clientSecret?.trim()
+    const encryptedClientSecret = client.clientSecret?.trim()
       ? await this.encryption.encrypt(client.clientSecret.trim())
       : undefined;
     const existing = await this.registrations.findUnboundByIntegration(
@@ -52,7 +46,7 @@ export class McpOAuthClientConfigurationService {
         integrationId: integration.id,
         issuer: null,
         registrationMode: 'static',
-        clientId,
+        clientId: client.clientId.trim(),
         encryptedClientSecret,
         createdAt: existing?.createdAt,
       }),
@@ -64,24 +58,13 @@ export class McpOAuthClientConfigurationService {
     integration: SchemaConfiguredMcpIntegration,
     client?: McpOAuthStaticClientInput,
   ): void {
-    const oauth = integration.configSchema.oauth;
-    if (!oauth) {
-      if (client) this.rejectClient(integration, 'OAuth is not enabled.');
-      return;
-    }
-    if (oauth.clientRegistration === 'automatic') {
-      if (client) {
-        this.rejectClient(
-          integration,
-          'Static client credentials are not accepted in automatic mode.',
-        );
-      }
-      return;
-    }
-    if (!client?.clientId.trim()) {
-      this.rejectClient(
-        integration,
-        'Static OAuth client information is required.',
+    const violation = oauthClientViolation(integration.configSchema, client);
+    if (violation) {
+      throw new McpValidationFailedError(
+        integration.id,
+        integration.name,
+        violation,
+        'oauthClient',
       );
     }
   }
@@ -117,17 +100,5 @@ export class McpOAuthClientConfigurationService {
       replacementId,
     );
     this.capabilityCache.invalidate(integration.id);
-  }
-
-  private rejectClient(
-    integration: SchemaConfiguredMcpIntegration,
-    reason: string,
-  ): never {
-    throw new McpValidationFailedError(
-      integration.id,
-      integration.name,
-      reason,
-      'oauthClient',
-    );
   }
 }
