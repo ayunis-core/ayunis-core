@@ -6,7 +6,7 @@ Turns HTML into a Word (DOCX) or PDF document in the organization's typography, 
 
 ## Domain Concepts
 
-- **DocumentTypography** — Font family (one of `DOCUMENT_FONT_FAMILIES`) and font size in points (`MIN_DOCUMENT_FONT_SIZE_PT`–`MAX_DOCUMENT_FONT_SIZE_PT`); either may be null for the renderer default (Arial, 12 pt).
+- **DocumentTypography** — Font family (one of `DOCUMENT_FONT_FAMILIES`) and font size in points (`MIN_DOCUMENT_FONT_SIZE_PT`–`MAX_DOCUMENT_FONT_SIZE_PT`); either may be null when nothing is chosen. `document-typography.ts` decides which value wins, per field: `inheritTypography` takes the override, then the organization's default; `resolveTypography`, called by both exporters, falls back to Arial 12 pt.
 - **Document defaults** — The organization's `DocumentTypography`, stored per org in `org_document_defaults`.
 - **LetterheadConfig** — What a letterhead contributes to an export: the first-page PDF, an optional continuation-page PDF and the margins of both page types. The letterheads module owns letterheads; artifacts and letterheads build this from one.
 

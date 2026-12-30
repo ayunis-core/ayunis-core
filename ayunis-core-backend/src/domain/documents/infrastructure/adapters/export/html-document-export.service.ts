@@ -9,9 +9,10 @@ import { LazyChromiumBrowser } from 'src/common/puppeteer/lazy-chromium-browser'
 import { sanitizeHtmlContent } from 'src/common/util/sanitize-html-content';
 import { TimeoutError } from 'puppeteer-core';
 import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
-import type {
-  DocumentFontFamily,
-  DocumentTypography,
+import {
+  resolveTypography,
+  type DocumentFontFamily,
+  type DocumentTypography,
 } from 'src/domain/documents/domain/value-objects/document-typography';
 import type { LetterheadConfig } from 'src/domain/documents/domain/value-objects/letterhead-config';
 
@@ -34,14 +35,12 @@ const PDF_FONT_STACKS: Record<DocumentFontFamily, string> = {
 };
 
 function documentPdfCss(typography?: DocumentTypography): string {
-  const family = typography?.fontFamily ?? 'Arial';
-  const fontFamily = PDF_FONT_STACKS[family];
-  const fontSizePt = typography?.fontSizePt ?? 12;
+  const { fontFamily, fontSizePt } = resolveTypography(typography);
   return `
-  ${bundledDocumentFontCss(family)}
+  ${bundledDocumentFontCss(fontFamily)}
   section.pdf-continuation { break-before: page; }
   body {
-    font-family: ${fontFamily};
+    font-family: ${PDF_FONT_STACKS[fontFamily]};
     font-size: ${fontSizePt}pt;
     line-height: 1.6;
     color: #333;
