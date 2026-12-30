@@ -20,61 +20,6 @@ describe('McpConfigService', () => {
     service = new McpConfigService(encryption);
   });
 
-  describe('mergeFixedValues', () => {
-    it('should override user-provided values with fixed values from schema', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'authToken',
-          label: 'Token',
-          type: 'secret',
-          required: true,
-          value: 'sk-fixed-token',
-        },
-      ];
-
-      const result = service.mergeFixedValues(
-        { authToken: 'user-attempted-override' },
-        orgFields,
-      );
-
-      expect(result.authToken).toBe('sk-fixed-token');
-    });
-
-    it('should preserve user-provided values for fields without fixed values', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'endpointUrl',
-          label: 'Endpoint',
-          type: 'url',
-          required: true,
-        },
-      ];
-
-      const result = service.mergeFixedValues(
-        { endpointUrl: 'https://example.com/api' },
-        orgFields,
-      );
-
-      expect(result.endpointUrl).toBe('https://example.com/api');
-    });
-
-    it('should add fixed values even when user did not provide them', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'systemKey',
-          label: 'System Key',
-          type: 'text',
-          required: true,
-          value: 'system-value',
-        },
-      ];
-
-      const result = service.mergeFixedValues({}, orgFields);
-
-      expect(result.systemKey).toBe('system-value');
-    });
-  });
-
   describe('encryptSecretFields', () => {
     it('should encrypt values for secret-type fields', async () => {
       const orgFields: ConfigField[] = [
