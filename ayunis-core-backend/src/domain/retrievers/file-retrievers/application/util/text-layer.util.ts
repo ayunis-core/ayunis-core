@@ -11,29 +11,7 @@ export type PdfProcessOptions = FileRetrieverProcessOptions & {
   textLayerFirst?: boolean;
 };
 
-// A page carrying only a page number, a stamp or a scanner's header line is
-// not readable text; one blank page in a document (a cover, a back page) is
-// no reason to OCR the rest.
-const MIN_CHARACTERS_PER_PAGE = 20;
-const MIN_SHARE_OF_PAGES_WITH_TEXT = 0.8;
-
 const logger = new Logger('PdfTextLayer');
-
-function hasText(text: string): boolean {
-  return text.replace(/\s/g, '').length >= MIN_CHARACTERS_PER_PAGE;
-}
-
-/** Whether a PDF's text layer can stand in for OCR: most of its pages carry text. */
-export function hasUsableTextLayer(result: FileRetrieverResult): boolean {
-  const { pages } = result;
-  if (pages.length === 0) return false;
-  const withText = pages.filter((page) => hasText(page.text)).length;
-  return withText / pages.length >= MIN_SHARE_OF_PAGES_WITH_TEXT;
-}
-
-function hasAnyText(result: FileRetrieverResult): boolean {
-  return result.pages.some((page) => page.text.trim().length > 0);
-}
 
 /** The text layer page by page, `null` when the local parser cannot read the PDF. */
 async function readTextLayer(
@@ -65,15 +43,12 @@ export async function readTextLayerFirst(
   process: () => Promise<FileRetrieverResult>,
 ): Promise<FileRetrieverResult> {
   const textLayer = await readTextLayer(registry, file);
-  if (textLayer && (hasUsableTextLayer(textLayer) || !canOcr)) return textLayer;
+  if (textLayer && (textLayer.hasUsableTextLayer() || !canOcr))
+    return textLayer;
   try {
     return await process();
   } catch (error) {
-    if (
-      error instanceof UnprocessableDocumentError &&
-      textLayer &&
-      hasAnyText(textLayer)
-    )
+    if (error instanceof UnprocessableDocumentError && textLayer?.hasText())
       return textLayer;
     throw error;
   }

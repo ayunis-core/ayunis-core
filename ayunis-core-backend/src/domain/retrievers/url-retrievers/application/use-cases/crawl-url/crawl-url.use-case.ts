@@ -4,9 +4,10 @@ import {
   UrlRetrieverHttpError,
 } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
 import {
-  isPdfLink,
-  pdfFileName,
-} from 'src/domain/retrievers/url-retrievers/domain/pdf-link';
+  CrawlFrontier,
+  type FetchedPage,
+} from 'src/domain/retrievers/url-retrievers/domain/crawl-frontier';
+import { clampCrawlDepth } from 'src/domain/retrievers/url-retrievers/domain/crawl-scope';
 import type { PdfLink } from 'src/domain/retrievers/url-retrievers/domain/pdf-link';
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
@@ -18,7 +19,6 @@ import { GetPdfVersionCommand } from 'src/domain/retrievers/url-retrievers/appli
 import { UrlRetrieverResult } from 'src/domain/retrievers/url-retrievers/domain/url-retriever-result.entity';
 import {
   UrlCrawlFailure,
-  UrlCrawlPage,
   UrlCrawlResult,
 } from 'src/domain/retrievers/url-retrievers/domain/url-crawl-result.entity';
 import type { UrlCrawlPdf } from 'src/domain/retrievers/url-retrievers/domain/url-crawl-result.entity';
@@ -42,24 +42,11 @@ function backgroundRetrieval(url: string, orgId: UUID): RetrieveUrlCommand {
   );
 }
 
-/** What the crawl keeps of a fetched page until its wave is collected. */
-interface FetchedPage {
-  page: UrlCrawlPage;
-  /** Same-site links not visited yet; none when the crawl goes no deeper. */
-  links: string[];
-  pdfLinks: PdfLink[];
-}
-
 interface CrawlState {
   orgId: UUID;
-  rootHost: string;
-  visited: Set<string>;
-  pages: UrlCrawlPage[];
-  pdfLinks: Map<string, PdfLink>;
+  frontier: CrawlFrontier;
   failures: UrlCrawlFailure[];
   skipped: Record<SkippedSubject, number>;
-  maxPages: number;
-  maxPdfs: number;
 }
 
 /**
@@ -84,7 +71,7 @@ export class CrawlUrlUseCase {
   @HandleUnexpectedErrors(UnexpectedUrlRetrieverError)
   async execute(command: CrawlUrlCommand): Promise<UrlCrawlResult> {
     const startedAt = Date.now();
-    const maxDepth = this.clampDepth(command.maxDepth);
+    const maxDepth = clampCrawlDepth(command.maxDepth);
     this.logger.debug({ url: command.url, maxDepth }, 'Crawling URL');
 
     // Root failure aborts the whole crawl (error propagates to caller).
@@ -92,32 +79,31 @@ export class CrawlUrlUseCase {
       backgroundRetrieval(command.url, command.orgId),
     );
 
-    const state = this.initialState(command, rootResult.url);
-    const root = this.reduce(rootResult, state, maxDepth >= 1);
-    state.pages.push(root.page);
-    this.collectPdfs(root, state);
-    let frontier = this.selectLinks(root, state, this.remaining(state));
-
-    for (let depth = 1; depth <= maxDepth && frontier.length > 0; depth++) {
-      const fetched = await this.fetchConcurrently(
-        frontier,
-        state,
-        depth < maxDepth,
+    const frontier = new CrawlFrontier(
+      rootResult.url,
+      command.options.liftCaps === true,
+    );
+    const state: CrawlState = {
+      orgId: command.orgId,
+      frontier,
+      failures: [],
+      skipped: { page: 0, PDF: 0 },
+    };
+    let links = frontier.advance([frontier.reduce(rootResult, maxDepth >= 1)]);
+    for (let depth = 1; depth <= maxDepth && links.length > 0; depth++) {
+      links = frontier.advance(
+        await this.fetchConcurrently(links, state, depth < maxDepth),
       );
-      for (const page of fetched) {
-        if (page) this.collectPdfs(page, state);
-      }
-      frontier = this.collectNextFrontier(fetched, state);
     }
 
     const pdfLinks = command.options.resolvePdfVersions
       ? await this.resolvePdfVersions(state)
-      : [...state.pdfLinks.values()];
+      : frontier.pdfLinks;
 
     this.logger.log(
       {
         url: this.redactUrl(command.url),
-        pageCount: state.pages.length,
+        pageCount: frontier.pages.length,
         skippedPageCount: state.skipped.page,
         pdfCount: pdfLinks.length,
         skippedPdfCount: state.skipped.PDF,
@@ -125,109 +111,27 @@ export class CrawlUrlUseCase {
       },
       'URL crawl completed',
     );
-    return new UrlCrawlResult(state.pages, pdfLinks, state.failures);
+    return new UrlCrawlResult(frontier.pages, pdfLinks, state.failures);
   }
 
-  private initialState(command: CrawlUrlCommand, rootUrl: string): CrawlState {
-    const uncapped = command.options.liftCaps === true;
-    // Anchor crawl identity to the post-redirect URL: links and stored pages
-    // are keyed to that URL, so deriving rootHost/visited from command.url
-    // would drop same-site links and re-fetch the root after a redirect.
-    return {
-      orgId: command.orgId,
-      rootHost: this.hostOf(rootUrl),
-      visited: new Set([this.normalize(rootUrl)]),
-      pages: [],
-      pdfLinks: new Map(),
-      failures: [],
-      skipped: { page: 0, PDF: 0 },
-      maxPages: uncapped ? Infinity : UrlCrawlConstants.MAX_PAGES,
-      maxPdfs: uncapped ? Infinity : UrlCrawlConstants.MAX_PDFS,
-    };
-  }
-
-  private reduce(
-    result: UrlRetrieverResult,
-    state: CrawlState,
-    follow: boolean,
-  ): FetchedPage {
-    return {
-      page: UrlCrawlPage.of(result.url, result.content, result.websiteTitle),
-      links: follow ? this.followableLinks(result, state) : [],
-      pdfLinks: [
-        ...result.pdfLinks,
-        ...result.links
-          .filter(isPdfLink)
-          .map((url) => ({ url, name: pdfFileName(url) })),
-      ],
-    };
-  }
-
-  // Only narrows what selectLinks sees later: a link visited by now stays
-  // visited, so the next wave is the same as if every link had been kept.
-  private followableLinks(
-    result: UrlRetrieverResult,
-    state: CrawlState,
-  ): string[] {
-    return result.links.filter(
-      (link) =>
-        !isPdfLink(link) &&
-        !result.pdfLinks.some((pdf) => pdf.url === link) &&
-        this.isSameSite(state.rootHost, link) &&
-        !state.visited.has(this.normalize(link)),
-    );
-  }
-
-  /** Append fetched pages and gather the next wave of same-site links. */
-  private collectNextFrontier(
-    fetched: (FetchedPage | null)[],
-    state: CrawlState,
-  ): string[] {
-    const successful = fetched.filter(
-      (page): page is FetchedPage => page !== null,
-    );
-    // Pages are stored under their post-redirect URL, but selectLinks only
-    // marked the pre-redirect href visited. Dedupe by the canonical URL so
-    // redirect collapses (two hrefs landing on one page, or a later link
-    // pointing straight at a redirect target) don't push duplicate pages or
-    // waste the page budget. Marking the canonical visited also stops future
-    // waves from re-selecting links that resolve to it.
-    const stored = new Set(state.pages.map((page) => this.normalize(page.url)));
-    for (const { page } of successful) {
-      const canonical = this.normalize(page.url);
-      if (stored.has(canonical)) continue;
-      stored.add(canonical);
-      state.visited.add(canonical);
-      state.pages.push(page);
-    }
-
-    // Budget the next wave against the slots that remain once the entire
-    // current batch has been appended — otherwise links picked early in the
-    // loop reserve capacity that later pushes silently overrun the page cap.
-    const nextFrontier: string[] = [];
-    for (const page of successful) {
-      const remaining = this.remaining(state) - nextFrontier.length;
-      if (remaining <= 0) break;
-      nextFrontier.push(...this.selectLinks(page, state, remaining));
-    }
-    return nextFrontier;
-  }
-
-  private fetchConcurrently(
+  private async fetchConcurrently(
     urls: string[],
     state: CrawlState,
-    follow: boolean,
-  ): Promise<(FetchedPage | null)[]> {
+    followLinks: boolean,
+  ): Promise<FetchedPage[]> {
     const limit = pLimit(UrlCrawlConstants.FETCH_CONCURRENCY);
-    return Promise.all(
-      urls.map((url) => limit(() => this.retrievePage(url, state, follow))),
+    const fetched = await Promise.all(
+      urls.map((url) =>
+        limit(() => this.retrievePage(url, state, followLinks)),
+      ),
     );
+    return fetched.filter((page): page is FetchedPage => page !== null);
   }
 
   private async retrievePage(
     url: string,
     state: CrawlState,
-    follow: boolean,
+    followLinks: boolean,
   ): Promise<FetchedPage | null> {
     let result: UrlRetrieverResult;
     try {
@@ -238,13 +142,13 @@ export class CrawlUrlUseCase {
       this.recordFailure(url, error, state, 'page');
       return null;
     }
-    return this.reduce(result, state, follow);
+    return state.frontier.reduce(result, followLinks);
   }
 
   private async resolvePdfVersions(state: CrawlState): Promise<UrlCrawlPdf[]> {
     const limit = pLimit(UrlCrawlConstants.FETCH_CONCURRENCY);
     const resolved = await Promise.all(
-      [...state.pdfLinks.values()].map((pdf) =>
+      state.frontier.pdfLinks.map((pdf) =>
         limit(() => this.resolvePdfVersion(pdf, state)),
       ),
     );
@@ -309,74 +213,5 @@ export class CrawlUrlUseCase {
     if (error instanceof ApplicationError) return error.code;
     if (error instanceof Error) return error.name;
     return 'Unknown error';
-  }
-
-  /**
-   * Pick the still unvisited links of a page, up to `remaining` capacity.
-   * Selected links are marked visited so later waves never re-fetch them.
-   */
-  private selectLinks(
-    page: FetchedPage,
-    state: CrawlState,
-    remaining: number,
-  ): string[] {
-    if (remaining <= 0) return [];
-    const selected: string[] = [];
-    for (const link of page.links) {
-      if (selected.length >= remaining) break;
-      const key = this.normalize(link);
-      if (state.visited.has(key)) continue;
-      state.visited.add(key);
-      selected.push(link);
-    }
-    return selected;
-  }
-
-  private collectPdfs(page: FetchedPage, state: CrawlState): void {
-    for (const link of page.pdfLinks) {
-      if (state.pdfLinks.size >= state.maxPdfs) break;
-      const parsed = new URL(link.url);
-      parsed.hash = '';
-      if (!['http:', 'https:'].includes(parsed.protocol)) continue;
-      const url = parsed.toString();
-      if (!state.pdfLinks.has(url)) state.pdfLinks.set(url, { ...link, url });
-    }
-  }
-
-  private remaining(state: CrawlState): number {
-    return state.maxPages - state.pages.length;
-  }
-
-  private clampDepth(depth: number | undefined): number {
-    const value = depth ?? 0;
-    if (value < 0) return 0;
-    return Math.min(value, UrlCrawlConstants.MAX_DEPTH);
-  }
-
-  private isSameSite(rootHost: string, url: string): boolean {
-    if (!rootHost) return false;
-    const host = this.hostOf(url);
-    return host === rootHost || host.endsWith(`.${rootHost}`);
-  }
-
-  private hostOf(url: string): string {
-    try {
-      return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
-    } catch {
-      return '';
-    }
-  }
-
-  private normalize(url: string): string {
-    try {
-      const parsed = new URL(url);
-      parsed.hash = '';
-      // Strip `www.` to match hostOf/isSameSite so the apex and www variants
-      // of the same page collapse to a single visited key (no duplicate fetch).
-      parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-      return parsed.toString();
-    } catch {
-      return url;
-    }
   }
 }

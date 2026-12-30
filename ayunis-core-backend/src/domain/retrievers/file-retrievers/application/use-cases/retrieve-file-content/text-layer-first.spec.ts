@@ -19,7 +19,6 @@ import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/applicatio
 import { Test } from '@nestjs/testing';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from './retrieve-file-content.use-case';
-import { hasUsableTextLayer } from 'src/domain/retrievers/file-retrievers/application/util/text-layer.util';
 
 const RESOLUTION =
   'Die Gemeindevertretung beschliesst den Ausbau der Kindertagesstaette.';
@@ -154,7 +153,7 @@ describe('hasUsableTextLayer', () => {
   ])(
     'takes the text layer only when four in five pages carry text (%j)',
     (texts, usable) => {
-      expect(hasUsableTextLayer(pagesOf(texts))).toBe(usable);
+      expect(pagesOf(texts).hasUsableTextLayer()).toBe(usable);
     },
   );
 });

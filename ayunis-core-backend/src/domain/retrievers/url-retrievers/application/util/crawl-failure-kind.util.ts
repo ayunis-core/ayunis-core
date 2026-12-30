@@ -10,9 +10,8 @@ import {
   UrlRetrieverParsingError,
   UrlRetrieverUnsupportedContentTypeError,
 } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
+import { isGoneStatus } from 'src/domain/retrievers/url-retrievers/domain/gone-status';
 import { UrlCrawlFailureKind } from 'src/domain/retrievers/url-retrievers/domain/url-crawl-result.entity';
-
-const GONE_STATUSES = new Set([404, 410]);
 
 /** The server answered, but the content cannot be crawled as served. */
 const NOT_CRAWLABLE_AS_SERVED = [
@@ -36,7 +35,7 @@ const NOT_CRAWLABLE_AS_SERVED = [
 export function crawlFailureKindOf(error: unknown): UrlCrawlFailureKind | null {
   if (
     error instanceof UrlRetrieverHttpError &&
-    GONE_STATUSES.has(error.upstreamStatus)
+    isGoneStatus(error.upstreamStatus)
   )
     return UrlCrawlFailureKind.GONE;
   if (NOT_CRAWLABLE_AS_SERVED.some((type) => error instanceof type))

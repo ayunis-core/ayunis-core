@@ -23,6 +23,7 @@ import {
   UrlRetrieverProviderNotAvailableError,
   UrlRetrieverUnsupportedContentTypeError,
 } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
+import { isGoneStatus } from 'src/domain/retrievers/url-retrievers/domain/gone-status';
 import {
   UrlCrawlFailureKind,
   type UrlCrawlPage,
@@ -41,7 +42,6 @@ import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/sync
 import type { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
 import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
-const GONE_STATUSES = new Set([404, 410]);
 const PDF_EXTENSION = '.pdf';
 
 /**
@@ -226,7 +226,7 @@ function isWebsiteFailure(error: unknown): error is ApplicationError {
 function settledFailure(error: unknown): SyncItemContentResult | null {
   if (
     error instanceof UrlRetrieverHttpError &&
-    GONE_STATUSES.has(error.upstreamStatus)
+    isGoneStatus(error.upstreamStatus)
   )
     return { outcome: SyncSourceOutcome.GONE };
   if (
