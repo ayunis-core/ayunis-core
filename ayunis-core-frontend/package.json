@@ -109,7 +109,7 @@
     "@types/node": "^24.19.2",
     "@types/office-js": "^1.0.616",
     "@types/papaparse": "^5.5.2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "dependency-cruiser": "^17.3.8",

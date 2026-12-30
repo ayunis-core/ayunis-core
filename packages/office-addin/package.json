@@ -39,7 +39,7 @@
     "@eslint/js": "^10.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/office-js": "^1.0.616",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "dependency-cruiser": "^17.3.8",
     "eslint": "^10.9.1",
