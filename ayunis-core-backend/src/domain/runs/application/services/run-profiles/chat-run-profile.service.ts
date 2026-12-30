@@ -6,6 +6,7 @@ import { InteractiveArtifactsCapability } from 'src/domain/runs/application/serv
 import { SlideDecksCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/slide-decks.capability';
 import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
+import { VisualAnswersCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/visual-answers.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';
 import { DataHandlingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/data-handling.capability';
@@ -78,6 +79,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly dataHandling: DataHandlingCapability,
     private readonly anonymization: AnonymizationCapability,
     private readonly behavior: BehaviorCapability,
+    private readonly visualAnswers: VisualAnswersCapability,
     private readonly legalReferences: LegalReferencesCapability,
     private readonly customInstructions: CustomInstructionsCapability,
     private readonly askUser: AskUserCapability,

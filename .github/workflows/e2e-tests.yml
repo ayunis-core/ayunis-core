@@ -95,6 +95,7 @@ jobs:
             packages/spreadsheet-format/dist
             packages/environment-protocol/dist
             packages/artifact-sandbox/dist
+            packages/visual-answers/dist
           if-no-files-found: error
           retention-days: 1
 

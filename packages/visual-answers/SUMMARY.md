@@ -22,7 +22,7 @@ learns it. `packages/chat` draws them.
 - `./reference` is `VISUAL_ANSWERS_REFERENCE`, the syntax with one example per
   kind for the model's prompt. tsup builds it without dependencies, so the
   backend can load it. A test parses every example, and its icons, tones,
-  markers and layouts come from `src/vocabulary.ts`, which the parser uses.
+  layouts and chart types come from `src/vocabulary.ts`, which the parser uses.
 
 ## Rules
 

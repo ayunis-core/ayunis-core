@@ -1,7 +1,7 @@
 import { validateToolParams } from 'src/common/validators/tool-params.validator';
-import { ToolType } from '../value-objects/tool-type.enum';
+import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
-import { Tool } from '../tool.entity';
+import { Tool } from 'src/domain/tools/domain/tool.entity';
 
 const createDiagramToolParameters = {
   type: 'object' as const,
@@ -29,7 +29,7 @@ export class CreateDiagramTool extends Tool {
     super({
       name: ToolType.CREATE_DIAGRAM,
       description:
-        'Create a new visual diagram that the user can view and export. Use this when the user asks for a flowchart, sequence diagram, entity-relationship diagram, class diagram, or similar — anything expressed as mermaid source. Do not use this for regular conversational answers or for text documents (use create_document instead).',
+        'Create a new diagram that the user can view, edit and export: a sequence diagram, entity-relationship diagram, class diagram, flowchart, or similar — anything expressed as mermaid source. Do not use this for regular conversational answers, whose flowcharts are visuals in the answer, or for text documents (use create_document instead).',
       parameters: createDiagramToolParameters,
       type: ToolType.CREATE_DIAGRAM,
     });

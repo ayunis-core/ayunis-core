@@ -189,8 +189,9 @@ package's session runtime (`ChatRuntimeProvider` from `@ayunis/chat/engine`)
 once at its app or pane root, which holds every run of the session. The web
 app and the Office apps build separately and are served by the same backend
 image. [`@ayunis/visual-answers`](packages/visual-answers/SUMMARY.md) defines
-the cards, columns and lists an answer's Markdown may contain: the parser the
-chat uses and the reference the model is taught with.
+the cards, lists, charts and other visuals an answer's Markdown may contain: the
+parser the chat uses and the reference the backend puts into the web chat's
+prompt.
 
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**
 

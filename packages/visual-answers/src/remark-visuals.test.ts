@@ -58,17 +58,13 @@ describe('model reference', () => {
         { icon: 'building', tone: undefined },
       ],
     ],
-    numberedList: [
-      'visual-item',
-      [{ number: 1 }, { number: 2 }, { number: 3 }],
-    ],
-    labelledList: ['visual-item-label', [{}, {}]],
+    numberedList: ['visual-item', [{ number: 1 }, { number: 2 }]],
+    labelledList: ['visual-item-label', [{}]],
     chart: ['visual-chart', [{ type: 'bar' }]],
     schedule: [
       'visual-schedule-bar',
       [
         { periods: 2, accent: 'strong' },
-        { periods: 1, accent: 'strong' },
         { periods: 1, accent: 'soft' },
         { periods: 1, accent: 'soft' },
         { periods: 1, accent: 'soft' },
@@ -78,7 +74,7 @@ describe('model reference', () => {
       'visual-flowchart',
       [{ source: expect.stringMatching(/^flowchart TD/) as unknown }],
     ],
-    iconCards: ['visual-item', [{ icon: 'users' }, { icon: 'car' }]],
+    iconCards: ['visual-item', [{ icon: 'users' }]],
   };
 
   it.each(Object.entries(VISUAL_EXAMPLES))(

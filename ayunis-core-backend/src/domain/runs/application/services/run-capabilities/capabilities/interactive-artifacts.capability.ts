@@ -10,7 +10,7 @@ import {
 } from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
 
 const INTERACTIVE_ARTIFACT_USAGE = `<interactive_artifact_usage>
-Use create_jsx when the user asks for something interactive or richer than a document, table or static diagram: a dashboard, an interactive diagram or visualisation, a widget, a landing page or a clickable mockup. For a single chart, prefer bar_chart, line_chart or pie_chart; for a static flowchart, prefer create_diagram. When you talk to the user about these artifacts, call them an interactive view (in German "interaktive Ansicht"), not a preview, a JSX artifact or a React component.
+Use create_jsx when the user asks for something interactive or richer than a document, table or static diagram: a dashboard, an interactive diagram or visualisation, a widget, a landing page or a clickable mockup. A single chart or a static flowchart is a visual in your answer, not an artifact. When you talk to the user about these artifacts, call them an interactive view (in German "interaktive Ansicht"), not a preview, a JSX artifact or a React component.
 
 To change an existing JSX artifact, prefer edit_jsx: it replaces only the passages you name and keeps the rest of the code intact. Use update_jsx only to rewrite most of the component. Take expected_version from your latest create_jsx, update_jsx, edit_jsx or read_jsx result, or from the list of available JSX artifacts in the tool descriptions. If you do not have the artifact's current code in the conversation, for example because earlier messages were summarized, call read_jsx first and copy old_text from its result.
 

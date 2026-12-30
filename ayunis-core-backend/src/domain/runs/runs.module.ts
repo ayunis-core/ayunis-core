@@ -56,6 +56,8 @@ import { InteractiveArtifactsCapability } from 'src/domain/runs/application/serv
 import { SlideDecksCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/slide-decks.capability';
 import { ReplyLanguageCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/reply-language.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
+import { PlainFormattingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/plain-formatting.capability';
+import { VisualAnswersCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/visual-answers.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';
 import { DataHandlingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/data-handling.capability';
@@ -216,6 +218,8 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     InteractiveArtifactsCapability,
     SlideDecksCapability,
     BehaviorCapability,
+    PlainFormattingCapability,
+    VisualAnswersCapability,
     ReplyLanguageCapability,
     OutlookAddInCapability,
     ExcelAddInCapability,

@@ -18,6 +18,7 @@ import { InteractiveArtifactsCapability } from 'src/domain/runs/application/serv
 import { SlideDecksCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/slide-decks.capability';
 import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
+import { VisualAnswersCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/visual-answers.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';
 import { DataHandlingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/data-handling.capability';
@@ -151,6 +152,7 @@ function buildChatProfile(
     new DataHandlingCapability(),
     new AnonymizationCapability(),
     new BehaviorCapability(),
+    new VisualAnswersCapability(),
     new LegalReferencesCapability(),
     new CustomInstructionsCapability(
       resolved({ systemPrompt: 'Antworten Sie stets auf Deutsch.' }) as never,
