@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -6,9 +8,20 @@ import {
   AlertTitle,
 } from '@ayunis/ui/components/alert';
 import { Button } from '@ayunis/ui/components/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from '@ayunis/ui/components/form';
 import { Textarea } from '@ayunis/ui/components/textarea';
 import { useWorkspaceContextControllerFindContext } from '@ayunis/api-client/endpoints';
-import { useWorkspaceContextActions } from '@/pages/workspace/api/useWorkspaceContextActions';
+import { useUpdateWorkspaceInstruction } from '@/pages/workspace/api/useUpdateWorkspaceInstruction';
+import {
+  workspaceInstructionFormSchema,
+  type WorkspaceInstructionFormValues,
+} from '@/pages/workspace/model/workspaceInstructionFormSchema';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 
 export function WorkspaceInstructionsTab({
@@ -16,62 +29,75 @@ export function WorkspaceInstructionsTab({
   canManage,
 }: Readonly<{ workspaceId: string; canManage: boolean }>) {
   const { t } = useTranslation('workspace');
+  const form = useForm<WorkspaceInstructionFormValues>({
+    resolver: zodResolver(workspaceInstructionFormSchema(t)),
+    defaultValues: { instruction: '' },
+    mode: 'onChange',
+  });
+  const { isDirty } = form.formState;
   const { updateInstruction, isSavingInstruction } =
-    useWorkspaceContextActions(workspaceId);
+    useUpdateWorkspaceInstruction(workspaceId, form, () =>
+      form.reset(form.getValues()),
+    );
   const {
     data: context,
     isLoading,
     error,
   } = useWorkspaceContextControllerFindContext(workspaceId);
-  const [value, setValue] = useState('');
-  const [isDirty, setIsDirty] = useState(false);
   const hasLoadedInstruction = useRef(false);
 
   useEffect(() => {
     if (!context || isDirty || hasLoadedInstruction.current) return;
     hasLoadedInstruction.current = true;
-    setValue(context.instruction ?? '');
-  }, [context, isDirty]);
+    form.reset({ instruction: context.instruction ?? '' });
+  }, [context, isDirty, form]);
 
   if (error || (!isLoading && !context)) return <WorkspaceContextLoadError />;
 
   return (
-    <section className="space-y-3">
-      <OnboardingTourTarget name={TOUR_TARGET.workspaceInstruction}>
-        <Textarea
-          value={value}
-          data-testid="workspace-instruction-input"
-          disabled={isLoading}
-          readOnly={!canManage}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setIsDirty(true);
-          }}
-          placeholder={
-            isLoading
-              ? t('context.addDialog.loading')
-              : t('context.instructions.placeholder')
-          }
-          rows={8}
+    <Form {...form}>
+      <form
+        className="space-y-3"
+        onSubmit={(event) => void form.handleSubmit(updateInstruction)(event)}
+      >
+        <FormField
+          control={form.control}
+          name="instruction"
+          render={({ field }) => (
+            <FormItem>
+              <OnboardingTourTarget name={TOUR_TARGET.workspaceInstruction}>
+                <FormControl>
+                  <Textarea
+                    {...field}
+                    data-testid="workspace-instruction-input"
+                    disabled={isLoading}
+                    readOnly={!canManage}
+                    placeholder={
+                      isLoading
+                        ? t('context.addDialog.loading')
+                        : t('context.instructions.placeholder')
+                    }
+                    rows={8}
+                  />
+                </FormControl>
+              </OnboardingTourTarget>
+              <FormMessage data-testid="workspace-instruction-error" />
+            </FormItem>
+          )}
         />
-      </OnboardingTourTarget>
-      {canManage ? (
-        <div className="flex justify-end">
-          <Button
-            data-testid="workspace-instruction-save"
-            disabled={isLoading || isSavingInstruction || !isDirty}
-            onClick={() => {
-              const instruction = value.trim() || null;
-              void updateInstruction(instruction).then(() => {
-                setIsDirty(false);
-              });
-            }}
-          >
-            {t('context.instructions.save')}
-          </Button>
-        </div>
-      ) : null}
-    </section>
+        {canManage ? (
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              data-testid="workspace-instruction-save"
+              disabled={isLoading || isSavingInstruction || !isDirty}
+            >
+              {t('context.instructions.save')}
+            </Button>
+          </div>
+        ) : null}
+      </form>
+    </Form>
   );
 }
 

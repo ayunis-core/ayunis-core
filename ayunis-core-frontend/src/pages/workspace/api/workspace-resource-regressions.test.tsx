@@ -291,21 +291,6 @@ describe('workspace resource regressions', () => {
     },
   );
 
-  it('confirms a saved workspace instruction', async () => {
-    request.mockResolvedValue({ instruction: 'Be concise.' });
-    const { wrapper } = setup();
-    const { result } = renderHook(() => useWorkspaceContextActions('project'), {
-      wrapper,
-    });
-
-    await act(() => result.current.updateInstruction('Be concise.'));
-
-    expect(showSuccess).toHaveBeenCalledWith(
-      'context.instructions.saveSuccess',
-    );
-    expect(showError).not.toHaveBeenCalled();
-  });
-
   it('invalidates canonical workspace caches without expiring other scopes', async () => {
     const { client, wrapper } = setup();
     const skillsKey = getSkillsControllerFindAllQueryKey(
