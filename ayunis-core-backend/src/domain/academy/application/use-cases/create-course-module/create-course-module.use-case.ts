@@ -3,6 +3,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
+import { nextPosition } from 'src/domain/academy/domain/ordering';
 import {
   ChapterNotFoundError,
   UnexpectedAcademyError,
@@ -41,7 +42,7 @@ export class CreateCourseModuleUseCase {
         title: command.title,
         description: command.description,
         loomUrl: command.loomUrl,
-        position: (maxPosition ?? -1) + 1,
+        position: nextPosition(maxPosition),
       });
       return await this.courseModuleRepository.create(courseModule);
     } catch (error) {

@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { GetAcademyCompletionUseCase } from './get-academy-completion.use-case';
 import { GetAcademyCompletionQuery } from './get-academy-completion.query';
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
-import type { AcademyTrainingDates } from 'src/domain/academy/application/models/academy-training-dates.model';
+import type { AcademyTrainingDates } from 'src/domain/academy/domain/academy-completion-view';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 
 describe('GetAcademyCompletionUseCase', () => {

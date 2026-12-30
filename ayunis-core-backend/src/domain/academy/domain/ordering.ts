@@ -1,10 +1,12 @@
 import type { UUID } from 'crypto';
-import { InvalidReorderError } from 'src/domain/academy/application/academy.errors';
+import { InvalidReorderError } from './academy.errors';
 
-/**
- * Ensures the submitted ids are exactly the current set of ids
- * (same members, any order). Throws InvalidReorderError otherwise.
- */
+/** Positions are 0-based; `maxPosition` is null when there are no items yet. */
+export function nextPosition(maxPosition: number | null): number {
+  return (maxPosition ?? -1) + 1;
+}
+
+/** A reorder must name exactly the current items, in any order. */
 export function assertSameIdSet(
   currentIds: UUID[],
   submittedIds: UUID[],

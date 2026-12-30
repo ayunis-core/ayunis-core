@@ -3,10 +3,9 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 import { AcademyExternalTrainingRepository } from 'src/domain/academy/application/ports/academy-external-training.repository.port';
 import {
+  AcademyExternalTraining,
   ExternalTrainingDayRejection,
-  externalTrainingDayRejection,
-} from 'src/domain/academy/application/util/external-training-day.util';
-import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
+} from 'src/domain/academy/domain/academy-external-training.entity';
 import { SetExternalTrainingsCommand } from './set-external-trainings.command';
 
 export enum SetExternalTrainingsOutcome {
@@ -50,31 +49,24 @@ export class SetExternalTrainingsUseCase {
 
     const now = new Date();
     const checked = entries.map(({ userId, completedOn }) => {
-      const completedAt = AcademyExternalTraining.startOf(completedOn);
-      return {
+      const training = new AcademyExternalTraining({
         userId,
-        completedAt,
-        rejection: externalTrainingDayRejection(completedAt, now),
-      };
+        completedAt: AcademyExternalTraining.startOf(completedOn),
+        recordedByUserId,
+      });
+      return { training, rejection: training.rejectionAt(now) };
     });
 
     const written =
       await this.externalTrainingRepository.upsertManyWhenDayDiffers(
         checked
           .filter(({ rejection }) => rejection === null)
-          .map(
-            ({ userId, completedAt }) =>
-              new AcademyExternalTraining({
-                userId,
-                completedAt,
-                recordedByUserId,
-              }),
-          ),
+          .map(({ training }) => training),
       );
 
-    return checked.map(({ userId, rejection }) => {
+    return checked.map(({ training, rejection }) => {
       if (rejection) return REJECTED[rejection];
-      return written.has(userId)
+      return written.has(training.userId)
         ? SetExternalTrainingsOutcome.RECORDED
         : SetExternalTrainingsOutcome.UNCHANGED;
     });

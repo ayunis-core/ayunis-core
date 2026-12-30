@@ -7,6 +7,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { AcademyChapterConfirmation } from 'src/domain/academy/domain/academy-chapter-confirmation.entity';
 import type { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
+import { evaluateCompletion } from 'src/domain/academy/domain/completion-evaluation';
 import {
   ChapterModulesBelowMinimumTimeError,
   ChapterNotFoundError,
@@ -17,7 +18,6 @@ import { AcademyChapterRepository } from 'src/domain/academy/application/ports/a
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
-import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay.util';
 import { ConfirmChapterCommand } from './confirm-chapter.command';
 
 export interface ChapterConfirmationResult {
@@ -94,7 +94,7 @@ export class ConfirmChapterUseCase {
     return confirmations.find(
       (confirmation) =>
         confirmation.chapterId === command.chapterId &&
-        isConfirmationReplayable(confirmation.confirmedAt, new Date()),
+        confirmation.isReplayable(new Date()),
     );
   }
 
@@ -123,17 +123,8 @@ export class ConfirmChapterUseCase {
       this.getMinimumModuleSeconds.execute(),
       this.viewTimeRepository.findAllByUser(userId),
     ]);
-    const secondsByModule = new Map(
-      viewTimes.map((viewTime) => [
-        viewTime.courseModuleId,
-        viewTime.visibleSeconds,
-      ]),
-    );
-    const shortModuleIds = chapter.courseModules
-      .filter(
-        (courseModule) =>
-          (secondsByModule.get(courseModule.id) ?? 0) < minimumSeconds,
-      )
+    const shortModuleIds = chapter
+      .modulesBelow(minimumSeconds, viewTimes)
       .map((courseModule) => courseModule.id);
     if (shortModuleIds.length > 0) {
       throw new ChapterModulesBelowMinimumTimeError(
@@ -152,36 +143,18 @@ export class ConfirmChapterUseCase {
       this.completionRepository.findByUser(userId),
     ]);
     const now = new Date();
-    const validConfirmations = new Map(
-      confirmations
-        .filter((confirmation) => confirmation.isWithinValidity(now))
-        .map((confirmation) => [confirmation.chapterId, confirmation]),
+    const { completed, startsNewCycle, completedAt } = evaluateCompletion(
+      chapterIds,
+      confirmations,
+      completion,
+      now,
     );
-    const completed =
-      chapterIds.length > 0 &&
-      chapterIds.every((chapterId) => validConfirmations.has(chapterId));
-    if (!completed) {
-      return {
-        academyCompleted: false,
-        participationConfirmedAt: completion?.completedAt ?? null,
-      };
-    }
-
-    const startsNewCycle =
-      !completion ||
-      chapterIds.every((chapterId) => {
-        const confirmation = validConfirmations.get(chapterId);
-        return (
-          confirmation !== undefined &&
-          confirmation.confirmedAt.getTime() > completion.completedAt.getTime()
-        );
-      });
     if (startsNewCycle) {
       await this.stampCompletion(userId, now);
     }
     return {
-      academyCompleted: true,
-      participationConfirmedAt: startsNewCycle ? now : completion.completedAt,
+      academyCompleted: completed,
+      participationConfirmedAt: completedAt,
     };
   }
 

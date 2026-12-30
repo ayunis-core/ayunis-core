@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { ReorderChaptersUseCase } from './reorder-chapters.use-case';
 import { ReorderChaptersCommand } from './reorder-chapters.command';
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
-import { InvalidReorderError } from 'src/domain/academy/application/academy.errors';
+import { InvalidReorderError } from 'src/domain/academy/domain/academy.errors';
 
 describe('ReorderChaptersUseCase', () => {
   let useCase: ReorderChaptersUseCase;

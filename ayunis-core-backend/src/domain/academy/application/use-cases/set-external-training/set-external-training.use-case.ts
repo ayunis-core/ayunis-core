@@ -7,10 +7,9 @@ import {
 } from 'src/domain/academy/application/academy.errors';
 import { AcademyExternalTrainingRepository } from 'src/domain/academy/application/ports/academy-external-training.repository.port';
 import {
+  AcademyExternalTraining,
   ExternalTrainingDayRejection,
-  externalTrainingDayRejection,
-} from 'src/domain/academy/application/util/external-training-day.util';
-import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
+} from 'src/domain/academy/domain/academy-external-training.entity';
 import { SetExternalTrainingCommand } from './set-external-training.command';
 
 export interface SetExternalTrainingResult {
@@ -47,7 +46,7 @@ export class SetExternalTrainingUseCase {
       completedAt: AcademyExternalTraining.startOf(completedOn),
       recordedByUserId,
     });
-    const rejection = externalTrainingDayRejection(training.completedAt, now);
+    const rejection = training.rejectionAt(now);
     if (rejection === ExternalTrainingDayRejection.IN_FUTURE) {
       throw new ExternalTrainingDateInFutureError();
     }
