@@ -2,13 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import type { OparlSystem } from 'src/domain/oparl/domain/oparl-system.entity';
-import type {
-  OparlSyncRun,
-  OparlTypeCounts,
-} from 'src/domain/oparl/domain/oparl-sync-run.entity';
+import type { OparlListingOutcome } from 'src/domain/oparl/domain/oparl-reconciliation';
+import type { OparlSyncRun } from 'src/domain/oparl/domain/oparl-sync-run.entity';
 import type { OparlPage } from 'src/domain/oparl/application/models/oparl-object.model';
 import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
-import { OPARL_BODY_LISTS } from 'src/domain/oparl/application/models/oparl-type-specs.model';
+import { OPARL_BODY_LISTS } from 'src/domain/oparl/domain/oparl-type-specs';
 import { OparlClientPort } from 'src/domain/oparl/application/ports/oparl-client.port';
 import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
@@ -40,13 +38,6 @@ export interface OparlSyncContext {
   signal: AbortSignal;
 }
 
-export interface OparlSyncOutcome {
-  /** Why the listing stopped; `null` when every list was read to its end. */
-  listingError: string | null;
-  /** Listed items without an OParl ID: skipped, but the listing is not complete. */
-  invalidObjects: number;
-}
-
 interface ListTask {
   bodyId: OparlWrittenBody['id'];
   key: string;
@@ -56,7 +47,7 @@ interface ListTask {
 
 /** A run in progress: lists are fetched in parallel, but written one page at a time. */
 interface RunState extends OparlSyncContext {
-  outcome: OparlSyncOutcome;
+  outcome: OparlListingOutcome;
   /**
    * The last write queued. Writes of one run go one after another, so two
    * lists that embed the same objects never lock their rows in opposite
@@ -69,13 +60,6 @@ class ListingFailedError extends Error {}
 
 function formatModifiedSince(date: Date): string {
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
-}
-
-function addCounts(target: OparlTypeCounts, source: OparlTypeCounts): void {
-  for (const [type, n] of Object.entries(source) as Array<
-    [OparlEntityType, number]
-  >)
-    target[type] = (target[type] ?? 0) + n;
 }
 
 /**
@@ -94,7 +78,7 @@ export class OparlSyncService {
     private readonly systems: OparlSystemsRepository,
   ) {}
 
-  async sync(context: OparlSyncContext): Promise<OparlSyncOutcome> {
+  async sync(context: OparlSyncContext): Promise<OparlListingOutcome> {
     const state: RunState = {
       ...context,
       outcome: {
@@ -294,8 +278,8 @@ export class OparlSyncService {
     url: string,
     resumable = true,
   ): void {
-    addCounts(state.run.stats.written, result.written);
-    addCounts(state.run.stats.deleted, result.deleted);
+    state.run.recordWritten(result.written);
+    state.run.recordDeleted(result.deleted);
     if (result.invalid === 0) return;
     // Skipped; the listing goes on, but removes nothing as unlisted.
     state.outcome.invalidObjects += result.invalid;

@@ -3,9 +3,10 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
 import { GetModelByIdQuery } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.query';
 import { GetModelByIdUseCase } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.use-case';
-import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import type { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { SetOparlEmbeddingModelIdCommand } from 'src/iam/platform-config/application/use-cases/set-oparl-embedding-model-id/set-oparl-embedding-model-id.command';
 import { SetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/set-oparl-embedding-model-id/set-oparl-embedding-model-id.use-case';
+import { usableEmbeddingModel } from 'src/domain/oparl/domain/oparl-embedding-model';
 import { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
 import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
@@ -56,10 +57,10 @@ export class SetOparlEmbeddingModelUseCase {
     modelId: SetOparlEmbeddingModelCommand['modelId'],
   ): Promise<EmbeddingModel> {
     try {
-      const model = await this.getModelById.execute(
-        new GetModelByIdQuery(modelId),
+      const model = usableEmbeddingModel(
+        await this.getModelById.execute(new GetModelByIdQuery(modelId)),
       );
-      if (model instanceof EmbeddingModel && !model.isArchived) return model;
+      if (model) return model;
     } catch (error) {
       if (!(error instanceof ModelNotFoundByIdError)) throw error;
     }

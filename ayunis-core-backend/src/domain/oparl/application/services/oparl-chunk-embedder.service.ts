@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import type { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { GetModelByIdQuery } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.query';
 import { GetModelByIdUseCase } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.use-case';
 import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
@@ -11,6 +11,7 @@ import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-case
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import type { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import { GetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/get-oparl-embedding-model-id/get-oparl-embedding-model-id.use-case';
+import { usableEmbeddingModel } from 'src/domain/oparl/domain/oparl-embedding-model';
 import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 
 const BATCH = 64;
@@ -39,9 +40,7 @@ export class OparlChunkEmbedder {
     if (!id) return null;
     try {
       const model = await this.getModelById.execute(new GetModelByIdQuery(id));
-      return model instanceof EmbeddingModel && !model.isArchived
-        ? model
-        : null;
+      return usableEmbeddingModel(model);
     } catch (error) {
       if (error instanceof ModelNotFoundByIdError) return null;
       throw error;

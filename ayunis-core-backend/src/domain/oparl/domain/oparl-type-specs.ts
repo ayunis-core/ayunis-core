@@ -1,4 +1,4 @@
-import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
+import { OparlEntityType } from './oparl-entity-type.enum';
 
 export type OparlFieldKind =
   'text' | 'date' | 'datetime' | 'boolean' | 'integer' | 'textArray';

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
+import { withoutPrivateData } from 'src/domain/oparl/domain/oparl-private-data';
 import type {
   ExtractedObjects,
   MirrorObject,
@@ -9,21 +10,8 @@ import {
   OPARL_TYPE_SPECS,
   type OparlFieldKind,
   type OparlTypeSpec,
-} from 'src/domain/oparl/application/models/oparl-type-specs.model';
+} from 'src/domain/oparl/domain/oparl-type-specs';
 
-/**
- * Removed wherever such an object appears: a person's contact data
- * (AYC-2057), and an organization's address, which for a small body such as
- * an Ortsbeirat is its chair's home (AYC-2066).
- */
-const PRIVATE_PROPERTIES = new Map<OparlEntityType, string[]>([
-  [OparlEntityType.PERSON, ['email', 'phone', 'location', 'locationObject']],
-  [OparlEntityType.ORGANIZATION, ['location', 'locationObject']],
-]);
-const TYPE_NAMES = new Map<string, OparlEntityType>([
-  ['Person', OparlEntityType.PERSON],
-  ['Organization', OparlEntityType.ORGANIZATION],
-]);
 const DATE = /^\d{4}-\d{2}-\d{2}/;
 const DATETIME = /^\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+(?:Z|[+-][\d:]+)?)?$/;
 const MAX_DEPTH = 8;
@@ -52,21 +40,6 @@ function idOf(value: unknown): string | null {
 function asList(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   return value === undefined || value === null ? [] : [value];
-}
-
-/** By the expected type, or by the object's own `type` where it is embedded somewhere unexpected. */
-function privateProperties(
-  value: Json,
-  type: OparlEntityType | null,
-): string[] {
-  const named =
-    typeof value.type === 'string'
-      ? TYPE_NAMES.get(value.type.split('/').pop() ?? '')
-      : undefined;
-  return [
-    ...((type && PRIVATE_PROPERTIES.get(type)) ?? []),
-    ...((named && PRIVATE_PROPERTIES.get(named)) ?? []),
-  ];
 }
 
 function toText(value: unknown): string | null {
@@ -124,43 +97,11 @@ export class OparlObjectExtractor {
   extract(value: unknown, type: OparlEntityType): ExtractedObjects {
     const result: ExtractedObjects = { objects: [], deleted: [] };
     this.collect(
-      this.sanitize(value, type, 0),
+      withoutPrivateData(value, type),
       { type, embedded: false, depth: 0 },
       result,
     );
     return result;
-  }
-
-  /** A deep copy without persons' contact data and organizations' addresses. */
-  private sanitize(
-    value: unknown,
-    type: OparlEntityType | null,
-    depth: number,
-  ): unknown {
-    if (Array.isArray(value))
-      return value.map((item) => this.sanitize(item, type, depth + 1));
-    if (!isObject(value) || depth > MAX_DEPTH) return value;
-    const removed = privateProperties(value, type);
-    const copy: Json = {};
-    for (const [key, item] of Object.entries(value)) {
-      if (removed.includes(key)) continue;
-      copy[key] = this.sanitize(item, this.embeddedType(type, key), depth + 1);
-    }
-    return copy;
-  }
-
-  private embeddedType(
-    type: OparlEntityType | null,
-    key: string,
-  ): OparlEntityType | null {
-    if (!type) return null;
-    const spec = OPARL_TYPE_SPECS[type];
-    return (
-      spec.refs.find((r) => r.source === key)?.target ??
-      spec.joins.find((j) => j.source === key)?.target ??
-      spec.children.find((c) => c.source === key)?.type ??
-      null
-    );
   }
 
   private collect(

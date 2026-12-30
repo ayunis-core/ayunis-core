@@ -14,17 +14,36 @@ export interface OparlTypeReconciliation {
 export type OparlReconciliationVerdict =
   { deletes: true } | { deletes: false; reason: string };
 
+/** How far a run's listing came. */
+export interface OparlListingOutcome {
+  /** Why the listing stopped; `null` when every list was read to its end. */
+  listingError: string | null;
+  /** Listed items without an OParl ID: skipped, but the listing is not complete. */
+  invalidObjects: number;
+}
+
+/** Why a listing cannot tell what the system no longer has; `null` when it is complete. */
+export function incompleteListingReason({
+  listingError,
+  invalidObjects,
+}: OparlListingOutcome): string | null {
+  return (
+    listingError ??
+    (invalidObjects > 0 ? `${invalidObjects} objects without ID` : null)
+  );
+}
+
 /**
  * Whether a full listing may remove what it no longer lists: only after a
  * complete, error-free listing, and only if no type would lose more than
  * 10 % of its rows. Otherwise nothing is removed.
  */
 export function reconciliationVerdict(
-  listingError: string | null,
+  incomplete: string | null,
   counts: OparlTypeReconciliation[],
 ): OparlReconciliationVerdict {
-  if (listingError) {
-    return { deletes: false, reason: `Listing incomplete: ${listingError}` };
+  if (incomplete) {
+    return { deletes: false, reason: `Listing incomplete: ${incomplete}` };
   }
   const excessive = counts.filter(
     ({ total, removed }) =>
