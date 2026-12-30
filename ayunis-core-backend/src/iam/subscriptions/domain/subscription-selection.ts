@@ -1,5 +1,7 @@
 import type { UUID } from 'crypto';
 import type { Subscription } from './subscription.entity';
+import type { UsageBasedSubscription } from './usage-based-subscription.entity';
+import { isUsageBased } from './subscription-type-guards';
 import {
   MultipleActiveSubscriptionsError,
   SubscriptionNotFoundError,
@@ -16,6 +18,26 @@ export function selectServingSubscription(
   const serving = subscriptions.filter((entry) => entry.isActive());
   if (serving.length > 1) throw new MultipleActiveSubscriptionsError(orgId);
   return serving.at(0) ?? null;
+}
+
+/** Unlike `selectServingSubscription`, accepts several serving at once. */
+export function selectServingUsageBased(
+  subscriptions: Subscription[],
+): UsageBasedSubscription | null {
+  return (
+    subscriptions.filter((entry) => entry.isActive()).find(isUsageBased) ?? null
+  );
+}
+
+/**
+ * When the first subscription that ever granted access started, `null` while
+ * none has.
+ */
+export function firstAccessStart(subscriptions: Subscription[]): Date | null {
+  const starts = subscriptions
+    .filter((entry) => entry.wasEverActive())
+    .map(({ startsAt }) => startsAt.getTime());
+  return starts.length > 0 ? new Date(Math.min(...starts)) : null;
 }
 
 /**

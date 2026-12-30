@@ -18,11 +18,6 @@ export class StaleSubscriptionSyncError extends ApplicationError {
     );
   }
 }
-export class InvalidSubscriptionSyncError extends ApplicationError {
-  constructor(reason: string) {
-    super(reason, 'EXTERNAL_SUBSCRIPTION_INVALID', 422);
-  }
-}
 export class UnexpectedSubscriptionSyncError extends ApplicationError {
   constructor(error: Error) {
     super(

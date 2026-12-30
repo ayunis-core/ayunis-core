@@ -1,5 +1,4 @@
-import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
+import { assertValidSyncContract } from 'src/iam/subscriptions/domain/subscription-sync';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -13,7 +12,6 @@ import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscrip
 import { SubscriptionSyncEventsService } from 'src/integrations/core-connect/subscription-sync/application/services/subscription-sync-events.service';
 import {
   StaleSubscriptionSyncError,
-  InvalidSubscriptionSyncError,
   UnexpectedSubscriptionSyncError,
 } from 'src/integrations/core-connect/subscription-sync/application/subscription-sync.errors';
 import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command.model';
@@ -40,7 +38,7 @@ export class ApplySubscriptionSyncStateUseCase {
   @HandleUnexpectedErrors(UnexpectedSubscriptionSyncError)
   async execute(command: SubscriptionSyncCommand) {
     assertSubscriptionSyncEnabled(this.config);
-    this.validate(command);
+    assertValidSyncContract(command);
     const result = await this.applyLocked(command);
     this.logApplication(command, result);
     return { changed: result.changed };
@@ -77,34 +75,6 @@ export class ApplySubscriptionSyncStateUseCase {
         ? 'External subscription state committed'
         : 'External subscription revocation skipped',
     );
-  }
-
-  private validate(command: SubscriptionSyncCommand): void {
-    const state = command.subscription;
-    if (
-      (command.revoke && (state !== null || command.academyActive)) ||
-      (!state && command.academyActive)
-    )
-      throw new InvalidSubscriptionSyncError(
-        'Revoked or absent subscriptions cannot grant Academy access',
-      );
-    if (!state) return;
-    this.validateAllowance(state);
-  }
-
-  private validateAllowance(state: SubscriptionSyncData): void {
-    const amount =
-      state.type === SubscriptionType.SEAT_BASED
-        ? state.noOfSeats
-        : state.monthlyCredits;
-    if (!Number.isSafeInteger(amount) || amount <= 0)
-      throw new InvalidSubscriptionSyncError(
-        'Subscription allowance must be a positive safe integer',
-      );
-    if (state.endsAt && state.endsAt <= state.startsAt)
-      throw new InvalidSubscriptionSyncError(
-        'Subscription end must follow its start',
-      );
   }
 
   @Transactional()

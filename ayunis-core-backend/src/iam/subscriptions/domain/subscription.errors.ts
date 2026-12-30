@@ -21,6 +21,7 @@ export enum SubscriptionErrorCode {
   PRICE_NOT_FOUND = 'PRICE_NOT_FOUND',
   CREDIT_BUDGET_EXCEEDED = 'CREDIT_BUDGET_EXCEEDED',
   NO_ACTIVE_SUBSCRIPTION = 'NO_ACTIVE_SUBSCRIPTION',
+  EXTERNAL_SUBSCRIPTION_INVALID = 'EXTERNAL_SUBSCRIPTION_INVALID',
 }
 
 /**
@@ -193,5 +194,12 @@ export class InvalidSubscriptionAccessEndError extends SubscriptionError {
       SubscriptionErrorCode.INVALID_SUBSCRIPTION_ACCESS_END,
       400,
     );
+  }
+}
+
+/** An external contract Core can't apply. Ayunis Connect receives the code. */
+export class InvalidSubscriptionSyncError extends SubscriptionError {
+  constructor(reason: string) {
+    super(reason, SubscriptionErrorCode.EXTERNAL_SUBSCRIPTION_INVALID, 422);
   }
 }

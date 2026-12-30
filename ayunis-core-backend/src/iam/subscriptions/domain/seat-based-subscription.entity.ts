@@ -75,6 +75,12 @@ export class SeatBasedSubscription extends Subscription {
     this.noOfSeats = noOfSeats;
   }
 
+  /** Renewals follow the new start. */
+  override moveStart(startsAt: Date): void {
+    super.moveStart(startsAt);
+    this.renewalCycleAnchor = startsAt;
+  }
+
   override nextRenewalDate(now = new Date()): Date {
     return now >= this.startsAt && this.cancelledAt
       ? this.cancellationAccessEnd(this.cancelledAt)

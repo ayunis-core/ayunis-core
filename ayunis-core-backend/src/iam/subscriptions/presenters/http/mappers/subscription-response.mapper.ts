@@ -19,7 +19,6 @@ export class SubscriptionResponseMapper {
     nextRenewalDate: Date;
   }): SubscriptionResponseDto {
     const { subscription, availableSeats, nextRenewalDate } = data;
-    const endsAt = subscription.accessEnd();
 
     const dto: SubscriptionResponseDto = {
       id: subscription.id,
@@ -27,11 +26,10 @@ export class SubscriptionResponseMapper {
       updatedAt: subscription.updatedAt,
       cancelledAt: subscription.cancelledAt,
       startsAt: subscription.startsAt,
-      endsAt,
+      endsAt: subscription.accessEnd(),
       orgId: subscription.orgId,
       type: subscription.type,
-      nextRenewalDate:
-        endsAt && nextRenewalDate >= endsAt ? null : nextRenewalDate,
+      nextRenewalDate: subscription.upcomingRenewal(nextRenewalDate),
       billingInfo: {
         companyName: subscription.billingInfo.companyName,
         street: subscription.billingInfo.street,

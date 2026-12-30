@@ -1,7 +1,48 @@
-import type { SubscriptionType } from './value-objects/subscription-type.enum';
+import { SubscriptionType } from './value-objects/subscription-type.enum';
 import type { Subscription } from './subscription.entity';
 import { isSeatBased, isUsageBased } from './subscription-type-guards';
 import { selectCurrentSubscription } from './subscription-selection';
+import { InvalidSubscriptionSyncError } from './subscription.errors';
+
+type ContractTerms = { startsAt: Date; endsAt: Date | null } & (
+  | { type: SubscriptionType.SEAT_BASED; noOfSeats: number }
+  | { type: SubscriptionType.USAGE_BASED; monthlyCredits: number }
+);
+
+/** Refuses an external contract that contradicts itself. */
+export function assertValidSyncContract(contract: {
+  subscription: ContractTerms | null;
+  academyActive: boolean;
+  revoke: boolean;
+}): void {
+  const { subscription, academyActive, revoke } = contract;
+  if (
+    (revoke && (subscription !== null || academyActive)) ||
+    (!subscription && academyActive)
+  ) {
+    throw new InvalidSubscriptionSyncError(
+      'Revoked or absent subscriptions cannot grant Academy access',
+    );
+  }
+  if (subscription) assertValidTerms(subscription);
+}
+
+function assertValidTerms(terms: ContractTerms): void {
+  const allowance =
+    terms.type === SubscriptionType.SEAT_BASED
+      ? terms.noOfSeats
+      : terms.monthlyCredits;
+  if (!Number.isSafeInteger(allowance) || allowance <= 0) {
+    throw new InvalidSubscriptionSyncError(
+      'Subscription allowance must be a positive safe integer',
+    );
+  }
+  if (terms.endsAt && terms.endsAt <= terms.startsAt) {
+    throw new InvalidSubscriptionSyncError(
+      'Subscription end must follow its start',
+    );
+  }
+}
 
 /** The subscription an external contract starting at `startsAt` applies to. */
 export function selectSyncSubscription(

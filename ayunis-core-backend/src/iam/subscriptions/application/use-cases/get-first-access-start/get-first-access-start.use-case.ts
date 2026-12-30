@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
+import { firstAccessStart } from 'src/iam/subscriptions/domain/subscription-selection';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { GetFirstAccessStartQuery } from './get-first-access-start.query';
 
@@ -23,9 +24,6 @@ export class GetFirstAccessStartUseCase {
     const subscriptions = await this.subscriptionRepository.findByOrgId(
       query.orgId,
     );
-    const starts = subscriptions
-      .filter((entry) => entry.wasEverActive())
-      .map((subscription) => subscription.startsAt.getTime());
-    return starts.length > 0 ? new Date(Math.min(...starts)) : null;
+    return firstAccessStart(subscriptions);
   }
 }
