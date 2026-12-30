@@ -48,6 +48,12 @@ describe('ToolCallConfirmationService', () => {
     ).toThrow(RunInvalidInputError);
   });
 
+  it('refuses "always allow" for a tool of a remote environment, so its admins\' confirmation setting holds', () => {
+    expect(() =>
+      service.validateInput(threadAwaiting('environment__bash'), decide(true)),
+    ).toThrow(RunInvalidInputError);
+  });
+
   it('accepts confirming request_environment once', () => {
     expect(() =>
       service.validateInput(

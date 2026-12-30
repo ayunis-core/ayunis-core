@@ -30,6 +30,7 @@ import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/insta
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
 import { RequestEnvironmentTool } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
+import { RemoteEnvironmentTool } from 'src/domain/tools/domain/tools/remote-environment-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -141,10 +142,14 @@ export function requiresExclusiveExecution(tool: Tool): boolean {
 /**
  * Tools whose every call waits for the user's confirmation, in every profile,
  * and that the user can never always allow: requesting a remote environment
- * grants the chat access to the organization's systems.
+ * grants the chat access to the organization's systems, and the tools of a
+ * remote environment its admins chose to have confirmed act on them.
  */
 export function alwaysRequiresApproval(tool: Tool): boolean {
-  return tool instanceof RequestEnvironmentTool;
+  return (
+    tool instanceof RequestEnvironmentTool ||
+    (tool instanceof RemoteEnvironmentTool && tool.requiresConfirmation)
+  );
 }
 
 /**

@@ -40361,7 +40361,7 @@ export function useEnvironmentsControllerGet<TData = Awaited<ReturnType<typeof e
 
 
 /**
- * @summary Change the name, description, instructions or assignments of a remote environment
+ * @summary Change the name, description, instructions, assignments or confirmations of a remote environment
  */
 export const environmentsControllerUpdate = (
     id: string,
@@ -40416,7 +40416,7 @@ const {mutation: mutationOptions} = options ?
     export type EnvironmentsControllerUpdateMutationVariables = {id: string;data: UpdateEnvironmentDto}
 
     /**
- * @summary Change the name, description, instructions or assignments of a remote environment
+ * @summary Change the name, description, instructions, assignments or confirmations of a remote environment
  */
 export const useEnvironmentsControllerUpdate = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof environmentsControllerUpdate>>, TError,EnvironmentsControllerUpdateMutationVariables, TContext>, }

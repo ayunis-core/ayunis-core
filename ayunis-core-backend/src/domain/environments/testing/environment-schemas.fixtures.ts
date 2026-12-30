@@ -51,6 +51,22 @@ const environmentSchema = new EntitySchema<EnvironmentRecord>({
     },
     credentialHash: { type: String, name: 'credential_hash', nullable: true },
     lastSeenAt: { type: 'timestamptz', name: 'last_seen_at', nullable: true },
+    confirmFileChanges: {
+      type: Boolean,
+      name: 'confirm_file_changes',
+      default: false,
+    },
+    confirmCommands: {
+      type: Boolean,
+      name: 'confirm_commands',
+      default: false,
+    },
+    confirmedTools: {
+      type: 'text',
+      name: 'confirmed_tools',
+      array: true,
+      default: () => "'{}'",
+    },
     manifest: { type: 'jsonb', nullable: true },
   },
   indices: [{ columns: ['orgId', 'name'], unique: true }],

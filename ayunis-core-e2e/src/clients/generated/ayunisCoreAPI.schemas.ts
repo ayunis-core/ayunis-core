@@ -8805,6 +8805,15 @@ export interface EnvironmentAssignmentsDto {
   teamIds: string[];
 }
 
+export interface EnvironmentConfirmationsDto {
+  /** Every file change (write, edit) waits for confirmation. */
+  fileChanges: boolean;
+  /** Every command (bash) waits for confirmation. */
+  commands: boolean;
+  /** Names of further tools, such as those of plugins, whose every call waits for confirmation. Names the environment no longer offers are kept. */
+  pluginTools: string[];
+}
+
 /**
  * none: no setup token is waiting to be used (never issued or already used).
  */
@@ -8893,6 +8902,7 @@ export interface EnvironmentResponseDto {
   /** @nullable */
   instructions: string | null;
   assignments: EnvironmentAssignmentsDto;
+  confirmations: EnvironmentConfirmationsDto;
   /** none: no setup token is waiting to be used (never issued or already used). */
   setupTokenStatus: EnvironmentSetupTokenStatus;
   /** @nullable */
@@ -8941,6 +8951,8 @@ export interface UpdateEnvironmentDto {
   instructions?: string | null;
   /** Replaces every assignment of the environment. */
   assignments?: EnvironmentAssignmentsDto;
+  /** Replaces which tools wait for confirmation; applies from the next message in every chat. */
+  confirmations?: EnvironmentConfirmationsDto;
 }
 
 export interface EnvironmentOffersDto {

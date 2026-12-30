@@ -49,6 +49,20 @@ export class EnvironmentRecord extends BaseRecord {
   @Column({ name: 'last_seen_at', type: 'timestamptz', nullable: true })
   lastSeenAt: Date | null;
 
+  @Column({ name: 'confirm_file_changes', default: false })
+  confirmFileChanges: boolean;
+
+  @Column({ name: 'confirm_commands', default: false })
+  confirmCommands: boolean;
+
+  @Column({
+    name: 'confirmed_tools',
+    type: 'text',
+    array: true,
+    default: () => "'{}'",
+  })
+  confirmedTools: string[];
+
   @Column({ type: 'jsonb', nullable: true })
   manifest: EnvironmentManifestSnapshot | null;
 

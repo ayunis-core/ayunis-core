@@ -117,6 +117,9 @@ export class RemoteEnvironmentCapability implements RunCapability {
           originalName: tool.name,
           description: tool.description,
           inputSchema: tool.inputSchema,
+          requiresConfirmation: environment.confirmations.requiresConfirmation(
+            tool.name,
+          ),
         }),
     );
     const read = result.tools.some(({ name }) => name === READ_TOOL)

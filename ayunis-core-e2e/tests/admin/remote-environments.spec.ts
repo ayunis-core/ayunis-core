@@ -129,6 +129,7 @@ test("team admins and members can neither manage remote environments nor open th
 
     expect(await getEnvironment(api, environment.id)).toMatchObject({
       name: environment.name,
+      confirmations: { fileChanges: false, commands: false, pluginTools: [] },
     });
   } finally {
     await context.close();

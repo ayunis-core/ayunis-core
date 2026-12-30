@@ -7,6 +7,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
+import { EnvironmentConfirmations } from 'src/domain/environments/domain/environment-confirmations';
 import { PostgresEnvironmentsRepository } from 'src/domain/environments/infrastructure/persistence/postgres/postgres-environments.repository';
 import { EnvironmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment.record';
 import { EnvironmentAssignmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment-assignment.record';
@@ -165,6 +166,33 @@ describe(PostgresEnvironmentsRepository.name, () => {
         environment: {
           name: environment.name,
           assignments: { organization: false, teamIds: [teamB] },
+        },
+      });
+    });
+
+    it('stores the confirmations, including tools the environment no longer offers, and keeps them when a later change omits them', async () => {
+      const orgId = await newOrg();
+      const environment = await newEnvironment(orgId);
+      await repository.update(environment.id, orgId, {
+        confirmations: new EnvironmentConfirmations({
+          fileChanges: false,
+          commands: true,
+          pluginTools: ['ris_search', 'removed_tool'],
+        }),
+      });
+
+      const result = await repository.update(environment.id, orgId, {
+        name: `Ratsprotokolle ${randomUUID()}`,
+      });
+
+      expect(result).toMatchObject({
+        status: 'ok',
+        environment: {
+          confirmations: {
+            fileChanges: false,
+            commands: true,
+            pluginTools: ['removed_tool', 'ris_search'],
+          },
         },
       });
     });

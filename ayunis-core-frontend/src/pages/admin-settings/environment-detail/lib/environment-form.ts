@@ -13,6 +13,9 @@ export function toEnvironmentFormFields(
     instructions: environment.instructions ?? '',
     organization: environment.assignments.organization,
     teamIds: environment.assignments.teamIds,
+    confirmFileChanges: environment.confirmations.fileChanges,
+    confirmCommands: environment.confirmations.commands,
+    confirmedPluginTools: environment.confirmations.pluginTools,
   };
 }
 
@@ -26,6 +29,11 @@ export function toUpdateEnvironmentDto(
     assignments: {
       organization: fields.organization,
       teamIds: fields.teamIds,
+    },
+    confirmations: {
+      fileChanges: fields.confirmFileChanges,
+      commands: fields.confirmCommands,
+      pluginTools: fields.confirmedPluginTools,
     },
   };
 }

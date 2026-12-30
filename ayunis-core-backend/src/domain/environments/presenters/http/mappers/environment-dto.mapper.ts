@@ -26,6 +26,11 @@ export function toEnvironmentResponseDto(
       organization: environment.assignments.organization,
       teamIds: [...environment.assignments.teamIds],
     },
+    confirmations: {
+      fileChanges: environment.confirmations.fileChanges,
+      commands: environment.confirmations.commands,
+      pluginTools: [...environment.confirmations.pluginTools],
+    },
     setupTokenStatus: environment.setupTokenStatus(now),
     setupTokenExpiresAt: environment.setupTokenExpiresAt?.toISOString() ?? null,
     lastSeenAt: environment.lastSeenAt?.toISOString() ?? null,

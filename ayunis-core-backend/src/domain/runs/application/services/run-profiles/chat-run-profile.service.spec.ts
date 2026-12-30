@@ -36,6 +36,7 @@ import { RemoteEnvironmentCapability } from 'src/domain/runs/application/service
 import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
 import type { GetEnvironmentToolsResult } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.result';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
+import { EnvironmentConfirmations } from 'src/domain/environments/domain/environment-confirmations';
 import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
@@ -420,6 +421,58 @@ describe('ChatRunProfile', () => {
       );
       expect(toolsNeedingApproval).toEqual(
         new Set([ToolType.REQUEST_ENVIRONMENT]),
+      );
+    });
+
+    function assembleAttached(confirmations: EnvironmentConfirmations) {
+      const environment = new Environment({
+        id: ratsprotokolle.id,
+        orgId: TEST_ORG_ID,
+        name: 'Ratsprotokolle',
+        confirmations,
+      });
+      return assembleChat({
+        thread: aThread({ environmentId: environment.id }),
+        environmentTools: {
+          status: 'online',
+          environment,
+          tools: [
+            'read',
+            'write',
+            'edit',
+            'bash',
+            'ris_search',
+            'ris_lookup',
+          ].map((name) => ({ name, inputSchema: { type: 'object' } })),
+        },
+      });
+    }
+
+    it('asks to confirm the commands and the plugin tools its admins marked, and runs every other tool of the attached environment without asking', async () => {
+      const { toolsNeedingApproval } = await assembleAttached(
+        new EnvironmentConfirmations({
+          fileChanges: false,
+          commands: true,
+          pluginTools: ['ris_search', 'removed_tool'],
+        }),
+      );
+
+      expect(toolsNeedingApproval).toEqual(
+        new Set(['environment__bash', 'environment__ris_search']),
+      );
+    });
+
+    it('asks to confirm both file changes when its admins chose so', async () => {
+      const { toolsNeedingApproval } = await assembleAttached(
+        new EnvironmentConfirmations({
+          fileChanges: true,
+          commands: false,
+          pluginTools: [],
+        }),
+      );
+
+      expect(toolsNeedingApproval).toEqual(
+        new Set(['environment__write', 'environment__edit']),
       );
     });
 

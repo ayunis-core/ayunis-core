@@ -18,6 +18,8 @@ export interface RemoteEnvironmentToolDefinition {
   readonly originalName: string;
   readonly description?: string;
   readonly inputSchema: Record<string, unknown>;
+  /** The organization's admins want every call confirmed by the user. */
+  readonly requiresConfirmation?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export class RemoteEnvironmentTool extends Tool {
   readonly environmentId: UUID;
   readonly environmentName: string;
   readonly originalName: string;
+  readonly requiresConfirmation: boolean;
 
   constructor(definition: RemoteEnvironmentToolDefinition) {
     super({
@@ -41,6 +44,7 @@ export class RemoteEnvironmentTool extends Tool {
     this.environmentId = definition.environmentId;
     this.environmentName = definition.environmentName;
     this.originalName = definition.originalName;
+    this.requiresConfirmation = definition.requiresConfirmation ?? false;
   }
 
   // The runner validates its own inputs; this only gives the model a

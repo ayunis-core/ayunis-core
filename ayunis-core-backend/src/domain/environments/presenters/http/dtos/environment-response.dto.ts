@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { SetupTokenStatus } from 'src/domain/environments/domain/setup-token-status.enum';
 import { EnvironmentAssignmentsDto } from './environment-assignments.dto';
+import { EnvironmentConfirmationsDto } from './environment-confirmations.dto';
 import { EnvironmentManifestDto } from './environment-manifest.dto';
 
 export class EnvironmentResponseDto {
@@ -26,6 +27,9 @@ export class EnvironmentResponseDto {
 
   @ApiProperty({ type: EnvironmentAssignmentsDto })
   assignments: EnvironmentAssignmentsDto;
+
+  @ApiProperty({ type: EnvironmentConfirmationsDto })
+  confirmations: EnvironmentConfirmationsDto;
 
   @ApiProperty({
     enum: SetupTokenStatus,

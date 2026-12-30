@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { EnvironmentAssignmentsDto } from './environment-assignments.dto';
+import { EnvironmentConfirmationsDto } from './environment-confirmations.dto';
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -69,4 +70,14 @@ export class UpdateEnvironmentDto {
   @ValidateNested()
   @Type(() => EnvironmentAssignmentsDto)
   assignments?: EnvironmentAssignmentsDto;
+
+  @ApiPropertyOptional({
+    description:
+      'Replaces which tools wait for confirmation; applies from the next message in every chat.',
+    type: EnvironmentConfirmationsDto,
+  })
+  @ValidateIf((dto: UpdateEnvironmentDto) => dto.confirmations !== undefined)
+  @ValidateNested()
+  @Type(() => EnvironmentConfirmationsDto)
+  confirmations?: EnvironmentConfirmationsDto;
 }

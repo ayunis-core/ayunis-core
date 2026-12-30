@@ -1,4 +1,5 @@
-import { Plug } from 'lucide-react';
+import { Plug, Server } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   Item,
   ItemActions,
@@ -9,7 +10,10 @@ import {
 } from '@ayunis/ui/components/item';
 import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@ayunis/api-client/schemas';
 import type { ToolCallDecision } from '@ayunis/api-client';
-import { upstreamToolName } from '#/widgets/timeline/lib/format-tool-name.ts';
+import {
+  environmentToolName,
+  upstreamToolName,
+} from '#/widgets/timeline/lib/format-tool-name.ts';
 import { useToolCallConfirmation } from '#/widgets/timeline/model/tool-call-confirmation.ts';
 import {
   DecisionActions,
@@ -35,7 +39,9 @@ export default function ToolCallConfirmationCard({
     result,
     decision,
   );
-  const integration = toolUse.integration;
+  // The organization's admins decide which environment tools are confirmed,
+  // so the user can't always allow one.
+  const environmentTool = environmentToolName(toolUse.name);
 
   return (
     <Item
@@ -45,12 +51,7 @@ export default function ToolCallConfirmationCard({
       data-tool-call-id={toolUse.id}
       data-state={state}
     >
-      <ItemMedia variant="icon">
-        <IntegrationIcon logoUrl={integration?.logoUrl ?? undefined} />
-      </ItemMedia>
-      <ItemContent className="min-w-0">
-        <ToolIdentity toolUse={toolUse} />
-      </ItemContent>
+      <ToolHeading toolUse={toolUse} environmentTool={environmentTool} />
       {shownDecision && (
         <ItemActions>
           <DecisionBadge decision={shownDecision} />
@@ -60,9 +61,37 @@ export default function ToolCallConfirmationCard({
         {JSON.stringify(toolUse.params, null, 2)}
       </pre>
       {state === 'pending' && canDecide && (
-        <DecisionActions toolCallId={toolUse.id} offerAlwaysAllow />
+        <DecisionActions
+          toolCallId={toolUse.id}
+          offerAlwaysAllow={environmentTool === undefined}
+        />
       )}
     </Item>
+  );
+}
+
+function ToolHeading({
+  toolUse,
+  environmentTool,
+}: Readonly<{ toolUse: ToolUseMessageContent; environmentTool?: string }>) {
+  return environmentTool === undefined ? (
+    <>
+      <ItemMedia variant="icon">
+        <IntegrationIcon logoUrl={toolUse.integration?.logoUrl ?? undefined} />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ToolIdentity toolUse={toolUse} />
+      </ItemContent>
+    </>
+  ) : (
+    <>
+      <ItemMedia variant="icon">
+        <Server />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <EnvironmentToolIdentity name={environmentTool} />
+      </ItemContent>
+    </>
   );
 }
 
@@ -77,6 +106,16 @@ function ToolIdentity({
       <ItemTitle className="font-mono">
         {upstreamToolName(toolUse.name)}
       </ItemTitle>
+    </>
+  );
+}
+
+function EnvironmentToolIdentity({ name }: Readonly<{ name: string }>) {
+  const { t } = useTranslation('chat');
+  return (
+    <>
+      <ItemDescription>{t('chat.environmentRequest.label')}</ItemDescription>
+      <ItemTitle className="font-mono">{name}</ItemTitle>
     </>
   );
 }

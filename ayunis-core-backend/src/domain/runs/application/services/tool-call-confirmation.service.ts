@@ -18,11 +18,15 @@ import {
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { parseMcpCanonicalName } from 'src/domain/tools/domain/value-objects/mcp-canonical-name';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+import { REMOTE_ENVIRONMENT_TOOL_PREFIX } from 'src/domain/tools/domain/tools/remote-environment-tool.entity';
 
 /** Calls the user confirms one by one; mirrors `alwaysRequiresApproval`. */
-const NEVER_ALWAYS_ALLOWED: ReadonlySet<string> = new Set([
-  ToolType.REQUEST_ENVIRONMENT,
-]);
+function canBeAlwaysAllowed(toolName: string): boolean {
+  return (
+    toolName !== (ToolType.REQUEST_ENVIRONMENT as string) &&
+    !toolName.startsWith(REMOTE_ENVIRONMENT_TOOL_PREFIX)
+  );
+}
 
 export const REJECTED_TOOL_RESULT = 'The user rejected this tool call.';
 const NOT_RUN_TOOL_RESULT =
@@ -153,7 +157,7 @@ function validateDecisions(
         toolCallId,
       });
     }
-    if (alwaysAllow && NEVER_ALWAYS_ALLOWED.has(call.name)) {
+    if (alwaysAllow && !canBeAlwaysAllowed(call.name)) {
       throw new RunInvalidInputError(
         'This tool call cannot be always allowed',
         {

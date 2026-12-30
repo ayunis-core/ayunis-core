@@ -18781,7 +18781,7 @@
             "description": "The name is already taken"
           }
         },
-        "summary": "Change the name, description, instructions or assignments of a remote environment",
+        "summary": "Change the name, description, instructions, assignments or confirmations of a remote environment",
         "tags": ["environments"]
       },
       "delete": {
@@ -33540,6 +33540,9 @@
           "assignments": {
             "$ref": "#/components/schemas/EnvironmentAssignmentsDto"
           },
+          "confirmations": {
+            "$ref": "#/components/schemas/EnvironmentConfirmationsDto"
+          },
           "setupTokenStatus": {
             "description": "none: no setup token is waiting to be used (never issued or already used).",
             "allOf": [
@@ -33593,6 +33596,7 @@
           "descriptionFromInstructions",
           "instructions",
           "assignments",
+          "confirmations",
           "setupTokenStatus",
           "setupTokenExpiresAt",
           "lastSeenAt",
@@ -33646,6 +33650,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/EnvironmentAssignmentsDto"
+              }
+            ]
+          },
+          "confirmations": {
+            "description": "Replaces which tools wait for confirmation; applies from the next message in every chat.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentConfirmationsDto"
               }
             ]
           }
@@ -33832,6 +33844,27 @@
           }
         },
         "required": ["readFiles", "changeFiles", "runCommands", "useTools"]
+      },
+      "EnvironmentConfirmationsDto": {
+        "type": "object",
+        "properties": {
+          "fileChanges": {
+            "type": "boolean",
+            "description": "Every file change (write, edit) waits for confirmation."
+          },
+          "commands": {
+            "type": "boolean",
+            "description": "Every command (bash) waits for confirmation."
+          },
+          "pluginTools": {
+            "description": "Names of further tools, such as those of plugins, whose every call waits for confirmation. Names the environment no longer offers are kept.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["fileChanges", "commands", "pluginTools"]
       }
     }
   }

@@ -87,6 +87,17 @@
     "warningsTitle": "Loaded only in part",
     "warning": "{{name}}: {{message}}"
   },
+  "confirmations": {
+    "title": "Confirmations",
+    "description": "Which actions the user confirms in the chat before each call. Changes apply from the next message in every chat. Which commands are allowed at all is set on the environment's host.",
+    "fileChanges": "Confirm file changes",
+    "fileChangesDescription": "Writing and editing files.",
+    "commands": "Confirm commands",
+    "commandsDescription": "Running commands in the environment's shell.",
+    "pluginTools": "Confirm tools",
+    "noTools": "The environment offers no further tools.",
+    "unavailable": "No longer offered"
+  },
   "delete": {
     "title": "Delete remote environment?",
     "description": "\"{{name}}\" will be deleted and can no longer connect.",

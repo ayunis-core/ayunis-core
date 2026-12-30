@@ -1,0 +1,3 @@
+# The runner's host configuration with the shell on; files stay read-only.
+shell:
+  enabled: true

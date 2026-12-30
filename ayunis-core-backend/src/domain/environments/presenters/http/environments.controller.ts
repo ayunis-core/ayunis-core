@@ -38,6 +38,7 @@ import { ListEnvironmentsUseCase } from 'src/domain/environments/application/use
 import { UpdateEnvironmentCommand } from 'src/domain/environments/application/use-cases/update-environment/update-environment.command';
 import { UpdateEnvironmentUseCase } from 'src/domain/environments/application/use-cases/update-environment/update-environment.use-case';
 import { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
+import { EnvironmentConfirmations } from 'src/domain/environments/domain/environment-confirmations';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { CreateEnvironmentDto } from './dtos/create-environment.dto';
@@ -114,7 +115,7 @@ export class EnvironmentsController {
   @Patch(':id')
   @ApiOperation({
     summary:
-      'Change the name, description, instructions or assignments of a remote environment',
+      'Change the name, description, instructions, assignments or confirmations of a remote environment',
   })
   @ApiOkResponse({ type: EnvironmentResponseDto })
   @ApiConflictResponse({ description: 'The name is already taken' })
@@ -129,6 +130,9 @@ export class EnvironmentsController {
         instructions: dto.instructions,
         assignments: dto.assignments
           ? new EnvironmentAssignments(dto.assignments)
+          : undefined,
+        confirmations: dto.confirmations
+          ? new EnvironmentConfirmations(dto.confirmations)
           : undefined,
       }),
     );
