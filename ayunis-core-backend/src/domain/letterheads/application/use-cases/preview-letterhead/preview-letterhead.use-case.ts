@@ -50,7 +50,12 @@ export class PreviewLetterheadUseCase {
           }),
         )
       : undefined;
-    const pdfs = await this.resolvePdfs(command, saved);
+    const { fontFamily, fontSizePt, removeContinuationPage } = command;
+    const draft = saved?.withChanges(
+      { fontFamily, fontSizePt, removeContinuationPage },
+      new Date(),
+    );
+    const pdfs = await this.resolvePdfs(command, draft);
     return this.exportDocument.execute(
       new ExportDocumentCommand({
         ...letterheadSampleHtml(command.language),
@@ -61,14 +66,8 @@ export class PreviewLetterheadUseCase {
           continuationPageMargins: command.continuationPageMargins,
         },
         typographyOverride: {
-          fontFamily:
-            command.fontFamily === undefined
-              ? saved?.fontFamily
-              : command.fontFamily,
-          fontSizePt:
-            command.fontSizePt === undefined
-              ? saved?.fontSizePt
-              : command.fontSizePt,
+          fontFamily: draft ? draft.fontFamily : fontFamily,
+          fontSizePt: draft ? draft.fontSizePt : fontSizePt,
         },
       }),
     );
@@ -76,19 +75,17 @@ export class PreviewLetterheadUseCase {
 
   private async resolvePdfs(
     command: PreviewLetterheadCommand,
-    saved?: Letterhead,
+    draft?: Letterhead,
   ) {
     const [firstPagePdf, continuationPagePdf] = await Promise.all([
       this.resolvePdf(
         command.firstPagePdf,
-        saved?.firstPageStoragePath,
+        draft?.firstPageStoragePath,
         'first page',
       ),
       this.resolvePdf(
         command.continuationPagePdf,
-        command.removeContinuationPage
-          ? null
-          : saved?.continuationPageStoragePath,
+        draft?.continuationPageStoragePath,
         'continuation page',
       ),
     ]);
