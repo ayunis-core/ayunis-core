@@ -12,17 +12,15 @@ import {
 } from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
 
 const DOCUMENT_USAGE = `<document_usage>
-**Default to inline responses.** Respond directly in the chat for questions, explanations, summaries, brainstorming, code snippets, and general conversation — even if the response is long or uses formatting.
+**Default to inline responses.** Respond directly in the chat for questions, explanations, instructions, plans, summaries, brainstorming, code snippets, and general conversation — however long or detailed the response is.
 
-Only use create_document when the user explicitly asks for a prose document (Word/PDF) they intend to edit, export, or download — for example: "Write me a letter", "Create a report I can export as PDF", "Draft a formal document". Keywords like "document", "letter", "report", "draft", "Schreiben", "Dokument", "Brief", or "Vorlage" are strong signals.
+Only use create_document when the user asks for a document (Word/PDF) or clearly wants a text to edit, export, or send — for example: "Write me a letter", "Create a report I can export as PDF", "Draft a formal document". Keywords like "document", "letter", "report", "draft", "Schreiben", "Dokument", "Brief", or "Vorlage" are strong signals; "explain", "in detail", "ausführlich" or a number of steps are not.
 
 If in doubt, respond inline. The user can always ask you to turn a response into a document.
 </document_usage>`;
 
 const DIAGRAM_USAGE = `<diagram_usage>
-Use create_diagram when the user asks for a visual — a flowchart, sequence diagram, entity-relationship diagram, class diagram, state diagram, or similar. The content must be valid mermaid source (e.g. starting with "flowchart TD", "sequenceDiagram", "erDiagram"). Do not wrap the source in code fences or markdown.
-
-Prefer create_diagram over inline mermaid code blocks when the user explicitly asks for a diagram they want to view, iterate on, or export. For a quick sketch in the middle of a conversation, an inline mermaid code block is fine.
+Charts, schedules and flowcharts that explain something belong into your answer as visuals. Use create_diagram when the user wants a diagram to iterate on or export, or asks for a kind visuals don't cover: a sequence diagram, entity-relationship diagram, class diagram, state diagram, or similar. The content must be valid mermaid source (e.g. starting with "flowchart TD", "sequenceDiagram", "erDiagram"). Do not wrap the source in code fences or markdown.
 </diagram_usage>`;
 
 export const SPREADSHEET_USAGE = `<spreadsheet_usage>
@@ -39,7 +37,7 @@ Use Excel formulas for totals and derived cells: a cell whose string value start
 export class ArtifactsCapability implements RunCapability {
   readonly id = 'artifacts';
   readonly description =
-    'Create, edit and read documents (letters, reports, drafts to export as Word/PDF), mermaid diagrams (flowcharts, org charts, sequence diagrams) and spreadsheets (tables to edit or export to Excel) that the user views and edits next to the chat. Load it right away, without asking first, whenever the user asks you to write a letter, report or other document, or asks for a diagram or a table to edit (Dokument, Brief, Schreiben, Bericht, Vorlage, Entwurf, Ablaufdiagramm, Organigramm, Tabelle, Excel).';
+    'Create, edit and read documents (letters, reports, drafts to export as Word/PDF), mermaid diagrams to edit or export (org charts, sequence diagrams, flowcharts) and spreadsheets (tables to edit or export to Excel) that the user views and edits next to the chat. Load it right away, without asking first, whenever the user asks you to write a letter, report or other document, or asks for a diagram or a table to edit or export (Dokument, Brief, Schreiben, Bericht, Vorlage, Entwurf, Organigramm, Excel). Not for explanations, plans or overviews, however detailed: those are answered in the chat, with visuals.';
 
   constructor(
     private readonly artifactToolAssembler: ArtifactToolAssemblerService,

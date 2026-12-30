@@ -23,6 +23,7 @@ import { LegalReferencesCapability } from 'src/domain/runs/application/services/
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { NotificationContextCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/notification-context.capability';
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/release-note-context.capability';
+import { PlainFormattingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/plain-formatting.capability';
 import { ReplyLanguageCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/reply-language.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/outlook-add-in.capability';
 import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
@@ -92,6 +93,7 @@ function buildOutlookProfile(): OfficeRunProfile {
     dataHandling: new DataHandlingCapability(),
     anonymization: new AnonymizationCapability(),
     behavior: new BehaviorCapability(),
+    plainFormatting: new PlainFormattingCapability(),
     replyLanguage: new ReplyLanguageCapability(),
     legalReferences: new LegalReferencesCapability(),
     customInstructions: new CustomInstructionsCapability(

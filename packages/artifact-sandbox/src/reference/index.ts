@@ -68,7 +68,7 @@ Kit:
 - DataState data={dataset} (or data={[a, b]}) className="h-64": renders its children when the data is ready and a placeholder while it loads or is unavailable; wrap each part that uses a dataset, so the rest keeps working. KpiCard data={dataset} does the same for one tile.
 - ChartContainer config={{ key: { label, color: 'var(--chart-1)' } }} className="h-64 w-full" around one recharts chart; each series uses var(--color-<its config key>). ChartTooltip content={<ChartTooltipContent />}, ChartLegend content={<ChartLegendContent />}
 
-For a single chart, use bar_chart, line_chart or pie_chart instead; for a static flowchart, create_diagram (Mermaid).
+For a single chart or a static flowchart, write a visual in your answer instead.
 
 Dashboard example:
 \`\`\`jsx
