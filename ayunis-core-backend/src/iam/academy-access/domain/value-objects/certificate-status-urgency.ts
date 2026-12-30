@@ -7,6 +7,13 @@ import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-o
  */
 export const EXPIRING_SOON_DAYS = 30;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Last expiry that still counts as "expiring soon" at `now`. */
+export function expiringSoonUntil(now: Date): Date {
+  return new Date(now.getTime() + EXPIRING_SOON_DAYS * DAY_MS);
+}
+
 /**
  * Sort weight for the overview's default order: the members an admin has to act
  * on come first, and "valid" — the state needing no attention — comes last.

@@ -3,19 +3,19 @@ import type {
   OrgCertificateStatusesCriteria,
   OrgCertificateStatusesFilter,
 } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository.port';
-import { AcademyAccessMode } from 'src/iam/academy-access/domain/value-objects/academy-access-mode.enum';
-import { EXPIRING_SOON_DAYS } from './certificate-validity-status.util';
+import type { OrgAcademyAccessSettings } from 'src/iam/academy-access/domain/org-academy-access-settings.entity';
+import { expiringSoonUntil } from 'src/iam/academy-access/domain/value-objects/certificate-status-urgency';
 
 export function buildOrgCertificateStatusesCriteria(
   filter: OrgCertificateStatusesFilter,
-  mode: AcademyAccessMode,
+  settings: OrgAcademyAccessSettings,
   now: Date,
 ): OrgCertificateStatusesCriteria {
   return {
     ...filter,
-    renewalRequired: mode === AcademyAccessMode.REQUIRED_ANNUALLY,
+    renewalRequired: settings.requiresRenewal(),
     validityMonths: ACADEMY_COMPLETION_VALIDITY_MONTHS,
     now,
-    expiringSoonUntil: new Date(now.getTime() + EXPIRING_SOON_DAYS * 86400000),
+    expiringSoonUntil: expiringSoonUntil(now),
   };
 }

@@ -4,7 +4,7 @@ import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import { AcademyCertificateGuard } from './academy-certificate.guard';
 import type { EvaluateAcademyAccessUseCase } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.use-case';
-import type { AcademyAccessEvaluation } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.use-case';
+import type { AcademyAccessEvaluation } from 'src/iam/academy-access/domain/org-academy-access-settings.entity';
 import { AcademyAccessMode } from 'src/iam/academy-access/domain/value-objects/academy-access-mode.enum';
 import { AcademyCertificateRequiredError } from 'src/iam/academy-access/application/academy-access.errors';
 import { REQUIRE_ACADEMY_CERTIFICATE_KEY } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
