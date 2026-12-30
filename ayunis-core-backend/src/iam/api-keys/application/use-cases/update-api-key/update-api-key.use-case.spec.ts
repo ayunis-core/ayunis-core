@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
+import { ApiKeyInvalidInputError } from 'src/iam/api-keys/domain/api-key.errors';
 import {
-  ApiKeyInvalidInputError,
   ApiKeyNotEditableError,
   ApiKeyNotFoundError,
   UnexpectedApiKeyError,

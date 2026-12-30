@@ -42,4 +42,39 @@ export class ApiKey {
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }
+
+  static formatSecret(randomPart: string): { secret: string; prefix: string } {
+    return {
+      secret: `${ApiKey.KEY_PREFIX}${randomPart}`,
+      prefix: randomPart.slice(0, ApiKey.LOOKUP_PREFIX_LENGTH),
+    };
+  }
+
+  /** Returns null when the token does not have the format of an API key. */
+  static lookupPrefixOf(token: string): string | null {
+    if (!token.startsWith(ApiKey.KEY_PREFIX)) {
+      return null;
+    }
+    const randomPart = token.slice(ApiKey.KEY_PREFIX.length);
+    if (randomPart.length < ApiKey.LOOKUP_PREFIX_LENGTH) {
+      return null;
+    }
+    return randomPart.slice(0, ApiKey.LOOKUP_PREFIX_LENGTH);
+  }
+
+  isRevoked(): boolean {
+    return this.revokedAt !== null;
+  }
+
+  // Asks for "still valid" and negates it, so an unreadable expiry date counts
+  // as expired instead of never expiring.
+  isExpired(now: Date): boolean {
+    const stillValid =
+      this.expiresAt === null || this.expiresAt.getTime() > now.getTime();
+    return !stillValid;
+  }
+
+  isActive(now: Date): boolean {
+    return !this.isRevoked() && !this.isExpired(now);
+  }
 }

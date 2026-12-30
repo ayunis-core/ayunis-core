@@ -32,7 +32,7 @@ export class ValidateApiKeyUseCase {
   // Unknown prefix, hash mismatch, and revoked keys collapse to a single
   // error — never reveal which branch failed.
   private async lookupAndAuthenticate(token: string): Promise<ApiKey> {
-    const prefix = derivePrefix(token);
+    const prefix = ApiKey.lookupPrefixOf(token);
     if (prefix === null) {
       throw new ApiKeyNotFoundError();
     }
@@ -45,7 +45,7 @@ export class ValidateApiKeyUseCase {
     const matches = await this.compareHashUseCase.execute(
       new CompareHashCommand(token, apiKey.hash),
     );
-    if (!matches || apiKey.revokedAt !== null) {
+    if (!matches || apiKey.isRevoked()) {
       throw new ApiKeyNotFoundError();
     }
 
@@ -53,7 +53,7 @@ export class ValidateApiKeyUseCase {
   }
 
   private assertNotExpired(apiKey: ApiKey): void {
-    if (apiKey.expiresAt === null || apiKey.expiresAt.getTime() > Date.now()) {
+    if (!apiKey.isExpired(new Date())) {
       return;
     }
     // Log apiKeyId server-side for forensics — never include in the public
@@ -61,15 +61,4 @@ export class ValidateApiKeyUseCase {
     this.logger.warn({ apiKeyId: apiKey.id }, 'Rejected expired API key');
     throw new ApiKeyExpiredError();
   }
-}
-
-function derivePrefix(token: string): string | null {
-  if (!token.startsWith(ApiKey.KEY_PREFIX)) {
-    return null;
-  }
-  const randomPart = token.slice(ApiKey.KEY_PREFIX.length);
-  if (randomPart.length < ApiKey.LOOKUP_PREFIX_LENGTH) {
-    return null;
-  }
-  return randomPart.slice(0, ApiKey.LOOKUP_PREFIX_LENGTH);
 }

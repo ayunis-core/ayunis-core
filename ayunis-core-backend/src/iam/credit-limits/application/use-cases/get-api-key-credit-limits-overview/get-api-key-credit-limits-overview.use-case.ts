@@ -8,7 +8,6 @@ import { ListApiKeysByOrgUseCase } from 'src/iam/api-keys/application/use-cases/
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import type { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
-import type { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import type { ApiKeyCreditLimitOverviewItem } from './api-key-credit-limit.result';
 import { GetApiKeyCreditLimitsOverviewQuery } from './get-api-key-credit-limits-overview.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';
@@ -51,7 +50,7 @@ export class GetApiKeyCreditLimitsOverviewUseCase {
     const now = new Date();
     const limits = onlyActiveKeys
       ? allLimits.filter((limit) =>
-          isActive(apiKeyById.get(limit.apiKeyId), now),
+          apiKeyById.get(limit.apiKeyId)?.isActive(now),
         )
       : allLimits;
     const existingIds = limits
@@ -73,11 +72,4 @@ export class GetApiKeyCreditLimitsOverviewUseCase {
         : 0,
     }));
   }
-}
-
-function isActive(apiKey: ApiKey | undefined, now: Date): boolean {
-  return (
-    apiKey?.revokedAt === null &&
-    (apiKey.expiresAt === null || apiKey.expiresAt > now)
-  );
 }

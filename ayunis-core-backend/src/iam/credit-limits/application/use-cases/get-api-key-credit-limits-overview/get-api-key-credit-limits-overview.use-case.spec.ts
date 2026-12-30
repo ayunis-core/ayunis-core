@@ -4,6 +4,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { GetMonthlyCreditUsageForApiKeysUseCase } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-api-keys/get-monthly-credit-usage-for-api-keys.use-case';
 import { ListApiKeysByOrgUseCase } from 'src/iam/api-keys/application/use-cases/list-api-keys-by-org/list-api-keys-by-org.use-case';
+import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import {
   anApiKeyCreditLimit,
@@ -22,6 +23,18 @@ describe('GetApiKeyCreditLimitsOverviewUseCase', () => {
   let getUsage: { execute: jest.Mock };
 
   const since = new Date('2026-07-10T00:00:00.000Z');
+
+  const anApiKey = (
+    params: Pick<ApiKey, 'id' | 'name'> &
+      Partial<Pick<ApiKey, 'expiresAt' | 'revokedAt'>>,
+  ) =>
+    new ApiKey({
+      ...params,
+      prefix: 'abcdefghijkl',
+      hash: 'stored-bcrypt-hash',
+      orgId: TEST_ORG_ID,
+      createdByUserId: null,
+    });
 
   beforeEach(async () => {
     repository = createMockCreditLimitRepository();
@@ -102,19 +115,17 @@ describe('GetApiKeyCreditLimitsOverviewUseCase', () => {
       anApiKeyCreditLimit({ apiKeyId: expiredId }),
     ]);
     listApiKeys.execute.mockResolvedValue([
-      {
+      anApiKey({
         id: TEST_API_KEY_ID,
         name: 'Finance export',
-        revokedAt: null,
         expiresAt: new Date(Date.now() + 60_000),
-      },
-      { id: revokedId, name: 'Old', revokedAt: new Date(), expiresAt: null },
-      {
+      }),
+      anApiKey({ id: revokedId, name: 'Old', revokedAt: new Date() }),
+      anApiKey({
         id: expiredId,
         name: 'Pilot',
-        revokedAt: null,
         expiresAt: new Date(Date.now() - 60_000),
-      },
+      }),
     ]);
 
     const active = await useCase.execute(
