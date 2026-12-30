@@ -15,7 +15,7 @@ import {
 } from 'src/domain/routines/application/routines.errors';
 import { RoutineModelService } from 'src/domain/routines/application/services/routine-model.service';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
-import { routineInternetSettings } from 'src/domain/routines/domain/routine-internet-access';
+import { internetChangesForEdit } from 'src/domain/routines/domain/routine-internet-access';
 import { scheduleChangesForEdit } from 'src/domain/routines/domain/routine-schedule';
 import {
   routineSchedule,
@@ -49,10 +49,18 @@ export class UpdateRoutineUseCase {
     const changes = { ...rest, schedule: parseSchedule(command.schedule) };
     const current = await this.routinesRepository.findByIdForUpdate(userId, id);
     if (!current) throw new RoutineNotFoundError(id);
+    const model = await this.modelChanges({ modelId, mode });
+    const internet = internetChangesForEdit(current, {
+      internetAccess,
+      allowedDomains,
+    });
+    if (!internet.ok) {
+      throw new RoutineInvalidAllowedDomainsError(internet.problem);
+    }
     const updated = await this.routinesRepository.updateDefinition(userId, id, {
       ...changes,
-      ...(await this.modelChanges({ modelId, mode })),
-      ...internetChanges(current, { internetAccess, allowedDomains }),
+      ...model,
+      ...internet.changes,
       ...scheduleChangesForEdit(current, changes, new Date()),
     });
     if (!updated) throw new RoutineNotFoundError(id);
@@ -75,29 +83,4 @@ function parseSchedule(
   const result = routineSchedule(input);
   if (!result.ok) throw new RoutineInvalidScheduleError(result.problem);
   return result.schedule;
-}
-
-/**
- * The mode and the list are checked together, as they will be stored: an
- * omitted one keeps its stored value, so switching to `allowlist` works with
- * the domains the routine already has.
- */
-function internetChanges(
-  current: Routine,
-  changes: Pick<UpdateRoutineCommand, 'internetAccess' | 'allowedDomains'>,
-): Pick<RoutineDefinitionChanges, 'internetAccess' | 'allowedDomains'> {
-  const { internetAccess, allowedDomains } = changes;
-  if (internetAccess === undefined && allowedDomains === undefined) return {};
-  const internet = routineInternetSettings(
-    internetAccess ?? current.internetAccess,
-    allowedDomains ?? current.allowedDomains,
-  );
-  if (!internet.ok)
-    throw new RoutineInvalidAllowedDomainsError(internet.problem);
-  return {
-    ...(internetAccess !== undefined && { internetAccess }),
-    ...(allowedDomains !== undefined && {
-      allowedDomains: internet.settings.allowedDomains,
-    }),
-  };
 }

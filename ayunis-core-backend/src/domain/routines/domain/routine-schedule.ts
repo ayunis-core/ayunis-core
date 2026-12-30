@@ -102,6 +102,14 @@ export function scheduledRunKey(startAt: Date): string {
   return `${isoDate(year, month, day)}-${pad(hour)}${pad(minute)}`;
 }
 
+/** A new routine is scheduled only when it is created enabled. */
+export function initialNextRunAt(
+  routine: Pick<Routine, 'id' | 'schedule' | 'enabled'>,
+  now: Date,
+): Date | null {
+  return routine.enabled ? nextRoutineRunAt(routine, now) : null;
+}
+
 /**
  * How an edit moves the schedule. Disabling removes the scheduled run;
  * re-enabling schedules the next one and clears the pause and the failure

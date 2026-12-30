@@ -62,6 +62,39 @@ export function routineInternetSettings(
   };
 }
 
+export type RoutineInternetChangesResult =
+  | { ok: true; changes: Partial<RoutineInternetSettings> }
+  | { ok: false; problem: RoutineInternetSettingsProblem };
+
+/**
+ * The mode and the list are checked together, as they will be stored: an
+ * omitted one keeps its stored value, so switching to `allowlist` works with
+ * the domains the routine already has.
+ */
+export function internetChangesForEdit(
+  current: RoutineInternetSettings,
+  changes: Partial<RoutineInternetSettings>,
+): RoutineInternetChangesResult {
+  const { internetAccess, allowedDomains } = changes;
+  if (internetAccess === undefined && allowedDomains === undefined) {
+    return { ok: true, changes: {} };
+  }
+  const result = routineInternetSettings(
+    internetAccess ?? current.internetAccess,
+    allowedDomains ?? current.allowedDomains,
+  );
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    changes: {
+      ...(internetAccess !== undefined && { internetAccess }),
+      ...(allowedDomains !== undefined && {
+        allowedDomains: result.settings.allowedDomains,
+      }),
+    },
+  };
+}
+
 export function describeRoutineInternetSettingsProblem(
   problem: RoutineInternetSettingsProblem,
 ): string {
