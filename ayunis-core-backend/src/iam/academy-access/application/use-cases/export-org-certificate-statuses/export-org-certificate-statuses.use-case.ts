@@ -71,7 +71,7 @@ export class ExportOrgCertificateStatusesUseCase {
     const statuses = await this.repository.findAll(
       buildOrgCertificateStatusesCriteria(
         { orgId, search: query.search, status: query.status },
-        settings.mode,
+        settings,
         new Date(),
       ),
     );

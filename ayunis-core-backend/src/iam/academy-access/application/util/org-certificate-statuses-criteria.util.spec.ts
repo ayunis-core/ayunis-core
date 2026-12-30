@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { OrgAcademyAccessSettings } from 'src/iam/academy-access/domain/org-academy-access-settings.entity';
 import { AcademyAccessMode } from 'src/iam/academy-access/domain/value-objects/academy-access-mode.enum';
 import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-objects/certificate-validity-status.enum';
 import { buildOrgCertificateStatusesCriteria } from './org-certificate-statuses-criteria.util';
@@ -14,7 +15,10 @@ it('combines filters with annual validity and one supplied clock without mutatin
   expect(
     buildOrgCertificateStatusesCriteria(
       filter,
-      AcademyAccessMode.REQUIRED_ANNUALLY,
+      new OrgAcademyAccessSettings({
+        orgId: filter.orgId,
+        mode: AcademyAccessMode.REQUIRED_ANNUALLY,
+      }),
       NOW,
     ),
   ).toEqual({
@@ -30,9 +34,13 @@ it('combines filters with annual validity and one supplied clock without mutatin
 it.each([AcademyAccessMode.REQUIRED_ONCE, AcademyAccessMode.UNRESTRICTED])(
   'does not require renewal for %s',
   (mode) => {
+    const orgId = randomUUID();
     expect(
-      buildOrgCertificateStatusesCriteria({ orgId: randomUUID() }, mode, NOW)
-        .renewalRequired,
+      buildOrgCertificateStatusesCriteria(
+        { orgId },
+        new OrgAcademyAccessSettings({ orgId, mode }),
+        NOW,
+      ).renewalRequired,
     ).toBe(false);
   },
 );

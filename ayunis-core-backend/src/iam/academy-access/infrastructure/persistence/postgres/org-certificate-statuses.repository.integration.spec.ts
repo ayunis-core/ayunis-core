@@ -11,7 +11,7 @@ import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persi
 import { AcademyExternalTrainingRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-external-training.record';
 import { CalendarDay } from 'src/common/types/calendar-day';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
-import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
+import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/domain/value-objects/certificate-status-urgency';
 import { resolveCertificateValidityStatus } from 'src/iam/academy-access/testing/certificate-validity-status-reference';
 import type { OrgCertificateStatusesCriteria } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository.port';
 import { PostgresOrgCertificateStatusesRepository } from './org-certificate-statuses.repository';

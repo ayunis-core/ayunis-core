@@ -34,6 +34,11 @@ request, so the checks are ordered cheapest-first and short-circuit:
    rather than calculating it locally. Chapter confirmations remain entirely
    inside the academy module.
 
+The rules live on `OrgAcademyAccessSettings`: `requiresCertificate`,
+`requiresRenewal`, `isGated(addonActive)`, `ungated` and
+`evaluateCompletion(completion, now)`. The use case only does the lookups, in the
+order above.
+
 `expiresAt` is reported only in `required_annually` — surfacing it elsewhere
 would imply a deadline that mode does not have. Nothing is cached: "passing
 immediately unlocks Core" rules out caching completion, and the short-circuit
@@ -153,7 +158,8 @@ every table page; calculating statuses only after pagination would produce
 incorrect filtered totals and ordering. Name ordering uses PostgreSQL's ICU root
 collation, followed by user ID for stable pagination.
 
-Default order is most-urgent-first (`expired`, `expiring_soon`, `not_passed`,
+The warning window and the urgency order live in
+`domain/value-objects/certificate-status-urgency.ts`. Default order is most-urgent-first (`expired`, `expiring_soon`, `not_passed`,
 `valid`, then name and user ID). Export uses the same filters and order without
 pagination. Existing org/user indexes and the unique completion user ID support
 the join. `CreateAcademyCertificateMembersView` creates the view; no new table
@@ -246,8 +252,9 @@ count.
 
 ## Layout
 
-Standard hexagonal: `domain/` (settings entity + mode and validity-status
-enums), `application/` (port, errors, decorator, guard, use cases, the
-`OrgCertificateStatus` model, the `OrgMemberResolver` service, pure status and
-criteria utils), `infrastructure/persistence/postgres/` (records, mapped view, mapper and repository),
-`presenters/http/`.
+Standard hexagonal: `domain/` (settings entity with the gate rules, mode and
+validity-status enums, warning window and urgency order), `application/` (port,
+errors, decorator, guard, use cases, the `OrgCertificateStatus` model, the
+`OrgMemberResolver` service, pure criteria util),
+`infrastructure/persistence/postgres/` (records, mapped view, mapper and
+repository), `presenters/http/`.

@@ -43,7 +43,7 @@ export class ListOrgCertificateStatusesUseCase {
     return this.repository.findPage(
       buildOrgCertificateStatusesCriteria(
         { orgId, search: query.search, status: query.status },
-        settings.mode,
+        settings,
         new Date(),
       ),
       { limit: query.limit, offset: query.offset },
