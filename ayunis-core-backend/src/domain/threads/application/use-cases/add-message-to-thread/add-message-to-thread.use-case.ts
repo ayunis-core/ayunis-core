@@ -25,7 +25,7 @@ export class AddMessageToThreadUseCase {
       'addMessage',
     );
     try {
-      command.thread.messages.push(command.message);
+      command.thread.addMessage(command.message);
 
       // Emitting on every message addition is intentional: it gives the
       // distribution of thread sizes at write time. The _sum/_count ratio

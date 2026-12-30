@@ -37,11 +37,9 @@ export class RemoveKnowledgeBaseFromThreadUseCase {
       throw new ThreadNotFoundError(command.threadId, userId);
     }
 
-    const currentAssignments = thread.knowledgeBaseAssignments ?? [];
-    const isAssigned = currentAssignments.some(
-      (a) =>
-        a.knowledgeBase.id === command.knowledgeBaseId &&
-        a.originSkillId === command.originSkillId,
+    const isAssigned = thread.hasKnowledgeBaseAssignment(
+      command.knowledgeBaseId,
+      command.originSkillId,
     );
 
     if (!isAssigned) {

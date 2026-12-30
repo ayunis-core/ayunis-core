@@ -18,10 +18,8 @@ import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import { SourceType } from 'src/domain/sources/domain/source-type.enum';
 import { Source } from 'src/domain/sources/domain/source.entity';
-import {
-  SourceAdditionError,
-  SourceAlreadyAssignedError,
-} from 'src/domain/threads/application/threads.errors';
+import { SourceAdditionError } from 'src/domain/threads/application/threads.errors';
+import { SourceAlreadyAssignedError } from 'src/domain/threads/domain/threads.errors';
 
 class ConcreteSource extends Source {
   constructor(params: { id?: UUID; name: string }) {

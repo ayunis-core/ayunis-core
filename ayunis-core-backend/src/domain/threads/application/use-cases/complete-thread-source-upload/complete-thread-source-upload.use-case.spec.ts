@@ -11,7 +11,8 @@ import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
-import { ThreadSourceLimitExceededError } from 'src/domain/threads/application/threads.errors';
+import { ThreadSourceLimitExceededError } from 'src/domain/threads/domain/threads.errors';
+import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 
 const THREAD_ID = '33333333-3333-3333-3333-333333333333' as UUID;
@@ -50,10 +51,12 @@ describe('CompleteThreadSourceUploadUseCase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     findThread.execute.mockResolvedValue({
-      thread: {
+      thread: new Thread({
         id: THREAD_ID,
+        userId: USER_ID,
+        messages: [],
         sourceAssignments: [new SourceAssignment({ source: attached })],
-      },
+      }),
     });
     completeUpload.execute.mockImplementation(
       async (cmd: { attach: (sources: FileSource[]) => Promise<void> }) => {
@@ -99,7 +102,12 @@ describe('CompleteThreadSourceUploadUseCase', () => {
         }),
     );
     findThread.execute.mockResolvedValue({
-      thread: { id: THREAD_ID, sourceAssignments: full },
+      thread: new Thread({
+        id: THREAD_ID,
+        userId: USER_ID,
+        messages: [],
+        sourceAssignments: full,
+      }),
     });
     completeUpload.execute.mockImplementation(
       (cmd: { ensureCapacityFor: (n: number) => void }) => {

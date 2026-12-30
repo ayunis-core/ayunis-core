@@ -1,10 +1,8 @@
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
-import {
-  ThreadErrorCode,
-  ThreadNotFoundError,
-} from 'src/domain/threads/application/threads.errors';
+import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
+import { ThreadErrorCode } from 'src/domain/threads/domain/threads.errors';
 import { UpdateThreadTitleCommand } from './update-thread-title.command';
 import { UpdateThreadTitleUseCase } from './update-thread-title.use-case';
 

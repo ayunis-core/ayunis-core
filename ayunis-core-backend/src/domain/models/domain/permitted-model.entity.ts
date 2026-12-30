@@ -63,6 +63,17 @@ export function isMemoryAvailable(permit: PermittedModel): boolean {
   return permit.memoryAccess && !permit.anonymousOnly;
 }
 
+/**
+ * Whether a chat is treated as anonymous: it was started that way, or the
+ * current grant of its model is anonymous-only. Fails closed without a grant.
+ */
+export function isEffectivelyAnonymous(
+  chatIsAnonymous: boolean,
+  permit: PermittedModel | undefined,
+): boolean {
+  return chatIsAnonymous || (permit?.anonymousOnly ?? true);
+}
+
 export class PermittedLanguageModel extends PermittedModel {
   public readonly model: LanguageModel;
   constructor(params: {

@@ -24,7 +24,6 @@
     "src/domain/runs/application/services/tool-result-collector.service.ts sets ToolResultMessageContent.isError",
     "src/domain/thread-pii-masks/application/use-cases/unmask-thread-pii-mask/unmask-thread-pii-mask.use-case.ts sets ThreadPiiMask.unmasked",
     "src/domain/thread-pii-masks/application/use-cases/unmask-thread-pii-mask/unmask-thread-pii-mask.use-case.ts sets ThreadPiiMask.updatedAt",
-    "src/domain/threads/application/use-cases/find-thread/find-thread.use-case.ts sets Thread.compaction",
     "src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.use-case.ts sets WorkspaceMember.role",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.confirmedAt",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.failedAttempts",

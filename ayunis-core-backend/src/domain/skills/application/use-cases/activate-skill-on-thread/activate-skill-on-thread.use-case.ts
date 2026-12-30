@@ -9,7 +9,7 @@ import { AddKnowledgeBaseToThreadUseCase } from 'src/domain/threads/application/
 import { AddKnowledgeBaseToThreadCommand } from 'src/domain/threads/application/use-cases/add-knowledge-base-to-thread/add-knowledge-base-to-thread.command';
 import { GetSourcesByIdsUseCase } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
 import { GetSourcesByIdsQuery } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.query';
-import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
+import { SourceAlreadyAssignedError } from 'src/domain/threads/domain/threads.errors';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';
 import { hasUsableContent } from 'src/domain/sources/domain/source-availability';

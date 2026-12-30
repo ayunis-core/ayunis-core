@@ -7,8 +7,7 @@ import { SourceAdditionError } from 'src/domain/threads/application/threads.erro
 import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
-import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
+import { SourceAlreadyAssignedError } from 'src/domain/threads/domain/threads.errors';
 
 @Injectable()
 export class AddSourceToThreadUseCase {
@@ -46,8 +45,8 @@ export class AddSourceToThreadUseCase {
         );
       }
 
-      const currentAssignments = freshThread.sourceAssignments ?? [];
-      this.assertSourceCanBeAdded(currentAssignments, command.source.id);
+      freshThread.assertSourceNotAssigned(command.source.id);
+      freshThread.assertCanAddSources();
 
       return await this.threadsRepository.addSourceAssignment({
         threadId: command.thread.id,
@@ -60,19 +59,6 @@ export class AddSourceToThreadUseCase {
     } catch (error) {
       throw this.mapAddSourceError(error, command);
     }
-  }
-
-  private assertSourceCanBeAdded(
-    assignments: SourceAssignment[],
-    sourceId: string,
-  ): void {
-    const sourceExists = assignments.some(
-      (assignment) => assignment.source.id === sourceId,
-    );
-    if (sourceExists) {
-      throw new SourceAlreadyAssignedError(sourceId);
-    }
-    assertThreadHasSourceCapacity(assignments);
   }
 
   private mapAddSourceError(error: unknown, command: AddSourceCommand): Error {
