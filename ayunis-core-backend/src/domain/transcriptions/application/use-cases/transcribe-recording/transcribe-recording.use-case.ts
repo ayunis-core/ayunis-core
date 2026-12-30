@@ -16,11 +16,9 @@ import {
 } from 'src/domain/transcriptions/application/ports/audio-segmenter.port';
 import { TranscriptionPort } from 'src/domain/transcriptions/application/ports/transcription.port';
 import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
-import {
-  InvalidAudioFileError,
-  UnexpectedTranscriptionError,
-} from 'src/domain/transcriptions/application/transcription.errors';
-import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio.util';
+import { UnexpectedTranscriptionError } from 'src/domain/transcriptions/application/transcription.errors';
+import { assertAcceptedAudio } from 'src/domain/transcriptions/domain/audio-limits';
+import { InvalidAudioFileError } from 'src/domain/transcriptions/domain/transcription.errors';
 import type {
   RecordingTranscript,
   TranscriptSegment,
@@ -74,7 +72,11 @@ export class TranscribeRecordingUseCase {
     );
     getRequiredOrgId(this.contextService);
     const { recording, fileName, mimeType } = command;
-    validateAudio(recording ?? command.file, mimeType, this.maxUploadBytes);
+    assertAcceptedAudio(
+      recording ? recording.size : command.file.length,
+      mimeType,
+      this.maxUploadBytes,
+    );
     await assertProcessingActive(command.processingContext);
     const identity =
       recording?.sha256 ??

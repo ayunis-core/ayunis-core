@@ -5,8 +5,8 @@ import type {
 } from 'src/domain/transcriptions/domain/recording-transcript';
 import { TranscriptionFailedError } from 'src/domain/transcriptions/application/transcription.errors';
 import {
-  formatTimestamp,
-  speakerTurns,
+  formatTurn,
+  toTranscriptTurns,
 } from 'src/domain/transcriptions/domain/transcript-turns';
 
 export function restoreTranscript(
@@ -65,20 +65,14 @@ export function formatTranscript(
 ): string[] {
   if (result.segments.length === 0)
     return result.text.trim() ? [result.text.trim()] : [];
-  const speakers = new Map<string, number>();
-  return speakerTurns(result.segments)
-    .filter((part) => part.text.trim())
-    .map((part) => {
-      let label = '';
-      if (part.speakerId !== undefined) {
-        if (!speakers.has(part.speakerId))
-          speakers.set(part.speakerId, speakers.size + 1);
-        label = `Speaker ${speakers.get(part.speakerId)}: `;
-        if (segment.partNumber !== undefined)
-          label = `Part ${segment.partNumber} / ${label}`;
-      }
-      return `[${formatTimestamp(segment.start + part.start)} - ${formatTimestamp(segment.start + part.end)}] ${label}${part.text.trim().replace(/\s+/g, ' ')}`;
-    });
+  return toTranscriptTurns(result.segments).map((turn) =>
+    formatTurn({
+      ...turn,
+      start: segment.start + turn.start,
+      end: segment.start + turn.end,
+      partNumber: segment.partNumber,
+    }),
+  );
 }
 
 /**

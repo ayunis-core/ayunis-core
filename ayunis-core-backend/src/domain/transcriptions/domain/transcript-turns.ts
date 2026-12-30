@@ -3,6 +3,8 @@ import type { TranscriptSegment } from './recording-transcript';
 export interface TranscriptTurn extends TranscriptSegment {
   /** Speakers numbered in order of first appearance, as in the transcript text. */
   speakerNumber?: number;
+  /** Set when the recording was split, since each part numbers its speakers anew. */
+  partNumber?: number;
 }
 
 /**
@@ -10,9 +12,7 @@ export interface TranscriptTurn extends TranscriptSegment {
  * segments stay separate, and a turn is closed before it grows past 2,000
  * characters.
  */
-export function speakerTurns(
-  segments: TranscriptSegment[],
-): TranscriptSegment[] {
+function speakerTurns(segments: TranscriptSegment[]): TranscriptSegment[] {
   const turns: TranscriptSegment[] = [];
   for (const segment of segments) {
     const previous = turns.at(-1);
@@ -52,11 +52,15 @@ export function formatTimestamp(seconds: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(milliseconds % 1000).padStart(3, '0')}`;
 }
 
-/** One transcript line as in the text: `[start - end] Speaker N: text`. */
+/** One transcript line: `[start - end] Speaker N: text`, or `Part M / Speaker N` for a part. */
 export function formatTurn(turn: TranscriptTurn): string {
-  const label =
-    turn.speakerNumber === undefined ? '' : `Speaker ${turn.speakerNumber}: `;
-  return `[${formatTimestamp(turn.start)} - ${formatTimestamp(turn.end)}] ${label}${turn.text}`;
+  return `[${formatTimestamp(turn.start)} - ${formatTimestamp(turn.end)}] ${speakerLabel(turn)}${turn.text}`;
+}
+
+function speakerLabel({ speakerNumber, partNumber }: TranscriptTurn): string {
+  if (speakerNumber === undefined) return '';
+  const part = partNumber === undefined ? '' : `Part ${partNumber} / `;
+  return `${part}Speaker ${speakerNumber}: `;
 }
 
 const TURN_SPEAKER_PATTERN = /^\[[^\]\n]*\] Speaker (\d+): /gm;
