@@ -1,13 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedAdventCalendarError } from 'src/domain/advent-calendar/application/advent-calendar.errors';
-import type { AdventCalendarView } from 'src/domain/advent-calendar/application/models/advent-calendar-view.model';
 import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository.port';
+import { AdventCalendarAccessService } from 'src/domain/advent-calendar/application/services/advent-calendar-access.service';
+import { seesDoors } from 'src/domain/advent-calendar/domain/advent-calendar-access';
 import {
-  AdventCalendarAccessService,
   buildAdventCalendarView,
-  seesDoors,
-} from 'src/domain/advent-calendar/application/services/advent-calendar-access.service';
+  type AdventCalendarView,
+} from 'src/domain/advent-calendar/domain/advent-calendar-view';
 
 @Injectable()
 export class GetAdventCalendarUseCase {

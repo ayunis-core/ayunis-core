@@ -32,6 +32,22 @@ export type AdventCalendarButton =
   | AdventCalendarPromptButton
   | AdventCalendarQuizButton;
 
+export function hasAtMostOneQuiz(
+  buttons: readonly { readonly kind?: unknown }[],
+): boolean {
+  return (
+    buttons.filter(({ kind }) => kind === AdventCalendarButtonKind.QUIZ)
+      .length <= 1
+  );
+}
+
+export function pointsToAnswer(
+  index: number,
+  answers: readonly unknown[],
+): boolean {
+  return Number.isInteger(index) && index >= 0 && index < answers.length;
+}
+
 function parseUrl(input: string): URL | null {
   try {
     return new URL(input);

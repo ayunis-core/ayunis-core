@@ -1,7 +1,10 @@
 import type { ValidationArguments, ValidationOptions } from 'class-validator';
 import { registerDecorator } from 'class-validator';
-import { AdventCalendarButtonKind } from 'src/domain/advent-calendar/domain/advent-calendar-button';
-import { isAdventCalendarLinkUrl } from 'src/domain/advent-calendar/domain/advent-calendar-button';
+import {
+  hasAtMostOneQuiz,
+  isAdventCalendarLinkUrl,
+  pointsToAnswer,
+} from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import { parseVimeoUrl } from 'src/domain/advent-calendar/domain/advent-calendar-media';
 
 function constraint(
@@ -37,12 +40,12 @@ export const AtMostOneQuiz = constraint(
   'atMostOneQuiz',
   (value) =>
     !Array.isArray(value) ||
-    value.filter(
-      (button: unknown) =>
-        typeof button === 'object' &&
-        button !== null &&
-        (button as { kind?: unknown }).kind === AdventCalendarButtonKind.QUIZ,
-    ).length <= 1,
+    hasAtMostOneQuiz(
+      value.filter(
+        (button: unknown): button is object =>
+          typeof button === 'object' && button !== null,
+      ),
+    ),
   '$property may contain at most one quiz',
 );
 
@@ -52,10 +55,9 @@ export const IsAnswerIndex = constraint(
   (value, args) => {
     const { answers } = args.object as { answers?: unknown };
     return (
-      Number.isInteger(value) &&
+      typeof value === 'number' &&
       Array.isArray(answers) &&
-      (value as number) >= 0 &&
-      (value as number) < answers.length
+      pointsToAnswer(value, answers)
     );
   },
   '$property must be the index of one of the answers',
