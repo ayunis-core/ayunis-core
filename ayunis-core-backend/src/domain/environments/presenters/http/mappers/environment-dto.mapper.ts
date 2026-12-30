@@ -1,6 +1,7 @@
 import type { EnvironmentManifestSnapshot } from 'src/domain/environments/domain/environment.entity';
 import type { EnvironmentWithSetupToken } from 'src/domain/environments/application/models/environment-with-setup-token.model';
 import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import type { AccessibleEnvironmentResponseDto } from 'src/domain/environments/presenters/http/dtos/accessible-environment-response.dto';
 import type {
   EnvironmentResponseDto,
   EnvironmentWithSetupTokenResponseDto,
@@ -35,6 +36,18 @@ export function toEnvironmentResponseDto(
       : null,
     createdAt: environment.createdAt.toISOString(),
     updatedAt: environment.updatedAt.toISOString(),
+  };
+}
+
+export function toAccessibleEnvironmentResponseDto({
+  environment,
+  online,
+}: EnvironmentWithStatus): AccessibleEnvironmentResponseDto {
+  return {
+    id: environment.id,
+    name: environment.name,
+    online,
+    offers: environment.offers(),
   };
 }
 

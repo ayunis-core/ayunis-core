@@ -27,6 +27,7 @@ import { PieChartTool } from 'src/domain/tools/domain/tools/pie-chart-tool.entit
 import { DataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-tool.entity';
 import { ActivateMcpTool } from 'src/domain/tools/domain/tools/activate-mcp-tool.entity';
+import { RequestEnvironmentTool } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
 import {
   LoadableToolGroups,
   LoadToolsTool,
@@ -196,6 +197,10 @@ const ACTIVATION_TOOLS: Record<string, ToolCreator> = {
   [ToolType.ACTIVATE_MCP]: (p) =>
     new ActivateMcpTool(
       requireMapContext<UUID>(p.context, ToolType.ACTIVATE_MCP),
+    ),
+  [ToolType.REQUEST_ENVIRONMENT]: (p) =>
+    new RequestEnvironmentTool(
+      requireMapContext<UUID>(p.context, ToolType.REQUEST_ENVIRONMENT),
     ),
 };
 

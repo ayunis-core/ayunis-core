@@ -12,6 +12,7 @@
   "/academy/chapters/{chapterId}/confirm",
   "/academy/course-modules/{courseModuleId}/heartbeat",
   "/academy/progress",
+  "/accessible-environments",
   "/addons",
   "/advent-calendar",
   "/advent-calendar/doors/{day}/image",

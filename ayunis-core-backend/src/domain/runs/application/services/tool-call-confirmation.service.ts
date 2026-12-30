@@ -17,6 +17,12 @@ import {
 } from 'src/domain/runs/domain/run-input.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { parseMcpCanonicalName } from 'src/domain/tools/domain/value-objects/mcp-canonical-name';
+import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+
+/** Calls the user confirms one by one; mirrors `alwaysRequiresApproval`. */
+const NEVER_ALWAYS_ALLOWED: ReadonlySet<string> = new Set([
+  ToolType.REQUEST_ENVIRONMENT,
+]);
 
 export const REJECTED_TOOL_RESULT = 'The user rejected this tool call.';
 const NOT_RUN_TOOL_RESULT =
@@ -138,13 +144,22 @@ function validateDecisions(
   awaiting: readonly ToolUseMessageContent[],
   input: RunToolDecisionsInput,
 ): void {
-  const awaitingIds = new Set(awaiting.map((call) => call.id));
+  const awaitingById = new Map(awaiting.map((call) => [call.id, call]));
   const decided = new Set<string>();
-  for (const { toolCallId } of input.decisions) {
-    if (!awaitingIds.has(toolCallId)) {
+  for (const { toolCallId, alwaysAllow } of input.decisions) {
+    const call = awaitingById.get(toolCallId);
+    if (!call) {
       throw new RunInvalidInputError('Tool call is not awaiting confirmation', {
         toolCallId,
       });
+    }
+    if (alwaysAllow && NEVER_ALWAYS_ALLOWED.has(call.name)) {
+      throw new RunInvalidInputError(
+        'This tool call cannot be always allowed',
+        {
+          toolCallId,
+        },
+      );
     }
     if (decided.has(toolCallId)) {
       throw new RunInvalidInputError('Tool call was decided more than once', {
@@ -153,7 +168,7 @@ function validateDecisions(
     }
     decided.add(toolCallId);
   }
-  const undecided = [...awaitingIds].filter((id) => !decided.has(id));
+  const undecided = [...awaitingById.keys()].filter((id) => !decided.has(id));
   if (undecided.length > 0) {
     throw new RunInvalidInputError(
       'Every tool call awaiting confirmation needs a decision',

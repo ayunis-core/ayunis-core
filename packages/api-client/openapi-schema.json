@@ -18880,6 +18880,32 @@
         "summary": "Disconnect a remote environment: revokes its runner's credential and ends its session",
         "tags": ["environments"]
       }
+    },
+    "/accessible-environments": {
+      "get": {
+        "operationId": "AccessibleEnvironmentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccessibleEnvironmentResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Remote environments are disabled"
+          }
+        },
+        "summary": "List the remote environments the signed-in user may use in chats, with what each offers",
+        "tags": ["environments"]
+      }
     }
   },
   "info": {
@@ -33762,6 +33788,50 @@
           }
         },
         "required": ["path", "message"]
+      },
+      "AccessibleEnvironmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean",
+            "description": "Its runner is connected now"
+          },
+          "offers": {
+            "description": "What it offered when its runner last connected",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentOffersDto"
+              }
+            ]
+          }
+        },
+        "required": ["id", "name", "online", "offers"]
+      },
+      "EnvironmentOffersDto": {
+        "type": "object",
+        "properties": {
+          "readFiles": {
+            "type": "boolean"
+          },
+          "changeFiles": {
+            "type": "boolean"
+          },
+          "runCommands": {
+            "type": "boolean"
+          },
+          "useTools": {
+            "type": "boolean",
+            "description": "Tools beyond reading, changing files and running commands"
+          }
+        },
+        "required": ["readFiles", "changeFiles", "runCommands", "useTools"]
       }
     }
   }

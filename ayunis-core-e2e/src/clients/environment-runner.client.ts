@@ -22,6 +22,16 @@ export interface RunnerManifest {
   warnings?: { name?: string; path: string; message: string }[];
 }
 
+interface SequencedMessage {
+  seq: number;
+  message: {
+    jsonrpc: "2.0";
+    id?: number | string;
+    method?: string;
+    params?: Record<string, unknown>;
+  };
+}
+
 export async function registerRunner(
   publicApi: APIRequestContext,
   setupToken: string,
@@ -58,9 +68,94 @@ export function pollRunnerSession(
   publicApi: APIRequestContext,
   credential: string,
   sessionId: string,
+  ack = 0,
 ): Promise<APIResponse> {
   return publicApi.post(`${BASE}/sessions/${sessionId}/poll`, {
     headers: { authorization: `Bearer ${credential}` },
-    data: { ack: 0 },
+    data: { ack },
   });
+}
+
+function postRunnerMessages(
+  publicApi: APIRequestContext,
+  credential: string,
+  sessionId: string,
+  messages: SequencedMessage[],
+): Promise<APIResponse> {
+  return publicApi.post(`${BASE}/sessions/${sessionId}/messages`, {
+    headers: { authorization: `Bearer ${credential}` },
+    data: { messages },
+  });
+}
+
+export interface FakeRunner {
+  /** Ends the poll loop; Core then shows the environment offline. */
+  stop(): void;
+}
+
+/**
+ * A runner that registers with the setup token, opens a session with the
+ * manifest and keeps a poll open, so the environment stays online for the
+ * whole test. It answers Core's MCP `initialize` and nothing else: enough
+ * for Core to offer the environment, not to use its tools.
+ */
+export async function connectFakeRunner(
+  publicApi: APIRequestContext,
+  setupToken: string,
+  manifest: RunnerManifest,
+): Promise<FakeRunner> {
+  const credential = await registerRunner(publicApi, setupToken);
+  const opened = await openRunnerSession(publicApi, credential, manifest);
+  if (!opened.ok()) {
+    throw new Error(`open session answered ${opened.status()}`);
+  }
+  const { sessionId } = (await opened.json()) as { sessionId: string };
+  let stopped = false;
+  let ack = 0;
+  let sent = 0;
+  const answer = async (message: SequencedMessage["message"]) => {
+    if (message.method !== "initialize" || message.id === undefined) return;
+    sent += 1;
+    await postRunnerMessages(publicApi, credential, sessionId, [
+      {
+        seq: sent,
+        message: {
+          jsonrpc: "2.0",
+          id: message.id,
+          result: {
+            protocolVersion: message.params?.protocolVersion,
+            capabilities: { tools: {} },
+            serverInfo: { name: "e2e-fake-runner", version: "e2e" },
+          },
+        } as SequencedMessage["message"],
+      },
+    ]);
+  };
+  const loop = async () => {
+    while (!stopped) {
+      const response = await pollRunnerSession(
+        publicApi,
+        credential,
+        sessionId,
+        ack,
+      );
+      if (!response.ok()) return;
+      const { messages } = (await response.json()) as {
+        messages: SequencedMessage[];
+      };
+      for (const { seq, message } of messages) {
+        if (seq <= ack) continue;
+        ack = seq;
+        await answer(message);
+      }
+    }
+  };
+  // A poll still held when the test's request context is disposed fails;
+  // the runner is gone by then anyway.
+  void loop().catch(() => undefined);
+  return {
+    stop: () => {
+      stopped = true;
+    },
+  };
 }

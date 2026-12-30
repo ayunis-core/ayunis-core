@@ -32,6 +32,9 @@ import { RecordingsCapability } from 'src/domain/runs/application/services/run-c
 import { OparlCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/oparl.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
+import { RemoteEnvironmentCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/remote-environment.capability';
+import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
@@ -98,6 +101,7 @@ function buildChatProfile(
   memory?: MemoryEntry[],
   principal: Principal = {},
   artifacts: Artifact[] = [],
+  environments: EnvironmentWithStatus[] = [],
 ): ChatRunProfile {
   const { mayManage = true } = principal;
   const userContext = userContextOf(principal);
@@ -136,6 +140,7 @@ function buildChatProfile(
       FeatureFlag.Oparl,
       FeatureFlag.Memory,
       FeatureFlag.SlideDecks,
+      FeatureFlag.RemoteEnvironments,
     ],
   });
   return new ChatRunProfile(
@@ -207,6 +212,12 @@ function buildChatProfile(
       ]) as never,
       userContext as never,
     ),
+    new RemoteEnvironmentCapability(
+      assembleTool,
+      featureFlags,
+      resolved(environments) as never,
+      userContext as never,
+    ),
     new McpCapability(mcpTools),
   );
 }
@@ -222,6 +233,7 @@ function assembleChat(
     artifacts?: Artifact[];
     /** The thread a refresh reads, after a tool changed it. */
     threadAfterRefresh?: Thread;
+    environments?: EnvironmentWithStatus[];
   } = {},
 ) {
   const resolved = <T>(value: T) =>
@@ -250,6 +262,7 @@ function assembleChat(
     options.memory,
     options.principal,
     options.artifacts,
+    options.environments,
   );
   return assembler.assemble(profile, {
     profile: { id: 'chat' },
@@ -379,6 +392,73 @@ describe('ChatRunProfile', () => {
 
       expect(tools).toEqual([]);
       expect(instructions).not.toContain('<available_integrations>');
+    });
+  });
+
+  describe('requesting a remote environment', () => {
+    const ratsprotokolle = new Environment({
+      id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      orgId: TEST_ORG_ID,
+      name: 'Ratsprotokolle',
+      description: 'Protokolle des Gemeinderats',
+    });
+    const environments = [{ environment: ratsprotokolle, online: true }];
+
+    it('asks the user to confirm every request_environment, also in a chat without integrations', async () => {
+      const { tools, toolsNeedingApproval } = await assembleChat({
+        thread: aThread(),
+        environments,
+      });
+
+      expect(tools.map((tool) => tool.name)).toContain(
+        ToolType.REQUEST_ENVIRONMENT,
+      );
+      expect(toolsNeedingApproval).toEqual(
+        new Set([ToolType.REQUEST_ENVIRONMENT]),
+      );
+    });
+
+    it('drops the catalog in the run that continues after the user allowed the environment', async () => {
+      const thread = aThread();
+      const assembled = await assembleChat({
+        thread,
+        environments,
+        threadAfterRefresh: aThread({
+          id: thread.id,
+          environmentId: ratsprotokolle.id,
+        }),
+      });
+      const hook = assembled
+        .createHooks(new RuntimeToolIntegrationRegistry(assembled.tools))
+        .find(({ name }) => name === 'ayunis-remote-environment')!;
+      const ctx = {
+        messages: [
+          {
+            role: 'tool_result',
+            content: [
+              {
+                type: 'tool_result',
+                toolCallId: 'call-1',
+                toolName: ToolType.REQUEST_ENVIRONMENT,
+                result: 'attached',
+              },
+            ],
+          },
+        ],
+        setTools: jest.fn(),
+        setInstructions: jest.fn(),
+        emit: jest.fn(),
+      };
+
+      await hook.runStart!(ctx as never);
+
+      const offered = ctx.setTools.mock.calls[0][0] as { name: string }[];
+      expect(offered.map(({ name }) => name)).not.toContain(
+        ToolType.REQUEST_ENVIRONMENT,
+      );
+      expect(ctx.setInstructions).toHaveBeenCalledWith(
+        expect.not.stringContaining('<available_environments>'),
+      );
     });
   });
 

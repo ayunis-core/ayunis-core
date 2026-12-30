@@ -150,6 +150,7 @@
         "activate_skill": "Fähigkeit aktiviert",
         "load_tools": "Werkzeuge geladen",
         "activate_mcp": "Integration aktiviert",
+        "request_environment": "Remote-Arbeitsumgebung angefragt",
         "get_memory": "Gedächtnis gelesen",
         "set_memory": "Gedächtnis aktualisiert",
         "chat_list": "Frühere Chats aufgelistet",
@@ -509,6 +510,18 @@
       "alwaysAllow": "Immer erlauben",
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
+    },
+    "environmentRequest": {
+      "label": "Remote-Arbeitsumgebung",
+      "intro": "Die KI möchte diese Umgebung in diesem Chat nutzen.",
+      "offersIntro": "Wenn Sie zustimmen, kann die KI:",
+      "offers": {
+        "readFiles": "Dateien lesen",
+        "changeFiles": "Dateien ändern",
+        "runCommands": "Befehle ausführen",
+        "useTools": "Werkzeuge nutzen"
+      },
+      "unavailable": "Diese Umgebung ist für Sie gerade nicht verfügbar."
     },
     "askUser": {
       "multiSelectHint": "Mehrfachauswahl möglich",

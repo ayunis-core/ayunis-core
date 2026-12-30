@@ -146,6 +146,13 @@ const textToolActions: ReadonlyMap<string, ToolAction> = new Map([
       listTargetParam: 'integrations',
     },
   ],
+  [
+    'request_environment',
+    {
+      labelKey: 'chat.timeline.actions.request_environment',
+      targetParams: ['name'],
+    },
+  ],
   ['http', { labelKey: 'chat.timeline.actions.http', targetParams: ['url'] }],
   ['chat_list', { labelKey: 'chat.timeline.actions.chat_list' }],
   ['chat_read', { labelKey: 'chat.timeline.actions.chat_read' }],
