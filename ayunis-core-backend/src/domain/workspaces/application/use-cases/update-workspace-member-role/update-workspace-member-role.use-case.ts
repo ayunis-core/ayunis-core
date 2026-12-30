@@ -9,10 +9,9 @@ import { WorkspaceAccessService } from 'src/domain/workspaces/application/servic
 import { WorkspaceMemberProfilesService } from 'src/domain/workspaces/application/services/workspace-member-profiles.service';
 import {
   UnexpectedWorkspaceError,
-  WorkspaceLastAdminError,
   WorkspaceMemberNotFoundError,
 } from 'src/domain/workspaces/application/workspaces.errors';
-import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
+import { assertAnotherAdminRemains } from 'src/domain/workspaces/domain/workspace-last-admin';
 import { UserRole } from 'src/common/context/role.object';
 import { UpdateWorkspaceMemberRoleCommand } from './update-workspace-member-role.command';
 
@@ -48,20 +47,14 @@ export class UpdateWorkspaceMemberRoleUseCase {
     if (!member) throw new WorkspaceMemberNotFoundError(workspaceId, userId);
 
     if (member.role !== role) {
-      await this.assertAnotherAdminRemains(member);
+      if (member.role === UserRole.ADMIN) {
+        const admins = await this.membersRepository.countAdmins(workspaceId);
+        assertAnotherAdminRemains(member, admins);
+      }
       await this.membersRepository.updateRole(workspaceId, userId, role);
-      member.role = role;
+      member.changeRole(role);
     }
     const [profile] = await this.profiles.load([member]);
     return profile;
-  }
-
-  private async assertAnotherAdminRemains(
-    member: WorkspaceMember,
-  ): Promise<void> {
-    if (member.role !== UserRole.ADMIN) return;
-    const admins = await this.membersRepository.countAdmins(member.workspaceId);
-    if (admins > 1) return;
-    throw new WorkspaceLastAdminError(member.workspaceId);
   }
 }

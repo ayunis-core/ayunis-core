@@ -70,7 +70,7 @@ Every workspace response carries the caller's workspace `role` and effective wor
 
 ## Structure
 
-- `domain/`: workspace, workspace member and runtime-context entities.
+- `domain/`: workspace, workspace member and runtime-context entities, and the business rules. `Workspace` checks name, description, icon and colour (`workspace-fields.ts`) in `create` and on every edit, and turns a blank instruction into none; its constructor checks nothing, so stored workspaces always load. `assertAnotherAdminRemains` (`workspace-last-admin.ts`) keeps the last admin for role changes, leaving and removal; callers count the admins after `lockWorkspace`. Errors the domain throws are in `domain/workspaces.errors.ts`.
 - `application/use-cases/`: workspace CRUD, members (list, search candidates, add, change role, remove, leave), access capabilities, instruction update, and run-context orchestration.
 - `application/models/`: `WorkspaceAccess`, the workspace-scoped permissions, and the member profile and candidate read models.
 - `application/services/`: role-based access checks, member profiles, membership removal, notifying added members, and the shared deletion flow.

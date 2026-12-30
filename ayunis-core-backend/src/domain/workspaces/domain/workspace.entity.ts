@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
+import { assertValidWorkspaceFields } from './workspace-fields';
 import {
   DEFAULT_WORKSPACE_COLOR,
   DEFAULT_WORKSPACE_ICON,
@@ -16,6 +17,7 @@ export class Workspace {
   public color: string;
   public updatedAt: Date;
 
+  /** Rehydrates as is: a stored workspace must load even if a rule changed. */
   constructor(params: {
     id?: UUID;
     orgId: UUID;
@@ -38,22 +40,36 @@ export class Workspace {
     this.updatedAt = params.updatedAt ?? new Date();
   }
 
+  static create(params: {
+    orgId: UUID;
+    name: string;
+    description?: string | null;
+    icon?: string;
+    color?: string;
+  }): Workspace {
+    assertValidWorkspaceFields(params);
+    return new Workspace(params);
+  }
+
   rename(name: string): void {
+    assertValidWorkspaceFields({ name });
     this.name = name;
     this.touch();
   }
 
   describe(description: string | null): void {
+    assertValidWorkspaceFields({ description });
     this.description = description;
     this.touch();
   }
 
   instruct(instruction: string | null): void {
-    this.instruction = instruction;
+    this.instruction = instruction?.trim() || null;
     this.touch();
   }
 
   restyle(params: { icon?: string; color?: string }): void {
+    assertValidWorkspaceFields(params);
     this.icon = params.icon ?? this.icon;
     this.color = params.color ?? this.color;
     this.touch();

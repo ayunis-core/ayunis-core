@@ -16,7 +16,7 @@ import type { WorkspaceMemberProfilesService } from 'src/domain/workspaces/appli
 import { createRoleMatrix } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { UpdateWorkspaceMemberRoleCommand } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.command';
 import { UpdateWorkspaceMemberRoleUseCase } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.use-case';
-import { WorkspaceLastAdminError } from 'src/domain/workspaces/application/workspaces.errors';
+import { WorkspaceLastAdminError } from 'src/domain/workspaces/domain/workspaces.errors';
 import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
 import { UserRole } from 'src/common/context/role.object';
 import { LocalWorkspaceMembersRepository } from './local-workspace-members.repository';

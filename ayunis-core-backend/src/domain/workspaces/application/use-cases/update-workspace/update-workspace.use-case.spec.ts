@@ -7,7 +7,7 @@ import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/worksp
 import {
   InvalidWorkspaceAppearanceError,
   InvalidWorkspaceDescriptionError,
-} from 'src/domain/workspaces/application/workspaces.errors';
+} from 'src/domain/workspaces/domain/workspaces.errors';
 import { WORKSPACE_DESCRIPTION_MAX_LENGTH } from 'src/domain/workspaces/domain/workspaces.constants';
 import {
   aWorkspace,
