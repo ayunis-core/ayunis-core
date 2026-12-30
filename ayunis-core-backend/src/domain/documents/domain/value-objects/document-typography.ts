@@ -25,3 +25,25 @@ export interface DocumentTypography {
   fontFamily: DocumentFontFamily | null;
   fontSizePt: number | null;
 }
+
+/** Per field: the override wins, otherwise the organization's default applies. */
+export function inheritTypography(
+  override: Partial<DocumentTypography> | undefined,
+  defaults: DocumentTypography,
+): DocumentTypography {
+  return {
+    fontFamily: override?.fontFamily ?? defaults.fontFamily,
+    fontSizePt: override?.fontSizePt ?? defaults.fontSizePt,
+  };
+}
+
+/** What an export renders: a field nobody set is Arial or 12 pt. */
+export function resolveTypography(typography?: DocumentTypography): {
+  fontFamily: DocumentFontFamily;
+  fontSizePt: number;
+} {
+  return {
+    fontFamily: typography?.fontFamily ?? 'Arial',
+    fontSizePt: typography?.fontSizePt ?? 12,
+  };
+}

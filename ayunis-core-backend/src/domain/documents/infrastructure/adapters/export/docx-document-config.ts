@@ -12,7 +12,10 @@ import {
   convertMillimetersToTwip,
 } from 'docx';
 import { A4_PAGE_MM, type DocxLetterhead } from './docx-letterhead';
-import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
+import {
+  resolveTypography,
+  type DocumentTypography,
+} from 'src/domain/documents/domain/value-objects/document-typography';
 
 type BlockChild = Paragraph | Table;
 
@@ -111,8 +114,8 @@ function backgroundHeader(data: Buffer): Header {
 }
 
 function buildStyles(typography?: DocumentTypography) {
-  const font = typography?.fontFamily ?? 'Arial';
-  const bodyRun = { font, size: (typography?.fontSizePt ?? 12) * 2 };
+  const { fontFamily: font, fontSizePt } = resolveTypography(typography);
+  const bodyRun = { font, size: fontSizePt * 2 };
   return {
     default: {
       document: {

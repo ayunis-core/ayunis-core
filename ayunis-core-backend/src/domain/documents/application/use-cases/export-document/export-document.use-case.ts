@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { UnexpectedDocumentError } from 'src/domain/documents/application/documents.errors';
 import { DocumentExportPort } from 'src/domain/documents/application/ports/document-export.port';
 import { GetDocumentDefaultsUseCase } from 'src/domain/documents/application/use-cases/get-document-defaults/get-document-defaults.use-case';
-import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
+import { inheritTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 import { ExportDocumentCommand } from './export-document.command';
 
 /** HTML as a Word or PDF document in the organization's typography. */
@@ -23,7 +23,10 @@ export class ExportDocumentUseCase {
       { format, withLetterhead: letterhead !== undefined },
       'Exporting document',
     );
-    const typography = await this.resolveTypography(command.typographyOverride);
+    const typography = inheritTypography(
+      command.typographyOverride,
+      await this.getDocumentDefaults.execute(),
+    );
     return format === 'docx'
       ? this.documentExport.exportToDocx(html, letterhead, typography)
       : this.documentExport.exportToPdf(
@@ -32,15 +35,5 @@ export class ExportDocumentUseCase {
           typography,
           continuationPageHtml,
         );
-  }
-
-  private async resolveTypography(
-    override?: Partial<DocumentTypography>,
-  ): Promise<DocumentTypography> {
-    const defaults = await this.getDocumentDefaults.execute();
-    return {
-      fontFamily: override?.fontFamily ?? defaults.fontFamily,
-      fontSizePt: override?.fontSizePt ?? defaults.fontSizePt,
-    };
   }
 }
