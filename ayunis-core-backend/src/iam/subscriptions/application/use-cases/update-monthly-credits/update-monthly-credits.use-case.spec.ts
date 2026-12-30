@@ -5,11 +5,11 @@ import { randomUUID } from 'crypto';
 import { UpdateMonthlyCreditsUseCase } from './update-monthly-credits.use-case';
 import { UpdateMonthlyCreditsCommand } from './update-monthly-credits.command';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
+import { InvalidSubscriptionTypeError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   InvalidSubscriptionDataError,
-  InvalidSubscriptionTypeError,
   SubscriptionNotFoundError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';

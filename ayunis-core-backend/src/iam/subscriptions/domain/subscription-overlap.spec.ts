@@ -1,4 +1,4 @@
-import { accessPeriodsOverlap } from './access-periods-overlap.util';
+import { accessPeriodsOverlap } from './subscription-overlap';
 
 const open = (startsAt: string, endsAt: string | null = null) => ({
   startsAt: new Date(startsAt),

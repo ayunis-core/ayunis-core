@@ -15,11 +15,11 @@ import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';
 import { Paginated } from 'src/common/pagination/paginated.entity';
+import { UnauthorizedSubscriptionAccessError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   SubscriptionNotFoundError,
   MultipleActiveSubscriptionsError,
-  UnauthorizedSubscriptionAccessError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 
 function createBillingInfo(): SubscriptionBillingInfo {
   return new SubscriptionBillingInfo({

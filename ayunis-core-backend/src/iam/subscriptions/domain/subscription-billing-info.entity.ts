@@ -40,4 +40,26 @@ export class SubscriptionBillingInfo {
     this.country = params.country;
     this.vatNumber = params.vatNumber;
   }
+
+  /** What appears on an invoice, without the record's identity. */
+  details() {
+    return {
+      companyName: this.companyName,
+      street: this.street,
+      houseNumber: this.houseNumber,
+      postalCode: this.postalCode,
+      city: this.city,
+      country: this.country,
+      vatNumber: this.vatNumber,
+      subText: this.subText,
+    };
+  }
+
+  hasSameDetails(other: SubscriptionBillingInfo): boolean {
+    const own = this.details();
+    const others = other.details();
+    return (Object.keys(own) as (keyof typeof own)[]).every(
+      (field) => own[field] === others[field],
+    );
+  }
 }

@@ -11,9 +11,6 @@ import {
   UnauthorizedSubscriptionAccessError,
   UnexpectedSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status.util';
-import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date.util';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import type { SubscriptionLifecycleStatus } from 'src/iam/subscriptions/domain/value-objects/subscription-lifecycle-status.enum';
 import { ListOrgSubscriptionsQuery } from './list-org-subscriptions.query';
@@ -77,11 +74,11 @@ export class ListOrgSubscriptionsUseCase {
     return {
       subscriptions: sorted.map((subscription) => ({
         subscription,
-        status: classifySubscriptionStatus(subscription),
+        status: subscription.lifecycleStatus(),
         isLatest: subscription.id === latestId,
-        nextRenewalDate: getNextRenewalDate(subscription),
+        nextRenewalDate: subscription.nextRenewalDate(),
       })),
-      activeCount: sorted.filter(isActive).length,
+      activeCount: sorted.filter((entry) => entry.isActive()).length,
     };
   }
 }

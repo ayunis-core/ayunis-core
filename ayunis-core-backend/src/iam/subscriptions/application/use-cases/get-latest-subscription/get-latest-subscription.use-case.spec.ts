@@ -12,7 +12,7 @@ import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import { SubscriptionNotFoundError } from 'src/iam/subscriptions/application/subscription.errors';
+import { SubscriptionNotFoundError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';

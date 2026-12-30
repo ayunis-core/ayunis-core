@@ -15,7 +15,7 @@ import {
   MultipleActiveSubscriptionsError,
   InsufficientSeatsError,
   SubscriptionNotFoundError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { IsUsageBasedSubscriptionQuery } from './is-usage-based-subscription.query';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { isUsageBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
@@ -24,7 +23,9 @@ export class IsUsageBasedSubscriptionUseCase {
       const subscriptions = await this.subscriptionRepository.findByOrgId(
         query.orgId,
       );
-      return subscriptions.filter(isActive).some(isUsageBased);
+      return subscriptions
+        .filter((entry) => entry.isActive())
+        .some(isUsageBased);
     } catch (error) {
       if (error instanceof ApplicationError) throw error;
       this.logger.error(

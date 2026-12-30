@@ -5,8 +5,6 @@ jest.mock('@nestjs-cls/transactional', () => ({
       descriptor,
 }));
 
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status.util';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -24,12 +22,12 @@ import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';
+import { SubscriptionAlreadyExistsError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
-  SubscriptionAlreadyExistsError,
   InvalidSubscriptionDataError,
   InvalidSubscriptionAccessEndError,
   TooManyUsedSeatsError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { SubscriptionCreatedEvent } from 'src/iam/subscriptions/application/events/subscription-created.event';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
@@ -159,13 +157,13 @@ describe('CreateSubscriptionUseCase', () => {
         expect(result.endsAt).toEqual(end);
         expect(result).toMatchObject({ originalEndsAt: end });
         expect(result.cancelledAt).toBeNull();
-        expect(classifySubscriptionStatus(result)).toBe('SCHEDULED');
+        expect(result.lifecycleStatus()).toBe('SCHEDULED');
         jest.setSystemTime(new Date('2026-11-15T00:00:00Z'));
-        expect(isActive(result)).toBe(true);
-        expect(classifySubscriptionStatus(result)).toBe('ACTIVE');
+        expect(result.isActive()).toBe(true);
+        expect(result.lifecycleStatus()).toBe('ACTIVE');
         jest.setSystemTime(end);
-        expect(isActive(result)).toBe(false);
-        expect(classifySubscriptionStatus(result)).toBe('HISTORICAL');
+        expect(result.isActive()).toBe(false);
+        expect(result.lifecycleStatus()).toBe('HISTORICAL');
       },
     );
     it.each([SubscriptionType.SEAT_BASED, SubscriptionType.USAGE_BASED])(

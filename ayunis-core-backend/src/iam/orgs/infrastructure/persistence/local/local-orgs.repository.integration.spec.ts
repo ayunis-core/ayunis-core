@@ -13,8 +13,6 @@ import type { OrgsFilters } from 'src/iam/orgs/application/ports/orgs.repository
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgsSortField } from 'src/iam/orgs/domain/orgs-sort-field.enum';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-import { wasEverActive } from 'src/iam/subscriptions/application/util/was-ever-active.util';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
@@ -278,8 +276,8 @@ const expectedStatus = ({
   subscriptions = [],
 }: OrgCase): OrgLifecycleStatus => {
   if (archived) return 'archived';
-  if (subscriptions.some(isActive)) return 'paying';
-  if (subscriptions.some(wasEverActive)) return 'expired';
+  if (subscriptions.some((entry) => entry.isActive())) return 'paying';
+  if (subscriptions.some((entry) => entry.wasEverActive())) return 'expired';
   if (trial || subscriptions.length > 0) return 'trial';
   return 'no-plan';
 };

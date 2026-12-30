@@ -1,3 +1,5 @@
+import { selectManageableSubscription } from 'src/iam/subscriptions/domain/subscription-selection';
+import { assertNoAccessOverlap } from 'src/iam/subscriptions/domain/subscription-overlap';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -5,18 +7,10 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { isSeatBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
-import {
-  InvalidSubscriptionAccessEndError,
-  SubscriptionAlreadyCancelledError,
-  SubscriptionAccessOverlapError,
-  UnexpectedSubscriptionError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import { UpdateStartDateCommand } from './update-start-date.command';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 
 @Injectable()
 export class UpdateStartDateUseCase {
@@ -47,15 +41,22 @@ export class UpdateStartDateUseCase {
     );
 
     await this.acquireAllocationLock.execute(command.orgId);
-    const subscription = await findManageableSubscription(
-      this.subscriptionRepository,
+    const subscriptions = await this.subscriptionRepository.findByOrgId(
       command.orgId,
     );
-
-    if (subscription.cancelledAt) {
-      throw new SubscriptionAlreadyCancelledError(command.orgId);
-    }
-    await this.ensureNoAccessOverlap(subscription, command.startsAt);
+    const subscription = selectManageableSubscription(
+      subscriptions,
+      command.orgId,
+    );
+    subscription.assertCanStartAt(command.startsAt);
+    assertNoAccessOverlap(
+      {
+        orgId: subscription.orgId,
+        startsAt: command.startsAt,
+        endsAt: subscription.accessEnd(),
+      },
+      subscriptions.filter(({ id }) => id !== subscription.id),
+    );
 
     return await this.subscriptionRepository.updateStartDate({
       subscriptionId: subscription.id,
@@ -64,31 +65,5 @@ export class UpdateStartDateUseCase {
         ? command.startsAt
         : undefined,
     });
-  }
-
-  private async ensureNoAccessOverlap(
-    candidate: Subscription,
-    startsAt: Date,
-  ): Promise<void> {
-    if (candidate.endsAt && startsAt >= candidate.endsAt) {
-      throw new InvalidSubscriptionAccessEndError();
-    }
-    const subscriptions = await this.subscriptionRepository.findByOrgId(
-      candidate.orgId,
-    );
-    const overlaps = subscriptions
-      .filter(({ id }) => id !== candidate.id)
-      .some((subscription) =>
-        accessPeriodsOverlap(
-          { startsAt, endsAt: getEffectiveAccessEnd(candidate) },
-          {
-            startsAt: subscription.startsAt,
-            endsAt: getEffectiveAccessEnd(subscription),
-          },
-        ),
-      );
-    if (overlaps) {
-      throw new SubscriptionAccessOverlapError(candidate.orgId);
-    }
   }
 }

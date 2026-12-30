@@ -1,5 +1,4 @@
 import { randomUUID } from 'crypto';
-import { isActive } from './is-active.util';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
@@ -69,21 +68,19 @@ describe('isActive', () => {
   });
 
   it('should return true for a non-cancelled seat-based subscription', () => {
-    expect(isActive(createSeatBased())).toBe(true);
+    expect(createSeatBased().isActive()).toBe(true);
   });
 
   it('should return true for a non-cancelled usage-based subscription', () => {
-    expect(isActive(createUsageBased())).toBe(true);
+    expect(createUsageBased().isActive()).toBe(true);
   });
 
   it('stops serving before cancellation when access ended explicitly', () => {
     expect(
-      isActive(
-        createSeatBased({
-          cancelledAt: new Date('2025-06-20T00:00:00.000Z'),
-          endsAt: new Date('2025-06-01T00:00:00.000Z'),
-        }),
-      ),
+      createSeatBased({
+        cancelledAt: new Date('2025-06-20T00:00:00.000Z'),
+        endsAt: new Date('2025-06-01T00:00:00.000Z'),
+      }).isActive(),
     ).toBe(false);
   });
 
@@ -94,14 +91,16 @@ describe('isActive', () => {
     });
 
     jest.setSystemTime(new Date('2025-06-15T11:59:59.999Z'));
-    expect(isActive(subscription)).toBe(true);
+    expect(subscription.isActive()).toBe(true);
 
     jest.setSystemTime(subscription.endsAt!);
-    expect(isActive(subscription)).toBe(false);
+    expect(subscription.isActive()).toBe(false);
   });
 
   it('should return false for a cancelled usage-based subscription', () => {
-    expect(isActive(createUsageBased({ cancelledAt: new Date() }))).toBe(false);
+    expect(createUsageBased({ cancelledAt: new Date() }).isActive()).toBe(
+      false,
+    );
   });
 
   it('should return true for a cancelled seat-based subscription still within billing period', () => {
@@ -112,7 +111,7 @@ describe('isActive', () => {
     );
     const cancelledAt = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     expect(
-      isActive(createSeatBased({ cancelledAt, renewalCycleAnchor: anchor })),
+      createSeatBased({ cancelledAt, renewalCycleAnchor: anchor }).isActive(),
     ).toBe(true);
   });
 
@@ -121,30 +120,30 @@ describe('isActive', () => {
     const cancelledAt = new Date('2024-01-15');
     const anchor = new Date('2024-01-01');
     expect(
-      isActive(createSeatBased({ cancelledAt, renewalCycleAnchor: anchor })),
+      createSeatBased({ cancelledAt, renewalCycleAnchor: anchor }).isActive(),
     ).toBe(false);
   });
 
   it('should return false for a non-cancelled seat-based subscription that has not started yet', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-    expect(isActive(createSeatBased({ startsAt: futureStart }))).toBe(false);
+    expect(createSeatBased({ startsAt: futureStart }).isActive()).toBe(false);
   });
 
   it('should return true for a non-cancelled seat-based subscription that has already started', () => {
     const pastStart = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    expect(isActive(createSeatBased({ startsAt: pastStart }))).toBe(true);
+    expect(createSeatBased({ startsAt: pastStart }).isActive()).toBe(true);
   });
 
   it('should return false for a non-cancelled usage-based subscription that has not started yet', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-    expect(isActive(createUsageBased({ startsAt: futureStart }))).toBe(false);
+    expect(createUsageBased({ startsAt: futureStart }).isActive()).toBe(false);
   });
 
   it('should return false for a usage-based subscription cancelled before its start date', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
     const cancelledAt = new Date();
     expect(
-      isActive(createUsageBased({ startsAt: futureStart, cancelledAt })),
+      createUsageBased({ startsAt: futureStart, cancelledAt }).isActive(),
     ).toBe(false);
   });
 
@@ -152,13 +151,11 @@ describe('isActive', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
     const cancelledAt = new Date();
     expect(
-      isActive(
-        createSeatBased({
-          startsAt: futureStart,
-          renewalCycleAnchor: futureStart,
-          cancelledAt,
-        }),
-      ),
+      createSeatBased({
+        startsAt: futureStart,
+        renewalCycleAnchor: futureStart,
+        cancelledAt,
+      }).isActive(),
     ).toBe(false);
   });
 });

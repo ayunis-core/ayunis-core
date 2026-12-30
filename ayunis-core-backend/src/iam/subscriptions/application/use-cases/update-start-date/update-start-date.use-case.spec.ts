@@ -15,7 +15,7 @@ import {
   SubscriptionAlreadyCancelledError,
   SubscriptionNotFoundError,
   SubscriptionAccessOverlapError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';

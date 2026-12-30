@@ -63,7 +63,7 @@ import { UpdateMonthlyCreditsCommand } from 'src/iam/subscriptions/application/u
 import { UpdateMonthlyCreditsDto } from 'src/iam/subscriptions/presenters/http/dtos/update-monthly-credits.dto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/common/context/system-role.enum';
-import { SubscriptionNotFoundError } from 'src/iam/subscriptions/application/subscription.errors';
+import { SubscriptionNotFoundError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { UpdateStartDateDto } from 'src/iam/subscriptions/presenters/http/dtos/update-start-date.dto';
 import {
   OrgSubscriptionHistoryItemDto,

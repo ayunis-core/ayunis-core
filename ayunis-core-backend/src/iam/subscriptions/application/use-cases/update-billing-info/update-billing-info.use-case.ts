@@ -1,7 +1,7 @@
-import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
+import { selectManageableSubscription } from 'src/iam/subscriptions/domain/subscription-selection';
+import type { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 import { UpdateBillingInfoCommand } from './update-billing-info.command';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { Injectable, Logger } from '@nestjs/common';
@@ -28,22 +28,17 @@ export class UpdateBillingInfoUseCase {
         command.requestingUserId,
         command.orgId,
       );
-      const subscription = await findManageableSubscription(
-        this.subscriptionRepository,
+      const subscription = selectManageableSubscription(
+        await this.subscriptionRepository.findByOrgId(command.orgId),
         command.orgId,
       );
-
-      const billingInfo = new SubscriptionBillingInfo({
-        ...subscription.billingInfo,
-        ...command.billingInfo,
-      });
+      subscription.changeBillingInfo(command.billingInfo);
+      const { billingInfo } = subscription;
 
       await this.subscriptionRepository.updateBillingInfo(
         subscription.id,
         billingInfo,
       );
-
-      subscription.billingInfo = billingInfo;
 
       this.emitBillingInfoUpdated(command, subscription.id, billingInfo);
     } catch (error) {

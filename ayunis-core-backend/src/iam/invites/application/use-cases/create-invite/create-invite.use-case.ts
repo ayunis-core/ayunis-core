@@ -24,7 +24,7 @@ import { UserEmailProviderBlacklistedError } from 'src/iam/users/application/use
 import {
   InsufficientSeatsError,
   SubscriptionNotFoundError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 
 interface CreateInviteResult {

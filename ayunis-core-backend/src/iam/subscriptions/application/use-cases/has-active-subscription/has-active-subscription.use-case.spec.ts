@@ -8,18 +8,14 @@ import { ConfigService } from '@nestjs/config';
 import { HasActiveSubscriptionUseCase } from './has-active-subscription.use-case';
 import { HasActiveSubscriptionQuery } from './has-active-subscription.query';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
-import { SubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
+import { SubscriptionError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-
-// Mock the isActive utility
-jest.mock('src/iam/subscriptions/application/util/is-active.util');
 
 describe('HasActiveSubscriptionUseCase', () => {
   let useCase: HasActiveSubscriptionUseCase;
   let subscriptionRepository: jest.Mocked<SubscriptionRepository>;
   let configService: jest.Mocked<ConfigService>;
-  let mockIsActive: jest.MockedFunction<typeof isActive>;
+  const isActive = jest.fn();
   let logger: LoggerMock;
 
   const mockOrgId = '123e4567-e89b-12d3-a456-426614174000' as any;
@@ -52,7 +48,6 @@ describe('HasActiveSubscriptionUseCase', () => {
     );
     subscriptionRepository = module.get(SubscriptionRepository);
     configService = module.get(ConfigService);
-    mockIsActive = isActive as jest.MockedFunction<typeof isActive>;
     logger = createLoggerMock();
   });
 
@@ -103,14 +98,14 @@ describe('HasActiveSubscriptionUseCase', () => {
       configService.get.mockReturnValue(false);
 
       const mockSubscriptions = [
-        { id: '1', orgId: mockOrgId, type: 'USAGE_BASED' } as any,
-        { id: '2', orgId: mockOrgId, type: 'SEAT_BASED' } as any,
+        { id: '1', orgId: mockOrgId, type: 'USAGE_BASED', isActive } as any,
+        { id: '2', orgId: mockOrgId, type: 'SEAT_BASED', isActive } as any,
       ];
 
       subscriptionRepository.findByOrgId.mockResolvedValue(
         mockSubscriptions as any,
       );
-      mockIsActive.mockImplementation(() => true);
+      isActive.mockReturnValue(true);
 
       // Act
       const result = await useCase.execute(query);
@@ -123,7 +118,7 @@ describe('HasActiveSubscriptionUseCase', () => {
       expect(subscriptionRepository.findByOrgId).toHaveBeenCalledWith(
         mockOrgId,
       );
-      expect(mockIsActive).toHaveBeenCalledWith(mockSubscriptions[0]);
+      expect(isActive).toHaveBeenCalled();
     });
 
     it('should return false when all subscriptions are inactive', async () => {
@@ -132,14 +127,14 @@ describe('HasActiveSubscriptionUseCase', () => {
       configService.get.mockReturnValue(false);
 
       const mockSubscriptions = [
-        { id: '1', orgId: mockOrgId } as any,
-        { id: '2', orgId: mockOrgId } as any,
+        { id: '1', orgId: mockOrgId, isActive } as any,
+        { id: '2', orgId: mockOrgId, isActive } as any,
       ];
 
       subscriptionRepository.findByOrgId.mockResolvedValue(
         mockSubscriptions as any,
       );
-      mockIsActive.mockReturnValue(false);
+      isActive.mockReturnValue(false);
 
       // Act
       const result = await useCase.execute(query);
@@ -152,7 +147,7 @@ describe('HasActiveSubscriptionUseCase', () => {
       expect(subscriptionRepository.findByOrgId).toHaveBeenCalledWith(
         mockOrgId,
       );
-      expect(mockIsActive).toHaveBeenCalledTimes(2);
+      expect(isActive).toHaveBeenCalledTimes(2);
     });
 
     it('should log the subscription check', async () => {
@@ -236,18 +231,24 @@ describe('HasActiveSubscriptionUseCase', () => {
       configService.get.mockReturnValue(false);
 
       const mockSubscriptions = [
-        { id: '1', orgId: mockOrgId, type: SubscriptionType.SEAT_BASED } as any,
+        {
+          id: '1',
+          orgId: mockOrgId,
+          type: SubscriptionType.SEAT_BASED,
+          isActive,
+        } as any,
         {
           id: '2',
           orgId: mockOrgId,
           type: SubscriptionType.USAGE_BASED,
+          isActive,
         } as any,
       ];
 
       subscriptionRepository.findByOrgId.mockResolvedValue(
         mockSubscriptions as any,
       );
-      mockIsActive.mockReturnValue(true);
+      isActive.mockReturnValue(true);
 
       const result = await useCase.execute(query);
 
@@ -265,13 +266,18 @@ describe('HasActiveSubscriptionUseCase', () => {
       configService.get.mockReturnValue(false);
 
       const mockSubscriptions = [
-        { id: '1', orgId: mockOrgId, type: SubscriptionType.SEAT_BASED } as any,
+        {
+          id: '1',
+          orgId: mockOrgId,
+          type: SubscriptionType.SEAT_BASED,
+          isActive,
+        } as any,
       ];
 
       subscriptionRepository.findByOrgId.mockResolvedValue(
         mockSubscriptions as any,
       );
-      mockIsActive.mockReturnValue(true);
+      isActive.mockReturnValue(true);
 
       const result = await useCase.execute(query);
 

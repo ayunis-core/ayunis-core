@@ -12,9 +12,7 @@ import type { Subscription } from 'src/iam/subscriptions/domain/subscription.ent
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-import { cloneSubscriptionWithType } from 'src/iam/subscriptions/application/util/subscription-sync-data.util';
-import { InvalidSubscriptionAccessEndError } from 'src/iam/subscriptions/application/subscription.errors';
+import { InvalidSubscriptionAccessEndError } from 'src/iam/subscriptions/domain/subscription.errors';
 
 jest.mock('@nestjs-cls/transactional', () => ({
   Transactional:
@@ -44,16 +42,14 @@ describe('Applying a complete external subscription state', () => {
     stored = [];
     usersCount = 3;
     repository = {
-      findByOrgId: async () => stored.map(cloneSubscriptionWithType),
+      findByOrgId: async () => stored.map((entry) => entry.clone()),
       create: async (subscription: Subscription) => {
-        stored.push(cloneSubscriptionWithType(subscription));
+        stored.push(subscription.clone());
         return subscription;
       },
       update: async (subscription: Subscription) => {
         stored = stored.map((entry) =>
-          entry.id === subscription.id
-            ? cloneSubscriptionWithType(subscription)
-            : entry,
+          entry.id === subscription.id ? subscription.clone() : entry,
         );
         return subscription;
       },
@@ -65,7 +61,7 @@ describe('Applying a complete external subscription state', () => {
         const old = stored.find((entry) => entry.id === oldSubscriptionId)!;
         old.endsAt = oldAccessEndsAt;
         old.cancelledAt ??= new Date();
-        stored.push(cloneSubscriptionWithType(newSubscription));
+        stored.push(newSubscription.clone());
         return newSubscription;
       },
     } as unknown as SubscriptionRepository;
@@ -143,7 +139,7 @@ describe('Applying a complete external subscription state', () => {
     state.subscription!.endsAt = new Date('2027-10-15T00:00:00Z');
     await useCase.execute(state);
     expect(stored[0].endsAt).toEqual(new Date('2027-10-15T00:00:00Z'));
-    expect(isActive(stored[0])).toBe(true);
+    expect(stored[0].isActive()).toBe(true);
   });
 
   it('stores the month-end cutoff once for a cancellation synced without an end date', async () => {
@@ -151,7 +147,7 @@ describe('Applying a complete external subscription state', () => {
     state.subscription!.cancelledAt = new Date('2026-10-19T12:00:00Z');
     await useCase.execute(state);
     expect(stored[0].endsAt).toEqual(new Date('2026-11-01T00:00:00Z'));
-    expect(isActive(stored[0])).toBe(true);
+    expect(stored[0].isActive()).toBe(true);
     expect((await useCase.execute(state)).changed).toBe(false);
   });
 
@@ -164,7 +160,7 @@ describe('Applying a complete external subscription state', () => {
     const result = await useCase.execute(state);
     expect(result.changed).toBe(false);
     expect(stored[0].endsAt).toBeNull();
-    expect(isActive(stored[0])).toBe(false);
+    expect(stored[0].isActive()).toBe(false);
   });
 
   it('keeps a stored end when the same cancellation is synced again without one', async () => {
@@ -177,7 +173,7 @@ describe('Applying a complete external subscription state', () => {
     const result = await useCase.execute(state);
     expect(result.changed).toBe(false);
     expect(stored[0].endsAt).toEqual(new Date('2026-10-15T00:00:00Z'));
-    expect(isActive(stored[0])).toBe(false);
+    expect(stored[0].isActive()).toBe(false);
   });
 
   it('terminates access immediately and keeps the historical record', async () => {
@@ -187,7 +183,7 @@ describe('Applying a complete external subscription state', () => {
     const result = await useCase.execute(state);
     expect(stored).toHaveLength(1);
     expect(stored[0].id).toBe(current.id);
-    expect(isActive(stored[0])).toBe(false);
+    expect(stored[0].isActive()).toBe(false);
     expect(result.events.map((event) => event.name)).toEqual([
       'subscription.cancelled',
     ]);
@@ -205,7 +201,7 @@ describe('Applying a complete external subscription state', () => {
       cancelledAt: null,
       endsAt: null,
     });
-    expect(isActive(stored[0])).toBe(true);
+    expect(stored[0].isActive()).toBe(true);
     expect(result.events.map((event) => event.name)).toContain(
       'subscription.uncancelled',
     );
@@ -222,7 +218,7 @@ describe('Applying a complete external subscription state', () => {
     };
     await useCase.execute(state);
     expect(stored).toHaveLength(2);
-    expect(stored.filter(isActive)).toHaveLength(1);
+    expect(stored.filter((entry) => entry.isActive())).toHaveLength(1);
     expect(stored.find((entry) => entry.id !== current.id)).toMatchObject({
       type: SubscriptionType.SEAT_BASED,
       noOfSeats: 25,
@@ -242,7 +238,7 @@ describe('Applying a complete external subscription state', () => {
       noOfSeats: 25,
     };
     await useCase.execute(state);
-    const active = stored.filter(isActive);
+    const active = stored.filter((entry) => entry.isActive());
     expect(active).toHaveLength(1);
     expect(active[0].type).toBe(SubscriptionType.SEAT_BASED);
   });
@@ -363,8 +359,8 @@ describe('Applying a complete external subscription state', () => {
     state.subscription!.startsAt = new Date('2026-10-15T00:00:00Z');
     await useCase.execute(state);
     expect(stored).toHaveLength(2);
-    expect(isActive(stored[0])).toBe(false);
-    expect(stored.filter(isActive)).toHaveLength(1);
+    expect(stored[0].isActive()).toBe(false);
+    expect(stored.filter((entry) => entry.isActive())).toHaveLength(1);
   });
   function servingAndScheduled() {
     const serving = existing();
@@ -381,7 +377,7 @@ describe('Applying a complete external subscription state', () => {
   it('updates the serving subscription and retires a superseded scheduled successor', async () => {
     const { serving, scheduled } = servingAndScheduled();
     await useCase.execute(state);
-    expect(stored.filter(isActive)).toEqual([
+    expect(stored.filter((entry) => entry.isActive())).toEqual([
       expect.objectContaining({
         id: serving.id,
         monthlyCredits: 20_750_000,
@@ -393,7 +389,7 @@ describe('Applying a complete external subscription state', () => {
     ).not.toBeNull();
     expect((await useCase.execute(state)).changed).toBe(false);
     jest.setSystemTime(new Date('2027-01-02T00:00:00Z'));
-    expect(stored.filter(isActive)).toEqual([
+    expect(stored.filter((entry) => entry.isActive())).toEqual([
       expect.objectContaining({ id: serving.id, monthlyCredits: 20_750_000 }),
     ]);
   });
@@ -402,10 +398,10 @@ describe('Applying a complete external subscription state', () => {
     servingAndScheduled();
     state.subscription = null;
     await useCase.execute(state);
-    expect(stored.filter(isActive)).toEqual([]);
+    expect(stored.filter((entry) => entry.isActive())).toEqual([]);
     expect((await useCase.execute(state)).changed).toBe(false);
     jest.setSystemTime(new Date('2027-01-02T00:00:00Z'));
-    expect(stored.filter(isActive)).toEqual([]);
+    expect(stored.filter((entry) => entry.isActive())).toEqual([]);
     expect(stored).toHaveLength(2);
   });
 
@@ -418,12 +414,14 @@ describe('Applying a complete external subscription state', () => {
     expect(stored).toHaveLength(2);
     expect((await useCase.execute(state)).changed).toBe(false);
     jest.setSystemTime(new Date('2027-01-15T00:00:00Z'));
-    expect(stored.filter(isActive)).toEqual([]);
+    expect(stored.filter((entry) => entry.isActive())).toEqual([]);
     jest.setSystemTime(new Date('2027-02-01T00:00:00Z'));
-    expect(stored.filter(isActive)).toEqual([
+    expect(stored.filter((entry) => entry.isActive())).toEqual([
       expect.objectContaining({ startsAt: state.subscription!.startsAt }),
     ]);
-    expect(stored.filter(isActive)[0].id).not.toBe(originalId);
+    expect(stored.filter((entry) => entry.isActive())[0].id).not.toBe(
+      originalId,
+    );
   });
 
   it('keeps current paid access until a future Fynn contract starts and replays without replacing it again', async () => {
@@ -431,14 +429,14 @@ describe('Applying a complete external subscription state', () => {
     stored.push(current);
     state.subscription!.startsAt = new Date('2027-01-01T00:00:00Z');
     await useCase.execute(state);
-    expect(stored.filter(isActive)).toEqual([
+    expect(stored.filter((entry) => entry.isActive())).toEqual([
       expect.objectContaining({ id: current.id, monthlyCredits: 10_375_000 }),
     ]);
     expect(stored).toHaveLength(2);
     expect((await useCase.execute(state)).changed).toBe(false);
     expect(stored).toHaveLength(2);
     jest.setSystemTime(new Date('2027-01-02T00:00:00Z'));
-    expect(stored.filter(isActive)).toEqual([
+    expect(stored.filter((entry) => entry.isActive())).toEqual([
       expect.objectContaining({ monthlyCredits: 20_750_000 }),
     ]);
   });

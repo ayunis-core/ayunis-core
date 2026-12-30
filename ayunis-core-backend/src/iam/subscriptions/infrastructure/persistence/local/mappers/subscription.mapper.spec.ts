@@ -10,7 +10,7 @@ import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionBillingInfoRecord } from 'src/iam/subscriptions/infrastructure/persistence/local/schema/subscription-billing-info.record';
-import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/application/subscription.errors';
+import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/domain/subscription.errors';
 
 function createBillingInfoRecord(): SubscriptionBillingInfoRecord {
   const record = new SubscriptionBillingInfoRecord();

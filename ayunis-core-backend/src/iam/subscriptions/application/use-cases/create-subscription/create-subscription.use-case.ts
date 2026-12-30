@@ -1,3 +1,4 @@
+import { overlapsAccessOf } from 'src/iam/subscriptions/domain/subscription-overlap';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -15,8 +16,6 @@ import { toSubscriptionEventData } from 'src/iam/subscriptions/application/servi
 import { ContextService } from 'src/common/context/services/context.service';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 
 @Injectable()
@@ -103,16 +102,7 @@ export class CreateSubscriptionUseCase {
     const subscriptions = await this.subscriptionRepository.findByOrgId(
       candidate.orgId,
     );
-    const hasOverlap = subscriptions.some((subscription) => {
-      return accessPeriodsOverlap(
-        {
-          startsAt: subscription.startsAt,
-          endsAt: getEffectiveAccessEnd(subscription),
-        },
-        candidate,
-      );
-    });
-    if (hasOverlap) {
+    if (overlapsAccessOf(candidate, subscriptions)) {
       this.logger.warn(
         {
           orgId: candidate.orgId,

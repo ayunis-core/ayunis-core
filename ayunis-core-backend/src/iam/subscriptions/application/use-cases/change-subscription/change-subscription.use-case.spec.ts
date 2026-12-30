@@ -28,7 +28,7 @@ import { UserRole } from 'src/common/context/role.object';
 import {
   SubscriptionNotFoundError,
   TooManyUsedSeatsError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { SubscriptionCreatedEvent } from 'src/iam/subscriptions/application/events/subscription-created.event';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';

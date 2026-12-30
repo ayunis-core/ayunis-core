@@ -4,7 +4,7 @@ import { SubscriptionFactory } from './subscription-factory.service';
 import type { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import type { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { TooManyUsedSeatsError } from 'src/iam/subscriptions/application/subscription.errors';
+import { TooManyUsedSeatsError } from 'src/iam/subscriptions/domain/subscription.errors';
 
 describe('SubscriptionFactory without a user principal', () => {
   const orgId = randomUUID();
