@@ -4,6 +4,7 @@ import {
   type Directive,
 } from '#/directive.ts';
 import { frame, paragraph, visual, type BlockNode } from '#/nodes.ts';
+import { tasksOf } from './checklist.ts';
 import { body, header, skeleton } from './header.ts';
 
 interface Column {
@@ -16,13 +17,14 @@ export const columns: BuildVisual = (
   { pending, render },
 ) => {
   const { before, parts } = splitColumns(children);
-  const filled = parts.map(({ directive, blocks }, index) =>
-    visual('visual-column', {}, [
+  const filled = parts.map(({ directive, blocks }, index) => {
+    const content = render(blocks);
+    return visual('visual-column', tasksOf(content), [
       ...(directive ? header(directive) : []),
-      ...body(render(blocks)),
+      ...body(content),
       ...(pending && index === parts.length - 1 ? [skeleton('text')] : []),
-    ]),
-  );
+    ]);
+  });
   if (pending && filled.length === 0) {
     filled.push(visual('visual-column', {}, [skeleton('text')]));
   }

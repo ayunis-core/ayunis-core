@@ -152,7 +152,8 @@ An action outside the chat, such as the Web artifact panel's "Have the
 assistant fix it", sends a message through the open chat with
 `runtime.runs.requestMessage(threadId, text)`. The chat handles it like a
 typed message; it returns false when that chat is not open or cannot send
-right now (an answer running, files uploading).
+right now (an answer running, files uploading). `useMessageRequest(threadId)`
+is the same for the UI, and says whether the chat can send.
 
 `useHistory({ search, filters, filtered, pagination })` pages through the
 session's chats, 20 at a time, through the session's client. The request names
@@ -285,6 +286,18 @@ elements; `src/shared/ui/visuals` has one component per element, typed
 against `VisualElements`, so an element without a component doesn't compile.
 What only decorates or controls carries `NOT_CONTENT`
 (`src/shared/lib/copy-excluded.ts`): copying and reading aloud leave it out.
+
+Users can tick checklist items. The ticks are React state of the card, column
+or list around them (`task-scope.tsx`), so they reset on reload. A `button`
+sends its label and the ticked and open items as the user's message, through
+`MessageRequestContext`, which `Thread.Messages` fills with
+`useMessageRequest`; it is disabled while the chat can't send. The message is
+read from what is on screen: `data-message-text`
+(`src/shared/lib/markdown/message-text.ts`) says what a node stands for in
+it, so a masked name is sent as its token and a citation is left out. Inside
+a button, `InsideButtonContext` keeps names, links and citations from being
+controls of their own.
+
 The design system's Storybook (`./storybook up`) shows every visual under
 "Chat/Visual answers", light and dark, at chat width and at 360 px, and at
 any point of a stream (`src/test-host/visual-answers.stories.tsx`).

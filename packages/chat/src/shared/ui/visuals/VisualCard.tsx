@@ -1,16 +1,24 @@
 import { cn } from '@ayunis/ui/lib/cn';
+import { TaskFrame } from './task-scope';
 import type { VisualProps } from './visual-element';
 import { SURFACE } from './visual-parts';
 
-export function VisualCard({ pending, children }: VisualProps<'visual-card'>) {
+export function VisualCard({
+  pending,
+  tasks,
+  tasksDone,
+  children,
+}: VisualProps<'visual-card'>) {
   return (
-    <div
+    <TaskFrame
+      tasks={tasks}
+      tasksDone={tasksDone}
       className={cn(SURFACE, 'my-4 flex flex-col gap-3 p-4')}
       aria-busy={pending}
       data-testid="visual-card"
     >
       {children}
-    </div>
+    </TaskFrame>
   );
 }
 
@@ -34,8 +42,18 @@ export function VisualColumns({
   );
 }
 
-export function VisualColumn({ children }: VisualProps<'visual-column'>) {
+export function VisualColumn({
+  tasks,
+  tasksDone,
+  children,
+}: VisualProps<'visual-column'>) {
   return (
-    <div className={cn(SURFACE, 'flex flex-col gap-3 p-4')}>{children}</div>
+    <TaskFrame
+      tasks={tasks}
+      tasksDone={tasksDone}
+      className={cn(SURFACE, 'flex flex-col gap-3 p-4')}
+    >
+      {children}
+    </TaskFrame>
   );
 }

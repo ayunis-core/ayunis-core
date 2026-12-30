@@ -9,10 +9,12 @@ import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import { cn } from '@ayunis/ui/lib/cn';
 import {
   useEditMessage,
+  useMessageRequest,
   useSourceProcessingProgress,
   useThread,
   type ConversationThreadState,
 } from '#/engine/index.ts';
+import { MessageRequestContext } from '#/shared/model/message-request.ts';
 import { ToolCallResultContext } from '#/shared/model/tool-call-result.ts';
 import {
   AgentRunTimeline,
@@ -109,14 +111,17 @@ function ThreadMessages({
     sendDecisions: thread.decide,
   });
   const toolResults = useToolResultSubmission(thread);
+  const messageRequest = useMessageRequest(thread.threadId);
   return (
     <ToolCallConfirmationContext.Provider value={confirmation}>
       <ToolCallResultContext.Provider value={toolResults}>
-        <MessageList
-          thread={thread}
-          className={className}
-          components={components}
-        />
+        <MessageRequestContext.Provider value={messageRequest}>
+          <MessageList
+            thread={thread}
+            className={className}
+            components={components}
+          />
+        </MessageRequestContext.Provider>
       </ToolCallResultContext.Provider>
     </ToolCallConfirmationContext.Provider>
   );

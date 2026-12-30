@@ -49,7 +49,7 @@ describe('model reference', () => {
     keyof typeof VISUAL_EXAMPLES,
     [VisualElementName, object[]]
   > = {
-    card: ['visual-check-item', [{ checked: true }, { checked: false }]],
+    card: ['visual-check', [{ checked: true }, { checked: false }]],
     columns: [
       'visual-header',
       [
@@ -165,6 +165,42 @@ describe('markup the model got wrong', () => {
 
     expect(elements(tree, 'visual-badge')).toHaveLength(1);
     expect(text(tree)).toBe('Neu|Text');
+  });
+});
+
+describe('checklists', () => {
+  it('count for the card or column they are in, not for one around or beside it', () => {
+    const tree = parse(
+      [
+        ':::columns',
+        '::column[A]',
+        '- [x] eins',
+        '  - [ ] zwei',
+        '- drei',
+        '::column[B]',
+        '- [ ] vier',
+        '',
+        ':::card[C]',
+        '- [x] fünf',
+        ':::',
+        ':::',
+      ].join('\n'),
+    );
+
+    expect(props(tree, 'visual-column')).toEqual([
+      { tasks: 2, tasksDone: 1 },
+      { tasks: 1, tasksDone: 0 },
+    ]);
+    expect(props(tree, 'visual-card')).toEqual([
+      expect.objectContaining({ tasks: 1, tasksDone: 1 }),
+    ]);
+  });
+
+  it('keep what follows an item out of its label', () => {
+    const tree = parse(':::card\n- [ ] Ausweis\n\n  Kopie genügt.\n:::');
+
+    expect(elements(tree, 'visual-check').map(text)).toEqual(['Ausweis']);
+    expect(text(tree)).toBe('Ausweis|Kopie genügt.');
   });
 });
 

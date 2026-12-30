@@ -4,9 +4,10 @@ export const VISUAL_EXAMPLES = {
 ::badge[Unterlagen fehlen]{tone=warning}
 Frau Kaya hat den Antrag am 3. Mai gestellt.
 
-::progress[Vollständigkeit]{value=60}
+::progress[Vollständigkeit]
 - [x] Einkommensnachweis
 - [ ] Mietvertrag
+::button[Antrag prüfen]
 :::`,
   columns: `:::columns
 ::column[Online]{icon=laptop}

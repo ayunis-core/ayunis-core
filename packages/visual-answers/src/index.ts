@@ -1,6 +1,10 @@
 export { remarkVisuals, type RemarkVisualsOptions } from '#/remark-visuals.ts';
 export { withoutUnfinishedMarker } from '#/streaming.ts';
-export type { VisualElementName, VisualElements } from '#/elements.ts';
+export type {
+  VisualElementName,
+  VisualElements,
+  VisualTasksProps,
+} from '#/elements.ts';
 export {
   VISUAL_ICONS,
   VISUAL_TONES,

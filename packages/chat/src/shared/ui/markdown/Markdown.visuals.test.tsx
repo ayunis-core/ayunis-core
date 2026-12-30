@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MessageRequestContext } from '#/shared/model/message-request.ts';
 import { copyableMessageContent } from '#/shared/lib/copyable-message-content.ts';
 import {
   Markdown,
@@ -21,22 +22,25 @@ const MASK: PiiMaskEntry = {
 function renderAnswer(markdown: string, props: Partial<MarkdownProps> = {}) {
   const onUnmaskRequest = vi.fn();
   const onCitationClick = vi.fn();
+  const send = vi.fn<(text: string) => void>();
   const { container } = render(
     <PiiMaskProvider masks={[MASK]} onUnmaskRequest={onUnmaskRequest}>
       <SourceCitationProvider onCitationClick={onCitationClick}>
-        <Markdown
-          renderLegalReferences
-          renderSourceCitations
-          renderUrlReferences
-          renderVisuals
-          {...props}
-        >
-          {markdown}
-        </Markdown>
+        <MessageRequestContext.Provider value={{ canSend: true, send }}>
+          <Markdown
+            renderLegalReferences
+            renderSourceCitations
+            renderUrlReferences
+            renderVisuals
+            {...props}
+          >
+            {markdown}
+          </Markdown>
+        </MessageRequestContext.Provider>
       </SourceCitationProvider>
     </PiiMaskProvider>,
   );
-  return { container, onUnmaskRequest, onCitationClick };
+  return { container, onUnmaskRequest, onCitationClick, send };
 }
 
 describe('visuals in Markdown', () => {
@@ -74,6 +78,61 @@ describe('visuals in Markdown', () => {
       '§ 433 Abs. 2 BGB',
     );
     expect(container.textContent).not.toMatch(/\{\{|::/);
+  });
+
+  it('follow the ticks of their own checklist with an open-ended progress bar', () => {
+    renderAnswer(
+      [
+        ':::columns',
+        '::column[A]',
+        '::progress[Unterlagen A]',
+        '- [x] Ausweis',
+        '- [ ] Foto',
+        '::column[B]',
+        '::progress[Unterlagen B]',
+        '- [ ] Vollmacht',
+        ':::',
+      ].join('\n'),
+    );
+    const progress = () =>
+      screen
+        .getAllByRole('progressbar')
+        .map((bar) => bar.getAttribute('aria-valuenow'));
+    expect(progress()).toEqual(['50', '0']);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Foto' }));
+    expect(progress()).toEqual(['100', '0']);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ausweis' }));
+    expect(progress()).toEqual(['50', '0']);
+  });
+
+  it('send masked names in a button’s message as tokens, never the names', () => {
+    const { send, onUnmaskRequest, onCitationClick } = renderAnswer(
+      [
+        `:::card[Antrag von ${MASK.token}]`,
+        `- [x] Ausweis von ${MASK.token} {{source:${CHUNK_ID}|Satzung S. 3}}`,
+        '- [ ] **Mietvertrag** nach {{legal:DE/BGB/sec_433/par_2}}.',
+        `::button[Brief an ${MASK.token} {{source:${CHUNK_ID}|Satzung S. 3}}]`,
+        ':::',
+      ].join('\n'),
+    );
+    const button = screen.getByTestId('visual-button');
+
+    expect(button.textContent).toBe('Brief an Elif Kaya ');
+    fireEvent.click(within(button).getByText('Elif Kaya'));
+
+    expect(send.mock.calls).toEqual([
+      [
+        [
+          `Brief an ${MASK.token}`,
+          `chat.visuals.ticked Ausweis von ${MASK.token}`,
+          'chat.visuals.open Mietvertrag nach § 433 Abs. 2 BGB',
+        ].join('\n\n'),
+      ],
+    ]);
+    expect(onUnmaskRequest).not.toHaveBeenCalled();
+    expect(onCitationClick).not.toHaveBeenCalled();
   });
 
   it('show a placeholder only while the answer streams', () => {

@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Tooltip,
@@ -5,6 +6,7 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import { cn } from '@ayunis/ui/lib/cn';
+import { InsideButtonContext } from './inside-button-context';
 import {
   usePiiMasks,
   usePiiUnmaskRequest,
@@ -27,19 +29,28 @@ interface PiiMaskInlineProps {
 export default function PiiMaskInline({ token }: PiiMaskInlineProps) {
   const { t } = useTranslation('chat');
   const entry = usePiiMasks().get(token);
-  const onUnmaskRequest = usePiiUnmaskRequest();
+  const unmask = usePiiUnmaskRequest();
+  const onUnmaskRequest = useContext(InsideButtonContext) ? undefined : unmask;
   const categoryLabel = t(
     `chat.piiMask.categories.${entry?.category ?? 'other'}`,
     { defaultValue: t('chat.piiMask.categories.other') },
   );
 
   if (!entry) {
-    return <span data-speech-text={categoryLabel}>{token}</span>;
+    return (
+      <span data-speech-text={categoryLabel} data-message-text={token}>
+        {token}
+      </span>
+    );
   }
 
   if (entry.unmasked) {
     return (
-      <span data-testid="pii-mask-unmasked" data-speech-text={categoryLabel}>
+      <span
+        data-testid="pii-mask-unmasked"
+        data-speech-text={categoryLabel}
+        data-message-text={token}
+      >
         {entry.value}
       </span>
     );
@@ -80,6 +91,7 @@ function MaskedValue({
             type="button"
             data-testid="pii-mask"
             data-speech-text={categoryLabel}
+            data-message-text={entry.token}
             className={cn(highlight, 'cursor-pointer hover:bg-brand/25')}
             onClick={() => onUnmaskRequest(entry)}
           >
@@ -89,6 +101,7 @@ function MaskedValue({
           <span
             data-testid="pii-mask"
             data-speech-text={categoryLabel}
+            data-message-text={entry.token}
             className={highlight}
           >
             {entry.value}

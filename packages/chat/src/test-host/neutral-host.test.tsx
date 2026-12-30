@@ -489,6 +489,45 @@ describe('a host composing the chat from the parts', () => {
     expect(request).toHaveBeenCalledOnce();
   });
 
+  it('keeps ticks while answers stream and sends a button’s message only between them', async () => {
+    const runs = [stream(), stream()];
+    const request = vi
+      .fn<RunEndpoints['send']>()
+      .mockResolvedValueOnce(runs[0].response)
+      .mockResolvedValueOnce(runs[1].response);
+    renderHost({ send: request }, { kind: 'thread', threadId: 'first' });
+    await send('What is missing?');
+    const card =
+      ':::card[Permit]\n::progress[Complete]\n- [ ] ID\n- [ ] Photo\n';
+    await emit(() =>
+      runs[0].push(text('first', 'a1', `${card}\n::button[Che`)),
+    );
+
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'ID' }));
+    await emit(() =>
+      runs[0].push(text('first', 'a1', `${card}\n::button[Check it]\n:::`)),
+    );
+    const button = () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Check it' });
+    await waitFor(() => expect(button().disabled).toBe(true));
+    await emit(() => runs[0].close());
+    await waitFor(() => expect(button().disabled).toBe(false));
+    fireEvent.click(button());
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls[1][0].text).toBe(
+      'Check it\n\nchat.visuals.ticked ID\n\nchat.visuals.open Photo',
+    );
+    await emit(() => runs[1].push(text('first', 'a2', 'Looks good')));
+    expect(await screen.findByText('Looks good')).toBeTruthy();
+    expect(button().disabled).toBe(true);
+    await emit(() => runs[1].close());
+    await waitFor(() => expect(button().disabled).toBe(false));
+    expect(
+      screen.getByRole('checkbox', { name: 'ID' }).getAttribute('aria-checked'),
+    ).toBe('true');
+  });
+
   it('renames a chat in the conversation and lists it under its new name', async () => {
     renderHost({ send: vi.fn() }, { kind: 'thread', threadId: 'first' });
     const [rename] = await openThreadMenu();

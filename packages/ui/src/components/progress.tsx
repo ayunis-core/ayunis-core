@@ -15,6 +15,7 @@ function Progress({
         'bg-fill-strong relative h-1.5 w-full overflow-hidden rounded-full',
         className,
       )}
+      value={value}
       {...props}
     >
       <ProgressPrimitive.Indicator

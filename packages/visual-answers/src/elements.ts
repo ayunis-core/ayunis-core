@@ -5,6 +5,12 @@ export interface VisualFrameProps {
   readonly pending?: boolean;
 }
 
+/** The checklist items inside a visual, which its progress bar follows. */
+export interface VisualTasksProps {
+  readonly tasks?: number;
+  readonly tasksDone?: number;
+}
+
 export interface VisualMarkerProps {
   readonly icon?: VisualIcon;
   readonly tone?: VisualTone;
@@ -16,10 +22,10 @@ export interface VisualMarkerProps {
  * Markdown, so plugins that work on text reach every title and label.
  */
 export interface VisualElements {
-  'visual-card': VisualFrameProps;
+  'visual-card': VisualFrameProps & VisualTasksProps;
   'visual-columns': VisualFrameProps & { readonly count: number };
-  'visual-column': object;
-  'visual-list': VisualFrameProps;
+  'visual-column': VisualTasksProps;
+  'visual-list': VisualFrameProps & VisualTasksProps;
   /** The icon, title and leading badges on top of a card or a column. */
   'visual-header': VisualMarkerProps;
   'visual-title': object;
@@ -33,11 +39,16 @@ export interface VisualElements {
   'visual-item-title': object;
   'visual-item-text': object;
   'visual-checklist': object;
-  /** Without `checked`, an ordinary item between checklist items. */
-  'visual-check-item': { readonly checked?: boolean };
+  'visual-check-item': object;
+  /** An item's box with its text; ordinary items of the list have none. */
+  'visual-check': { readonly checked: boolean };
   'visual-badges': object;
   'visual-badge': { readonly tone: VisualTone };
+  /** Without `percent`, it follows the checklist of the visual around it. */
   'visual-progress': { readonly percent?: number };
+  'visual-buttons': object;
+  /** Sends its label as the user's message, with the checklist around it. */
+  'visual-button': object;
   'visual-skeleton': { readonly shape: 'text' | 'item' };
 }
 

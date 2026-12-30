@@ -29,3 +29,14 @@ export async function* mockTextResponse(
   await new Promise((resolve) => setTimeout(resolve, 40));
   yield { textDelta: text, finishReason: 'stop', usage: MOCK_USAGE };
 }
+
+/** The text line by line, as an answer that takes a moment to write. */
+export async function* mockStreamedTextResponse(
+  text: string,
+): AsyncIterable<ProviderChunk> {
+  for (const textDelta of text.split(/(?<=\n)/)) {
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    yield { textDelta };
+  }
+  yield { finishReason: 'stop', usage: MOCK_USAGE };
+}

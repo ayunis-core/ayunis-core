@@ -3,7 +3,7 @@ import { oneOf, type BuildContext, type BuildVisual } from '#/directive.ts';
 import type { VisualElements } from '#/elements.ts';
 import { frame, isVisual, visual, type BlockNode } from '#/nodes.ts';
 import { LIST_LAYOUTS, LIST_MARKERS, type ListMarker } from '#/vocabulary.ts';
-import { isChecklist } from './checklist.ts';
+import { isChecklist, tasksOf } from './checklist.ts';
 import { skeleton, title } from './header.ts';
 import { listItem } from './list-item.ts';
 
@@ -22,7 +22,7 @@ export const list: BuildVisual = (
       : render([block]),
   );
   if (pending) appendSkeleton(blocks, options.layout);
-  return frame('visual-list', { pending }, [
+  return frame('visual-list', { pending, ...tasksOf(blocks) }, [
     ...(label ? [title(label)] : []),
     ...blocks,
   ]);

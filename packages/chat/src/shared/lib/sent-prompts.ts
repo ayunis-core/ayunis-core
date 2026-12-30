@@ -34,8 +34,7 @@ export function sentPrompts(
     return prompt.trim() ? [prompt] : [];
   });
   // The thread already shows a just-sent prompt before the server echoes it.
-  if (pendingPrompt?.trim() && prompts.at(-1) !== pendingPrompt) {
-    prompts.push(pendingPrompt);
-  }
+  const pending = resolvePiiTokens(pendingPrompt ?? '', masks);
+  if (pending.trim() && prompts.at(-1) !== pending) prompts.push(pending);
   return prompts;
 }

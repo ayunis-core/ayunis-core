@@ -22,6 +22,7 @@ import { mockMemoryResponse } from './mock-memory-response';
 import { mockPastChatsResponse } from './mock-past-chats-response';
 import { mockMarketplaceSearchResponse } from './mock-marketplace-search-response';
 import { mockToolGroupsReport } from './mock-load-tools-response';
+import { mockScriptedAnswerResponse } from './mock-scripted-answer-response';
 import { mockScriptedToolCallResponse } from './mock-scripted-tool-call-response';
 import { mockRequestEnvironmentResponse } from './mock-request-environment-response';
 import { mockEnvironmentToolResponse } from './mock-environment-tool-response';
@@ -58,7 +59,7 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * name suggestion (recognized by its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
  * marketplace search, the loadable tool groups, a call of any tool with
- * given arguments); a recording summary
+ * given arguments, an answer the spec wrote); a recording summary
  * starts with a title line;
  * a routine task's trigger ends the routine run, optionally after sending
  * a notification. A trigger whose tool is not offered yet first loads every
@@ -187,7 +188,18 @@ function mockExternalToolResponse(
     mockPastChatsResponse(request, userText) ??
     mockMarketplaceSearchResponse(request, userText) ??
     mockToolGroupsReport(request, userText) ??
-    mockScriptedToolCallResponse(request, userText)
+    mockScriptedResponse(request, userText)
+  );
+}
+
+/** What the spec wrote itself: a tool call or an answer. */
+function mockScriptedResponse(
+  request: ProviderRequest,
+  userText: string,
+): AsyncIterable<ProviderChunk> | null {
+  return (
+    mockScriptedToolCallResponse(request, userText) ??
+    mockScriptedAnswerResponse(userText)
   );
 }
 

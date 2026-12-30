@@ -3,7 +3,12 @@ import type { Components } from 'react-markdown';
 import type { VisualElementName } from '@ayunis/visual-answers';
 import type { VisualProps } from './visual-element';
 import { VisualCard, VisualColumn, VisualColumns } from './VisualCard';
-import { VisualCheckItem, VisualChecklist } from './VisualChecklist';
+import { VisualButton, VisualButtons } from './VisualButton';
+import {
+  VisualCheck,
+  VisualCheckItem,
+  VisualChecklist,
+} from './VisualChecklist';
 import {
   VisualItem,
   VisualItemContent,
@@ -41,9 +46,12 @@ const COMPONENTS: {
   'visual-item-text': VisualItemText,
   'visual-checklist': VisualChecklist,
   'visual-check-item': VisualCheckItem,
+  'visual-check': VisualCheck,
   'visual-badges': VisualBadges,
   'visual-badge': VisualBadge,
   'visual-progress': VisualProgress,
+  'visual-buttons': VisualButtons,
+  'visual-button': VisualButton,
   'visual-skeleton': VisualSkeleton,
 };
 

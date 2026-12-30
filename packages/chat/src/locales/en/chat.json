@@ -95,6 +95,11 @@
       "rename": "Rename speaker",
       "suggested": "Suggested by AI"
     },
+    "visuals": {
+      "tasksDone": "{{done}} of {{total}}",
+      "ticked": "Done:",
+      "open": "Still open:"
+    },
     "piiMask": {
       "tooltip": "{{category}} — anonymized before being sent to the AI model",
       "tooltipClickable": "{{category}} — anonymized before being sent to the AI model. Click to unmask.",

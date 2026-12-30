@@ -60,7 +60,7 @@ class VisualConverter {
   /** Replaces the visuals among the blocks and in what the blocks contain. */
   convert(blocks: readonly BlockNode[], inVisual = false): BlockNode[] {
     const hasVisuals = blocks.some(isDirective);
-    return groupBadges(
+    return groupRows(
       splitLeafContainers(blocks).flatMap((block) =>
         this.convertBlock(block, inVisual, hasVisuals),
       ),
@@ -177,17 +177,24 @@ function withoutStrayClosing(block: Paragraph): BlockNode[] {
   return children.length > 0 ? [{ ...block, children }] : [];
 }
 
-function groupBadges(blocks: readonly BlockNode[]): BlockNode[] {
+/** Neighbouring badges, and neighbouring buttons, share a row. */
+function groupRows(blocks: readonly BlockNode[]): BlockNode[] {
   const grouped: BlockNode[] = [];
   for (const block of blocks) {
-    const row = grouped.at(-1);
-    if (!isVisual(block, 'visual-badge')) {
+    const last = grouped.at(-1);
+    const row = rowOf(block);
+    if (!row) {
       grouped.push(block);
-    } else if (isVisual(row, 'visual-badges')) {
-      row.children.push(block);
+    } else if (isVisual(last, row)) {
+      last.children.push(block);
     } else {
-      grouped.push(visual('visual-badges', {}, [block]));
+      grouped.push(visual(row, {}, [block]));
     }
   }
   return grouped;
+}
+
+function rowOf(block: BlockNode) {
+  if (isVisual(block, 'visual-badge')) return 'visual-badges';
+  return isVisual(block, 'visual-button') ? 'visual-buttons' : undefined;
 }

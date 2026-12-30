@@ -126,27 +126,28 @@ function useConversationThread(): ConversationThreadState {
   return thread;
 }
 
-/** Sends what the host asks for like a typed message, when one could be sent now. */
-function useHostMessageRequests(
+/** Sends what a host or an answer's button asks for like a typed message, while one could be sent. */
+function useMessageRequestHandler(
   thread: ConversationThreadState,
   composer: ConversationComposer,
   canSend: boolean,
 ) {
   const { runs } = useChatRuntime();
   const { threadId } = thread;
+  const ready =
+    canSend &&
+    !thread.isStreaming &&
+    !thread.isCheckingForRun &&
+    thread.pendingSubmission === null &&
+    !thread.isDeferred;
   const handle = useEffectEvent((text: string): boolean => {
-    const busy =
-      thread.isStreaming ||
-      thread.isCheckingForRun ||
-      thread.pendingSubmission !== null ||
-      thread.isDeferred;
-    if (!canSend || busy) return false;
+    if (!ready) return false;
     composer.send({ text }, () => undefined);
     return true;
   });
   useEffect(
-    () => runs.subscribeToMessageRequests(threadId, handle),
-    [runs, threadId],
+    () => (ready ? runs.handleMessageRequests(threadId, handle) : undefined),
+    [runs, threadId, ready],
   );
 }
 
@@ -161,7 +162,7 @@ function ThreadRoot({
     [messages, piiMasks, pendingSubmission],
   );
   const controls = useThreadComposer(thread.thread);
-  useHostMessageRequests(
+  useMessageRequestHandler(
     thread,
     composer,
     !controls.unavailable && !controls.features.sendDisabled,
