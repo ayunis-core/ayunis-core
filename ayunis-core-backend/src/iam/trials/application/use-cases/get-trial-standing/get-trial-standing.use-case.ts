@@ -4,7 +4,7 @@ import { GetCreditsConsumedQuery } from 'src/domain/usage/application/use-cases/
 import { GetCreditsConsumedUseCase } from 'src/domain/usage/application/use-cases/get-credits-consumed/get-credits-consumed.use-case';
 import { GetFirstAccessStartQuery } from 'src/iam/subscriptions/application/use-cases/get-first-access-start/get-first-access-start.query';
 import { GetFirstAccessStartUseCase } from 'src/iam/subscriptions/application/use-cases/get-first-access-start/get-first-access-start.use-case';
-import { TrialStanding } from 'src/iam/trials/application/models/trial-standing.model';
+import { TrialStanding } from 'src/iam/trials/domain/trial-standing';
 import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository.port';
 import { UnexpectedTrialError } from 'src/iam/trials/application/trial.errors';
 import type { Trial } from 'src/iam/trials/domain/trial.entity';
@@ -41,15 +41,10 @@ export class GetTrialStandingUseCase {
   }
 
   private async creditsUsed(trial: Trial, endedAt: Date | null) {
-    if (endedAt && endedAt <= trial.countingSince) {
-      return 0;
-    }
+    const period = trial.countingPeriod(endedAt);
+    if (!period) return 0;
     return this.getCreditsConsumedUseCase.execute(
-      new GetCreditsConsumedQuery({
-        orgId: trial.orgId,
-        from: trial.countingSince,
-        until: endedAt ?? undefined,
-      }),
+      new GetCreditsConsumedQuery({ orgId: trial.orgId, ...period }),
     );
   }
 }

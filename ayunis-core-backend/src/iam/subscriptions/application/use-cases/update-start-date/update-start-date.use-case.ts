@@ -48,21 +48,17 @@ export class UpdateStartDateUseCase {
       subscriptions,
       command.orgId,
     );
-    subscription.assertCanStartAt(command.startsAt);
+    subscription.moveStart(command.startsAt);
     assertNoAccessOverlap(
-      {
-        orgId: subscription.orgId,
-        startsAt: command.startsAt,
-        endsAt: subscription.accessEnd(),
-      },
+      subscription,
       subscriptions.filter(({ id }) => id !== subscription.id),
     );
 
     return await this.subscriptionRepository.updateStartDate({
       subscriptionId: subscription.id,
-      startsAt: command.startsAt,
+      startsAt: subscription.startsAt,
       renewalCycleAnchor: isSeatBased(subscription)
-        ? command.startsAt
+        ? subscription.renewalCycleAnchor
         : undefined,
     });
   }

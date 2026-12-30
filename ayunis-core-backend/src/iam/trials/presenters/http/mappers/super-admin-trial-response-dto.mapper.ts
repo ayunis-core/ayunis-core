@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { TrialStanding } from 'src/iam/trials/application/models/trial-standing.model';
+import type { TrialStanding } from 'src/iam/trials/domain/trial-standing';
 import { SuperAdminTrialResponseDto } from 'src/iam/trials/presenters/http/dtos/super-admin-trial-response.dto';
 
 @Injectable()

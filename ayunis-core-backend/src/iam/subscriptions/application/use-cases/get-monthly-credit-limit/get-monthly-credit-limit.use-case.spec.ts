@@ -133,4 +133,21 @@ describe('GetMonthlyCreditLimitUseCase', () => {
       startsAt: expect.any(Date),
     });
   });
+
+  it('keeps applying a limit when several usage-based subscriptions serve at once', async () => {
+    const usageBased = (monthlyCredits: number) =>
+      new UsageBasedSubscription({
+        orgId,
+        monthlyCredits,
+        billingInfo: createBillingInfo(),
+      });
+    mockSubscriptionRepository.findByOrgId.mockResolvedValue([
+      usageBased(3000),
+      usageBased(8000),
+    ]);
+
+    const result = await useCase.execute(new GetMonthlyCreditLimitQuery(orgId));
+
+    expect(result.monthlyCredits).toBe(3000);
+  });
 });

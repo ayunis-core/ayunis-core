@@ -116,6 +116,12 @@ export abstract class Subscription {
     return now < this.startsAt ? this.startsAt : this.paidPeriodEnd(now);
   }
 
+  /** `renewalDate`, or `null` when access ends by then and nothing renews. */
+  upcomingRenewal(renewalDate: Date): Date | null {
+    const end = this.accessEnd();
+    return end && renewalDate >= end ? null : renewalDate;
+  }
+
   /** Ends renewal; access runs until the paid period or an earlier fixed end. */
   cancel(now: Date): void {
     if (this.cancelledAt) {
@@ -166,13 +172,14 @@ export abstract class Subscription {
     return earlierDate(this.accessEnd(), takeover);
   }
 
-  assertCanStartAt(startsAt: Date): void {
+  moveStart(startsAt: Date): void {
     if (this.cancelledAt) {
       throw new SubscriptionAlreadyCancelledError(this.orgId);
     }
     if (this.endsAt && startsAt >= this.endsAt) {
       throw new InvalidSubscriptionAccessEndError();
     }
+    this.startsAt = startsAt;
   }
 
   changeBillingInfo(changes: Partial<SubscriptionBillingInfoParams>): void {

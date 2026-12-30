@@ -30,4 +30,14 @@ export class Trial {
     this.creditAllowance = params.creditAllowance;
     this.countingSince = params.countingSince ?? this.createdAt;
   }
+
+  /**
+   * When usage counts against the allowance: until the first subscription
+   * started, or until now while there is none. `null` if that subscription
+   * started before counting did.
+   */
+  countingPeriod(endedAt: Date | null): { from: Date; until?: Date } | null {
+    if (endedAt && endedAt <= this.countingSince) return null;
+    return { from: this.countingSince, until: endedAt ?? undefined };
+  }
 }

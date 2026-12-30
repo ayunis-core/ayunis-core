@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetMonthlyCreditLimitQuery } from './get-monthly-credit-limit.query';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
-import { isUsageBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
+import { selectServingUsageBased } from 'src/iam/subscriptions/domain/subscription-selection';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 
@@ -24,9 +24,7 @@ export class GetMonthlyCreditLimitUseCase {
       const subscriptions = await this.subscriptionRepository.findByOrgId(
         query.orgId,
       );
-      const usageSubscription = subscriptions
-        .filter((entry) => entry.isActive())
-        .find(isUsageBased);
+      const usageSubscription = selectServingUsageBased(subscriptions);
 
       if (!usageSubscription) {
         this.logger.debug(
