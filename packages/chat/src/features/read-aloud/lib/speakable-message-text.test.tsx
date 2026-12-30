@@ -76,6 +76,20 @@ describe('speakableMessageText', () => {
     expect(text).toContain('nicht an [other]');
   });
 
+  it('reads a chart as its table, with names in it as their category', async () => {
+    const chart = [
+      ':::chart[Fälle]{type=bar}',
+      '| Name | Fälle |',
+      '| --- | --- |',
+      '| {{pii:PERSON_NAME_1}} | 1.200 |',
+      ':::',
+    ].join('\n');
+    const loaded = render(<Markdown renderVisuals>{chart}</Markdown>);
+    await loaded.findByRole('button');
+
+    expect(renderMessage(chart)).toBe('FälleName, Fälle.[person_name], 1.200.');
+  });
+
   it('drops code blocks but keeps inline code', () => {
     const text = renderMessage(
       'Installiere es mit `pnpm install`.\n\n```bash\nrm -rf /tmp/cache\n```\n\nFertig.',

@@ -6,7 +6,7 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import { cn } from '@ayunis/ui/lib/cn';
-import { InsideButtonContext } from './inside-button-context';
+import { WithoutControlsContext } from './without-controls-context';
 import {
   usePiiMasks,
   usePiiUnmaskRequest,
@@ -30,7 +30,9 @@ export default function PiiMaskInline({ token }: PiiMaskInlineProps) {
   const { t } = useTranslation('chat');
   const entry = usePiiMasks().get(token);
   const unmask = usePiiUnmaskRequest();
-  const onUnmaskRequest = useContext(InsideButtonContext) ? undefined : unmask;
+  const onUnmaskRequest = useContext(WithoutControlsContext)
+    ? undefined
+    : unmask;
   const categoryLabel = t(
     `chat.piiMask.categories.${entry?.category ?? 'other'}`,
     { defaultValue: t('chat.piiMask.categories.other') },

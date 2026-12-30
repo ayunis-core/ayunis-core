@@ -1,4 +1,9 @@
-import type { ListLayout, VisualIcon, VisualTone } from '#/vocabulary.ts';
+import type {
+  ChartType,
+  ListLayout,
+  VisualIcon,
+  VisualTone,
+} from '#/vocabulary.ts';
 
 export interface VisualFrameProps {
   /** The answer is still writing this visual. */
@@ -49,7 +54,18 @@ export interface VisualElements {
   'visual-buttons': object;
   /** Sends its label as the user's message, with the checklist around it. */
   'visual-button': object;
-  'visual-skeleton': { readonly shape: 'text' | 'item' };
+  /**
+   * Holds its `visual-title`, its `visual-chart-data` and, with other
+   * content, a `visual-body`.
+   */
+  'visual-chart': { readonly type: ChartType };
+  /**
+   * The chart's table: the first column names the values, each column whose
+   * header cell has `data-series` is a series, and `data-value` is what a
+   * cell of it draws.
+   */
+  'visual-chart-data': object;
+  'visual-skeleton': { readonly shape: 'text' | 'item' | 'chart' };
 }
 
 export type VisualElementName = keyof VisualElements;

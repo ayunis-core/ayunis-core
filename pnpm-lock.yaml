@@ -1048,9 +1048,6 @@ importers:
       fast-formula-parser:
         specifier: 1.0.19
         version: 1.0.19
-      html-to-image:
-        specifier: ^1.11.13
-        version: 1.11.13
       i18next:
         specifier: ^26.4.0
         version: 26.4.2(typescript@6.0.3)
@@ -1490,6 +1487,9 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+      html-to-image:
+        specifier: ^1.11.13
+        version: 1.11.13
       lucide-react:
         specifier: 'catalog:'
         version: 1.55.0(@types/react@19.3.0)(react@19.3.1)
@@ -1502,6 +1502,9 @@ importers:
       react-textarea-autosize:
         specifier: ^8.5.9
         version: 8.5.9(@types/react@19.3.0)(react@19.3.1)
+      recharts:
+        specifier: 'catalog:'
+        version: 3.10.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1

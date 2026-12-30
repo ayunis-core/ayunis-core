@@ -41,3 +41,23 @@ test('ticks a checklist, sends it with a button and starts over after a reload',
   await expect(progress).toHaveAttribute('aria-valuenow', /^33/);
   await expect(message).toContainText('Einkommensnachweis, Mietvertrag');
 });
+
+const CHART = `:::chart[Anträge pro Quartal]{type=line}
+| Quartal | Öffentlich | Privat |
+| --- | --- | --- |
+| Q1 | 18.200 | 12,5 |
+| Q2 | 18.450 | 14 |
+:::`;
+
+test('draws a chart from a table of the answer and downloads it', async ({
+  page,
+}) => {
+  await startThread(page, `E2E answer with:\n${CHART}`);
+  const chart = page.getByTestId('visual-chart');
+  await expect(chart.getByRole('application')).toBeVisible();
+  await expect(chart.getByRole('row')).toHaveCount(3);
+
+  const download = page.waitForEvent('download');
+  await chart.getByRole('button').click();
+  expect((await download).suggestedFilename()).toMatch(/.\.png$/);
+});

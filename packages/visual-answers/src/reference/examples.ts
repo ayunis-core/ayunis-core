@@ -25,6 +25,14 @@ Mit Termin im Bürgerbüro.
 - Woche 1: **Bestandsaufnahme** Vorhandene Daten sichten.
 - Woche 2: **Konzept** Varianten mit den Ämtern abstimmen.
 :::`,
+  chart: `:::chart[Anträge pro Quartal]{type=bar}
+| Quartal | Wohngeld | Elterngeld |
+| --- | --- | --- |
+| Q1 | 1.240 | 310 |
+| Q2 | 1.385 | 295 |
+
+Wohngeld wächst, Elterngeld bleibt stabil.
+:::`,
   iconCards: `:::list{marker=icon layout=cards}
 - {icon=users} **Bürgerbüro** Ausweise, Meldungen und Führungszeugnisse.
 - {icon=car} **Zulassungsstelle** Fahrzeuge an-, um- und abmelden.

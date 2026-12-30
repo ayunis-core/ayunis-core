@@ -179,7 +179,8 @@ session lacks its capability or the message lacks what it acts on.
   dialog, how far the user scrolled, and the tool cards (`toolCards`, the
   `clientTools` registry's cards, and the package's question card). Its
   `events` are the host's: `onOpenArtifact`, `onMessageCopied`,
-  `onCodeCopied`, and `onNavigate`/`hrefFor` for a cited recording
+  `onCodeCopied`, `onChartDownloaded` (a chart in an answer or on a tool
+  card), and `onNavigate`/`hrefFor` for a cited recording
   (`ChatNavigationTarget`); without `onNavigate`, the recording has no link.
 - `Thread.Viewport` scrolls the messages and follows the latest one until
   the user scrolls up; `Thread.Header` lies over its top
@@ -280,7 +281,8 @@ allow"), every other call the generic card.
 
 ## Visuals
 
-An answer can contain cards, columns and lists as blocks of its Markdown.
+An answer can contain cards, columns, lists and charts as blocks of its
+Markdown.
 [`@ayunis/visual-answers`](../visual-answers/SUMMARY.md) parses them into
 elements; `src/shared/ui/visuals` has one component per element, typed
 against `VisualElements`, so an element without a component doesn't compile.
@@ -295,8 +297,19 @@ sends its label and the ticked and open items as the user's message, through
 read from what is on screen: `data-message-text`
 (`src/shared/lib/markdown/message-text.ts`) says what a node stands for in
 it, so a masked name is sent as its token and a citation is left out. Inside
-a button, `InsideButtonContext` keeps names, links and citations from being
+a button, `WithoutControlsContext` keeps names, links and citations from being
 controls of their own.
+
+A `chart` draws the table inside it. `src/shared/ui/charts` holds the drawing
+and the PNG download, which Web's cards of the `bar_chart`, `line_chart` and
+`pie_chart` tools use too, through `@ayunis/chat/charts`; `fluid` is what
+answers add to it (narrow cards, a light image in dark mode), so stored
+charts stay as they were. The chart library is large, so an answer loads it
+with its first chart (`VisualChart.tsx`); only `./charts` imports it
+statically. The table itself stays in the page, visually hidden, for copying,
+reading aloud and screen readers. Its names aren't controls there, and what
+its cells cite is listed below the drawing. `VisualBoundary` shows the
+content as text when a drawing can't load or fails.
 
 The design system's Storybook (`./storybook up`) shows every visual under
 "Chat/Visual answers", light and dark, at chat width and at 360 px, and at
@@ -367,6 +380,7 @@ conversation in more depth. They run with the package's `test` script in CI.
 | `@ayunis/chat/ui.css`, `markdown.css`, `composer.css` | The parts' styles                                                                                                                                                                                                                                                                                                                                      | Hosts load the package styles through their Tailwind stylesheet                                                                                                                                                                                                                                                                                                                                                   |
 | `@ayunis/chat/runs`                                   | The run endpoint and observer types, `ClientToolDispatch`, `latestToolMessages`, `listClientToolCalls`                                                                                                                                                                                                                                                 | A host types its `observeRun` and its client tools; Outlook reads tool calls for its mail tools                                                                                                                                                                                                                                                                                                                   |
 | `@ayunis/chat/tool-cards`                             | `createToolCardRegistry`, `ToolCallFailure`, `ToolCardProps`, `ToolCardRegistration`, `useToolCallResult`, `createClientToolRegistry`, `ClientToolRegistration`                                                                                                                                                                                        | Hosts register their rich tool cards and client tools                                                                                                                                                                                                                                                                                                                                                             |
+| `@ayunis/chat/charts`                                 | `BarChartCard`, `LineChartCard`, `PieChartCard`                                                                                                                                                                                                                                                                                                        | Web's cards of the chart tools draw stored calls as answers draw their charts                                                                                                                                                                                                                                                                                                                                     |
 | `@ayunis/chat/markdown`                               | `Markdown`, `CodeBlock`, `PiiText`, the PII mask, speaker and source citation providers, `SpeakerName`, `resolvePiiTokens`, `resolveSpeakerTokens`, `SPEECH_TEXT_ATTRIBUTE`, `SUGGESTED_SPEAKER_MARKER_ATTRIBUTE`                                                                                                                                      | Web's Markdown widget renders chat tool cards, notifications, release notes, recordings and diagrams, and its exports resolve PII tokens; Web's recording page names speakers in the summary (`{{speaker:N}}`) and transcript, marks AI-suggested names with a sparkle its summary copy leaves out, and offers renaming through the speaker provider's edit request; Outlook's draft widget shows PII-masked text |
 | `@ayunis/chat/composer`                               | `ProcessingGlow`, `ChatDraftStorage`, `createMemoryChatDraftStorage`                                                                                                                                                                                                                                                                                   | Web's form fields show the composer's processing glow                                                                                                                                                                                                                                                                                                                                                             |
 | `@ayunis/chat/i18n`                                   | Compact German and English resources for the parts in narrow Office hosts                                                                                                                                                                                                                                                                              | Outlook, Excel, and later Office hosts share the same copy and compose only their app-specific overlays; Web keeps its richer product-page resources                                                                                                                                                                                                                                                              |

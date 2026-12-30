@@ -310,6 +310,10 @@ function deferredToolRun(
   return { props, saved, request, execute, finish };
 }
 
+vi.mock('html-to-image', () => ({
+  toPng: async () => 'data:image/png;base64,',
+}));
+
 describe('shared chat composition', () => {
   it('replaces the composer with a new-chat offer once the chat model is no longer permitted', async () => {
     const onNewChat = vi.fn();
@@ -961,6 +965,40 @@ describe('shared chat composition', () => {
     fireEvent.click(copyCode);
 
     await waitFor(() => expect(onCodeCopied).toHaveBeenCalledOnce());
+  });
+
+  it('reports a downloaded chart of an answer to the host once', async () => {
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    const onChartDownloaded = vi.fn();
+    const charted = {
+      ...first,
+      messages: [
+        answer(
+          first.id,
+          'a1',
+          ':::chart[Anträge]\n| Jahr | Anzahl |\n| --- | --- |\n| 2025 | 12 |\n:::',
+        ).message,
+      ],
+    };
+    render(
+      <Conversation
+        threadId={charted.id}
+        config={hostConfig(
+          { send: vi.fn() },
+          { events: { onNewChat: vi.fn(), onChartDownloaded } },
+        )}
+      />,
+      [charted],
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'chat.visuals.downloadChart' }),
+    );
+
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    expect(onChartDownloaded).toHaveBeenCalledOnce();
   });
 
   it('keeps a new draft on the selected thread when a previous thread is accepted', async () => {

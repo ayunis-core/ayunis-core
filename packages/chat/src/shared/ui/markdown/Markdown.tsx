@@ -14,7 +14,7 @@ import DefaultCodeBlock, { type CodeBlockProps } from './Codeblock';
 import PiiMaskInline from './PiiMaskInline';
 import SpeakerName from './SpeakerName';
 import SourceCitationInline from './SourceCitationInline';
-import { InsideButtonContext } from './inside-button-context';
+import { WithoutControlsContext } from './without-controls-context';
 import UrlReferenceInline from './UrlReferenceInline';
 import {
   protectUrlReferences,
@@ -227,10 +227,12 @@ function MarkdownAnchor({
   'data-url-reference': urlReference,
   title,
 }: Readonly<AnchorComponentProps>) {
-  const insideButton = useContext(InsideButtonContext);
+  const withoutControls = useContext(WithoutControlsContext);
   const isLegalReference = legalReference === 'true';
-  if (insideButton) return <>{children}</>;
-  if (urlReference === 'true') {
+  const isUrlReference = urlReference === 'true';
+  // A cited page is left out like any other citation.
+  if (withoutControls) return isUrlReference ? null : <>{children}</>;
+  if (isUrlReference) {
     return <UrlReferenceInline href={href}>{children}</UrlReferenceInline>;
   }
   return (

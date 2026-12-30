@@ -1,4 +1,10 @@
-import type { BlockContent, Paragraph, PhrasingContent, Root } from 'mdast';
+import type {
+  BlockContent,
+  Paragraph,
+  PhrasingContent,
+  Root,
+  TableRow,
+} from 'mdast';
 import {
   directiveFromMarkdown,
   type ContainerDirective,
@@ -99,6 +105,9 @@ class VisualConverter {
   private readonly renderInVisual = (blocks: BlockNode[]) =>
     this.convert(blocks, true);
 
+  private readonly isCutOff = (row: TableRow) =>
+    isLast(row, this.source) && !this.source.trimEnd().endsWith('|');
+
   private build(node: AnyDirective): BlockNode[] {
     if (node.type === 'leafDirective') return this.buildLeaf(node);
     const { children, ...directive } = readDirective(node);
@@ -115,6 +124,7 @@ class VisualConverter {
       {
         pending: unclosed && !placeholderInside,
         render: this.renderInVisual,
+        isCutOff: this.isCutOff,
       },
     );
   }
@@ -123,7 +133,11 @@ class VisualConverter {
     const directive = readDirective(node);
     const build = LEAF_KINDS.get(node.name);
     if (build) {
-      return build(directive, { pending: false, render: this.renderInVisual });
+      return build(directive, {
+        pending: false,
+        render: this.renderInVisual,
+        isCutOff: this.isCutOff,
+      });
     }
     if (directive.label) return [paragraph(directive.label)];
     // Hardly meant as a visual, e.g. "::before".

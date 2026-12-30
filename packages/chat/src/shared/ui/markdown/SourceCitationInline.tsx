@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { cn } from '@ayunis/ui/lib/cn';
 import type { SourceCitation } from '#/shared/lib/markdown/source-citation.ts';
-import { InsideButtonContext } from './inside-button-context';
+import { WithoutControlsContext } from './without-controls-context';
 import { useSourceCitationClick } from './source-citation-context';
 
 interface SourceCitationInlineProps {
@@ -18,8 +18,8 @@ export default function SourceCitationInline({
   className,
 }: SourceCitationInlineProps) {
   const onCitationClick = useSourceCitationClick();
-  const insideButton = useContext(InsideButtonContext);
-  if (insideButton) return null;
+  const withoutControls = useContext(WithoutControlsContext);
+  if (withoutControls) return null;
 
   if (!onCitationClick) {
     return (

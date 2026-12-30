@@ -172,4 +172,45 @@ describe('visuals in Markdown', () => {
     );
     expect(copy.querySelector('button, svg, [role="progressbar"]')).toBeNull();
   });
+
+  describe('charts', () => {
+    const CHART = [
+      `:::chart[Anträge von ${MASK.token}]`,
+      '| Jahr | Anträge |',
+      '| --- | --- |',
+      `| ${MASK.token} 2024 | 1.200 {{source:${CHUNK_ID}\\|Satzung S. 3}} |`,
+      `| 2025 | 1.350 {{source:${CHUNK_ID}\\|Satzung S. 3}} |`,
+      ':::',
+    ].join('\n');
+
+    it('copy as their table, without the drawing', async () => {
+      const { container } = renderAnswer(CHART);
+      await screen.findByRole('button', { name: 'chat.visuals.downloadChart' });
+
+      const copy = document.createElement('div');
+      copy.innerHTML = copyableMessageContent(container).html;
+      expect(
+        Array.from(copy.querySelectorAll('tr'), (row) =>
+          Array.from(row.children, (cell) => cell.textContent.trim()),
+        ),
+      ).toEqual([
+        ['Jahr', 'Anträge'],
+        ['Elif Kaya 2024', '1.200'],
+        ['2025', '1.350'],
+      ]);
+      expect(copy.querySelector('svg, style, .recharts-wrapper')).toBeNull();
+    });
+
+    it('offer the sources of their numbers once, where users can reach them', async () => {
+      const { onCitationClick } = renderAnswer(CHART);
+      await screen.findByRole('button', { name: 'chat.visuals.downloadChart' });
+
+      fireEvent.click(screen.getByTestId('source-citation'));
+
+      expect(onCitationClick).toHaveBeenCalledWith({
+        chunkId: CHUNK_ID,
+        label: 'Satzung S. 3',
+      });
+    });
+  });
 });

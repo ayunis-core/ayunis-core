@@ -1,4 +1,5 @@
 import {
+  CHART_TYPES,
   LIST_LAYOUTS,
   LIST_MARKERS,
   VISUAL_ICONS,
@@ -15,6 +16,7 @@ Visuals are blocks in your Markdown answer. A block opens with \`:::name[Title]{
 - \`:::card[Title]{icon tone}\`: one subject, with any Markdown inside. \`- [x]\` and \`- [ ]\` lines make a checklist the user can tick.
 - \`:::columns\`: two or three things side by side; each starts with \`::column[Title]{icon tone}\`.
 - \`:::list[Title]{marker layout}\`: steps, phases, options or contacts, one Markdown list item each: the bold start is its title, the rest its text. marker is ${LIST_MARKERS.join(', ')}: icon takes \`{icon=name}\` at the start of the item, label takes the text before the bold title, number counts. layout is ${LIST_LAYOUTS.join(' or ')}.
+- \`:::chart[Title]{type}\`: figures, from one Markdown table inside: the first column names the values, every other column is a series of plain numbers, all in the unit the title names, without a total row. type is ${CHART_TYPES.join(', ')}: bar compares, line shows change over time, pie shows the shares of one series. A sentence after the table says what the figures mean.
 - \`::badge[Label]{tone}\`: a status.
 - \`::progress[Label]{value=0-100}\`: a share in percent. Without value, it counts the ticked items of the checklist in its card.
 - \`::button[Label]\`: at the end of a card, sends its label as the user's next message, with the ticked and open items of the card's checklist. Write it as the user's request, such as "Antrag prüfen"; it only sends the message.

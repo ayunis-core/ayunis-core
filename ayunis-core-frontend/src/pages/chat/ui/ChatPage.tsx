@@ -200,6 +200,15 @@ function TrackedConversation({
     () => trackOutcome({ outcome_type: 'code_copied', output_type: 'code' }),
     [trackOutcome],
   );
+  const handleChartDownloaded = useCallback(
+    () =>
+      trackOutcome({
+        outcome_type: 'visual_downloaded',
+        output_type: 'chart',
+        format: 'png',
+      }),
+    [trackOutcome],
+  );
   return (
     <ChatConversation
       root={{
@@ -209,6 +218,7 @@ function TrackedConversation({
           onOpenArtifact: transitions.openArtifactPanel,
           onMessageCopied: handleMessageCopied,
           onCodeCopied: handleCodeCopied,
+          onChartDownloaded: handleChartDownloaded,
           onNavigate,
           hrefFor,
         },

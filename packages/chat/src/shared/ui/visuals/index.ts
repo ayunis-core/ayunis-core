@@ -4,6 +4,7 @@ import type { VisualElementName } from '@ayunis/visual-answers';
 import type { VisualProps } from './visual-element';
 import { VisualCard, VisualColumn, VisualColumns } from './VisualCard';
 import { VisualButton, VisualButtons } from './VisualButton';
+import { VisualChart, VisualChartData } from './VisualChart';
 import {
   VisualCheck,
   VisualCheckItem,
@@ -52,6 +53,8 @@ const COMPONENTS: {
   'visual-progress': VisualProgress,
   'visual-buttons': VisualButtons,
   'visual-button': VisualButton,
+  'visual-chart': VisualChart,
+  'visual-chart-data': VisualChartData,
   'visual-skeleton': VisualSkeleton,
 };
 

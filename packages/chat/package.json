@@ -10,6 +10,7 @@
     "./runs": "./src/runs.ts",
     "./user-client": "./src/user-client.ts",
     "./tool-cards": "./src/tool-cards.ts",
+    "./charts": "./src/charts.ts",
     "./markdown": "./src/markdown.ts",
     "./markdown.css": "./src/shared/ui/markdown/markdown.css",
     "./composer": "./src/composer.ts",
@@ -36,10 +37,12 @@
     "@ayunis/visual-answers": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "date-fns": "^4.4.0",
+    "html-to-image": "^1.11.13",
     "lucide-react": "catalog:",
     "react-markdown": "^10.1.0",
     "react-syntax-highlighter": "^16.1.2",
     "react-textarea-autosize": "^8.5.9",
+    "recharts": "catalog:",
     "remark-gfm": "^4.0.1"
   },
   "peerDependencies": {
