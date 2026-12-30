@@ -1,3 +1,8 @@
+import {
+  assertPositiveSeatCount,
+  assertSeatsCoverUsage,
+  type SeatUsage,
+} from 'src/iam/subscriptions/domain/seat-allocation';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
@@ -7,12 +12,7 @@ import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-s
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
-import {
-  InvalidSubscriptionDataError,
-  InvalidSubscriptionAccessEndError,
-  TooManyUsedSeatsError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { CountPendingInvitesByOrgIdQuery } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.query';
 import { CountUsersByOrgIdQuery } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.query';
 import { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
@@ -38,13 +38,15 @@ export interface BuildSubscriptionParams {
   vatNumber?: string;
   startsAt?: Date;
   endsAt?: Date;
+  /** Only for contracts synced from outside. */
+  cancelledAt?: Date | null;
+  renewalCycleAnchor?: Date;
 }
 
 /**
- * Builds and validates new {@link Subscription} domain objects from raw command
- * data. Extracted from CreateSubscriptionUseCase so the change-subscription flow
- * can construct the replacement subscription with identical validation rules
- * (seat count vs used seats, price configuration, positive monthly credits).
+ * Gathers what a new {@link Subscription} needs (used seats, configured price)
+ * and creates it. Shared by the create, change and sync flows; the rules for a
+ * valid new subscription live in the domain.
  *
  * It does NOT enforce the "at most one non-cancelled subscription" invariant —
  * that belongs to the caller, since create and change differ on it.
@@ -63,69 +65,41 @@ export class SubscriptionFactory {
     params: BuildSubscriptionParams,
     existing?: Subscription,
   ): Promise<Subscription> {
-    const subscription =
-      params.type === SubscriptionType.USAGE_BASED
-        ? this.buildUsageBased(params)
-        : await this.buildSeatBased(params, existing);
-    const end = params.endsAt;
-    if (
-      end &&
-      (!Number.isFinite(end.getTime()) || end <= subscription.startsAt)
-    ) {
-      throw new InvalidSubscriptionAccessEndError();
-    }
-    subscription.endsAt = end ?? null;
-    subscription.originalEndsAt = end ?? null;
-    return subscription;
-  }
-
-  private buildUsageBased(
-    params: BuildSubscriptionParams,
-  ): UsageBasedSubscription {
-    if (!params.monthlyCredits || params.monthlyCredits <= 0) {
-      throw new InvalidSubscriptionDataError(
-        'Monthly credits must be greater than 0 for usage-based subscriptions',
-      );
-    }
-
     this.logger.log(
       {
         orgId: params.orgId,
+        type: params.type,
+        noOfSeats: params.noOfSeats,
         monthlyCredits: params.monthlyCredits,
       },
-      'Building usage-based subscription',
+      'Building subscription',
     );
-
-    return new UsageBasedSubscription({
-      orgId: params.orgId,
-      monthlyCredits: params.monthlyCredits,
-      startsAt: params.startsAt,
-      billingInfo: this.buildBillingInfo(params),
-    });
+    if (params.type === SubscriptionType.USAGE_BASED) {
+      return UsageBasedSubscription.create({
+        orgId: params.orgId,
+        monthlyCredits: params.monthlyCredits,
+        startsAt: params.startsAt,
+        endsAt: params.endsAt,
+        cancelledAt: params.cancelledAt,
+        billingInfo: this.buildBillingInfo(params),
+      });
+    }
+    return this.buildSeatBased(params, existing);
   }
 
   private async buildSeatBased(
     params: BuildSubscriptionParams,
     existing?: Subscription,
   ): Promise<SeatBasedSubscription> {
-    const noOfSeats = params.noOfSeats ?? 1;
-
-    this.logger.log(
-      {
-        orgId: params.orgId,
-        noOfSeats,
-      },
-      'Building seat-based subscription',
-    );
-
-    if (noOfSeats <= 0) {
-      throw new InvalidSubscriptionDataError(
-        'Number of seats must be greater than 0',
-      );
+    const { orgId, noOfSeats = 1 } = params;
+    assertPositiveSeatCount(noOfSeats);
+    const keepsSeats =
+      existing !== undefined &&
+      isSeatBased(existing) &&
+      existing.hasSeatAllocation(orgId, params.noOfSeats);
+    if (!keepsSeats) {
+      assertSeatsCoverUsage(orgId, noOfSeats, await this.countSeats(orgId));
     }
-
-    if (!this.hasUnchangedSeatAllocation(params, existing))
-      await this.validateSeatCount(params.orgId, noOfSeats);
 
     const pricePerSeat = this.configService.get<number>(
       'subscriptions.pricePerSeatYearly',
@@ -134,51 +108,24 @@ export class SubscriptionFactory {
       throw new InvalidSubscriptionDataError('Price per seat not configured');
     }
 
-    const startsAt = params.startsAt ?? new Date();
-    return new SeatBasedSubscription({
-      orgId: params.orgId,
+    return SeatBasedSubscription.create({
+      orgId,
       noOfSeats,
-      renewalCycle: RenewalCycle.YEARLY,
       pricePerSeat,
-      renewalCycleAnchor: startsAt,
-      startsAt,
+      startsAt: params.startsAt,
+      endsAt: params.endsAt,
+      cancelledAt: params.cancelledAt,
+      renewalCycleAnchor: params.renewalCycleAnchor,
       billingInfo: this.buildBillingInfo(params),
     });
   }
 
-  private hasUnchangedSeatAllocation(
-    params: BuildSubscriptionParams,
-    existing?: Subscription,
-  ): boolean {
-    return (
-      existing !== undefined &&
-      isSeatBased(existing) &&
-      existing.orgId === params.orgId &&
-      existing.noOfSeats === params.noOfSeats
-    );
-  }
-
-  private async validateSeatCount(
-    orgId: UUID,
-    noOfSeats: number,
-  ): Promise<void> {
-    const [openInvitesCount, usersCount] = await Promise.all([
+  private async countSeats(orgId: UUID): Promise<SeatUsage> {
+    const [openInvites, users] = await Promise.all([
       this.countInvites.execute(new CountPendingInvitesByOrgIdQuery(orgId)),
       this.countUsers.execute(new CountUsersByOrgIdQuery(orgId)),
     ]);
-    if (openInvitesCount + usersCount > noOfSeats) {
-      this.logger.warn(
-        {
-          orgId,
-          openInvites: openInvitesCount,
-        },
-        'Too many used seats',
-      );
-      throw new TooManyUsedSeatsError({
-        orgId,
-        openInvites: openInvitesCount,
-      });
-    }
+    return { users, openInvites };
   }
 
   private buildBillingInfo(

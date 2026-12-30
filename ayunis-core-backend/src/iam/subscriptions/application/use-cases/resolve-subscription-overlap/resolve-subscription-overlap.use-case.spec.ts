@@ -15,10 +15,8 @@ import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal
 import type { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';
-import {
-  InvalidSubscriptionDataError,
-  UnauthorizedSubscriptionAccessError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+import { UnauthorizedSubscriptionAccessError } from 'src/iam/subscriptions/application/subscription.errors';
+import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { ResolveSubscriptionOverlapCommand } from './resolve-subscription-overlap.command';
 import { ResolveSubscriptionOverlapUseCase } from './resolve-subscription-overlap.use-case';
 

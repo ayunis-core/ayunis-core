@@ -13,12 +13,12 @@ import { randomUUID } from 'crypto';
 import { CancelSubscriptionUseCase } from './cancel-subscription.use-case';
 import { CancelSubscriptionCommand } from './cancel-subscription.command';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
+import { UnauthorizedSubscriptionAccessError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   MultipleActiveSubscriptionsError,
   SubscriptionAlreadyCancelledError,
   SubscriptionNotFoundError,
-  UnauthorizedSubscriptionAccessError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+} from 'src/iam/subscriptions/domain/subscription.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserRole } from 'src/common/context/role.object';

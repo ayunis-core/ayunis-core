@@ -1,5 +1,4 @@
 import { randomUUID } from 'crypto';
-import { classifySubscriptionStatus } from './classify-subscription-status.util';
 import { SubscriptionLifecycleStatus } from 'src/iam/subscriptions/domain/value-objects/subscription-lifecycle-status.enum';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
@@ -67,26 +66,24 @@ describe('classifySubscriptionStatus', () => {
   });
 
   it('classifies an uncancelled started subscription as active', () => {
-    expect(classifySubscriptionStatus(createSeatBased())).toBe(
+    expect(createSeatBased().lifecycleStatus()).toBe(
       SubscriptionLifecycleStatus.ACTIVE,
     );
   });
 
   it('classifies an explicitly access-ended subscription as historical', () => {
     expect(
-      classifySubscriptionStatus(
-        createUsageBased({
-          endsAt: new Date('2025-06-01T00:00:00.000Z'),
-        }),
-      ),
+      createUsageBased({
+        endsAt: new Date('2025-06-01T00:00:00.000Z'),
+      }).lifecycleStatus(),
     ).toBe(SubscriptionLifecycleStatus.HISTORICAL);
   });
 
   it('classifies a future uncancelled subscription as scheduled', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-    expect(
-      classifySubscriptionStatus(createSeatBased({ startsAt: futureStart })),
-    ).toBe(SubscriptionLifecycleStatus.SCHEDULED);
+    expect(createSeatBased({ startsAt: futureStart }).lifecycleStatus()).toBe(
+      SubscriptionLifecycleStatus.SCHEDULED,
+    );
   });
 
   it('classifies a cancelled seat-based subscription still in period as cancelled', () => {
@@ -96,39 +93,36 @@ describe('classifySubscriptionStatus', () => {
     );
     const cancelledAt = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     expect(
-      classifySubscriptionStatus(
-        createSeatBased({ cancelledAt, renewalCycleAnchor: anchor }),
-      ),
+      createSeatBased({
+        cancelledAt,
+        renewalCycleAnchor: anchor,
+      }).lifecycleStatus(),
     ).toBe(SubscriptionLifecycleStatus.CANCELLED);
   });
 
   it('classifies a cancelled seat-based subscription past its period as historical', () => {
     expect(
-      classifySubscriptionStatus(
-        createSeatBased({
-          cancelledAt: new Date('2024-01-15'),
-          renewalCycleAnchor: new Date('2024-01-01'),
-        }),
-      ),
+      createSeatBased({
+        cancelledAt: new Date('2024-01-15'),
+        renewalCycleAnchor: new Date('2024-01-01'),
+      }).lifecycleStatus(),
     ).toBe(SubscriptionLifecycleStatus.HISTORICAL);
   });
 
   it('classifies a cancelled usage-based subscription as historical', () => {
     expect(
-      classifySubscriptionStatus(createUsageBased({ cancelledAt: new Date() })),
+      createUsageBased({ cancelledAt: new Date() }).lifecycleStatus(),
     ).toBe(SubscriptionLifecycleStatus.HISTORICAL);
   });
 
   it('classifies a subscription cancelled before it started as historical', () => {
     const futureStart = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
     expect(
-      classifySubscriptionStatus(
-        createSeatBased({
-          startsAt: futureStart,
-          renewalCycleAnchor: futureStart,
-          cancelledAt: new Date(),
-        }),
-      ),
+      createSeatBased({
+        startsAt: futureStart,
+        renewalCycleAnchor: futureStart,
+        cancelledAt: new Date(),
+      }).lifecycleStatus(),
     ).toBe(SubscriptionLifecycleStatus.HISTORICAL);
   });
 });

@@ -1,3 +1,14 @@
+import { selectServingSubscription } from 'src/iam/subscriptions/domain/subscription-selection';
+import { assertNoAccessOverlap } from 'src/iam/subscriptions/domain/subscription-overlap';
+import {
+  endedNow,
+  hasSameTerms,
+  needsReplacement,
+  replacedAccessEnd,
+  selectSuperseded,
+  selectSyncSubscription,
+  syncedAccessStart,
+} from 'src/iam/subscriptions/domain/subscription-sync';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
@@ -10,29 +21,13 @@ import type {
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
 import {
-  subscriptionSyncSignature,
-  cloneSubscriptionWithType,
-  hasUnendedAccessPeriod,
-  selectSyncSubscription,
-  endSynchronizedAccess,
-  storeSyncedCancellationEnd,
-} from 'src/iam/subscriptions/application/util/subscription-sync-data.util';
-import {
   subscriptionSyncEvents,
   subscriptionBillingSyncEvent,
 } from 'src/iam/subscriptions/application/util/subscription-sync-events.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import {
-  SubscriptionAccessOverlapError,
-  MultipleActiveSubscriptionsError,
-  UnexpectedSubscriptionError,
-} from 'src/iam/subscriptions/application/subscription.errors';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
+import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { OldSubscriptionDisposition } from 'src/iam/subscriptions/domain/value-objects/old-subscription-disposition.enum';
-import { isSeatBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 
 export interface ApplySubscriptionSyncResult {
   changed: boolean;
@@ -61,10 +56,9 @@ export class ApplySubscriptionSyncUseCase {
     );
     await this.allocationLock.execute(state.orgId);
     const all = await this.subscriptions.findByOrgId(state.orgId);
-    if (all.filter(isActive).length > 1)
-      throw new MultipleActiveSubscriptionsError(state.orgId);
+    selectServingSubscription(all, state.orgId); // refuses several at once
     if (!state.subscription) {
-      const open = all.filter(hasUnendedAccessPeriod);
+      const open = all.filter((entry) => entry.hasUnendedAccessPeriod());
       const events = await this.endSubscriptions(open);
       return { changed: open.length > 0, subscription: null, events };
     }
@@ -76,15 +70,10 @@ export class ApplySubscriptionSyncUseCase {
     data: SubscriptionSyncData,
     all: Subscription[],
   ): Promise<ApplySubscriptionSyncResult> {
-    const current = selectSyncSubscription(all, data);
-    const superseded = all.filter(
-      (entry) =>
-        entry.id !== current?.id &&
-        entry.startsAt > new Date() &&
-        hasUnendedAccessPeriod(entry),
-    );
+    const current = selectSyncSubscription(all, data.startsAt);
+    const superseded = selectSuperseded(all, current);
     const retired = new Map(
-      superseded.map((entry) => [entry.id, endSynchronizedAccess(entry)]),
+      superseded.map((entry) => [entry.id, endedNow(entry)]),
     );
     const projected = all.map((entry) => retired.get(entry.id) ?? entry);
     const applied = await this.applyActive(orgId, data, current, projected);
@@ -102,44 +91,23 @@ export class ApplySubscriptionSyncUseCase {
     current: Subscription | null,
     all: Subscription[],
   ): Promise<ApplySubscriptionSyncResult> {
-    const replace = current !== null && this.needsReplacement(current, data);
-    const startsAt = this.startBoundary(data.startsAt, current, all, replace);
-    const candidate = await this.buildCandidate(
-      orgId,
-      data,
-      current,
-      startsAt,
-      replace,
-    );
-    if (current && !replace) this.keepIdentity(current, candidate);
-    storeSyncedCancellationEnd(candidate, current);
-    this.assertNoOverlap(candidate, current, all);
-    if (
-      current &&
-      !replace &&
-      subscriptionSyncSignature(current) ===
-        subscriptionSyncSignature(candidate)
-    ) {
-      return { changed: false, subscription: current, events: [] };
-    }
-    if (!current) {
-      const saved = await this.subscriptions.create(candidate);
-      return {
-        changed: true,
-        subscription: saved,
-        events: subscriptionSyncEvents(null, saved, true),
-      };
-    }
-    if (replace) return this.replace(current, candidate);
-    return this.update(current, candidate);
+    const replaced =
+      current && needsReplacement(current, data) ? current : null;
+    const updated = replaced ? null : current;
+    const others = all.filter(({ id }) => id !== current?.id);
+    const startsAt = syncedAccessStart(data.startsAt, others, replaced);
+    const candidate = await this.buildCandidate(orgId, data, updated, startsAt);
+    assertNoAccessOverlap(candidate, others);
+    if (updated) return this.update(updated, candidate);
+    if (replaced) return this.replace(replaced, candidate);
+    return this.create(candidate);
   }
 
   private async buildCandidate(
     orgId: UUID,
     data: SubscriptionSyncData,
-    current: Subscription | null,
+    updated: Subscription | null,
     startsAt: Date,
-    replace: boolean,
   ): Promise<Subscription> {
     const candidate = await this.factory.build(
       {
@@ -150,111 +118,48 @@ export class ApplySubscriptionSyncUseCase {
         monthlyCredits: data.monthlyCredits,
         startsAt,
         endsAt: data.endsAt ?? undefined,
+        cancelledAt: data.cancelledAt,
+        renewalCycleAnchor: data.startsAt,
       },
-      current && !replace && hasUnendedAccessPeriod(current)
-        ? current
-        : undefined,
+      updated?.hasUnendedAccessPeriod() ? updated : undefined,
     );
-    candidate.cancelledAt = data.cancelledAt;
-    if (isSeatBased(candidate)) candidate.renewalCycleAnchor = data.startsAt;
+    if (updated) candidate.continueFrom(updated);
+    candidate.settleSyncedCancellation(updated);
     return candidate;
+  }
+
+  private async create(
+    candidate: Subscription,
+  ): Promise<ApplySubscriptionSyncResult> {
+    const saved = await this.subscriptions.create(candidate);
+    return {
+      changed: true,
+      subscription: saved,
+      events: subscriptionSyncEvents(null, saved, true),
+    };
   }
 
   private async update(
     current: Subscription,
     candidate: Subscription,
   ): Promise<ApplySubscriptionSyncResult> {
-    candidate.updatedAt = new Date();
+    if (hasSameTerms(current, candidate)) {
+      return { changed: false, subscription: current, events: [] };
+    }
+    candidate.markUpdated(new Date());
     const saved = await this.subscriptions.update(candidate);
     const events = subscriptionSyncEvents(current, saved, false);
-    if (this.billingChanged(current, saved))
+    if (!current.billingInfo.hasSameDetails(saved.billingInfo))
       events.push(subscriptionBillingSyncEvent(saved));
     return { changed: true, subscription: saved, events };
-  }
-
-  private needsReplacement(
-    current: Subscription,
-    data: SubscriptionSyncData,
-  ): boolean {
-    const end = getEffectiveAccessEnd(current);
-    return (
-      current.type !== data.type ||
-      (data.startsAt > new Date() && current.startsAt < data.startsAt) ||
-      (end !== null && end <= new Date() && data.startsAt >= end)
-    );
-  }
-
-  private startBoundary(
-    remoteStart: Date,
-    current: Subscription | null,
-    all: Subscription[],
-    replace: boolean,
-  ): Date {
-    const boundaries = all
-      .filter((entry) => entry.id !== current?.id)
-      .filter((entry) => {
-        const end = getEffectiveAccessEnd(entry);
-        return end !== null && end > entry.startsAt;
-      })
-      .map(getEffectiveAccessEnd)
-      .filter((end): end is Date => end !== null && end <= new Date());
-    if (replace && current)
-      boundaries.push(
-        new Date(
-          Math.min(
-            getEffectiveAccessEnd(current)?.getTime() ?? Date.now(),
-            Date.now(),
-          ),
-        ),
-      );
-    return new Date(
-      Math.max(
-        remoteStart.getTime(),
-        ...boundaries.map((end) => end.getTime()),
-      ),
-    );
-  }
-
-  private keepIdentity(current: Subscription, candidate: Subscription): void {
-    candidate.id = current.id;
-    candidate.createdAt = current.createdAt;
-    candidate.billingInfo.id = current.billingInfo.id;
-    candidate.billingInfo.createdAt = current.billingInfo.createdAt;
-    if (isSeatBased(current) && isSeatBased(candidate)) {
-      candidate.pricePerSeat = current.pricePerSeat;
-    }
-  }
-
-  private assertNoOverlap(
-    candidate: Subscription,
-    current: Subscription | null,
-    all: Subscription[],
-  ): void {
-    if (
-      all.some(
-        (entry) =>
-          entry.id !== current?.id &&
-          accessPeriodsOverlap(candidate, {
-            startsAt: entry.startsAt,
-            endsAt: getEffectiveAccessEnd(entry),
-          }),
-      )
-    ) {
-      throw new SubscriptionAccessOverlapError(candidate.orgId);
-    }
   }
 
   private async replace(
     current: Subscription,
     candidate: Subscription,
   ): Promise<ApplySubscriptionSyncResult> {
-    const existingEnd = getEffectiveAccessEnd(current);
-    const replacementBoundary =
-      current.startsAt > new Date() ? new Date() : candidate.startsAt;
-    const oldAccessEndsAt =
-      existingEnd && existingEnd < replacementBoundary
-        ? existingEnd
-        : replacementBoundary;
+    const now = new Date();
+    const oldAccessEndsAt = replacedAccessEnd(current, candidate.startsAt, now);
     const saved = await this.subscriptions.replace({
       oldSubscriptionId: current.id,
       disposition: OldSubscriptionDisposition.CANCEL,
@@ -262,9 +167,8 @@ export class ApplySubscriptionSyncUseCase {
       oldCancelledAt: current.cancelledAt,
       newSubscription: candidate,
     });
-    const ended = cloneSubscriptionWithType(current);
-    ended.endsAt = oldAccessEndsAt;
-    ended.cancelledAt ??= new Date();
+    const ended = current.clone();
+    ended.endAccess(oldAccessEndsAt, now);
     const events = [
       ...subscriptionSyncEvents(current, ended, false),
       ...subscriptionSyncEvents(null, saved, true),
@@ -277,27 +181,9 @@ export class ApplySubscriptionSyncUseCase {
   ): Promise<PendingSubscriptionEvent[]> {
     const events: PendingSubscriptionEvent[] = [];
     for (const previous of subscriptions) {
-      const saved = await this.subscriptions.update(
-        endSynchronizedAccess(previous),
-      );
+      const saved = await this.subscriptions.update(endedNow(previous));
       events.push(...subscriptionSyncEvents(previous, saved, false));
     }
     return events;
-  }
-
-  private billingChanged(previous: Subscription, next: Subscription): boolean {
-    const fields = [
-      'companyName',
-      'street',
-      'houseNumber',
-      'postalCode',
-      'city',
-      'country',
-      'vatNumber',
-      'subText',
-    ] as const;
-    return fields.some(
-      (field) => previous.billingInfo[field] !== next.billingInfo[field],
-    );
   }
 }

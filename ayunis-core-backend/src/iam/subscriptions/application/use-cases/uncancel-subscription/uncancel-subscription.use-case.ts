@@ -1,25 +1,18 @@
+import { selectManageableSubscription } from 'src/iam/subscriptions/domain/subscription-selection';
+import { assertNoAccessOverlap } from 'src/iam/subscriptions/domain/subscription-overlap';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UncancelSubscriptionCommand } from './uncancel-subscription.command';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
-import {
-  SubscriptionNotCancelledError,
-  SubscriptionExpiredError,
-  SubscriptionAccessOverlapError,
-  UnexpectedSubscriptionError,
-} from 'src/iam/subscriptions/application/subscription.errors';
+import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SubscriptionUncancelledEvent } from 'src/iam/subscriptions/application/events/subscription-uncancelled.event';
 import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
 import { ContextService } from 'src/common/context/services/context.service';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
-import { selectManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 
 @Injectable()
 export class UncancelSubscriptionUseCase {
@@ -58,50 +51,17 @@ export class UncancelSubscriptionUseCase {
       command.orgId,
       true,
     );
-    this.ensureCanUncancel(command.orgId, subscription);
-    subscription.cancelledAt = null;
-    subscription.endsAt = subscription.originalEndsAt;
-    this.ensureNoAccessOverlap(subscription, subscriptions);
+    subscription.uncancel(new Date());
+    assertNoAccessOverlap(
+      subscription,
+      subscriptions.filter(({ id }) => id !== subscription.id),
+    );
     await this.subscriptionRepository.update(subscription);
     this.logger.debug(
       { subscriptionId: subscription.id, orgId: command.orgId },
       'Subscription uncancelled successfully',
     );
     this.emitUncancelledEvent(command.orgId, subscription);
-  }
-
-  private ensureCanUncancel(
-    orgId: UncancelSubscriptionCommand['orgId'],
-    subscription: Subscription,
-  ): void {
-    if (!subscription.cancelledAt) {
-      this.logger.warn({ orgId }, 'Subscription is not cancelled');
-      throw new SubscriptionNotCancelledError(orgId);
-    }
-    if (!this.canUncancel(subscription)) {
-      this.logger.warn(
-        { orgId },
-        'Subscription has expired and cannot be uncancelled',
-      );
-      throw new SubscriptionExpiredError(orgId);
-    }
-  }
-
-  private ensureNoAccessOverlap(
-    candidate: Subscription,
-    subscriptions: Subscription[],
-  ): void {
-    const overlaps = subscriptions
-      .filter(({ id }) => id !== candidate.id)
-      .some((subscription) =>
-        accessPeriodsOverlap(candidate, {
-          startsAt: subscription.startsAt,
-          endsAt: getEffectiveAccessEnd(subscription),
-        }),
-      );
-    if (overlaps) {
-      throw new SubscriptionAccessOverlapError(candidate.orgId);
-    }
   }
 
   private emitUncancelledEvent(
@@ -122,22 +82,5 @@ export class UncancelSubscriptionUseCase {
           'Failed to emit SubscriptionUncancelledEvent',
         );
       });
-  }
-
-  private canUncancel(subscription: Subscription): boolean {
-    // Nothing has elapsed for a subscription that has not started, so it cannot
-    // have expired. isActive answers "is it still serving", which is a
-    // different question and is false for a scheduled subscription.
-    if (
-      subscription.originalEndsAt &&
-      new Date() >= subscription.originalEndsAt
-    ) {
-      return false;
-    }
-    if (new Date() < subscription.startsAt) {
-      return true;
-    }
-
-    return isActive(subscription);
   }
 }

@@ -8,7 +8,7 @@ import {
   UsageBasedSubscriptionRecord,
 } from 'src/iam/subscriptions/infrastructure/persistence/local/schema/subscription.record';
 import { SubscriptionBillingInfoMapper } from './subscription-billing-info.mapper';
-import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/application/subscription.errors';
+import { InvalidSubscriptionDataError } from 'src/iam/subscriptions/domain/subscription.errors';
 
 @Injectable()
 export class SubscriptionMapper {

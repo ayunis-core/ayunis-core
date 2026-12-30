@@ -1,5 +1,4 @@
 import { randomUUID } from 'crypto';
-import { getNextRenewalDate } from './get-next-renewal-date.util';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
@@ -46,13 +45,11 @@ describe('getNextRenewalDate', () => {
     const startsAt = new Date('2026-01-01T00:00:00.000Z');
 
     expect(
-      getNextRenewalDate(
-        createSeatBased({
-          startsAt,
-          renewalCycleAnchor: startsAt,
-          cancelledAt: new Date('2025-09-18T11:00:00.000Z'),
-        }),
-      ),
+      createSeatBased({
+        startsAt,
+        renewalCycleAnchor: startsAt,
+        cancelledAt: new Date('2025-09-18T11:00:00.000Z'),
+      }).nextRenewalDate(),
     ).toEqual(startsAt);
   });
 });

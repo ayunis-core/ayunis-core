@@ -6,7 +6,6 @@ import {
 } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import type { ListOrgSubscriptionsResult } from 'src/iam/subscriptions/application/use-cases/list-org-subscriptions/list-org-subscriptions.use-case';
 import { SubscriptionResponseDto } from 'src/iam/subscriptions/presenters/http/dtos/subscription-response.dto';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
 import {
   OrgSubscriptionHistoryItemDto,
   OrgSubscriptionsResponseDto,
@@ -20,7 +19,7 @@ export class SubscriptionResponseMapper {
     nextRenewalDate: Date;
   }): SubscriptionResponseDto {
     const { subscription, availableSeats, nextRenewalDate } = data;
-    const endsAt = getEffectiveAccessEnd(subscription);
+    const endsAt = subscription.accessEnd();
 
     const dto: SubscriptionResponseDto = {
       id: subscription.id,

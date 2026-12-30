@@ -3,7 +3,6 @@ import { HasActiveSubscriptionQuery } from './has-active-subscription.query';
 import { HasActiveSubscriptionResult } from './has-active-subscription.result';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { ConfigService } from '@nestjs/config';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { ApplicationError } from 'src/common/errors/base.error';
 
 @Injectable()
@@ -49,7 +48,7 @@ export class HasActiveSubscriptionUseCase {
       }
 
       for (const subscription of subscriptions) {
-        if (!isActive(subscription)) continue;
+        if (!subscription.isActive()) continue;
         if (query.type && subscription.type !== query.type) continue;
         return {
           hasActiveSubscription: true,

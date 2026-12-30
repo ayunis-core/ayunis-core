@@ -1,9 +1,9 @@
+import { selectManageableSubscription } from 'src/iam/subscriptions/domain/subscription-selection';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UpdateMonthlyCreditsCommand } from './update-monthly-credits.command';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
-  InvalidSubscriptionDataError,
   UnexpectedSubscriptionError,
   InvalidSubscriptionTypeError,
 } from 'src/iam/subscriptions/application/subscription.errors';
@@ -13,8 +13,10 @@ import { SubscriptionMonthlyCreditsUpdatedEvent } from 'src/iam/subscriptions/ap
 import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
 import { ContextService } from 'src/common/context/services/context.service';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
-import type { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
+import {
+  assertMonthlyCredits,
+  type UsageBasedSubscription,
+} from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 
 @Injectable()
 export class UpdateMonthlyCreditsUseCase {
@@ -43,10 +45,10 @@ export class UpdateMonthlyCreditsUseCase {
         command.orgId,
       );
 
-      this.validateMonthlyCredits(command.monthlyCredits);
+      assertMonthlyCredits(command.monthlyCredits);
       const subscription = await this.findSubscription(command);
       const previousCredits = subscription.monthlyCredits;
-      subscription.monthlyCredits = command.monthlyCredits;
+      subscription.changeMonthlyCredits(command.monthlyCredits);
       await this.subscriptionRepository.update(subscription);
       this.logger.debug(
         {
@@ -78,20 +80,11 @@ export class UpdateMonthlyCreditsUseCase {
     }
   }
 
-  private validateMonthlyCredits(monthlyCredits: number): void {
-    if (monthlyCredits < 0) {
-      this.logger.warn({ monthlyCredits }, 'Invalid monthly credits provided');
-      throw new InvalidSubscriptionDataError(
-        'Monthly credits must be 0 or greater',
-      );
-    }
-  }
-
   private async findSubscription(
     command: UpdateMonthlyCreditsCommand,
   ): Promise<UsageBasedSubscription> {
-    const subscription = await findManageableSubscription(
-      this.subscriptionRepository,
+    const subscription = selectManageableSubscription(
+      await this.subscriptionRepository.findByOrgId(command.orgId),
       command.orgId,
     );
     if (!isUsageBased(subscription)) {

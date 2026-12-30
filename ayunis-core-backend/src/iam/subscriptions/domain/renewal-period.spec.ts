@@ -1,4 +1,4 @@
-import { getNextDate } from './get-date-for-anchor-and-cycle.util';
+import { getNextDate } from './renewal-period';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 
 describe('getNextDate', () => {

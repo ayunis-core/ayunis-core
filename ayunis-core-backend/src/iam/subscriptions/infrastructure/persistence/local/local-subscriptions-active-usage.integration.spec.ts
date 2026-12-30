@@ -5,7 +5,6 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import type { SubscriptionBillingInfoMapper } from 'src/iam/subscriptions/infrastructure/persistence/local/mappers/subscription-billing-info.mapper';
@@ -154,13 +153,13 @@ describe('LocalSubscriptionsRepository active usage-based orgs', () => {
     await dataSource.destroy();
   }, 30_000);
 
-  it('returns exactly the orgs whose subscription isActive() reports as serving', async () => {
+  it('returns exactly the orgs whose subscription ().isActive() reports as serving', async () => {
     const activeOrgIds = await repository.findActiveUsageBasedOrgIds(NOW);
 
     jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate'] });
     const expected = fixtures
       .filter((fixture) =>
-        isActive(toDomain(fixture, orgIdByName.get(fixture.name)!)),
+        toDomain(fixture, orgIdByName.get(fixture.name)!).isActive(),
       )
       .map((fixture) => fixture.name);
     const actual = fixtures

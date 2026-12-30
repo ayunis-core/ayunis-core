@@ -3,7 +3,7 @@ import { SubscriptionRecord } from 'src/iam/subscriptions/infrastructure/persist
 import { TrialRecord } from 'src/iam/trials/infrastructure/persistence/local/schema/trial.record';
 import type { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 
-// SQL mirror of the subscriptions module's isActive()/getEffectiveAccessEnd(),
+// SQL mirror of the subscription entity's isActive()/accessEnd(),
 // which orgs cannot import (the module graph would cycle through users).
 // Legacy cancellations without endsAt end at the cancellation for
 // usage-based, at the next renewal after it for seat-based, and at startsAt when
