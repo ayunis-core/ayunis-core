@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import type { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
+import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import type { SessionClient } from 'src/common/context/session-client';
 
 export interface RefreshTokenParams {
@@ -65,5 +65,16 @@ export class RefreshToken {
 
   isRevoked(): boolean {
     return this.revokedAt !== null;
+  }
+
+  /**
+   * The family end a successor or fork must keep. SSO tokens from before family
+   * ends were stored fall back to their own expiry, so they can't be extended.
+   */
+  inheritedFamilyExpiry(): Date | undefined {
+    if (this.authenticationMethod !== SessionAuthenticationMethod.SSO) {
+      return undefined;
+    }
+    return this.familyExpiresAt ?? this.expiresAt;
   }
 }

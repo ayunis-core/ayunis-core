@@ -2,9 +2,10 @@ import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/asser
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
+import { requiresPasswordLoginEnabled } from 'src/iam/authentication/domain/sign-in-method';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
-import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
+import type { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { User } from 'src/iam/users/domain/user.entity';
@@ -22,13 +23,10 @@ export class LocalPasswordLoginPolicyService {
     authenticationMethod: SessionAuthenticationMethod,
   ): Promise<void> {
     await this.assertOrgActive.execute({ orgId });
-    if (authenticationMethod === SessionAuthenticationMethod.SSO) return;
-    const policy = await this.getOrgAuthenticationPolicy.execute(
+    await this.assertMethodAllowed(
+      authenticationMethod,
       new GetOrgAuthenticationPolicyQuery(orgId),
     );
-    if (!policy.localPasswordLoginEnabled) {
-      throw new LocalPasswordLoginDisabledError();
-    }
   }
 
   async assertAllowedForUser(
@@ -48,14 +46,21 @@ export class LocalPasswordLoginPolicyService {
       orgId,
       lockForLifecycle: true,
     });
-    if (authenticationMethod === SessionAuthenticationMethod.SSO)
-      return org.sessionVersion;
-    const policy = await this.getOrgAuthenticationPolicy.execute(
+    await this.assertMethodAllowed(
+      authenticationMethod,
       new GetOrgAuthenticationPolicyQuery(orgId, true),
     );
+    return org.sessionVersion;
+  }
+
+  private async assertMethodAllowed(
+    authenticationMethod: SessionAuthenticationMethod,
+    policyQuery: GetOrgAuthenticationPolicyQuery,
+  ): Promise<void> {
+    if (!requiresPasswordLoginEnabled(authenticationMethod)) return;
+    const policy = await this.getOrgAuthenticationPolicy.execute(policyQuery);
     if (!policy.localPasswordLoginEnabled) {
       throw new LocalPasswordLoginDisabledError();
     }
-    return org.sessionVersion;
   }
 }

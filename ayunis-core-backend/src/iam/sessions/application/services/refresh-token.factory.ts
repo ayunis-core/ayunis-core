@@ -4,7 +4,8 @@ import { randomBytes, randomUUID, type UUID } from 'crypto';
 import { sha256Hex } from 'src/common/util/sha256.util';
 import { getMillisecondsFromJwtExpiry } from 'src/common/util/jwt.util';
 import { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
-import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
+import { sessionExpiry } from 'src/iam/sessions/domain/session-expiry';
+import type { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import type { SessionClient } from 'src/common/context/session-client';
 
 /**
@@ -27,7 +28,13 @@ export class RefreshTokenFactory {
     plaintext: string;
   } {
     const plaintext = randomBytes(32).toString('base64url');
-    const familyExpiresAt = this.familyExpiresAt(params);
+    const { familyExpiresAt, expiresAt } = sessionExpiry({
+      authenticationMethod: params.authenticationMethod,
+      familyExpiresAt: params.familyExpiresAt,
+      now: new Date(),
+      ttlMs: this.ttlMs(),
+      ssoMaxAgeMs: this.ssoMaxAgeMs(),
+    });
     const token = new RefreshToken({
       userId: params.userId,
       familyId: params.familyId,
@@ -36,7 +43,7 @@ export class RefreshTokenFactory {
       zitadelSessionId: params.zitadelSessionId,
       familyExpiresAt,
       client: params.client ?? null,
-      expiresAt: this.expiresAt(params.authenticationMethod, familyExpiresAt),
+      expiresAt,
     });
     return { token, plaintext };
   }
@@ -51,37 +58,12 @@ export class RefreshTokenFactory {
     );
   }
 
-  private familyExpiresAt(params: {
-    authenticationMethod: SessionAuthenticationMethod;
-    familyExpiresAt?: Date | null;
-  }): Date | null {
-    if (params.authenticationMethod !== SessionAuthenticationMethod.SSO) {
-      return null;
-    }
+  private ssoMaxAgeMs(): number {
     return (
-      params.familyExpiresAt ??
-      new Date(Date.now() + this.ssoMaxAgeSeconds() * 1000)
-    );
-  }
-
-  private expiresAt(
-    authenticationMethod: SessionAuthenticationMethod,
-    familyExpiresAt: Date | null,
-  ): Date {
-    const slidingExpiry = new Date(Date.now() + this.ttlMs());
-    if (
-      authenticationMethod !== SessionAuthenticationMethod.SSO ||
-      !familyExpiresAt
-    ) {
-      return slidingExpiry;
-    }
-    return familyExpiresAt < slidingExpiry ? familyExpiresAt : slidingExpiry;
-  }
-
-  private ssoMaxAgeSeconds(): number {
-    return this.configService.get<number>(
-      'ssoOidc.reauthenticationMaxAgeSeconds',
-      86_400,
+      this.configService.get<number>(
+        'ssoOidc.reauthenticationMaxAgeSeconds',
+        86_400,
+      ) * 1000
     );
   }
 }
