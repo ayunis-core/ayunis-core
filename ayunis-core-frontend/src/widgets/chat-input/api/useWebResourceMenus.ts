@@ -1,9 +1,12 @@
 import { useNavigate } from '@tanstack/react-router';
+import type { ChatResourceSummary } from '@ayunis/chat/engine';
 import { useKnowledgeBases } from '@/widgets/chat-input/api/useKnowledgeBases';
 import { useAvailableIntegrations } from '@/widgets/chat-input/api/useAvailableIntegrations';
 import { queryStatus } from '@/widgets/chat-input/lib/query-status';
+import { useChatResourceSelection } from '@/widgets/chat-input/model/useChatResourceSelection';
 import type {
   WebIntegrations,
+  WebIntegrationSummary,
   WebKnowledgeBases,
 } from '@/widgets/chat-input/model/web-resource-menus';
 
@@ -28,5 +31,18 @@ export function useWebIntegrations(
     ...selection,
     items: query.integrations,
     status: queryStatus(query),
+  };
+}
+
+/** The menus of a chat that doesn't exist yet; what is picked attaches when it starts. */
+export function useNewChatResources(): {
+  knowledgeBases: WebKnowledgeBases;
+  integrations: WebIntegrations;
+} {
+  const knowledgeBases = useChatResourceSelection<ChatResourceSummary>();
+  const integrations = useChatResourceSelection<WebIntegrationSummary>();
+  return {
+    knowledgeBases: useWebKnowledgeBases(knowledgeBases),
+    integrations: useWebIntegrations(integrations),
   };
 }
