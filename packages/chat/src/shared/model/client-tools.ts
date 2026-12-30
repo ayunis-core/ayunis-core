@@ -1,10 +1,7 @@
-import type { ClientToolExecution } from '#/engine/tools/client-tool-call.ts';
+import type { ClientToolExecution } from '#/engine/index.ts';
 import type { ToolCardRegistration } from './tool-cards';
 
-export type {
-  ClientToolCall,
-  ClientToolExecutor,
-} from '#/engine/tools/client-tool-call.ts';
+export type { ClientToolCall, ClientToolExecutor } from '#/engine/index.ts';
 
 export interface ClientToolRegistration<
   Context,

@@ -1,7 +1,4 @@
-export { ChatMessageList } from '#/widgets/message-list/ui/ChatMessageList.tsx';
-export { AssistantMessageFrame } from '#/widgets/message-list/ui/AssistantMessageFrame.tsx';
 export { MessageImage } from '#/widgets/message-list/ui/MessageImage.tsx';
-export { default as UserMessage } from '#/widgets/message-list/ui/UserMessage.tsx';
 export {
   default as CopyMessageButton,
   type CopyableContent,

@@ -1,4 +1,4 @@
-import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import { createContext, useContext } from 'react';
 import {
   ThreadProvider,
   useComposer,
@@ -6,24 +6,24 @@ import {
   type ConversationComposer as ThreadComposerState,
   type ConversationThreadState,
 } from '#/engine/index.ts';
-import { useSourceProcessingProgress } from '#/engine/thread/api/use-conversation-thread.ts';
-import { ChatSurface } from './chat-surface';
+import type {
+  ChatConfig,
+  ChatContextHint,
+} from '#/shared/config/chat-config.ts';
 import type { ConversationProps } from '#/shared/config/chat-conversation-config.ts';
-import type { ChatConfig } from '#/shared/config/chat-config.ts';
-import { ConversationComposer } from './conversation-composer';
-import { ConversationHeader } from '#/widgets/conversation-header/index.ts';
 import {
-  ChatConversationContent,
-  useConversationTimeline,
-} from './chat-conversation-content';
+  SystemMessage,
+  Thread,
+  UserMessage,
+  useMessage,
+} from '#/parts/thread/index.ts';
+import { ConversationHeader } from '#/widgets/conversation-header/index.ts';
+import { ConversationComposer } from './conversation-composer';
+import { ContextHint } from './conversation-context-hint';
 import {
   ConversationLoadError,
   ConversationLoading,
 } from './conversation-states';
-import {
-  sourceProcessingRun,
-  sourceProcessingSteps,
-} from '#/widgets/timeline/index.ts';
 
 /**
  * An existing chat: its header, messages and composer, loaded by the package
@@ -59,20 +59,45 @@ function ConversationScreen<Context, Outcome>({
   return <ConversationLoading />;
 }
 
-function useProcessingActivity(
-  thread: GetThreadResponseDto,
-  processing: boolean,
-) {
-  const progress = useSourceProcessingProgress(thread.id, processing);
-  const steps = sourceProcessingSteps(thread.sources, progress.data);
-  return steps.length > 0 ? sourceProcessingRun(steps) : undefined;
-}
-
 function useConversationComposer(): ThreadComposerState {
   const composer = useComposer();
   if (composer.kind !== 'thread') throw new Error('Not an existing chat');
   return composer;
 }
+
+const ContextHintContext = createContext<ChatContextHint | undefined>(
+  undefined,
+);
+
+function FirstTurnHint() {
+  const hint = useContext(ContextHintContext);
+  const { isFirstUserTurn } = useMessage();
+  return hint && isFirstUserTurn ? <ContextHint hint={hint} /> : null;
+}
+
+/** A prompt, after the context hint when it is the chat's first. */
+function HintedUserMessage() {
+  return (
+    <>
+      <FirstTurnHint />
+      <UserMessage />
+    </>
+  );
+}
+
+function HintedSystemMessage() {
+  return (
+    <>
+      <FirstTurnHint />
+      <SystemMessage />
+    </>
+  );
+}
+
+const HINTED_MESSAGES = {
+  UserMessage: HintedUserMessage,
+  SystemMessage: HintedSystemMessage,
+};
 
 function ConversationView<Context, Outcome>({
   config,
@@ -83,64 +108,34 @@ function ConversationView<Context, Outcome>({
 }>) {
   const composer = useConversationComposer();
   return (
-    <ChatSurface
-      resetKey={thread.threadId}
-      header={
+    <Thread.Root
+      toolCards={config.toolCards}
+      clientTools={config.clientTools?.registry}
+      events={config.events}
+    >
+      <Thread.Viewport>
+        <ContextHintContext.Provider value={config.contextHint}>
+          <Thread.Messages
+            components={config.contextHint ? HINTED_MESSAGES : undefined}
+          />
+        </ContextHintContext.Provider>
+      </Thread.Viewport>
+      <Thread.Header>
         <ConversationHeader
           config={config}
           thread={thread.thread}
           title={thread.title}
         />
-      }
-      content={<ConversationContent config={config} thread={thread} />}
-      composer={
+      </Thread.Header>
+      <Thread.Footer>
+        <Thread.ScrollToBottom />
         <ConversationComposer
           key={thread.threadId}
           config={config}
           thread={thread}
           composer={composer}
         />
-      }
-    />
-  );
-}
-
-function ConversationContent<Context, Outcome>({
-  config,
-  thread,
-}: Readonly<{
-  config: ChatConfig<Context, Outcome>;
-  thread: ConversationThreadState;
-}>) {
-  const processing = useProcessingActivity(
-    thread.thread,
-    thread.hasProcessingSources,
-  );
-  const timeline = useConversationTimeline(
-    config.toolCards,
-    config.events.onCodeCopied,
-    config.clientTools?.registry,
-  );
-  const idle = !thread.isStreaming && !thread.isCheckingForRun;
-  const settled = idle && thread.pendingSubmission === null;
-  return (
-    <ChatConversationContent
-      config={config}
-      threadId={thread.threadId}
-      messages={thread.messages}
-      masks={thread.piiMasks}
-      isStreaming={thread.isStreaming}
-      isCompacting={thread.isCompacting}
-      canDecide={idle}
-      decide={thread.decide}
-      submitToolResult={thread.submitToolResult}
-      timeline={timeline}
-      pendingSubmission={thread.pendingSubmission}
-      processing={processing}
-      showOrb={!thread.hasProcessingSources}
-      canEdit={settled}
-      canRegenerate={settled && !thread.hasProcessingSources}
-      regenerate={thread.regenerate}
-    />
+      </Thread.Footer>
+    </Thread.Root>
   );
 }

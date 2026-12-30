@@ -8,13 +8,15 @@ import {
   formatTranscriptTime,
 } from '#/features/citations/lib/citation-format.ts';
 
+type CitationEvents = Pick<ChatEvents, 'onNavigate' | 'hrefFor'>;
+
 /** When the cited recording was uploaded, where the excerpt lies in it, and a way to open it. */
 export function RecordingCitationDetails({
   recording,
   events,
 }: Readonly<{
   recording: SourceCitationRecordingResponseDto;
-  events: ChatEvents;
+  events: CitationEvents;
 }>) {
   const { t } = useTranslation('chat');
   return (

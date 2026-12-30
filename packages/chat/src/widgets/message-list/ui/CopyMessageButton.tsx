@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import {
   Tooltip,
   TooltipContent,
@@ -16,6 +17,7 @@ export interface CopyableContent {
 interface CopyMessageButtonProps {
   readonly getContent: () => CopyableContent | null;
   readonly onCopied?: () => void;
+  readonly className?: string;
 }
 
 async function writeToClipboard({ text, html }: CopyableContent) {
@@ -38,6 +40,7 @@ async function writeToClipboard({ text, html }: CopyableContent) {
 export default function CopyMessageButton({
   getContent,
   onCopied,
+  className,
 }: CopyMessageButtonProps) {
   const [copied, setCopied] = useState(false);
   const { t } = useTranslation('chat');
@@ -62,9 +65,10 @@ export default function CopyMessageButton({
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7 mt-1"
+          className={cn('h-7 w-7 mt-1', className)}
           onClick={() => void handleCopy()}
           aria-label={t('chat.copyToClipboard')}
+          data-copied={copied}
         >
           {copied ? (
             <Check className="h-3.5 w-3.5" />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type UIEvent } from 'react';
 
 /**
  * Custom hook for managing auto-scroll behavior in a scrollable container.
@@ -9,10 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * @returns Object containing the ref for the scrollable element, scroll handler,
  * whether the user has scrolled up, and a jump back to the bottom
  */
-export function useAutoScroll(
-  content: string | React.ReactNode,
-  resetKey?: unknown,
-) {
+export function useAutoScroll(content: unknown, resetKey?: unknown) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTopRef = useRef(0);
   const [hasScrolledUp, setHasScrolledUp] = useState<boolean>(false);
@@ -37,7 +34,7 @@ export function useAutoScroll(
   }, [content, hasScrolledUp, pinToBottom]);
 
   // Handle scroll events to detect if user is at bottom or has scrolled up
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+  const handleScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
     const target = e.target as HTMLDivElement;
     const isAtBottom =
       target.scrollTop + target.clientHeight >= target.scrollHeight - 1;
@@ -48,7 +45,7 @@ export function useAutoScroll(
     lastScrollTopRef.current = target.scrollTop;
     if (isAtBottom) setHasScrolledUp(false);
     else if (movedUp) setHasScrolledUp(true);
-  };
+  }, []);
 
   const scrollToBottom = useCallback(() => {
     pinToBottom();

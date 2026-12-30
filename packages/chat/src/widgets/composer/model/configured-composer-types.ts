@@ -3,10 +3,12 @@ import type {
   PermittedLanguageModelResponseDto,
 } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/features/attachments/index.ts';
-import type { ComposerHandle } from '#/engine/composer/composer-handle.ts';
-import type { useChatDraft } from '#/engine/drafts/use-chat-draft.ts';
+import type {
+  ComposerHandle,
+  SendMessageInput,
+  useChatDraft,
+} from '#/engine/index.ts';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
-import type { SendMessageInput } from '#/engine/runs/use-chat-run-lifecycle.ts';
 
 export type ComposerConfig = Pick<
   ChatConfig,

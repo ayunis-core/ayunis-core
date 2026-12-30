@@ -14,7 +14,15 @@ export {
   ToolCallConfirmationContext,
   type ToolCallConfirmation,
 } from '#/widgets/timeline/model/tool-call-confirmation.ts';
-export type { TimelinePresentation } from '#/widgets/timeline/model/timeline-presentation.tsx';
+export {
+  TimelinePresentationContext,
+  useTimelinePresentation,
+  type TimelinePresentation,
+} from '#/widgets/timeline/model/timeline-presentation.tsx';
+export {
+  ToolCall,
+  type ToolCallProps,
+} from '#/widgets/timeline/ui/ToolCall.tsx';
 export type {
   RenderUnit,
   UserUnit,

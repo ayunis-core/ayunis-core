@@ -89,7 +89,7 @@ export {
   createMemoryChatDraftStorage,
   useChatDraft,
   type ChatDraftStorage,
-} from '#/engine/drafts/use-chat-draft.ts';
+} from '#/engine/index.ts';
 export { usePendingImages } from '#/features/attachments/index.ts';
 export { useVoiceRecording } from '#/features/voice/index.ts';
 export {

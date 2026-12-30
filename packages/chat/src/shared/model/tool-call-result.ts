@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { ToolCallRef } from '#/engine/tools/client-tool-call.ts';
+import type { ToolCallRef } from '#/engine/index.ts';
 
 export type { ToolCallRef };
 
