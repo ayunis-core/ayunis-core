@@ -26,6 +26,7 @@ catalog:
   openai: ^7.12.1
   ollama: ^0.6.3
   '@modelcontextprotocol/client': ^2.0.0
+  '@modelcontextprotocol/server': ^2.4.0
 
 # pnpm 10 does not run dependency build scripts unless allowlisted here.
 # Keep in sync with the "Ignored build scripts" notice from `pnpm install`.

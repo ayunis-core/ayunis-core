@@ -121,8 +121,8 @@ jobs:
         run: |
           status=0
           for dir in ayunis-core-backend packages/agent-runtime packages/agent-extensions \
-            packages/inference packages/provider-anthropic packages/provider-openai \
-            packages/ui ayunis-core-frontend; do
+            packages/environment-protocol packages/inference packages/provider-anthropic \
+            packages/provider-openai packages/ui ayunis-core-frontend; do
             echo "::group::knip ${dir}"
             (cd "$dir" && pnpm exec knip --include files,dependencies,unlisted) || status=1
             echo "::endgroup::"

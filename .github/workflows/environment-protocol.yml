@@ -1,0 +1,57 @@
+name: Environment Protocol
+
+on:
+  pull_request:
+    paths:
+      - 'packages/environment-protocol/**'
+      - '.github/workflows/environment-protocol.yml'
+      - '.github/actions/setup-node-pnpm/action.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/environment-protocol/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: packages/environment-protocol
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run TypeScript type check
+        run: pnpm run typecheck
+
+      - name: Run linter
+        run: pnpm run lint
+
+      - name: Run tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check ESM, CJS, and declaration outputs
+        run: |
+          for entry in index mcp-client/index mcp-server/index; do
+            node --input-type=module -e "await import('./dist/${entry}.js')"
+            node -e "require('./dist/${entry}.cjs')"
+            test -f "dist/${entry}.d.ts"
+          done
+
+      - name: Check circular dependencies
+        run: pnpm run deps:check
