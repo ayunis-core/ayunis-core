@@ -9,7 +9,6 @@ import {
 } from 'src/iam/sessions/application/sessions.errors';
 import { ForkSessionCommand } from 'src/iam/sessions/application/use-cases/fork-session/fork-session.command';
 import type { RotateSessionResult } from 'src/iam/sessions/application/use-cases/rotate-session/rotate-session.use-case';
-import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 
 /**
  * Starts a new, client-bound family from a valid session without touching it.
@@ -36,10 +35,7 @@ export class ForkSessionUseCase {
       familyId: this.refreshTokenFactory.newFamilyId(),
       authenticationMethod: current.authenticationMethod,
       zitadelSessionId: current.zitadelSessionId,
-      familyExpiresAt:
-        current.authenticationMethod === SessionAuthenticationMethod.SSO
-          ? (current.familyExpiresAt ?? current.expiresAt)
-          : undefined,
+      familyExpiresAt: current.inheritedFamilyExpiry(),
       client,
     });
     const inserted = await this.refreshTokensRepository.insertForkIfSourceValid(
