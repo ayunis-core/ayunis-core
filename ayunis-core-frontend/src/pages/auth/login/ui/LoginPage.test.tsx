@@ -264,6 +264,20 @@ describe(LoginPage.name, () => {
     expect(screen.getByTestId('password')).toBeTruthy();
   });
 
+  it('lets keyboard users type the email and then the password without clicking', async () => {
+    discover.mockResolvedValue({ available: false });
+    render(<LoginPage />);
+
+    const email = screen.getByTestId('email');
+    expect(document.activeElement).toBe(email);
+
+    fireEvent.change(email, { target: { value: 'local@example.com' } });
+    fireEvent.submit(email.closest('form') as HTMLFormElement);
+
+    const password = await screen.findByTestId('password');
+    expect(document.activeElement).toBe(password);
+  });
+
   it('keeps local login available when no SSO connection is found', async () => {
     discover.mockResolvedValue({ available: false });
     render(<LoginPage />);
