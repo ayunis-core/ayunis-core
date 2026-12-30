@@ -233,6 +233,17 @@ The following rules are enforced by ESLint, pre-commit hooks, and CI. Violations
 - **`no-explicit-any: error`** — Both backend and frontend. Use `unknown` or specific types. If `any` is truly unavoidable (e.g., TypeORM pgvector), add a targeted `eslint-disable` comment with a justification.
 - **sonarjs** — Both packages use `eslint-plugin-sonarjs` (recommended config). Cognitive complexity threshold: 15.
 - **Complexity thresholds** — Enforced via ESLint (AST-accurate): cyclomatic complexity (`complexity`) ≤ 10 and function length (`max-lines-per-function`) ≤ 50 lines block on changed files, both in the pre-commit hook (the staged ESLint run uses `--max-warnings=0`) and in CI (the complexity step of the `Static Checks` workflow runs `ayunis-core-backend/eslint.complexity.config.ts` on the PR's changed backend, package and app files). The rules also live at `warn` in `eslint.config.ts` so the repo-wide backlog stays visible without failing CI lint. `max-params` ≤ 5 is `warn`-only and not gated (NestJS DI constructors legitimately need >5 injected deps). If a function exceeds the gated limits, split it into smaller units before committing. Keep the exclusion sets in `eslint.config.ts` and `eslint.complexity.config.ts` in sync.
+
+  Package lint only warns about these limits, so run the gate itself together with lint, before E2E and the full suites. A split forced by the commit hook means repeating those runs. From the repo root, on uncommitted changes:
+
+  ```bash
+  (git diff --name-only --diff-filter=d HEAD; git ls-files --others --exclude-standard) \
+    | grep -E '^(ayunis-core-backend|packages|apps)/.*\.(ts|tsx)$' | tr '\n' '\0' \
+    | xargs -0 ayunis-core-backend/node_modules/.bin/eslint --no-config-lookup \
+        --config ayunis-core-backend/eslint.complexity.config.ts --no-warn-ignored
+  ```
+
+  Leave `ayunis-core-frontend` files out. Neither the hook nor CI runs this gate on them, so don't split a frontend component because this config reports it.
 - **File size limit** — 500 lines per file (excluding tests, migrations, records, generated code). Enforced by `scripts/check-file-size.sh` in pre-commit.
 - **No `console.*`** — Use NestJS `Logger` on the backend. `console.warn` and `console.error` are allowed in specific infrastructure code.
 - **Circular dependency detection** — `madge` runs in pre-commit and CI.
