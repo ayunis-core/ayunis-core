@@ -11,6 +11,9 @@ import { ParentChunk } from './domain/parent-chunk.entity';
 import { ChildChunk } from './domain/child-chunk.entity';
 import { ParentChunkRecord } from './infrastructure/persistence/schema/parent-chunk.record';
 import { ChildChunkRecord } from './infrastructure/persistence/schema/child-chunk.record';
+import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
+import { IngestBulkContentUseCase } from './application/use-cases/ingest-bulk-content/ingest-bulk-content.use-case';
+import { IngestBulkContentCommand } from './application/use-cases/ingest-bulk-content/ingest-bulk-content.command';
 
 // Jest compiles each file on its own, so the records' decorators carry no
 // column types here; these describe the same tables for the test connection.
@@ -389,5 +392,73 @@ describe('ParentChildIndexerRepository against Postgres', () => {
 
     await repository.delete(DOCUMENT_ID, []);
     expect(await count('parent_chunks')).toBe(2);
+  });
+
+  describe('ingesting a document in several slices', () => {
+    const CHUNKS = 2100;
+
+    function ingestion(failAtRequest?: number): Promise<UUID> {
+      let requests = 0;
+      const embedder = {
+        childTexts: (content: string) => [content],
+        embed: async (texts: string[]) => {
+          if (++requests === failAtRequest) throw new Error('provider timeout');
+          return texts.map((_, index) => vector(1024, index));
+        },
+      };
+      const permittedModel = { execute: async () => ({ model: { id: '1' } }) };
+      return new IngestBulkContentUseCase(
+        repository,
+        embedder as never,
+        permittedModel as never,
+      ).execute(
+        new IngestBulkContentCommand({
+          orgId: randomUUID(),
+          entries: Array.from({ length: CHUNKS }, (_, index) => ({
+            indexEntry: new IndexEntry({
+              relatedDocumentId: DOCUMENT_ID,
+              relatedChunkId: randomUUID(),
+            }),
+            content: `Abschnitt ${index}`,
+          })),
+        }),
+      );
+    }
+
+    it('holds the document exactly once after a failed attempt is deleted and repeated', async () => {
+      await expect(ingestion(2)).rejects.toThrow('provider timeout');
+      expect(await count('parent_chunks')).toBe(2048);
+
+      await repository.delete(DOCUMENT_ID);
+      expect(await count('child_chunks')).toBe(0);
+      await ingestion();
+
+      const [stored]: { chunks: string; contents: string }[] =
+        await runner.query(
+          `SELECT count(*) AS chunks, count(DISTINCT content) AS contents
+           FROM parent_chunks`,
+        );
+      expect(stored).toEqual({
+        chunks: String(CHUNKS),
+        contents: String(CHUNKS),
+      });
+      expect(await count('child_chunks')).toBe(CHUNKS);
+    }, 60_000);
+
+    it('keeps the previous entries when a re-indexing transaction fails after its first slice', async () => {
+      const previous = parent(0, 1);
+      await repository.saveMany([previous]);
+
+      await runner.startTransaction();
+      await repository.delete(DOCUMENT_ID);
+      await expect(ingestion(2)).rejects.toThrow('provider timeout');
+      expect(await count('parent_chunks')).toBe(2048);
+      await runner.rollbackTransaction();
+
+      const remaining: { id: string }[] = await runner.query(
+        'SELECT id FROM parent_chunks',
+      );
+      expect(remaining).toEqual([{ id: previous.id }]);
+    }, 60_000);
   });
 });
