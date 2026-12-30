@@ -21,6 +21,7 @@ import { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-case
 import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.use-case';
 import { FindUserByEmailQuery } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.query';
 import { UserEmailProviderBlacklistedError } from 'src/iam/users/application/users.errors';
+import { findBlockedEmailProvider } from 'src/iam/users/domain/email-provider';
 import {
   InsufficientSeatsError,
   SubscriptionNotFoundError,
@@ -109,12 +110,12 @@ export class CreateInviteUseCase {
   }
 
   private validateEmailProvider(email: string): void {
-    const emailProvider = email.split('@')[1].split('.')[0];
-    const blacklist = this.configService.get<string[]>(
-      'auth.emailProviderBlacklist',
-    )!;
-    if (blacklist.includes(emailProvider)) {
-      throw new UserEmailProviderBlacklistedError(emailProvider);
+    const blockedProvider = findBlockedEmailProvider(
+      email,
+      this.configService.get<string[]>('auth.emailProviderBlacklist')!,
+    );
+    if (blockedProvider) {
+      throw new UserEmailProviderBlacklistedError(blockedProvider);
     }
   }
 

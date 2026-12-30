@@ -133,6 +133,7 @@ describe('RegisterUserUseCase transaction', () => {
         get: jest.fn((key: string): unknown => {
           if (key === 'subscriptions.trialCredits') return 15_000_000;
           if (key === 'emails.hasConfig') return emailsConfigured;
+          if (key === 'auth.emailProviderBlacklist') return [];
           return false;
         }),
       } as unknown as ConfigService,

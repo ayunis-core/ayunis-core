@@ -25,7 +25,11 @@ import { CreateTrialUseCase } from 'src/iam/trials/application/use-cases/create-
 import { CreateTrialCommand } from 'src/iam/trials/application/use-cases/create-trial/create-trial.command';
 import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.use-case';
 import { FindUserByEmailQuery } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.query';
-import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
+import {
+  UserAlreadyExistsError,
+  UserEmailProviderBlacklistedError,
+} from 'src/iam/users/application/users.errors';
+import { findBlockedEmailProvider } from 'src/iam/users/domain/email-provider';
 import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import type { User } from 'src/iam/users/domain/user.entity';
@@ -101,14 +105,30 @@ export class RegisterUserUseCase {
     const isValidPassword = await this.isValidPasswordUseCase.execute(
       new IsValidPasswordQuery(command.password),
     );
-    if (isValidPassword) return;
-    this.logger.warn(
-      { email: command.email },
-      'Invalid password during registration',
+    if (!isValidPassword) {
+      this.logger.warn(
+        { email: command.email },
+        'Invalid password during registration',
+      );
+      throw new InvalidPasswordError(
+        'Password does not meet security requirements',
+      );
+    }
+    this.assertEmailProviderAllowed(command.email);
+  }
+
+  /**
+   * Creating the user checks this too, but by then the created organization
+   * has been announced to webhooks, which a rollback can't take back.
+   */
+  private assertEmailProviderAllowed(email: string): void {
+    const blockedProvider = findBlockedEmailProvider(
+      email,
+      this.configService.get<string[]>('auth.emailProviderBlacklist')!,
     );
-    throw new InvalidPasswordError(
-      'Password does not meet security requirements',
-    );
+    if (blockedProvider) {
+      throw new UserEmailProviderBlacklistedError(blockedProvider);
+    }
   }
 
   private async createOrganizationWithTrial(orgName: string): Promise<UUID> {
