@@ -19,10 +19,12 @@ import {
   McpIntegrationNotConfigurableError,
   McpNoUserFieldsError,
   McpIntegrationAccessDeniedError,
-  McpInvalidConfigKeysError,
-  McpMissingRequiredConfigError,
   UnexpectedMcpError,
 } from 'src/domain/mcp/application/mcp.errors';
+import {
+  McpInvalidConfigKeysError,
+  McpMissingRequiredConfigError,
+} from 'src/domain/mcp/domain/mcp.errors';
 import type { UUID } from 'crypto';
 import type { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 

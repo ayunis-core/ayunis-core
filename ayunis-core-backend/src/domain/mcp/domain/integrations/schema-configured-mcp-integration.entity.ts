@@ -2,13 +2,10 @@ import type { UUID } from 'crypto';
 import type { McpIntegrationAuth } from 'src/domain/mcp/domain/auth/mcp-integration-auth.entity';
 import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
 import type { McpOAuthUserToken } from 'src/domain/mcp/domain/mcp-oauth-user-token.entity';
-import type {
-  ConfigField,
-  IntegrationConfigSchema,
-} from 'src/domain/mcp/domain/value-objects/integration-config-schema';
+import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import {
   fieldRequiresInput,
-  isConfigValuePresent,
+  missingRequiredKeys,
   normalizeIntegrationConfigSchema,
 } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
@@ -59,7 +56,7 @@ export abstract class SchemaConfiguredMcpIntegration extends McpIntegration {
   get requiresUserAuthorization(): boolean {
     return (
       Boolean(this.configSchema.oauth) ||
-      this.userFieldsRequiringInput.length > 0
+      this.configSchema.userFields.some(fieldRequiresInput)
     );
   }
 
@@ -74,12 +71,9 @@ export abstract class SchemaConfiguredMcpIntegration extends McpIntegration {
   hasRequiredUserValues(
     userConfigValues: Record<string, string> | null,
   ): boolean {
-    return this.userFieldsRequiringInput.every((field) =>
-      isConfigValuePresent(userConfigValues?.[field.key]),
+    return (
+      missingRequiredKeys(this.configSchema.userFields, userConfigValues ?? {})
+        .length === 0
     );
-  }
-
-  private get userFieldsRequiringInput(): ConfigField[] {
-    return this.configSchema.userFields.filter(fieldRequiresInput);
   }
 }

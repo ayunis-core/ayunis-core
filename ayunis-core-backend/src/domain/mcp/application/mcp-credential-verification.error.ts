@@ -1,4 +1,4 @@
-import { McpError, McpErrorCode } from './mcp.errors';
+import { McpError, McpErrorCode } from 'src/domain/mcp/domain/mcp.errors';
 
 export type McpVerificationFailure =
   'rejected' | 'forbidden' | 'timeout' | 'unavailable' | 'invalidResponse';

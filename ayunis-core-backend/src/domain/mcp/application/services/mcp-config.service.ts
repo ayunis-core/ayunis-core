@@ -1,86 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { McpCredentialEncryptionPort } from '../ports/mcp-credential-encryption.port';
+import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 import {
-  ConfigField,
-  fieldRequiresInput,
-  isConfigValuePresent,
+  assertRequiredConfigValues,
+  type ConfigField,
   isSystemFixedField,
-  normalizeIntegrationConfigSchema,
-} from '../../domain/value-objects/integration-config-schema';
-import { McpMissingRequiredConfigError } from '../mcp.errors';
-import {
-  McpInvalidConfigKeysError,
-  McpValidationFailedError,
-} from '../mcp.errors';
-import type { IntegrationConfigSchema } from '../../domain/value-objects/integration-config-schema';
+} from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
 /**
  * Shared service for schema-configured integration processing.
- * Handles merging fixed values, validating required fields, encrypting secrets,
- * and merging values during updates (with secret retention).
+ * Handles merging fixed values, encrypting secrets, and merging values during
+ * updates (with secret retention).
  */
 @Injectable()
 export class McpConfigService {
   constructor(
     private readonly credentialEncryption: McpCredentialEncryptionPort,
   ) {}
-
-  validateCustomSchema(
-    schema: IntegrationConfigSchema,
-    orgConfigValues: Record<string, string>,
-    integrationName: string,
-  ): void {
-    try {
-      normalizeIntegrationConfigSchema(schema);
-    } catch (error) {
-      throw new McpValidationFailedError(
-        '',
-        integrationName,
-        error instanceof Error ? error.message : 'Invalid OAuth schema.',
-      );
-    }
-    const allFields = [...schema.orgFields, ...schema.userFields];
-    const keys = allFields.map((field) => field.key);
-    if (new Set(keys).size !== keys.length) {
-      throw new McpValidationFailedError(
-        '',
-        integrationName,
-        'Configuration field keys must be unique.',
-      );
-    }
-
-    this.validateUniqueHeaders(
-      schema.orgFields,
-      integrationName,
-      'organization',
-    );
-    this.validateUniqueHeaders(schema.userFields, integrationName, 'user');
-
-    const allowedOrgKeys = new Set(schema.orgFields.map((field) => field.key));
-    const invalidKeys = Object.keys(orgConfigValues).filter(
-      (key) => !allowedOrgKeys.has(key),
-    );
-    if (invalidKeys.length > 0) {
-      throw new McpInvalidConfigKeysError(invalidKeys);
-    }
-  }
-
-  private validateUniqueHeaders(
-    fields: ConfigField[],
-    integrationName: string,
-    scope: string,
-  ): void {
-    const headerNames = fields
-      .map((field) => field.headerName?.toLowerCase())
-      .filter((headerName): headerName is string => Boolean(headerName));
-    if (new Set(headerNames).size !== headerNames.length) {
-      throw new McpValidationFailedError(
-        '',
-        integrationName,
-        `Configuration headers must be unique within the ${scope} scope.`,
-      );
-    }
-  }
 
   /**
    * Merges fixed (system-controlled) values from the config schema into user-provided values.
@@ -97,28 +32,6 @@ export class McpConfigService {
       }
     }
     return merged;
-  }
-
-  /**
-   * Validates that every field requiring actor input has a present (non-empty,
-   * non-whitespace) value. System-fixed fields are satisfied by the schema and
-   * are never required from the actor. Throws McpMissingRequiredConfigError if
-   * any required input is missing.
-   */
-  validateRequiredFields(
-    fields: ConfigField[],
-    values: Record<string, string>,
-  ): void {
-    const missing = fields
-      .filter(
-        (field) =>
-          fieldRequiresInput(field) && !isConfigValuePresent(values[field.key]),
-      )
-      .map((field) => field.key);
-
-    if (missing.length > 0) {
-      throw new McpMissingRequiredConfigError(missing);
-    }
   }
 
   /**
@@ -166,7 +79,7 @@ export class McpConfigService {
       orgFields,
     );
 
-    this.validateRequiredFields(orgFields, merged);
+    assertRequiredConfigValues(orgFields, merged);
 
     await this.encryptNewAndFixedSecrets(merged, providedValues, orgFields);
 

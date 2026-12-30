@@ -23,9 +23,11 @@ import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp
 import {
   McpIntegrationAccessDeniedError,
   McpIntegrationNotConfigurableError,
+} from 'src/domain/mcp/application/mcp.errors';
+import {
   McpMissingRequiredConfigError,
   McpValidationFailedError,
-} from 'src/domain/mcp/application/mcp.errors';
+} from 'src/domain/mcp/domain/mcp.errors';
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import type { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
 

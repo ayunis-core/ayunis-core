@@ -1,8 +1,8 @@
 import {
   InvalidServerUrlError,
   McpIntegrationNotConfigurableError,
-  McpValidationFailedError,
 } from 'src/domain/mcp/application/mcp.errors';
+import { McpValidationFailedError } from 'src/domain/mcp/domain/mcp.errors';
 import type { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
 import { CustomMcpIntegration } from 'src/domain/mcp/domain/integrations/custom-mcp-integration.entity';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';

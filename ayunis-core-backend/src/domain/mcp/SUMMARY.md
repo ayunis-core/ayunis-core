@@ -8,6 +8,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 **Business rules** live in `domain/`:
 
 - `SchemaConfiguredMcpIntegration` — whether users must sign in or enter their own details (`requiresUserAuthorization`) and whether a user has done so (`isAuthorizedFor`: required fields filled and, for OAuth, a token that is valid or refreshable, `McpOAuthUserToken.isUsable`)
+- `integration-config-schema.ts` — a schema has unique field keys and unique headers per scope (`assertValidConfigSchema`), values use only its keys (`assertKnownConfigKeys`), and required fields are filled (`assertRequiredConfigValues`)
 - `oauthClientViolation` — when static OAuth client data is required or refused
 
 **Use Cases:**
@@ -46,7 +47,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `McpClientPoolService` — Pools SDK connections per tenant, integration, user, configuration, and connection timeout budget; keeps at most 100 idle clients and invalidates sessions when integration or user credentials change
 - `McpConnectionHealthService` — Records sanitized per-user connection observations asynchronously against personal credential and OAuth authorization revisions (automatic token refresh preserves the revision; successful interactive authorization replaces it), without waiting on persistence before returning MCP results/errors; settings ignore stale observations after credential/schema changes
 - `McpCapabilityCacheService` — In-process TTL cache for discovered capabilities (per integration and user); invalidated on integration update, delete, and user-config changes
-- `McpConfigService` — Validates schemas and merges, encrypts, and retains organization/user config values
+- `McpConfigService` — Merges, encrypts, and retains organization/user config values
 - `ConnectionValidationService` — Runs the central connection test after creating, installing or updating an integration and stores the resulting status. Integrations with `requiresUserAuthorization` (required user fields or per-user OAuth) are not tested and keep their status, `pending` after creation
 - `McpOAuthAuthorizationService` — Starts and completes per-user OAuth authorization and disconnects grants; transport failures during discovery, authorization, or token exchange surface as `McpOAuthServerUnreachableError` (502) with a privacy-safe `{ integrationId, stage, code }` log line; non-JSON responses (HTML login/error pages, malformed JSON), including HTTP error bodies consumed by the SDK, surface as `McpOAuthInvalidResponseError` (502) naming the failing request stage, with a `{ integrationId, stage, status, contentType }` log line; a 404 for the protected-resource metadata document surfaces as `McpOAuthMetadataMissingError` (400, not reported to AppSignal); valid JSON OAuth errors and metadata discovery fallbacks remain SDK-owned, and classified errors do not retain body-bearing SDK causes
 - `McpOAuthClientConfigurationService` — Validates static client configuration and invalidates issuer-bound OAuth state when it changes; `resetAuthorization` drops all grants, pending sessions, and client registrations of an integration

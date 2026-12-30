@@ -18,7 +18,7 @@ import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mc
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { BearerMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/bearer-mcp-integration-auth.entity';
 import { CustomHeaderMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/custom-header-mcp-integration-auth.entity';
-import { McpValidationFailedError } from 'src/domain/mcp/application/mcp.errors';
+import { McpValidationFailedError } from 'src/domain/mcp/domain/mcp.errors';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
 import { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
@@ -31,6 +31,8 @@ import {
   validateServerUrlUpdate,
 } from 'src/domain/mcp/application/util/mcp-server-url-update.util';
 import {
+  assertKnownConfigKeys,
+  assertValidConfigSchema,
   type ConfigField,
   normalizeScopes,
   type IntegrationConfigSchema,
@@ -244,10 +246,10 @@ export class UpdateMcpIntegrationUseCase {
       targetSchema,
       integration,
     );
-    this.configService.validateCustomSchema(
-      targetSchema,
+    assertValidConfigSchema(targetSchema, command.name ?? integration.name);
+    assertKnownConfigKeys(
+      targetSchema.orgFields,
       command.orgConfigValues ?? {},
-      command.name ?? integration.name,
     );
   }
 
