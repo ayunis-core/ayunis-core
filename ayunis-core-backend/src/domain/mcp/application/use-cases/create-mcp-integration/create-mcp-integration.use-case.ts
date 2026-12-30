@@ -16,8 +16,8 @@ import {
   InvalidServerUrlError,
   UnexpectedMcpError,
   DuplicateMcpIntegrationError,
-  McpValidationFailedError,
 } from 'src/domain/mcp/application/mcp.errors';
+import { McpValidationFailedError } from 'src/domain/mcp/domain/mcp.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UUID } from 'crypto';
 import { PredefinedMcpIntegration } from 'src/domain/mcp/domain';
@@ -29,6 +29,11 @@ import {
 import { McpIntegration, McpIntegrationAuth } from 'src/domain/mcp/domain';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
 import { isValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
+import {
+  assertKnownConfigKeys,
+  assertRequiredConfigValues,
+  assertValidConfigSchema,
+} from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import { McpIntegrationAddedNotifier } from 'src/domain/mcp/application/services/mcp-integration-added-notifier.service';
 
 @Injectable()
@@ -195,18 +200,13 @@ export class CreateMcpIntegrationUseCase {
         throw new InvalidServerUrlError(command.serverUrl);
       }
 
-      this.configService.validateCustomSchema(
-        command.configSchema,
-        command.orgConfigValues,
-        command.name,
-      );
-      this.configService.validateRequiredFields(
-        command.configSchema.orgFields,
-        command.orgConfigValues,
-      );
+      const { configSchema, orgConfigValues } = command;
+      assertValidConfigSchema(configSchema, command.name);
+      assertKnownConfigKeys(configSchema.orgFields, orgConfigValues);
+      assertRequiredConfigValues(configSchema.orgFields, orgConfigValues);
       const encryptedValues = await this.configService.encryptSecretFields(
-        command.configSchema.orgFields,
-        command.orgConfigValues,
+        configSchema.orgFields,
+        orgConfigValues,
       );
 
       const integration = this.factory.createIntegration({
@@ -215,7 +215,7 @@ export class CreateMcpIntegrationUseCase {
         name: command.name,
         serverUrl: command.serverUrl,
         auth: this.authFactory.createAuth({ method: McpAuthMethod.NO_AUTH }),
-        configSchema: command.configSchema,
+        configSchema,
         orgConfigValues: encryptedValues,
         returnsPii: command.returnsPii,
         instructions: command.instructions,

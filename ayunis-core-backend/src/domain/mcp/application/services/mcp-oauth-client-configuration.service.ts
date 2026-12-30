@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
 import { oauthClientViolation } from 'src/domain/mcp/domain/oauth-client-violation';
 import { McpOAuthClientRegistration } from 'src/domain/mcp/domain/mcp-oauth-client-registration.entity';
-import { McpValidationFailedError } from 'src/domain/mcp/application/mcp.errors';
+import { McpValidationFailedError } from 'src/domain/mcp/domain/mcp.errors';
 import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 import { McpOAuthClientRegistrationRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-client-registration.repository.port';
 import { McpOAuthPendingSessionRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-pending-session.repository.port';

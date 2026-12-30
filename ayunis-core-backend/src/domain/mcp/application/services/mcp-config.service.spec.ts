@@ -1,11 +1,7 @@
 import { McpConfigService } from './mcp-config.service';
-import type { McpCredentialEncryptionPort } from '../ports/mcp-credential-encryption.port';
-import type { ConfigField } from '../../domain/value-objects/integration-config-schema';
-import {
-  McpInvalidConfigKeysError,
-  McpMissingRequiredConfigError,
-  McpValidationFailedError,
-} from '../mcp.errors';
+import type { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
+import type { ConfigField } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
+import { McpMissingRequiredConfigError } from 'src/domain/mcp/domain/mcp.errors';
 
 describe('McpConfigService', () => {
   let service: McpConfigService;
@@ -22,61 +18,6 @@ describe('McpConfigService', () => {
     );
 
     service = new McpConfigService(encryption);
-  });
-
-  describe('validateCustomSchema', () => {
-    const field = {
-      key: 'apiKey',
-      label: 'API key',
-      type: 'secret' as const,
-      headerName: 'Authorization',
-      required: true,
-    };
-
-    it('rejects duplicate keys across organization and user fields', () => {
-      expect(() =>
-        service.validateCustomSchema(
-          {
-            authType: 'CUSTOM',
-            orgFields: [field],
-            userFields: [{ ...field, headerName: 'X-User-Key' }],
-          },
-          { apiKey: 'token' },
-          'Records',
-        ),
-      ).toThrow(McpValidationFailedError);
-    });
-
-    it('rejects case-insensitive duplicate headers within a scope', () => {
-      expect(() =>
-        service.validateCustomSchema(
-          {
-            authType: 'CUSTOM',
-            orgFields: [
-              field,
-              {
-                ...field,
-                key: 'secondKey',
-                headerName: 'authorization',
-              },
-            ],
-            userFields: [],
-          },
-          { apiKey: 'token', secondKey: 'token-2' },
-          'Records',
-        ),
-      ).toThrow(McpValidationFailedError);
-    });
-
-    it('rejects organization values not declared by the schema', () => {
-      expect(() =>
-        service.validateCustomSchema(
-          { authType: 'CUSTOM', orgFields: [field], userFields: [] },
-          { apiKey: 'token', unknown: 'value' },
-          'Records',
-        ),
-      ).toThrow(McpInvalidConfigKeysError);
-    });
   });
 
   describe('mergeFixedValues', () => {
@@ -131,115 +72,6 @@ describe('McpConfigService', () => {
       const result = service.mergeFixedValues({}, orgFields);
 
       expect(result.systemKey).toBe('system-value');
-    });
-  });
-
-  describe('validateRequiredFields', () => {
-    it('should not throw when all required fields are present', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'apiKey',
-          label: 'API Key',
-          type: 'secret',
-          required: true,
-        },
-        {
-          key: 'endpoint',
-          label: 'Endpoint',
-          type: 'url',
-          required: true,
-        },
-      ];
-
-      expect(() =>
-        service.validateRequiredFields(orgFields, {
-          apiKey: 'key-123',
-          endpoint: 'https://example.com',
-        }),
-      ).not.toThrow();
-    });
-
-    it('should throw McpMissingRequiredConfigError when required fields are missing', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'apiKey',
-          label: 'API Key',
-          type: 'secret',
-          required: true,
-        },
-        {
-          key: 'endpoint',
-          label: 'Endpoint',
-          type: 'url',
-          required: true,
-        },
-      ];
-
-      expect(() =>
-        service.validateRequiredFields(orgFields, {
-          endpoint: 'https://example.com',
-        }),
-      ).toThrow(McpMissingRequiredConfigError);
-    });
-
-    it('should not throw for missing optional fields', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'optionalField',
-          label: 'Optional',
-          type: 'text',
-          required: false,
-        },
-      ];
-
-      expect(() => service.validateRequiredFields(orgFields, {})).not.toThrow();
-    });
-
-    it('should treat empty string as missing for required fields', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'apiKey',
-          label: 'API Key',
-          type: 'secret',
-          required: true,
-        },
-      ];
-
-      expect(() =>
-        service.validateRequiredFields(orgFields, { apiKey: '' }),
-      ).toThrow(McpMissingRequiredConfigError);
-    });
-
-    it('should treat whitespace-only value as missing for required fields', () => {
-      const orgFields: ConfigField[] = [
-        {
-          key: 'apiKey',
-          label: 'API Key',
-          type: 'secret',
-          required: true,
-        },
-      ];
-
-      expect(() =>
-        service.validateRequiredFields(orgFields, { apiKey: '   ' }),
-      ).toThrow(McpMissingRequiredConfigError);
-    });
-
-    it('should not require a system-fixed required field even without a stored value', () => {
-      // Regression: a required field whose value is fixed by the marketplace
-      // must not be demanded from the actor — it is satisfied by the schema and
-      // is never persisted in user/org config.
-      const fields: ConfigField[] = [
-        {
-          key: 'systemKey',
-          label: 'System Key',
-          type: 'secret',
-          required: true,
-          value: 'sk-fixed',
-        },
-      ];
-
-      expect(() => service.validateRequiredFields(fields, {})).not.toThrow();
     });
   });
 

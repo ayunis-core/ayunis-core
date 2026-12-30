@@ -34,8 +34,8 @@ import {
   DuplicateMcpIntegrationError,
   InvalidPredefinedSlugError,
   InvalidServerUrlError,
-  McpMissingRequiredConfigError,
 } from 'src/domain/mcp/application/mcp.errors';
+import { McpMissingRequiredConfigError } from 'src/domain/mcp/domain/mcp.errors';
 
 describe('CreateMcpIntegrationUseCase', () => {
   let useCase: CreateMcpIntegrationUseCase;

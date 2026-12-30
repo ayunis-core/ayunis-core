@@ -1,3 +1,9 @@
+import {
+  McpInvalidConfigKeysError,
+  McpMissingRequiredConfigError,
+  McpValidationFailedError,
+} from 'src/domain/mcp/domain/mcp.errors';
+
 /**
  * Defines a single configuration field for a schema-configured MCP integration.
  * Each field with a `headerName` maps to an HTTP header sent on every MCP request.
@@ -92,6 +98,70 @@ function validateOAuthHeaderMappings(schema: IntegrationConfigSchema): void {
   if (mapsAuthorization) {
     throw new Error('OAuth configuration fields cannot map to Authorization');
   }
+}
+
+/** Keys are unique across both scopes, headers within each scope. */
+export function assertValidConfigSchema(
+  schema: IntegrationConfigSchema,
+  integrationName: string,
+): void {
+  const reject = (reason: string): never => {
+    throw new McpValidationFailedError('', integrationName, reason);
+  };
+  try {
+    normalizeIntegrationConfigSchema(schema);
+  } catch (error) {
+    reject(error instanceof Error ? error.message : 'Invalid OAuth schema.');
+  }
+  const keys = [...schema.orgFields, ...schema.userFields].map(
+    (field) => field.key,
+  );
+  if (hasDuplicates(keys)) reject('Configuration field keys must be unique.');
+  if (hasDuplicates(headerNames(schema.orgFields))) {
+    reject(
+      'Configuration headers must be unique within the organization scope.',
+    );
+  }
+  if (hasDuplicates(headerNames(schema.userFields))) {
+    reject('Configuration headers must be unique within the user scope.');
+  }
+}
+
+function headerNames(fields: ConfigField[]): string[] {
+  return fields.flatMap((field) => field.headerName?.toLowerCase() || []);
+}
+
+function hasDuplicates(values: string[]): boolean {
+  return new Set(values).size !== values.length;
+}
+
+export function assertKnownConfigKeys(
+  fields: ConfigField[],
+  values: Record<string, string>,
+): void {
+  const knownKeys = new Set(fields.map((field) => field.key));
+  const unknownKeys = Object.keys(values).filter((key) => !knownKeys.has(key));
+  if (unknownKeys.length > 0) throw new McpInvalidConfigKeysError(unknownKeys);
+}
+
+export function assertRequiredConfigValues(
+  fields: ConfigField[],
+  values: Record<string, string>,
+): void {
+  const missing = missingRequiredKeys(fields, values);
+  if (missing.length > 0) throw new McpMissingRequiredConfigError(missing);
+}
+
+export function missingRequiredKeys(
+  fields: ConfigField[],
+  values: Record<string, string>,
+): string[] {
+  return fields
+    .filter(
+      (field) =>
+        fieldRequiresInput(field) && !isConfigValuePresent(values[field.key]),
+    )
+    .map((field) => field.key);
 }
 
 function cloneSchema(schema: IntegrationConfigSchema): IntegrationConfigSchema {

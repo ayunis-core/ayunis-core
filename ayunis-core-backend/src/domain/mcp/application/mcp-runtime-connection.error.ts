@@ -1,4 +1,4 @@
-import { McpError, McpErrorCode } from './mcp.errors';
+import { McpError, McpErrorCode } from 'src/domain/mcp/domain/mcp.errors';
 import type { McpVerificationFailure } from './mcp-credential-verification.error';
 
 const OUTAGE_STATUS: Partial<Record<McpVerificationFailure, number>> = {

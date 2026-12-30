@@ -11,7 +11,7 @@ import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-
 import { McpOAuthFetchService } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-oauth-fetch.service';
 import { fetch, Response as UndiciResponse } from 'undici';
 import type * as Undici from 'undici';
-import { McpErrorCode } from 'src/domain/mcp/application/mcp.errors';
+import { McpErrorCode } from 'src/domain/mcp/domain/mcp.errors';
 import { McpOAuthServerUnreachableError } from 'src/domain/mcp/application/mcp-oauth.errors';
 
 jest.mock('undici', () => ({

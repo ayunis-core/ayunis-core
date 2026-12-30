@@ -7,7 +7,11 @@ import { McpIntegrationUserConfigRepositoryPort } from 'src/domain/mcp/applicati
 import { ContextService } from 'src/common/context/services/context.service';
 import { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
-import { ConfigField } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
+import {
+  assertKnownConfigKeys,
+  assertRequiredConfigValues,
+  type ConfigField,
+} from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import { SECRET_MASK } from 'src/domain/mcp/domain/value-objects/secret-mask.constant';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
 import { McpCapabilityCacheService } from 'src/domain/mcp/application/services/mcp-capability-cache.service';
@@ -16,7 +20,6 @@ import {
   McpIntegrationAccessDeniedError,
   McpIntegrationNotConfigurableError,
   McpNoUserFieldsError,
-  McpInvalidConfigKeysError,
   UnexpectedMcpError,
 } from 'src/domain/mcp/application/mcp.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -60,7 +63,7 @@ export class SetUserMcpConfigUseCase {
       throw new McpNoUserFieldsError(command.integrationId);
     }
 
-    this.validateConfigKeys(userFields, command.configValues);
+    assertKnownConfigKeys(userFields, command.configValues);
 
     const existing = await this.userConfigRepository.findByIntegrationAndUser(
       command.integrationId,
@@ -73,7 +76,7 @@ export class SetUserMcpConfigUseCase {
       userFields,
     );
 
-    this.configService.validateRequiredFields(userFields, mergedValues);
+    assertRequiredConfigValues(userFields, mergedValues);
 
     await this.mcpClientService.verifyUserConfig(
       configurableIntegration,
@@ -123,18 +126,6 @@ export class SetUserMcpConfigUseCase {
     }
 
     return integration;
-  }
-
-  private validateConfigKeys(
-    userFields: ConfigField[],
-    values: Record<string, string>,
-  ): void {
-    const allowedKeys = new Set(userFields.map((f) => f.key));
-    const invalidKeys = Object.keys(values).filter((k) => !allowedKeys.has(k));
-
-    if (invalidKeys.length > 0) {
-      throw new McpInvalidConfigKeysError(invalidKeys);
-    }
   }
 
   /**

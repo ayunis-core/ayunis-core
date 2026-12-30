@@ -8,7 +8,7 @@ import { McpOAuthAuthorizationService } from './mcp-oauth-authorization.service'
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-session.entity';
-import { McpErrorCode } from 'src/domain/mcp/application/mcp.errors';
+import { McpErrorCode } from 'src/domain/mcp/domain/mcp.errors';
 import {
   McpOAuthInvalidResponseError,
   McpOAuthMetadataMissingError,

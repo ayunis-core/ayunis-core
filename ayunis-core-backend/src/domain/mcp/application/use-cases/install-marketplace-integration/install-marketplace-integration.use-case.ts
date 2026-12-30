@@ -13,8 +13,11 @@ import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-inte
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import {
-  IntegrationConfigSchema,
-  ConfigField,
+  assertKnownConfigKeys,
+  assertRequiredConfigValues,
+  assertValidConfigSchema,
+  type IntegrationConfigSchema,
+  type ConfigField,
 } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import { MarketplaceIntegrationInstalledEvent } from 'src/domain/mcp/application/events/marketplace-integration-installed.event';
 import { isValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
@@ -26,10 +29,12 @@ import type {
 import {
   DuplicateMarketplaceMcpIntegrationError,
   InvalidServerUrlError,
-  McpMissingRequiredConfigError,
-  McpValidationFailedError,
   UnexpectedMcpError,
 } from 'src/domain/mcp/application/mcp.errors';
+import {
+  McpMissingRequiredConfigError,
+  McpValidationFailedError,
+} from 'src/domain/mcp/domain/mcp.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { UUID } from 'crypto';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
@@ -155,15 +160,9 @@ export class InstallMarketplaceIntegrationUseCase {
       command.orgConfigValues,
       configSchema.orgFields,
     );
-    this.configService.validateCustomSchema(
-      configSchema,
-      mergedValues,
-      marketplace.name,
-    );
-    this.configService.validateRequiredFields(
-      configSchema.orgFields,
-      mergedValues,
-    );
+    assertValidConfigSchema(configSchema, marketplace.name);
+    assertKnownConfigKeys(configSchema.orgFields, mergedValues);
+    assertRequiredConfigValues(configSchema.orgFields, mergedValues);
     const orgConfigValues = await this.configService.encryptSecretFields(
       configSchema.orgFields,
       mergedValues,
