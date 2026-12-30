@@ -53,7 +53,7 @@ describe('UpdateUserNameUseCase', () => {
       name: 'Old Name',
       hasAcceptedMarketing: false,
     });
-    const updatedUser = { ...mockUser, name: 'New Name' };
+    const updatedUser = new User({ ...mockUser, name: 'New Name' });
 
     jest.spyOn(mockUsersRepository, 'findOneById').mockResolvedValue(mockUser);
     jest.spyOn(mockUsersRepository, 'update').mockResolvedValue(updatedUser);

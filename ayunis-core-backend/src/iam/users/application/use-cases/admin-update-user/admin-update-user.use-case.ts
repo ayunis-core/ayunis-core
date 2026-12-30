@@ -108,12 +108,10 @@ export class AdminUpdateUserUseCase {
     let emailChanged = false;
     if (command.email !== undefined && command.email !== user.email) {
       await this.assertEmailAvailable(command.email, user.id);
-      user.email = command.email;
-      user.emailVerified = false;
-      emailChanged = true;
+      emailChanged = user.changeEmail(command.email);
     }
     if (command.name !== undefined) {
-      user.name = command.name;
+      user.rename(command.name);
     }
     return emailChanged;
   }

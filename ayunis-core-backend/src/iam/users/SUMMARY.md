@@ -15,6 +15,14 @@ Domain events are defined in `application/events/`: `UserCreatedEvent` (emitted 
 
 It integrates with **authentication** (credential validation), **hashing** (password storage), **orgs** (org membership), **invites** (user creation on invite acceptance), and **authorization** (role definitions).
 
+**Where the rules live.** Rules about one user are methods on `User`: `isLocked`, `hasLocalPassword`, changing and confirming the email, renaming, role changes, and super admin promotion and demotion. The other rules are in `domain/` too:
+
+- `password-policy.ts`: which passwords are acceptable. `IsValidPasswordUseCase` exposes it to other modules.
+- `password-token-redemption.ts`: when a password link may be redeemed. `PasswordSetToken` decides whether a link fits the user: only an initial-password link may create the first local password.
+- `email-provider.ts`: which email providers are blocked.
+
+The failed-login counter, the lock threshold and token consumption stay atomic database updates in the repositories.
+
 Private email providers are blocked by `findBlockedEmailProvider` in `domain/email-provider.ts`, which compares the first label of the domain with `auth.emailProviderBlacklist` and ignores case. Registration, user creation, single invites and bulk invites all use it. Federated users are not checked.
 
 Public forgot-password keeps its generic response and consults the organization authentication-policy boundary after resolving a password-capable user. Recognized PostgreSQL availability failures return 503 with `SERVICE_UNAVAILABLE`; unknown emails and SSO-only accounts retain the enumeration-safe no-content response. When the organization requires SSO, public, admin, and initial-password flows issue neither a token nor an email. Validation reports outstanding reset or initial-password links as invalid, and redemption rejects them without consuming them; restoring password login makes valid unexpired links usable again.

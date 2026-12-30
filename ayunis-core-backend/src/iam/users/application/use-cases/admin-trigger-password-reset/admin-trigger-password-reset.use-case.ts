@@ -42,7 +42,7 @@ export class AdminTriggerPasswordResetUseCase {
         'You are not allowed to trigger password reset for this user',
       );
     }
-    if (targetUser.passwordHash === null) {
+    if (!targetUser.hasLocalPassword()) {
       throw new UserInvalidInputError(
         'Password reset is unavailable for users without a local password',
       );

@@ -83,10 +83,9 @@ export class FindUsersByOrgIdUseCase {
       orgId,
     });
     return new Paginated({
-      data: users.data.map((user) => ({
-        ...user,
-        teams: teams.get(user.id) ?? [],
-      })),
+      data: users.data.map((user) =>
+        Object.assign(user, { teams: teams.get(user.id) ?? [] }),
+      ),
       limit: users.limit,
       offset: users.offset,
       total: users.total,

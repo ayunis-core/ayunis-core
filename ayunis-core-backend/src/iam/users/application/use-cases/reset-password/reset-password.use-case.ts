@@ -13,7 +13,7 @@ import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-v
 import { IsValidPasswordQuery } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.query';
 import { InvalidPasswordError } from 'src/iam/authentication/application/authentication.errors';
 import type { PasswordSetToken } from 'src/iam/users/domain/password-set-token.entity';
-import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
+import { canRedeemPasswordToken } from 'src/iam/users/domain/password-token-redemption';
 import { RevokeAllSessionsForUserUseCase } from 'src/iam/sessions/application/use-cases/revoke-all-sessions-for-user/revoke-all-sessions-for-user.use-case';
 import { RevokeAllSessionsForUserCommand } from 'src/iam/sessions/application/use-cases/revoke-all-sessions-for-user/revoke-all-sessions-for-user.command';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
@@ -57,13 +57,10 @@ export class ResetPasswordUseCase {
       );
       throw new InvalidTokenError('Invalid token - user not found');
     }
-    if (
-      token.purpose === PasswordSetTokenPurpose.RESET &&
-      user.passwordHash === null
-    ) {
+    if (!token.canSetPasswordOf(user)) {
       throw new InvalidTokenError('Invalid token');
     }
-    await this.assertLocalPasswordLoginEnabled(user);
+    await this.assertRedeemable(token, user);
     const newHashedPassword = await this.hashTextUseCase.execute(
       new HashTextCommand(command.newPassword),
     );
@@ -79,9 +76,9 @@ export class ResetPasswordUseCase {
     token: PasswordSetToken,
     newHashedPassword: string,
   ): Promise<void> {
-    await this.assertLocalPasswordLoginEnabled(user, true);
+    await this.assertRedeemable(token, user, true);
     await this.consumeToken(token);
-    user.passwordHash = newHashedPassword;
+    user.setPasswordHash(newHashedPassword);
     await this.usersRepository.update(user);
     // A reset happens while logged out (via an email link), so revoke every
     // session — any that survive would be an attacker's.
@@ -90,14 +87,17 @@ export class ResetPasswordUseCase {
     );
   }
 
-  private async assertLocalPasswordLoginEnabled(
+  private async assertRedeemable(
+    token: PasswordSetToken,
     user: User,
     lockForSessionIssuance = false,
   ): Promise<void> {
     const policy = await this.getOrgAuthenticationPolicy.execute(
       new GetOrgAuthenticationPolicyQuery(user.orgId, lockForSessionIssuance),
     );
-    if (!policy.localPasswordLoginEnabled) {
+    if (
+      !canRedeemPasswordToken(token, user, policy.localPasswordLoginEnabled)
+    ) {
       throw new InvalidTokenError('Invalid token');
     }
   }

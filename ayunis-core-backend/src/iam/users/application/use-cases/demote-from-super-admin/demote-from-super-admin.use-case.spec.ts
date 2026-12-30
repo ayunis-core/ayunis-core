@@ -18,10 +18,12 @@ import { SystemRole } from 'src/common/context/system-role.enum';
 import type { UUID } from 'crypto';
 import {
   UserNotFoundError,
-  UserNotSuperAdminError,
   UserSelfDemotionNotAllowedError,
-  UserLastSuperAdminError,
 } from 'src/iam/users/application/users.errors';
+import {
+  UserLastSuperAdminError,
+  UserNotSuperAdminError,
+} from 'src/iam/users/domain/user.errors';
 
 describe('DemoteFromSuperAdminUseCase', () => {
   let useCase: DemoteFromSuperAdminUseCase;

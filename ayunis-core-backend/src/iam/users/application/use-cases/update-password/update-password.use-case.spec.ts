@@ -52,7 +52,6 @@ describe('UpdatePasswordUseCase', () => {
       findOneById: jest.fn(),
       registerFailedLoginAttempt: jest.fn(),
       update: jest.fn(),
-      isValidPassword: jest.fn(),
     };
     mockHashTextUseCase = { execute: jest.fn() };
     mockCompareHashUseCase = { execute: jest.fn() };
@@ -99,7 +98,6 @@ describe('UpdatePasswordUseCase', () => {
 
     jest.spyOn(mockUsersRepository, 'findOneById').mockResolvedValue(user);
     mockCompareHashUseCase.execute.mockResolvedValue(true);
-    jest.spyOn(mockUsersRepository, 'isValidPassword').mockResolvedValue(true);
     mockHashTextUseCase.execute.mockResolvedValue('new-hash');
     jest.spyOn(mockUsersRepository, 'update').mockResolvedValue(user);
 
@@ -107,10 +105,6 @@ describe('UpdatePasswordUseCase', () => {
 
     expect(mockCompareHashUseCase.execute).toHaveBeenCalledWith(
       new CompareHashCommand('CurrentPass1', 'old-hash'),
-    );
-    // Policy must be checked against the NEW password, not the current one
-    expect(mockUsersRepository.isValidPassword).toHaveBeenCalledWith(
-      'NewValidPass1',
     );
     expect(user.passwordHash).toBe('new-hash');
     expect(mockUsersRepository.update).toHaveBeenCalledWith(user);
@@ -137,7 +131,6 @@ describe('UpdatePasswordUseCase', () => {
 
     jest.spyOn(mockUsersRepository, 'findOneById').mockResolvedValue(user);
     mockCompareHashUseCase.execute.mockResolvedValue(true);
-    jest.spyOn(mockUsersRepository, 'isValidPassword').mockResolvedValue(false);
 
     await expect(useCase.execute(command)).rejects.toMatchObject({
       code: AuthenticationErrorCode.INVALID_PASSWORD,
@@ -146,11 +139,6 @@ describe('UpdatePasswordUseCase', () => {
       InvalidPasswordError,
     );
 
-    // It must validate the new password, never the current one
-    expect(mockUsersRepository.isValidPassword).toHaveBeenCalledWith('weak');
-    expect(mockUsersRepository.isValidPassword).not.toHaveBeenCalledWith(
-      'CurrentPass1',
-    );
     expect(mockUsersRepository.update).not.toHaveBeenCalled();
   });
 
@@ -165,7 +153,6 @@ describe('UpdatePasswordUseCase', () => {
 
     jest.spyOn(mockUsersRepository, 'findOneById').mockResolvedValue(user);
     mockCompareHashUseCase.execute.mockResolvedValue(true);
-    jest.spyOn(mockUsersRepository, 'isValidPassword').mockResolvedValue(true);
     mockHashTextUseCase.execute.mockResolvedValue('new-hash');
     jest.spyOn(mockUsersRepository, 'update').mockResolvedValue(user);
 

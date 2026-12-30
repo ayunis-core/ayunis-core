@@ -84,10 +84,10 @@ export class ValidateUserUseCase {
   }
 
   private assertLocalLoginAllowed(user: User): void {
-    if (user.lockedAt !== null) {
+    if (user.isLocked()) {
       throw new UserAccountLockedError();
     }
-    if (user.passwordHash === null) {
+    if (!user.hasLocalPassword()) {
       throw new UserAuthenticationFailedError(
         'Local password authentication is unavailable',
       );

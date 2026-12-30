@@ -30,7 +30,6 @@ describe(CreateFederatedUserUseCase.name, () => {
         resetFailedLoginAttempts: jest.fn(),
         clearLoginLock: jest.fn(),
         delete: jest.fn(),
-        isValidPassword: jest.fn(),
       };
       const useCase = new CreateFederatedUserUseCase(repository);
 

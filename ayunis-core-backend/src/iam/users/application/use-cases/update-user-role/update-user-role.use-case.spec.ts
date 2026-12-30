@@ -69,7 +69,7 @@ describe('UpdateUserRoleUseCase', () => {
       name: 'Test User',
       hasAcceptedMarketing: false,
     });
-    const updatedUser = { ...mockUser, role: UserRole.ADMIN };
+    const updatedUser = new User({ ...mockUser, role: UserRole.ADMIN });
 
     jest.spyOn(mockUsersRepository, 'findOneById').mockResolvedValue(mockUser);
     jest.spyOn(mockUsersRepository, 'update').mockResolvedValue(updatedUser);

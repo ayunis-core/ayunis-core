@@ -18,7 +18,7 @@ export class UserResponseDtoMapper {
       role: user.role,
       orgId: user.orgId,
       department: user.department,
-      ...(includeLockStatus && { isLocked: user.lockedAt !== null }),
+      ...(includeLockStatus && { isLocked: user.isLocked() }),
       createdAt: user.createdAt,
       ...(includeLockStatus &&
         user.teams !== undefined && { teams: user.teams }),

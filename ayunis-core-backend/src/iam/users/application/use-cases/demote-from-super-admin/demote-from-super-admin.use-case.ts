@@ -5,10 +5,8 @@ import { DemoteFromSuperAdminCommand } from './demote-from-super-admin.command';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import {
   UserNotFoundError,
-  UserNotSuperAdminError,
   UserUnexpectedError,
   UserSelfDemotionNotAllowedError,
-  UserLastSuperAdminError,
 } from 'src/iam/users/application/users.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 
@@ -38,18 +36,11 @@ export class DemoteFromSuperAdminUseCase {
         throw new UserNotFoundError(command.userId);
       }
 
-      if (user.systemRole !== SystemRole.SUPER_ADMIN) {
-        throw new UserNotSuperAdminError(command.userId);
-      }
-
+      user.assertSuperAdmin();
       const superAdmins = await this.usersRepository.findManyBySystemRole(
         SystemRole.SUPER_ADMIN,
       );
-      if (superAdmins.length <= 1) {
-        throw new UserLastSuperAdminError();
-      }
-
-      user.systemRole = SystemRole.CUSTOMER;
+      user.demoteFromSuperAdmin(superAdmins.length);
       await this.usersRepository.update(user);
     } catch (error) {
       if (error instanceof ApplicationError) {
