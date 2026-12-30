@@ -22,6 +22,7 @@ skill-templates/
 │   ├── skill-template.entity.ts                    # Abstract base domain entity with name validation
 │   ├── always-on-skill-template.entity.ts           # AlwaysOnSkillTemplate (ALWAYS_ON mode)
 │   ├── pre-created-copy-skill-template.entity.ts    # PreCreatedCopySkillTemplate (PRE_CREATED_COPY mode)
+│   ├── skill-template-distribution.ts               # createSkillTemplate, updateSkillTemplate: which type a mode produces, what an update keeps
 │   └── distribution-mode.enum.ts                    # ALWAYS_ON, PRE_CREATED_COPY
 ├── application/
 │   ├── ports/skill-template.repository.port.ts # Abstract repository interface

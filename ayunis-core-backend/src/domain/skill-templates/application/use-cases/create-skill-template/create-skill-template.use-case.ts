@@ -2,9 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { CreateSkillTemplateCommand } from './create-skill-template.command';
 import { SkillTemplate } from 'src/domain/skill-templates/domain/skill-template.entity';
-import { AlwaysOnSkillTemplate } from 'src/domain/skill-templates/domain/always-on-skill-template.entity';
-import { PreCreatedCopySkillTemplate } from 'src/domain/skill-templates/domain/pre-created-copy-skill-template.entity';
-import { DistributionMode } from 'src/domain/skill-templates/domain/distribution-mode.enum';
+import { createSkillTemplate } from 'src/domain/skill-templates/domain/skill-template-distribution';
 import {
   DuplicateSkillTemplateNameError,
   UnexpectedSkillTemplateError,
@@ -30,23 +28,9 @@ export class CreateSkillTemplateUseCase {
         throw new DuplicateSkillTemplateNameError(command.name);
       }
 
-      const baseParams = {
-        name: command.name,
-        shortDescription: command.shortDescription,
-        instructions: command.instructions,
-        isActive: command.isActive,
-      };
-
-      const skillTemplate: SkillTemplate =
-        command.distributionMode === DistributionMode.ALWAYS_ON
-          ? new AlwaysOnSkillTemplate(baseParams)
-          : new PreCreatedCopySkillTemplate({
-              ...baseParams,
-              defaultActive: command.defaultActive,
-              defaultPinned: command.defaultPinned,
-            });
-
-      return await this.skillTemplateRepository.create(skillTemplate);
+      return await this.skillTemplateRepository.create(
+        createSkillTemplate(command),
+      );
     } catch (error) {
       if (
         error instanceof ApplicationError ||
