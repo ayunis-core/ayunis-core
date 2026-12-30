@@ -144,16 +144,19 @@ export class McpClientService {
     userConfigValues: Record<string, string> | null,
   ): Promise<McpOAuthUserToken | null> {
     if (!userId) return null;
-    const fieldsAuthorized = integration.isUserAuthorized(userConfigValues);
-    if (!fieldsAuthorized) this.rejectUserAuthorization(integration);
-    if (!integration.configSchema.oauth) return null;
-    if (!this.oauthTokens) this.rejectUserAuthorization(integration);
-    const token = await this.oauthTokens.findByIntegrationAndUser(
-      integration.id,
-      userId,
-    );
-    if (!token || (token.isExpired() && !token.encryptedRefreshToken)) {
-      this.rejectUserAuthorization(integration);
+    const token =
+      integration.configSchema.oauth &&
+      integration.hasRequiredUserValues(userConfigValues)
+        ? ((await this.oauthTokens?.findByIntegrationAndUser(
+            integration.id,
+            userId,
+          )) ?? null)
+        : null;
+    if (!integration.isAuthorizedFor(userConfigValues, token)) {
+      throw new McpUserAuthorizationRequiredError(
+        integration.id,
+        integration.name,
+      );
     }
     return token;
   }
@@ -189,15 +192,6 @@ export class McpClientService {
             }
           : undefined,
     };
-  }
-
-  private rejectUserAuthorization(
-    integration: SchemaConfiguredMcpIntegration,
-  ): never {
-    throw new McpUserAuthorizationRequiredError(
-      integration.id,
-      integration.name,
-    );
   }
 
   private async applyConfigFieldHeaders(

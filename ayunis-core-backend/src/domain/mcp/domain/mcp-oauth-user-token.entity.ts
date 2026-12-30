@@ -47,4 +47,11 @@ export class McpOAuthUserToken {
   isExpired(referenceDate: Date = new Date()): boolean {
     return Boolean(this.expiresAt && this.expiresAt <= referenceDate);
   }
+
+  /** An expired access token is still usable when it can be refreshed. */
+  isUsable(referenceDate: Date = new Date()): boolean {
+    return (
+      !this.isExpired(referenceDate) || Boolean(this.encryptedRefreshToken)
+    );
+  }
 }

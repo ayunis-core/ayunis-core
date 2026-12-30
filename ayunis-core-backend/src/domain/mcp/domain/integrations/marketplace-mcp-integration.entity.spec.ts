@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { MarketplaceMcpIntegration } from './marketplace-mcp-integration.entity';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
+import { McpOAuthUserToken } from 'src/domain/mcp/domain/mcp-oauth-user-token.entity';
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
 describe('MarketplaceMcpIntegration', () => {
@@ -244,7 +245,7 @@ describe('MarketplaceMcpIntegration', () => {
     it('does not require authorization when there are no required user fields', () => {
       const integration = build(configSchema); // userField is optional
       expect(integration.requiresUserAuthorization).toBe(false);
-      expect(integration.isUserAuthorized(null)).toBe(true);
+      expect(integration.hasRequiredUserValues(null)).toBe(true);
     });
 
     it('requires authorization when a required user field exists', () => {
@@ -262,10 +263,12 @@ describe('MarketplaceMcpIntegration', () => {
         orgFields: [],
         userFields: [requiredUserField],
       });
-      expect(integration.isUserAuthorized(null)).toBe(false);
-      expect(integration.isUserAuthorized({})).toBe(false);
-      expect(integration.isUserAuthorized({ personalToken: '' })).toBe(false);
-      expect(integration.isUserAuthorized({ personalToken: '   ' })).toBe(
+      expect(integration.hasRequiredUserValues(null)).toBe(false);
+      expect(integration.hasRequiredUserValues({})).toBe(false);
+      expect(integration.hasRequiredUserValues({ personalToken: '' })).toBe(
+        false,
+      );
+      expect(integration.hasRequiredUserValues({ personalToken: '   ' })).toBe(
         false,
       );
     });
@@ -276,7 +279,9 @@ describe('MarketplaceMcpIntegration', () => {
         orgFields: [],
         userFields: [requiredUserField],
       });
-      expect(integration.isUserAuthorized({ personalToken: 'tok' })).toBe(true);
+      expect(integration.hasRequiredUserValues({ personalToken: 'tok' })).toBe(
+        true,
+      );
     });
 
     it('treats a required field with a system-fixed value as already satisfied', () => {
@@ -286,7 +291,43 @@ describe('MarketplaceMcpIntegration', () => {
         userFields: [{ ...requiredUserField, value: 'fixed' }],
       });
       expect(integration.requiresUserAuthorization).toBe(false);
-      expect(integration.isUserAuthorized(null)).toBe(true);
+      expect(integration.hasRequiredUserValues(null)).toBe(true);
+    });
+
+    describe('with OAuth and a required user field', () => {
+      const integration = build({
+        authType: 'OAUTH',
+        orgFields: [],
+        userFields: [{ ...requiredUserField, headerName: 'X-Personal-Token' }],
+        oauth: { clientRegistration: 'automatic' },
+      });
+      const values = { personalToken: 'tok' };
+
+      function token(expiresAt?: Date, encryptedRefreshToken?: string) {
+        return new McpOAuthUserToken({
+          integrationId: integration.id,
+          userId: randomUUID(),
+          issuer: 'https://login.example.gov',
+          encryptedAccessToken: 'encrypted-access',
+          encryptedRefreshToken,
+          expiresAt,
+        });
+      }
+
+      it('needs both the field and a sign-in', () => {
+        expect(integration.isAuthorizedFor(values, token())).toBe(true);
+        expect(integration.isAuthorizedFor(values, null)).toBe(false);
+        expect(integration.isAuthorizedFor(null, token())).toBe(false);
+      });
+
+      it('keeps an expired sign-in only while it can be refreshed', () => {
+        const past = new Date(Date.now() - 60_000);
+
+        expect(
+          integration.isAuthorizedFor(values, token(past, 'refresh')),
+        ).toBe(true);
+        expect(integration.isAuthorizedFor(values, token(past))).toBe(false);
+      });
     });
   });
 });

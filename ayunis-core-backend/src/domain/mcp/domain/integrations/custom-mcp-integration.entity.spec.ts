@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { CustomMcpIntegration } from './custom-mcp-integration.entity';
-import { NoAuthMcpIntegrationAuth } from '../auth/no-auth-mcp-integration-auth.entity';
+import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 
 describe('CustomMcpIntegration', () => {
   it('exposes schema-defined organization and user credentials', () => {
@@ -37,9 +37,9 @@ describe('CustomMcpIntegration', () => {
 
     expect(integration.orgConfigValues).toEqual({ tenantId: 'council-42' });
     expect(integration.requiresUserAuthorization).toBe(true);
-    expect(integration.isUserAuthorized(null)).toBe(false);
+    expect(integration.hasRequiredUserValues(null)).toBe(false);
     expect(
-      integration.isUserAuthorized({ personalToken: 'encrypted-token' }),
+      integration.hasRequiredUserValues({ personalToken: 'encrypted-token' }),
     ).toBe(true);
     expect(integration.auth).toBe(auth);
   });
