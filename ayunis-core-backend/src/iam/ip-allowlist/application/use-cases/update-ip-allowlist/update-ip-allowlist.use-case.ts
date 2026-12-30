@@ -13,7 +13,6 @@ import {
 } from 'src/iam/ip-allowlist/domain/ip-allowlist.errors';
 import type { UpdateIpAllowlistCommand } from './update-ip-allowlist.command';
 import { IpAllowlist } from 'src/iam/ip-allowlist/domain/ip-allowlist.entity';
-import { isIpInCidrs } from 'src/iam/ip-allowlist/domain/cidr.util';
 
 @Injectable()
 export class UpdateIpAllowlistUseCase {
@@ -55,7 +54,7 @@ export class UpdateIpAllowlistUseCase {
         throw error;
       }
 
-      if (!isIpInCidrs(command.clientIp, command.cidrs)) {
+      if (!entity.allows(command.clientIp)) {
         throw new AdminLockoutError({ clientIp: command.clientIp });
       }
 

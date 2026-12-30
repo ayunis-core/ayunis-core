@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { CreateOrgCommand } from './create-org.command';
 import { Org } from 'src/iam/orgs/domain/org.entity';
+import { isBlankOrgName } from 'src/iam/orgs/domain/org-name';
 import {
   OrgCreationFailedError,
   UnexpectedOrgError,
@@ -30,7 +31,7 @@ export class CreateOrgUseCase {
   async execute(command: CreateOrgCommand): Promise<Org> {
     this.logger.log({ name: command.name }, 'create');
 
-    if (!command.name || command.name.trim() === '') {
+    if (isBlankOrgName(command.name)) {
       this.logger.warn('Attempted to create organization with empty name');
       throw new OrgCreationFailedError('Organization name cannot be empty');
     }
