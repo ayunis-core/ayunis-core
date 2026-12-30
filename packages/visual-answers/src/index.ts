@@ -8,6 +8,7 @@ export type {
 export {
   VISUAL_ICONS,
   VISUAL_TONES,
+  type ChartType,
   type VisualIcon,
   type VisualTone,
 } from '#/vocabulary.ts';

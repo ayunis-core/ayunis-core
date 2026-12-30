@@ -2,6 +2,7 @@ import { createContext, useContext, type ComponentProps } from 'react';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { cn } from '@ayunis/ui/lib/cn';
 import { NOT_CONTENT } from '#/shared/lib/copy-excluded.ts';
+import { ChartPlaceholder } from './ChartPlaceholder';
 import { TaskFrame } from './task-scope';
 import type { VisualProps } from './visual-element';
 import { CONTENT, IconTile, SURFACE } from './visual-parts';
@@ -146,6 +147,9 @@ export function VisualSkeleton({ shape }: VisualProps<'visual-skeleton'>) {
     'aria-hidden': true,
     'data-testid': 'visual-skeleton',
   };
+  if (shape === 'chart') {
+    return <ChartPlaceholder {...placeholder} className="my-4" />;
+  }
   return shape === 'item' ? (
     <ListRow {...placeholder}>
       <Skeleton className="size-6 rounded-full" />

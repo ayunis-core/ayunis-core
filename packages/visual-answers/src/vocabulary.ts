@@ -85,3 +85,7 @@ export type ListLayout = (typeof LIST_LAYOUTS)[number];
 export const LIST_MARKERS = ['icon', 'label', 'number'] as const;
 
 export type ListMarker = (typeof LIST_MARKERS)[number];
+
+export const CHART_TYPES = ['bar', 'line', 'pie'] as const;
+
+export type ChartType = (typeof CHART_TYPES)[number];

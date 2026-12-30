@@ -62,6 +62,7 @@ describe('model reference', () => {
       [{ number: 1 }, { number: 2 }, { number: 3 }],
     ],
     labelledList: ['visual-item-label', [{}, {}]],
+    chart: ['visual-chart', [{ type: 'bar' }]],
     iconCards: ['visual-item', [{ icon: 'users' }, { icon: 'car' }]],
   };
 
@@ -244,5 +245,72 @@ describe('list labels', () => {
       ],
       [['visual-item-text', 'ohne Marke']],
     ]);
+  });
+});
+
+describe('charts', () => {
+  const chart = (rows: string[], attributes = '') =>
+    [
+      `:::chart[Titel]${attributes}`,
+      '| Jahr | A | B |',
+      '|---|---|---|',
+      ...rows,
+    ].join('\n');
+  const values = (root: Node) =>
+    nodes(root).flatMap((node) => node.data?.hProperties?.['data-value'] ?? []);
+
+  it('draw only the columns with numbers', () => {
+    const tree = parse(chart(['| 2024 | hoch | 1.200 |', ':::']));
+
+    expect(values(tree)).toEqual([1200]);
+    expect(
+      nodes(tree)
+        .filter((node) => node.data?.hProperties?.['data-series'])
+        .map(text),
+    ).toEqual(['B']);
+  });
+
+  it('stay a table when no column has numbers', () => {
+    const tree = parse(chart(['| 2024 | hoch | niedrig |', ':::']));
+
+    expect(elements(tree, 'visual-chart')).toHaveLength(0);
+    expect(tree.children?.map((node) => node.type)).toEqual([
+      'paragraph',
+      'table',
+    ]);
+    expect(text(tree)).toBe('Titel|Jahr|A|B|2024|hoch|niedrig');
+  });
+
+  it('show bars where a pie would hide a series or a negative value', () => {
+    const type = (row: string) =>
+      props(parse(chart([row, ':::'], '{type=pie}')), 'visual-chart')[0]?.type;
+
+    expect(type('| 2024 | 3 | - |')).toBe('pie');
+    expect(type('| 2024 | 3 | 4 |')).toBe('bar');
+    expect(type('| 2024 | -3 | - |')).toBe('bar');
+  });
+
+  it('are one placeholder until the closing line', () => {
+    const open = chart(['| 2024 | 3 | 4 |', '']);
+
+    expect(props(parse(open, true), 'visual-skeleton')).toEqual([
+      { shape: 'chart' },
+    ]);
+    expect(text(parse(open, true))).toBe('');
+    expect(elements(parse(`${open}:::`, true), 'visual-chart')).toHaveLength(1);
+  });
+
+  it('leave out the row an answer stopped in, since its number may lack digits', () => {
+    const rows = ['| 2024 | 3 | 4 |', '| 2025 | 3 | 18.4'];
+
+    expect(values(parse(chart(rows)))).toEqual([3, 4]);
+    expect(values(parse(chart(rows.slice(0, 1))))).toEqual([3, 4]);
+  });
+
+  it('keep a sentence right below the table out of the data', () => {
+    const tree = parse(chart(['| 2024 | 3 | 4 |', 'Es steigt.', ':::']));
+
+    expect(text(elements(tree, 'visual-chart-data')[0])).not.toContain('Es');
+    expect(text(elements(tree, 'visual-body')[0])).toBe('Es steigt.');
   });
 });

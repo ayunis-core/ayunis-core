@@ -1,6 +1,6 @@
 import type { PhrasingContent } from 'mdast';
 import { oneOf, type Directive } from '#/directive.ts';
-import type { VisualMarkerProps } from '#/elements.ts';
+import type { VisualElements, VisualMarkerProps } from '#/elements.ts';
 import { visual, type BlockNode, type VisualNode } from '#/nodes.ts';
 import { VISUAL_ICONS, VISUAL_TONES } from '#/vocabulary.ts';
 
@@ -33,6 +33,8 @@ export function body(blocks: BlockNode[]): VisualNode[] {
   return blocks.length > 0 ? [visual('visual-body', {}, blocks)] : [];
 }
 
-export function skeleton(shape: 'text' | 'item'): VisualNode {
+export function skeleton(
+  shape: VisualElements['visual-skeleton']['shape'],
+): VisualNode {
   return visual('visual-skeleton', { shape }, []);
 }

@@ -86,6 +86,46 @@ const CHECKLISTS = `:::card[Umzug von {{pii:PERSON_NAME_1}}]{icon=house}
 ::button[Bescheid entwerfen]
 :::`;
 
+const SOURCE = '{{source:123e4567-e89b-12d3-a456-426614174000|Haushalt S. 3}}';
+
+const CHARTS = `:::chart[Anträge pro Quartal]{type=bar}
+| Quartal | Wohngeld | Öl | Äl |
+| --- | --- | --- | --- |
+| Q1 | 1.240 | 310 | 420 |
+| Q2 | 1.385 | 295 | – |
+
+Wohngeld wächst, siehe {{url:https://www.gesetze-im-internet.de/wogg/}}.
+:::
+
+:::chart[Einwohner je Betreuer:in, geprüft von {{pii:PERSON_NAME_1}}]{type=line}
+| Jahr | {{pii:PERSON_NAME_1}} | Durchschnitt |
+| --- | --- | --- |
+| 2023 | 18.200 ${SOURCE} | 17.900 |
+| 2024 | 18.450 ${SOURCE} | 18.010 |
+| 2025 | 19.100 | 18.300 |
+:::
+
+:::chart[Ausgaben nach Bereich in Mio. €]{type=pie}
+| Bereich | Ausgaben |
+| --- | --- |
+| Personal | 45,5 |
+| Soziales | 25 |
+| Öffentliche Ordnung | 15 |
+| Übriges | 5 |
+:::
+
+:::chart[Besucher pro Monat]{type=bar}
+| Monat | Besucher |
+| --- | --- |
+${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((month, index) => `| ${month} | ${400 + index * 25} |`).join('\n')}
+:::
+
+:::chart[Ohne Zahlen]{type=bar}
+| Amt | Zuständig |
+| --- | --- |
+| Bürgerbüro | Ausweise |
+:::`;
+
 const ANSWER = `So läuft ein Wohngeldantrag bei Ihnen ab:
 
 ${VISUAL_EXAMPLES.numberedList}
@@ -156,6 +196,11 @@ export const Card = { args: { children: VISUAL_EXAMPLES.card } };
 export const Checklists = { args: { children: CHECKLISTS } };
 export const ChecklistsNarrow = {
   args: { children: CHECKLISTS, narrow: true },
+};
+export const Charts = { args: { children: CHARTS } };
+export const ChartsNarrow = { args: { children: CHARTS, narrow: true } };
+export const ChartPending = {
+  args: { children: VISUAL_EXAMPLES.chart.slice(0, 80), isStreaming: true },
 };
 export const Columns = { args: { children: VISUAL_EXAMPLES.columns } };
 export const NumberedList = {

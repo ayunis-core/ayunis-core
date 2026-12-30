@@ -4,10 +4,10 @@ import {
   type ArtifactFamily,
 } from '@/pages/chat/ui/chat-widgets/artifact-tool-cards';
 import {
-  BarChartWidget,
-  LineChartWidget,
-  PieChartWidget,
-} from '@/widgets/charts';
+  BarChartToolCard,
+  LineChartToolCard,
+  PieChartToolCard,
+} from '@/pages/chat/ui/chat-widgets/ChartToolCards';
 import { generatedImageIdFromToolResult } from './generated-image-id';
 import CreateFileWidget from '@/pages/chat/ui/chat-widgets/CreateFileWidget';
 import SendEmailWidget from '@/pages/chat/ui/chat-widgets/SendEmailWidget';
@@ -150,7 +150,7 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
     },
     createsArtifact: true,
     render: ({ toolUse, isStreaming }) => (
-      <BarChartWidget content={toolUse} isStreaming={isStreaming} />
+      <BarChartToolCard content={toolUse} isStreaming={isStreaming} />
     ),
   },
   line_chart: {
@@ -160,7 +160,7 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
     },
     createsArtifact: true,
     render: ({ toolUse, isStreaming }) => (
-      <LineChartWidget content={toolUse} isStreaming={isStreaming} />
+      <LineChartToolCard content={toolUse} isStreaming={isStreaming} />
     ),
   },
   pie_chart: {
@@ -170,7 +170,7 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
     },
     createsArtifact: true,
     render: ({ toolUse, isStreaming }) => (
-      <PieChartWidget content={toolUse} isStreaming={isStreaming} />
+      <PieChartToolCard content={toolUse} isStreaming={isStreaming} />
     ),
   },
   map: {

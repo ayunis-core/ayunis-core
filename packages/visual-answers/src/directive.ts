@@ -1,4 +1,4 @@
-import type { PhrasingContent } from 'mdast';
+import type { PhrasingContent, TableRow } from 'mdast';
 import type { ContainerDirective, LeafDirective } from 'mdast-util-directive';
 import type { BlockNode } from '#/nodes.ts';
 
@@ -14,6 +14,8 @@ export interface BuildContext {
   readonly pending: boolean;
   /** Turns the blocks inside a visual into what they show as. */
   readonly render: (blocks: BlockNode[]) => BlockNode[];
+  /** The answer stopped in the middle of this table row. */
+  readonly isCutOff: (row: TableRow) => boolean;
 }
 
 export type BuildVisual = (

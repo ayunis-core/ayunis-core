@@ -2,6 +2,7 @@ import type { BuildVisual } from '#/directive.ts';
 import { badge } from './badge.ts';
 import { button } from './button.ts';
 import { card } from './card.ts';
+import { chart } from './chart.ts';
 import { columns, strayColumn } from './columns.ts';
 import { list } from './list.ts';
 import { progress } from './progress.ts';
@@ -14,7 +15,7 @@ import { progress } from './progress.ts';
 
 /** `:::name[Title]{…}` up to a closing `:::` line. */
 export const CONTAINER_KINDS: ReadonlyMap<string, BuildVisual> = new Map(
-  Object.entries({ card, columns, list }),
+  Object.entries({ card, columns, list, chart }),
 );
 
 /** `::name[Label]{…}` on one line. */

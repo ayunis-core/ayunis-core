@@ -4,6 +4,7 @@ import { useThread, type ThreadState } from '#/engine/index.ts';
 import { ASK_USER_TOOL_NAME, AskUserCard } from '#/features/ask-user/index.ts';
 import { SourceCitationDialog } from '#/features/citations/index.ts';
 import { usePiiUnmask } from '#/features/pii-reveal/index.ts';
+import { ChartDownloadedContext } from '#/shared/model/chart-downloaded.ts';
 import type { ToolCards } from '#/shared/model/tool-card-types.ts';
 import type { ToolCardRegistration } from '#/shared/model/tool-cards.ts';
 import {
@@ -73,6 +74,7 @@ function useStableEvents({
   onOpenArtifact,
   onMessageCopied,
   onCodeCopied,
+  onChartDownloaded,
   onNavigate,
   hrefFor,
 }: ThreadEvents): ThreadEvents {
@@ -81,10 +83,18 @@ function useStableEvents({
       onOpenArtifact,
       onMessageCopied,
       onCodeCopied,
+      onChartDownloaded,
       onNavigate,
       hrefFor,
     }),
-    [onOpenArtifact, onMessageCopied, onCodeCopied, onNavigate, hrefFor],
+    [
+      onOpenArtifact,
+      onMessageCopied,
+      onCodeCopied,
+      onChartDownloaded,
+      onNavigate,
+      hrefFor,
+    ],
   );
 }
 
@@ -108,18 +118,20 @@ export function Root({
     <ThreadEventsContext.Provider value={events}>
       <ThreadScrollContext.Provider value={scroll}>
         <TimelinePresentationContext.Provider value={timeline}>
-          <ThreadDisclosures thread={thread} events={events}>
-            <div
-              className={cn(
-                'content-scroll-region relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl pb-2 sm:pb-4',
-                className,
-              )}
-              data-thread={thread.kind}
-              data-streaming={thread.kind === 'thread' && thread.isStreaming}
-            >
-              {children}
-            </div>
-          </ThreadDisclosures>
+          <ChartDownloadedContext.Provider value={events.onChartDownloaded}>
+            <ThreadDisclosures thread={thread} events={events}>
+              <div
+                className={cn(
+                  'content-scroll-region relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl pb-2 sm:pb-4',
+                  className,
+                )}
+                data-thread={thread.kind}
+                data-streaming={thread.kind === 'thread' && thread.isStreaming}
+              >
+                {children}
+              </div>
+            </ThreadDisclosures>
+          </ChartDownloadedContext.Provider>
         </TimelinePresentationContext.Provider>
       </ThreadScrollContext.Provider>
     </ThreadEventsContext.Provider>

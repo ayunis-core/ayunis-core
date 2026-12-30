@@ -4,7 +4,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { NOT_CONTENT } from '#/shared/lib/copy-excluded.ts';
 import { messageText } from '#/shared/lib/markdown/message-text.ts';
 import { MessageRequestContext } from '#/shared/model/message-request.ts';
-import { InsideButtonContext } from '#/shared/ui/markdown/inside-button-context.ts';
+import { WithoutControlsContext } from '#/shared/ui/markdown/without-controls-context.ts';
 import { tickedAndOpen } from './checklist-state';
 import { useTaskScope } from './task-scope';
 import type { VisualProps } from './visual-element';
@@ -42,9 +42,9 @@ export function VisualButton({ children }: VisualProps<'visual-button'>) {
       className="border border-border"
       data-testid="visual-button"
     >
-      <InsideButtonContext.Provider value={true}>
+      <WithoutControlsContext.Provider value={true}>
         <span className="min-w-0">{children}</span>
-      </InsideButtonContext.Provider>
+      </WithoutControlsContext.Provider>
     </Button>
   );
 }

@@ -460,7 +460,8 @@
     "visuals": {
       "tasksDone": "{{done}} von {{total}}",
       "ticked": "Erledigt:",
-      "open": "Offen:"
+      "open": "Offen:",
+      "downloadChart": "Diagramm als Bild herunterladen"
     },
     "piiMask": {
       "tooltip": "{{category}} — vor dem Senden an das KI-Modell anonymisiert",

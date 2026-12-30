@@ -18,18 +18,6 @@ export function XAxisTick({
 }: Readonly<XAxisTickProps>) {
   const original = payload?.value?.toString() ?? '';
 
-  // Always truncate long labels
-  const truncated =
-    original.length > TRUNCATE_LENGTH
-      ? `${original.slice(0, TRUNCATE_LENGTH)}…`
-      : original;
-
-  // Additional truncation if doTruncate is set (many data points)
-  const display =
-    doTruncate && maxChars > 0 && truncated.length > maxChars
-      ? `${truncated.slice(0, Math.max(0, maxChars - 1))}…`
-      : truncated;
-
   const shouldRotate = original.length > ROTATE_THRESHOLD;
 
   return (
@@ -41,8 +29,19 @@ export function XAxisTick({
         className="fill-muted-foreground text-xs"
       >
         <title>{original}</title>
-        {display}
+        {shorten(original, doTruncate ? maxChars : 0)}
       </text>
     </g>
   );
+}
+
+/** Cuts long labels, and further where many labels share the axis. */
+function shorten(label: string, maxChars: number): string {
+  const short =
+    label.length > TRUNCATE_LENGTH
+      ? `${label.slice(0, TRUNCATE_LENGTH)}…`
+      : label;
+  return maxChars > 0 && short.length > maxChars
+    ? `${short.slice(0, maxChars - 1)}…`
+    : short;
 }

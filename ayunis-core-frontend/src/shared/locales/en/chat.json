@@ -460,7 +460,8 @@
     "visuals": {
       "tasksDone": "{{done}} of {{total}}",
       "ticked": "Done:",
-      "open": "Still open:"
+      "open": "Still open:",
+      "downloadChart": "Download chart as image"
     },
     "piiMask": {
       "tooltip": "{{category}} — anonymized before being sent to the AI model",

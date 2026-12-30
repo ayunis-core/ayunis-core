@@ -38,11 +38,19 @@ learns it. `packages/chat` draws them.
 - **A checklist belongs to its card, column or list**, which carries how many
   items it has and how many are ticked (`tasks`, `tasksDone`). A `progress`
   without a value and the buttons in the same one follow it.
+- **A chart is a table.** The first column names the values, every other
+  column with numbers is a series. `src/kinds/table-numbers.ts` reads German
+  and English notation per column and leaves a gap where a number isn't clear.
+  The table stays in the tree with its values marked on the cells; one
+  without numbers is an ordinary table. A pie that would hide a second series
+  or a negative value becomes bars.
 - **Unknown kinds** show their title and content as Markdown; a line such as
   `::before` stays as written.
 - **While streaming** (`{ streaming: true }`), a visual without its closing
   line shows its finished parts (whole blocks, whole list items) and a
-  `visual-skeleton` at the end. Without the option it shows all it has.
+  `visual-skeleton` at the end; a chart is only a skeleton until then.
+  Without the option a visual shows all it has, except the chart row an
+  answer stopped in, whose number may lack digits.
 
 ## Adding a kind
 

@@ -14,6 +14,12 @@ import type { VisualProps } from './visual-element';
 export const SURFACE =
   'min-w-0 rounded-xl border border-border bg-surface text-sm wrap-anywhere';
 
+/** The surface of a chart and of its placeholder, which must match it. */
+export const CHART_SURFACE = cn(
+  SURFACE,
+  'flex flex-col gap-4 py-4 [&>[data-slot]]:px-4',
+);
+
 /**
  * Markdown inside a surface: no outer margins, and tables with hairlines
  * that scroll rather than break words.
