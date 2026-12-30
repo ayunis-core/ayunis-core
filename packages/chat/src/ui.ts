@@ -35,7 +35,11 @@ export {
 export {
   History,
   useHistoryItem,
+  useHistoryState,
+  type HistoryItemProps,
   type HistoryItemState,
   type HistoryListProps,
+  type HistoryPaginationProps,
   type HistoryRootProps,
+  type HistoryState,
 } from '#/parts/history/index.ts';

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { chatHistoryQuery } from '@ayunis/chat/surface';
+import { chatHistoryQuery } from '@ayunis/chat/engine';
 import { ChatsPage } from '@/pages/chats';
 import { userChatClient } from '@/features/chat-surface';
 import { searchParamString } from '@/shared/lib/search-params';
@@ -14,7 +14,7 @@ const searchSchema = z.object({
 export const Route = createFileRoute('/_authenticated/chats/')({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => search,
-  // The package history loads the same page; loading it first keeps the page
+  // `History.Root` loads the same page; loading it first keeps the page
   // from showing a loading state on navigation.
   loader: async ({
     deps: { search, workspaceIds, page = 1 },

@@ -24,7 +24,11 @@ export interface HistoryRootProps extends HistoryOptions {
 export function Root(props: HistoryRootProps) {
   return (
     <HistoryPage
-      key={JSON.stringify([props.search ?? '', props.workspaceIds ?? []])}
+      key={JSON.stringify([
+        props.search ?? '',
+        props.workspaceIds ?? [],
+        props.filters ?? {},
+      ])}
       {...props}
     />
   );

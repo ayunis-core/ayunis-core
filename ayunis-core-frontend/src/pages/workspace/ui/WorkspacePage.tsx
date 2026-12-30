@@ -17,9 +17,7 @@ import {
   WorkspaceSettingsDialog,
 } from '@/widgets/workspace-settings-dialog';
 import { getWorkspaceAccess, type Workspace } from '@/features/workspaces';
-import { useDeleteChat } from '@/features/useDeleteChat';
 import { useArtifactsControllerFindByWorkspace } from '@ayunis/api-client/endpoints';
-import type { GetThreadsResponseDtoItem } from '@ayunis/api-client/schemas';
 import { useWorkspaceKnowledgeBases } from '@/pages/workspace/api/useWorkspaceKnowledgeBases';
 import { useWorkspaceSkills } from '@/pages/workspace/api/useWorkspaceSkills';
 import { useWorkspaceRecordings } from '@/pages/workspace/api/useWorkspaceRecordings';
@@ -46,9 +44,7 @@ type WorkspaceTab =
 interface WorkspacePageProps {
   workspace: Workspace;
   activeTab: WorkspaceTab;
-  chats: GetThreadsResponseDtoItem[];
   chatCount: number;
-  chatPagination: { total?: number; limit: number; offset: number };
   chatSearch?: string;
   chatPage: number;
   selectedModelId?: string;
@@ -57,9 +53,7 @@ interface WorkspacePageProps {
 export default function WorkspacePage({
   workspace,
   activeTab,
-  chats,
   chatCount,
-  chatPagination,
   chatSearch,
   chatPage,
   selectedModelId,
@@ -68,7 +62,6 @@ export default function WorkspacePage({
   const navigate = useNavigate();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const { deleteChat } = useDeleteChat();
   const { canManage } = getWorkspaceAccess(workspace);
   const countParams = { limit: 1, offset: 0 };
   const { pagination: skillsPagination } = useWorkspaceSkills(
@@ -174,12 +167,9 @@ export default function WorkspacePage({
               </TabsList>
               <TabsContent value="chats" className="pt-4">
                 <WorkspaceChatsTab
-                  chats={chats}
                   workspaceId={workspace.id}
                   chatSearch={chatSearch}
                   chatPage={chatPage}
-                  chatPagination={chatPagination}
-                  onDeleteChat={deleteChat}
                 />
               </TabsContent>
               <TabsContent value="artifacts" className="pt-4">
