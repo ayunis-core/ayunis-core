@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { AdventCalendarManagement } from 'src/domain/advent-calendar/application/models/advent-calendar-management.model';
-import type { AdventCalendarView } from 'src/domain/advent-calendar/application/models/advent-calendar-view.model';
 import type { AdventCalendarButton } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import { AdventCalendarButtonKind } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import type { AdventCalendarDoor } from 'src/domain/advent-calendar/domain/advent-calendar-door.entity';
 import type { AdventCalendarMedia } from 'src/domain/advent-calendar/domain/advent-calendar-media';
 import { AdventCalendarMediaType } from 'src/domain/advent-calendar/domain/advent-calendar-media';
+import type { AdventCalendarView } from 'src/domain/advent-calendar/domain/advent-calendar-view';
 import { ADVENT_CALENDAR_DOOR_COUNT } from 'src/domain/advent-calendar/domain/advent-calendar.constants';
 import type { AdventCalendarButtonRequestDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-button.dto';
 import type {
