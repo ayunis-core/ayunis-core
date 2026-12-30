@@ -3,7 +3,6 @@
   "folder-names": [],
   "file-suffixes": [],
   "entity-state": [
-    "src/domain/favorites/application/use-cases/reorder-favorites/reorder-favorites.use-case.ts sets Favorite.position",
     "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.fileName",
     "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.name",
     "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.path",

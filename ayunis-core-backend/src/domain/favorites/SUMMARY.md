@@ -17,6 +17,10 @@ The database intentionally has no foreign key from `referenceId`: one column
 can reference multiple target tables. A user/reference uniqueness constraint
 prevents duplicate favorites, and a user/position constraint protects order.
 
+`reorderFavorites` (`domain/favorite-order.ts`) decides the order after a
+reorder: requested favorites first, unknown and repeated ids ignored, omitted
+favorites after them in their previous order, positions numbered from 0.
+
 ## Ports
 
 - **`FavoritesRepository`** — `findAllByUserId`, `append`, `remove`,
@@ -34,8 +38,8 @@ prevents duplicate favorites, and a user/position constraint protects order.
   reference into display metadata.
 - **`ToggleFavoriteUseCase`** — Favorites or unfavorites an owned target;
   unfavoriting compacts order.
-- **`ReorderFavoritesUseCase`** — Reorders the caller's favorites; unknown ids
-  are ignored and omitted favorites keep their relative order at the end.
+- **`ReorderFavoritesUseCase`** — Reorders the caller's favorites with
+  `reorderFavorites`.
 - **`RemoveFavoriteReferenceUseCase`** — Deletes every favorite row matching a
   reference type/id (used when a target is deleted), or only one user's (used
   when that user is removed from a workspace or leaves it).
