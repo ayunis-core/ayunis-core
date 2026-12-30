@@ -7,7 +7,9 @@ Owns the whitelists that exempt detected PII from anonymization before text reac
 ## Domain Concepts
 
 - **AnonymizationWhitelistEntry** — Org-level rule: one PII category, optionally restricted to values fully matching a regex (`pattern === null` exempts the whole category). At most one entry per (org, category).
-- **GlobalAnonymizationWhitelistWord** — Platform-wide plain word for one category. Matching is case-insensitive against the whole detected value; the original casing is kept for display. Uniqueness is case-insensitive per category via a normalized `wordLowercase` column.
+- **GlobalAnonymizationWhitelistWord** — Platform-wide plain word for one category. Matching is case-insensitive against the whole detected value; the original casing is kept for display. Its `key` (trimmed, lowercase) identifies it within a category and is stored as `wordLowercase`, whose unique index decides concurrent adds. `distinctWords` drops empty and repeated words from a submitted batch.
+- **valid-whitelist** — `assertValidWhitelist` decides whether an org may save a set of rules: at most one per category, and every pattern passes `validatePattern`.
+- **org-whitelist** — `orgWhitelist` decides what is exempt in an org: its own rules plus the global words. Used for org-level and thread text.
 - **validate-pattern** — Save-time guard for org regexes: max length, must compile, must pass `safe-regex2` (ReDoS).
 - **whitelist-exception** — Guard for an exception proposed in the chat (AYC-1859). The exception is one word, appended to the category's rule as an escaped literal alternative (`previous|word`), so it adds exactly that value and nothing else; no pattern is accepted from the model. It is rejected when the category is already exempt as a whole, the current rule already exempts the word, or the resulting rule fails `validatePattern` (e.g. too long).
 
@@ -16,9 +18,13 @@ Owns the whitelists that exempt detected PII from anonymization before text reac
 ```text
 anonymization-settings/
 ├── domain/
+│   ├── anonymization-settings.errors.ts  # error codes and the errors the domain throws
 │   ├── anonymization-whitelist-entry.entity.ts
+│   ├── distinct-words.ts
 │   ├── global-anonymization-whitelist-word.entity.ts
 │   ├── global-word-whitelist-entry.ts
+│   ├── org-whitelist.ts
+│   ├── valid-whitelist.ts
 │   ├── validate-pattern.ts
 │   └── whitelist-exception.ts
 ├── application/
@@ -31,7 +37,7 @@ anonymization-settings/
 │       ├── update-pii-whitelist/         # full replacement of an org's entries
 │       ├── validate-pii-whitelist-exception/  # checks a chat-proposed exception; saves nothing
 │       ├── get-global-pii-whitelist/     # all global words (exported for consumers outside the module)
-│       ├── add-global-pii-whitelist-words/   # bulk add: trim + dedupe input, skip words already whitelisted, record author
+│       ├── add-global-pii-whitelist-words/   # bulk add: skip words already whitelisted, record author
 │       ├── delete-global-pii-whitelist-word/
 │       └── anonymize-text-for-org/       # whitelist → common AnonymizeTextUseCase
 ├── infrastructure/
@@ -54,6 +60,6 @@ anonymization-settings/
 
 ## Consumers
 
-- `thread-pii-masks` — `AnonymizeTextForThreadUseCase` (the main chat path) injects `GetPiiWhitelistUseCase` and `GetGlobalPiiWhitelistUseCase` and merges both lists.
+- `thread-pii-masks` — `AnonymizeTextForThreadUseCase` (the main chat path) injects `GetPiiWhitelistUseCase` and `GetGlobalPiiWhitelistUseCase` and merges both lists with `orgWhitelist`.
 - `runs` — uses `AnonymizeTextForOrgUseCase` for thread title generation.
 - `tools` — the `add_anonymization_exception` handler validates proposals with `ValidatePiiWhitelistExceptionUseCase`; the chat card then saves through the org endpoint.

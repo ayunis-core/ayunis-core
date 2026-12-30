@@ -14,8 +14,6 @@
     "src/domain/runs/application/services/artifact-tool-assembler.service.ts sets Tool.descriptionLong",
     "src/domain/runs/application/services/tool-result-collector.service.ts sets ToolResultMessageContent.decision",
     "src/domain/runs/application/services/tool-result-collector.service.ts sets ToolResultMessageContent.isError",
-    "src/domain/thread-pii-masks/application/use-cases/unmask-thread-pii-mask/unmask-thread-pii-mask.use-case.ts sets ThreadPiiMask.unmasked",
-    "src/domain/thread-pii-masks/application/use-cases/unmask-thread-pii-mask/unmask-thread-pii-mask.use-case.ts sets ThreadPiiMask.updatedAt",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.confirmedAt",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.failedAttempts",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lastUsedCounter",
