@@ -1,9 +1,7 @@
 import { createContext, useContext } from 'react';
 import {
   ThreadProvider,
-  useComposer,
   useThread,
-  type ConversationComposer as ThreadComposerState,
   type ConversationThreadState,
 } from '#/engine/index.ts';
 import type {
@@ -59,12 +57,6 @@ function ConversationScreen<Context, Outcome>({
   return <ConversationLoading />;
 }
 
-function useConversationComposer(): ThreadComposerState {
-  const composer = useComposer();
-  if (composer.kind !== 'thread') throw new Error('Not an existing chat');
-  return composer;
-}
-
 const ContextHintContext = createContext<ChatContextHint | undefined>(
   undefined,
 );
@@ -106,7 +98,6 @@ function ConversationView<Context, Outcome>({
   config: ChatConfig<Context, Outcome>;
   thread: ConversationThreadState;
 }>) {
-  const composer = useConversationComposer();
   return (
     <Thread.Root
       toolCards={config.toolCards}
@@ -129,12 +120,7 @@ function ConversationView<Context, Outcome>({
       </Thread.Header>
       <Thread.Footer>
         <Thread.ScrollToBottom />
-        <ConversationComposer
-          key={thread.threadId}
-          config={config}
-          thread={thread}
-          composer={composer}
-        />
+        <ConversationComposer config={config} />
       </Thread.Footer>
     </Thread.Root>
   );

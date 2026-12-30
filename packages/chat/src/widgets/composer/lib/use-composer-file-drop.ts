@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { useDragOver } from '@ayunis/ui/hooks/use-drag-over';
-import type { ComposerFeatures } from '#/widgets/composer/model/configured-composer-types.ts';
+import type { ComposerFeatures } from '#/widgets/composer/model/composer-features.ts';
 import {
   useImagePaste,
   useComposerAttachmentSelection,

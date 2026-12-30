@@ -3,22 +3,6 @@ import type {
   PermittedLanguageModelResponseDto,
 } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/features/attachments/index.ts';
-import type {
-  ComposerHandle,
-  SendMessageInput,
-  useChatDraft,
-} from '#/engine/index.ts';
-import type { ChatConfig } from '#/shared/config/chat-config.ts';
-
-export type ComposerConfig = Pick<
-  ChatConfig,
-  | 'acquireMicrophone'
-  | 'layout'
-  | 'skills'
-  | 'knowledgeBases'
-  | 'integrations'
-  | 'tourTargets'
->;
 
 export interface ComposerModelControl {
   readonly models: PermittedLanguageModelResponseDto[];
@@ -49,20 +33,4 @@ export interface ComposerFeatures {
   readonly imageAttachments: boolean;
   readonly voice: boolean;
   readonly sendDisabled: boolean;
-}
-
-export type ConfiguredComposerRef = ComposerHandle;
-
-export interface ConfiguredComposerProps {
-  readonly config: ComposerConfig;
-  readonly features: ComposerFeatures;
-  readonly threadId: string;
-  readonly isSubmitting?: boolean;
-  readonly sentPrompts?: readonly string[];
-  readonly placeholder?: string;
-  readonly draft: ReturnType<typeof useChatDraft>;
-  readonly isStreaming: boolean;
-  readonly isCheckingForRun: boolean;
-  readonly onSend: (input: SendMessageInput, accepted: () => void) => void;
-  readonly onStop?: () => void;
 }

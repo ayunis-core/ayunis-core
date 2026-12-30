@@ -1,23 +1,17 @@
-import { useTranslation } from 'react-i18next';
 import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
-import {
-  AcademyGateNotice,
-  getModeValue,
-} from '#/features/model-presentation/index.ts';
-import type { ChatEvents } from '#/shared/config/chat-config.ts';
 import {
   findThreadModel,
   useThreadSources,
   type ChatThreadSnapshot,
 } from '#/engine/index.ts';
+import { getModeValue } from '#/features/model-presentation/index.ts';
 import {
-  type ComposerFeatures,
-  type ComposerModelControl,
   useComposerEnvironment,
   useComposerModels,
+  type ComposerFeatures,
+  type ComposerModelControl,
   type ComposerModels,
 } from '#/widgets/composer/index.ts';
-import { Notices } from '#/parts/notices/index.ts';
 
 const NO_SOURCES: NonNullable<ChatThreadSnapshot['sources']> = [];
 
@@ -66,34 +60,6 @@ export function useThreadComposer(thread: ChatThreadSnapshot) {
   };
   return {
     features,
-    academyGated: environment.academyGated,
     unavailable: Boolean(thread.permittedModelId && models.loaded && !model),
   };
-}
-
-export function ThreadComposerNotices({
-  academyGated,
-  events,
-}: Readonly<{
-  academyGated: boolean;
-  events: ChatEvents;
-}>) {
-  const { t } = useTranslation('chat');
-  const { onNavigate } = events;
-  return (
-    <>
-      <p className="mb-2 text-center text-xs text-muted-foreground">
-        {t('chat.inputDisclaimer')}
-      </p>
-      {academyGated && (
-        <AcademyGateNotice
-          className="mb-2"
-          onOpenAcademy={
-            onNavigate ? () => onNavigate({ kind: 'academy' }) : undefined
-          }
-        />
-      )}
-      <Notices.ProviderFault />
-    </>
-  );
 }

@@ -6,8 +6,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { useTranslation } from 'react-i18next';
-import { showError } from '#/engine/lib/chat-toasts.ts';
 import { useChatDraft } from '#/engine/drafts/use-chat-draft.ts';
 import { useChatRuntime } from '#/engine/runtime/chat-runtime-provider.tsx';
 import {
@@ -16,6 +14,7 @@ import {
   type ChatStartOptions,
   type NewChatStart,
 } from './chat-start';
+import type { ChatNotice } from '#/engine/notices/chat-notices.ts';
 import type { ChatCreatedThread } from './new-threads';
 
 export interface NewThreadOptions {
@@ -60,17 +59,11 @@ function useAfterUnmount() {
   return { schedule, cancel };
 }
 
-function useStartFailure() {
-  const { t } = useTranslation('chat');
-  const { t: tCommon } = useTranslation('common');
-  return (error: unknown) => {
-    if (!(error instanceof ChatStartError)) {
-      showError(t('chat.errorSendMessage'));
-      return;
-    }
-    const { ns, key } = error.messageKey;
-    showError(ns === 'common' ? tCommon(key) : t(key));
-  };
+function startFailure(error: unknown): ChatNotice {
+  if (!(error instanceof ChatStartError)) {
+    return { level: 'error', ns: 'chat', key: 'chat.errorSendMessage' };
+  }
+  return { level: 'error', ...error.messageKey };
 }
 
 /** The key the session's runtime keeps this scope's start under, and its status. */
@@ -99,7 +92,6 @@ export function useNewThread(options: NewThreadOptions) {
   const draft = useChatDraft(options.draftKey, runtime.drafts);
   const latest = useLatest(options);
   const afterUnmount = useAfterUnmount();
-  const fail = useStartFailure();
 
   /** `options` add to, and replace, the composer's start options. */
   function send(
@@ -119,7 +111,7 @@ export function useNewThread(options: NewThreadOptions) {
           if (accepted) afterUnmount.schedule(accepted);
           latest.current.onThreadCreated?.(created);
         },
-        onFailed: fail,
+        onFailed: (error) => runtime.notices.raise(startFailure(error)),
       },
     );
   }

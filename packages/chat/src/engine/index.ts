@@ -33,6 +33,7 @@ export {
   type HistoryPagination,
 } from '#/engine/history/use-history.ts';
 export { apiErrorCode } from '#/engine/lib/api-error-code.ts';
+export type { ChatNotice, ChatNotices } from '#/engine/notices/chat-notices.ts';
 export { mergePiiMasks } from '#/engine/runs/merge-pii-masks.ts';
 export type {
   PendingImage,

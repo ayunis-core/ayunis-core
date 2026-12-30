@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +23,7 @@ import { ModeLabel } from './ModeLabel';
 import './max-mode.css';
 
 export interface ModelSelectorProps {
+  readonly className?: string;
   readonly models: PermittedLanguageModelResponseDto[];
   readonly resolutions?: ModelModeResolutionResponseDto[];
   readonly modelListPresentation?: 'responsive' | 'submenu';
@@ -36,6 +38,7 @@ export interface ModelSelectorProps {
 }
 
 export function ModelSelector({
+  className,
   models,
   resolutions = [],
   modelListPresentation = 'responsive',
@@ -62,7 +65,7 @@ export function ModelSelector({
         <Button
           variant="ghost"
           size="sm"
-          className="w-fit min-w-0 max-w-full justify-between"
+          className={cn('w-fit min-w-0 max-w-full justify-between', className)}
           aria-label={t('chatInput.modelSelectorAriaLabel')}
           data-testid="chat-model-selector"
         >

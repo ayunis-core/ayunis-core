@@ -1,5 +1,3 @@
-import { toast } from '@ayunis/ui/lib/toast';
-
 const SOURCE_UPLOAD_ERROR_KEYS: Readonly<Record<string, string>> = {
   INVALID_FILE_TYPE: 'sources.invalidFileTypeError',
   UNSUPPORTED_FILE_TYPE: 'sources.invalidFileTypeError',
@@ -68,8 +66,4 @@ export function sourceRemoveErrorKey(error: unknown): string {
   return apiErrorResponse(error)?.code === 'SOURCE_NOT_FOUND'
     ? 'chatInput.sourceNotFound'
     : 'chatInput.fileSourceDeleteError';
-}
-
-export function showComposerError(message: string): void {
-  toast.error(message, { position: 'bottom-center', closeButton: true });
 }

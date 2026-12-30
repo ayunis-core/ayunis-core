@@ -83,10 +83,12 @@ the tool-card and client-tool registries, which register a tool's card by name;
 `screen-props-carry-no-ui.test.ts` enforces it at type level. Markdown follows
 the document theme through `@ayunis/ui`.
 
-The conversation screen is composed from the
-[UI parts](./README.md#ui-parts) of `@ayunis/chat/ui` (`Thread`, `Message`,
-`MessageActions`, `ToolCall`, `Notices`), which read the thread scope instead
-of props; surfaces compose their own screens from the same parts.
+The screens are composed from the [UI parts](./README.md#ui-parts) of
+`@ayunis/chat/ui` (`Thread`, `Message`, `MessageActions`, `Composer`,
+`NewChat`, `History`, `ToolCall`, `Notices`), which read the thread scope
+instead of props; surfaces compose their own screens from the same parts.
+The engine shows nothing itself: it raises notices that the host's
+`Notices.Outlet` shows.
 
 ## Public host boundaries
 
@@ -103,6 +105,7 @@ compose the screens through its router and query client.
 | Boundary             | Contract                                                     | Valid host responsibility                                                        |
 | -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | Session              | `ChatRuntimeProvider` (`client` or `runtime`)                | Mount one per principal; reset it when the principal changes                     |
+| Notices              | `Notices.Outlet` (`@ayunis/chat/ui`)                         | Mount it once inside the runtime provider; it shows what the session raises      |
 | Configuration        | `ChatConfig`                                                 | Session key, layout, surface-specific data, events, tour targets                 |
 | Backend access       | `ChatClient`                                                 | Pass the user client (`createUserChatClient`) or another adapter                 |
 | Feature availability | Optional `ChatConfig` data                                   | Pass the data a surface supports; never use a surface name as the condition      |

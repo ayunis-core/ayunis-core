@@ -11,6 +11,7 @@ import {
   type ChatRuntime,
 } from '#/engine.ts';
 import type { RunEndpoints } from '#/runs.ts';
+import { Notices } from '#/ui.ts';
 import { createUserChatClient } from '#/user-client.ts';
 
 const userClient = createUserChatClient();
@@ -170,7 +171,10 @@ export function renderWithQueryClient(
   function Providers({ children }: Readonly<{ children: ReactNode }>) {
     return (
       <QueryClientProvider client={client}>
-        <ChatRuntimeProvider runtime={runtime}>{children}</ChatRuntimeProvider>
+        <ChatRuntimeProvider runtime={runtime}>
+          <Notices.Outlet />
+          {children}
+        </ChatRuntimeProvider>
       </QueryClientProvider>
     );
   }
