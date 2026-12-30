@@ -1,0 +1,60 @@
+name: Workspace Tools
+
+on:
+  pull_request:
+    paths:
+      - 'packages/workspace-tools/**'
+      - '.github/workflows/workspace-tools.yml'
+      - '.github/actions/setup-node-pnpm/action.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/workspace-tools/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: packages/workspace-tools
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run TypeScript type check
+        run: pnpm run typecheck
+
+      - name: Run linter
+        run: pnpm run lint
+
+      - name: Run tests
+        run: pnpm run test
+
+      # Running commands as another user needs root; the variable makes the
+      # test fail instead of skipping if the privilege is missing.
+      - name: Run tests that switch the command user
+        run: sudo env "PATH=$PATH" WORKSPACE_TOOLS_ROOT_TESTS=1 pnpm exec vitest run src/local/command-user.spec.ts
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check ESM, CJS, and declaration outputs
+        run: |
+          node --input-type=module -e "await import('./dist/index.js')"
+          node -e "require('./dist/index.cjs')"
+          test -f dist/index.d.ts
+
+      - name: Check circular dependencies
+        run: pnpm run deps:check
