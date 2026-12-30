@@ -9,10 +9,10 @@ import {
   type SegmentTranscription,
 } from 'src/domain/transcriptions/application/ports/transcription.port';
 import {
-  InvalidAudioFileError,
   RecordingTooLongError,
   TranscriptionFailedError,
 } from 'src/domain/transcriptions/application/transcription.errors';
+import { InvalidAudioFileError } from 'src/domain/transcriptions/domain/transcription.errors';
 import retryWithBackoff from 'src/common/util/retryWithBackoff';
 import { isTransientMistralError } from 'src/common/util/mistral-transient-error';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';

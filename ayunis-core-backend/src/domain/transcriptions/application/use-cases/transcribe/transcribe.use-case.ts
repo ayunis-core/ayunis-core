@@ -1,4 +1,4 @@
-import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio.util';
+import { assertAcceptedAudio } from 'src/domain/transcriptions/domain/audio-limits';
 import { Injectable, Logger } from '@nestjs/common';
 import { TranscriptionPort } from 'src/domain/transcriptions/application/ports/transcription.port';
 import { TranscribeCommand } from './transcribe.command';
@@ -31,7 +31,7 @@ export class TranscribeUseCase {
       // transcribes uploads with only orgId and userId in context (no role).
       getRequiredOrgId(this.contextService);
 
-      this.validateAudio(command);
+      assertAcceptedAudio(command.file.length, command.mimeType);
 
       const transcriptedText = await this.transcriptionPort.transcribe(
         command.file,
@@ -63,9 +63,5 @@ export class TranscribeUseCase {
           : 'Unknown error during transcription';
       throw new TranscriptionFailedError(message);
     }
-  }
-
-  private validateAudio(command: TranscribeCommand): void {
-    validateAudio(command.file, command.mimeType);
   }
 }

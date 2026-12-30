@@ -11,6 +11,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { TranscribeUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
+import { MAX_AUDIO_FILE_SIZE_BYTES } from 'src/domain/transcriptions/domain/audio-limits';
 import { TranscriptionResponseDto } from './dtos/transcription-response.dto';
 import { ApiTranscribe } from './decorators/api-transcribe.decorator';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
@@ -30,7 +31,7 @@ export class TranscriptionsController {
   @Post()
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 25 * 1024 * 1024 }, // 25 MB limit
+      limits: { fileSize: MAX_AUDIO_FILE_SIZE_BYTES },
     }),
   )
   @ApiTranscribe()

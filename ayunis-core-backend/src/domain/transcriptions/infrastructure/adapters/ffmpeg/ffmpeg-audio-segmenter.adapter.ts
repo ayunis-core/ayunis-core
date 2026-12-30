@@ -12,10 +12,10 @@ import {
   type RecordingInput,
 } from 'src/domain/transcriptions/application/ports/audio-segmenter.port';
 import {
-  InvalidAudioFileError,
   RecordingTooLongError,
   TranscriptionFailedError,
 } from 'src/domain/transcriptions/application/transcription.errors';
+import { InvalidAudioFileError } from 'src/domain/transcriptions/domain/transcription.errors';
 import {
   assertProcessingActive,
   type ProcessingContext,
