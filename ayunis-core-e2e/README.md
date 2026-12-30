@@ -90,6 +90,26 @@ model call the tool with `<text>`, then answer `mcp-tool-result::<result text>`
 once the result is in the chat. The chat asks to confirm the call first:
 `src/flows/tool-confirmation.flow.ts` confirms or rejects its card.
 
+### Environment runner container
+
+The remote environment specs (`tests/chat/remote-environment-tools.spec.ts`)
+start a real environment runner per test with Docker
+(`src/clients/environment-runner-container.client.ts`): it connects to the
+backend through `host.docker.internal` with a setup token created through the
+admin API, with `fixtures/remote-environment` mounted read-only as its working
+directory. Build the image once before running them; CI builds it in the
+`environment-runner-image` job.
+
+```sh
+docker build -f apps/environment-runner/Dockerfile --target runtime -t environment-runner:e2e .
+```
+
+`E2E_ENVIRONMENT_RUNNER_IMAGE` names another image.
+`E2E_ENVIRONMENT_RUNNER_NETWORK=host` (set in CI) runs the runners in the
+host's network instead of the default bridge. The masking spec needs the
+anonymisation service (`./dev up --e2e --with-anonymisation`,
+`E2E_WITH_ANONYMISATION=true`), like `tests/chat/pii-unmask.spec.ts`.
+
 ## Architecture
 
 - **Worker-scoped orgs** — each Playwright worker registers its own org via

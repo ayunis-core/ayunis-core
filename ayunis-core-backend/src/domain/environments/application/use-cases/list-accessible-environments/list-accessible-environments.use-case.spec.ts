@@ -5,6 +5,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { FeatureFlag } from 'src/config/feature-flag';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
+import { AccessibleEnvironmentsService } from 'src/domain/environments/application/services/accessible-environments.service';
 import { ListAccessibleEnvironmentsUseCase } from './list-accessible-environments.use-case';
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111' as UUID;
@@ -29,9 +30,8 @@ function setup(flagOn: boolean) {
         : [],
     ),
   );
-  const useCase = new ListAccessibleEnvironmentsUseCase(
+  const accessibleEnvironments = new AccessibleEnvironmentsService(
     { findAssigned } as never,
-    { isOnline: (id: UUID) => id === RATSPROTOKOLLE.id } as never,
     {
       execute: () => Promise.resolve({ orgId: ORG_ID, teamIds: [TEAM_ID] }),
     } as never,
@@ -47,6 +47,10 @@ function setup(flagOn: boolean) {
           systemRole: SystemRole.CUSTOMER,
         })[key],
     } as unknown as ContextService,
+  );
+  const useCase = new ListAccessibleEnvironmentsUseCase(
+    accessibleEnvironments,
+    { isOnline: (id: UUID) => id === RATSPROTOKOLLE.id } as never,
   );
   return { useCase, findAssigned };
 }

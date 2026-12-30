@@ -125,6 +125,36 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # The real environment runner the remote environment specs start, one
+  # container per test (ayunis-core-e2e/src/clients/environment-runner-container.client.ts).
+  # Built once and loaded by every shard; nothing is pushed.
+  environment-runner-image:
+    name: Build environment runner image
+    needs: plan
+    if: needs.plan.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -f apps/environment-runner/Dockerfile --target runtime -t environment-runner:e2e .
+
+      - name: Save image
+        run: docker save environment-runner:e2e | gzip > environment-runner-image.tar.gz
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-environment-runner-image
+          path: environment-runner-image.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
   # -- Temporary PR media ------------------------------------------------
   # Scene code lives on pr-media/pr-<n> instead of the product branch. It is
   # loaded here, once, so the decision is a plain job output: outputs of the
@@ -268,6 +298,7 @@ jobs:
     needs:
       - backend-build
       - frontend-build
+      - environment-runner-image
       - plan
     if: needs.plan.outputs.e2e == 'true'
     runs-on: ubuntu-latest
@@ -336,6 +367,15 @@ jobs:
         with:
           name: e2e-frontend-dist
           path: ayunis-core-backend/dist/frontend
+
+      - name: Download environment runner image
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-environment-runner-image
+          path: .
+
+      - name: Load environment runner image
+        run: gunzip -c environment-runner-image.tar.gz | docker load
 
       - name: Create backend environment file
         working-directory: ayunis-core-backend
@@ -614,6 +654,10 @@ jobs:
           E2E_API_URL: http://localhost:3000
           E2E_MAIL_URL: http://localhost:1080
           E2E_STUB_CODE_EXECUTION: 'true'
+          E2E_ENVIRONMENT_RUNNER_IMAGE: environment-runner:e2e
+          # Runner containers on the default bridge made other tests'
+          # requests to the backend hang for minutes.
+          E2E_ENVIRONMENT_RUNNER_NETWORK: host
 
       # Before PR media capture: that run uses the same CI reporters and
       # would replace blob-report.

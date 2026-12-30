@@ -15,14 +15,19 @@ describe(EnvironmentLinksRegistry.name, () => {
   let runner: LongPollServerTransport;
   let session: RunnerSession;
 
-  beforeEach(async () => {
-    jest.useFakeTimers();
-    registry = new EnvironmentLinksRegistry();
+  let toolListings: number;
+
+  async function connectRunner(
+    toolName = 'read',
+    beforeFirstPoll?: () => void,
+    listingMs = 0,
+  ): Promise<void> {
     session = {
       environmentId,
       credentialHash,
       sessionId: registry.open(environmentId, credentialHash),
     };
+    beforeFirstPoll?.();
     runner = new LongPollServerTransport({
       poll: (request, signal) => registry.poll(session, request, signal),
       post: (request) => {
@@ -30,8 +35,26 @@ describe(EnvironmentLinksRegistry.name, () => {
         return Promise.resolve();
       },
     });
-    await new McpServer({ name: 'runner', version: '0.0.0' }).connect(runner);
+    const mcp = new McpServer(
+      { name: 'runner', version: '0.0.0' },
+      { capabilities: { tools: {} } },
+    );
+    mcp.server.setRequestHandler('tools/list', async () => {
+      toolListings += 1;
+      if (listingMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, listingMs));
+      }
+      return { tools: [{ name: toolName, inputSchema: { type: 'object' } }] };
+    });
+    await mcp.connect(runner);
     await jest.advanceTimersByTimeAsync(0);
+  }
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    toolListings = 0;
+    registry = new EnvironmentLinksRegistry();
+    await connectRunner();
   });
 
   afterEach(async () => {
@@ -74,5 +97,83 @@ describe(EnvironmentLinksRegistry.name, () => {
     registry.sweep();
 
     expect(registry.client(environmentId)).not.toBeNull();
+  });
+
+  // The runner reads its tools once at start, so every run of a session can
+  // use the same list, and a restarted runner may offer different tools.
+  it('lists the tools once per session and again for the next session', async () => {
+    const listed = await Promise.all([
+      registry.listTools(environmentId),
+      registry.listTools(environmentId),
+    ]);
+    expect(await registry.listTools(environmentId)).toEqual(listed[0]);
+    expect(toolListings).toBe(1);
+
+    await runner.close();
+    await connectRunner('bash');
+
+    expect(await registry.listTools(environmentId)).toEqual([
+      { name: 'bash', inputSchema: { type: 'object' } },
+    ]);
+    expect(toolListings).toBe(2);
+  });
+
+  // A run can start right after the runner opened its session.
+  it('waits for the MCP handshake of a new session instead of reporting the environment offline', async () => {
+    await runner.close();
+    let listing: Promise<unknown> = Promise.resolve();
+
+    await connectRunner('bash', () => {
+      listing = registry.listTools(environmentId);
+    });
+
+    expect(await listing).toEqual([
+      { name: 'bash', inputSchema: { type: 'object' } },
+    ]);
+  });
+
+  it('reports the environment offline when the handshake does not complete within 10 s', async () => {
+    const silent = randomUUID();
+    registry.open(silent, credentialHash);
+
+    const listing = registry.listTools(silent);
+    await jest.advanceTimersByTimeAsync(10_000);
+
+    expect(await listing).toBeNull();
+  });
+
+  it('lists the tools of a session that replaced the one it waited for', async () => {
+    await runner.close();
+    registry.open(environmentId, credentialHash);
+    const listing = registry.listTools(environmentId);
+
+    await connectRunner('bash');
+
+    expect(await listing).toEqual([
+      { name: 'bash', inputSchema: { type: 'object' } },
+    ]);
+  });
+
+  it('bounds each run by its own 10 s while runs share one listing', async () => {
+    await runner.close();
+    const silent = registry.open(environmentId, credentialHash);
+    const earlier = registry.listTools(environmentId);
+    await jest.advanceTimersByTimeAsync(9_900);
+    registry.end(environmentId, silent);
+    let later: Promise<unknown> = Promise.resolve();
+    await connectRunner(
+      'bash',
+      () => {
+        later = registry.listTools(environmentId);
+      },
+      1_000,
+    );
+
+    await jest.advanceTimersByTimeAsync(1_000);
+
+    await expect(later).resolves.toEqual([
+      { name: 'bash', inputSchema: { type: 'object' } },
+    ]);
+    await expect(earlier).resolves.toBeNull();
   });
 });

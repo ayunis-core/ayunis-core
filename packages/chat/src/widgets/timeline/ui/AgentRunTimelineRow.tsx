@@ -258,7 +258,10 @@ function ToolStepDetails({
         </div>
       )}
       {result && (
-        <div className="text-xs text-muted-foreground whitespace-pre-wrap break-words">
+        <div
+          data-testid="agent-run-tool-result"
+          className="text-xs text-muted-foreground whitespace-pre-wrap break-words"
+        >
           <PiiText>{result}</PiiText>
         </div>
       )}

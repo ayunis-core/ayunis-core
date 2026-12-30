@@ -4,7 +4,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import { Client } from '@modelcontextprotocol/client';
+import { Client, type Tool as McpTool } from '@modelcontextprotocol/client';
 import {
   isRunnerOnline,
   ONLINE_WINDOW_MS,
@@ -18,8 +18,14 @@ import {
 } from '@ayunis/environment-protocol/mcp-client';
 import { randomUUID, type UUID } from 'crypto';
 import { RunnerSessionEndedError } from 'src/domain/environments/application/environment-runner.errors';
+import type { EnvironmentTool } from 'src/domain/environments/application/models/environment-tool.model';
 
 const SWEEP_INTERVAL_MS = 15_000;
+/**
+ * A run waits this long for the tool list, including a handshake still in
+ * progress, before it goes on without them.
+ */
+const LIST_TOOLS_TIMEOUT_MS = 10_000;
 
 export interface RunnerSession {
   environmentId: UUID;
@@ -36,6 +42,10 @@ interface EnvironmentLink {
   readonly transport: LongPollClientTransport;
   readonly client: Client;
   initialized: boolean;
+  /** Settles when the MCP handshake completed or failed; never rejects. */
+  handshake: Promise<void>;
+  /** The runner reads its tools once at start, so one listing per session. */
+  tools?: Promise<EnvironmentTool[]>;
 }
 
 /**
@@ -76,6 +86,7 @@ export class EnvironmentLinksRegistry implements OnModuleInit, OnModuleDestroy {
       transport: new LongPollClientTransport(),
       client: new Client({ name: 'ayunis-core', version: '1.0.0' }),
       initialized: false,
+      handshake: Promise.resolve(),
     };
     this.links.set(environmentId, link);
     link.client.onclose = () => this.forget(link);
@@ -84,7 +95,7 @@ export class EnvironmentLinksRegistry implements OnModuleInit, OnModuleDestroy {
         { environmentId, error: error.message },
         'Environment session error',
       );
-    link.client.connect(link.transport).then(
+    link.handshake = link.client.connect(link.transport).then(
       () => {
         link.initialized = true;
       },
@@ -142,6 +153,50 @@ export class EnvironmentLinksRegistry implements OnModuleInit, OnModuleDestroy {
     return link.client;
   }
 
+  /**
+   * The tools of an online environment, listed once per session; `null`
+   * while it is offline. A session that just opened is waited for until its
+   * handshake completes; when the runner opens a new session meanwhile, that
+   * session's tools count. A failed listing is tried again on the next call.
+   */
+  async listTools(environmentId: UUID): Promise<EnvironmentTool[] | null> {
+    const deadline = Date.now() + LIST_TOOLS_TIMEOUT_MS;
+    let link = this.links.get(environmentId);
+    while (link) {
+      let tools: EnvironmentTool[] | null = null;
+      try {
+        tools = await this.toolsOf(link, deadline);
+      } catch (error) {
+        if (this.links.get(environmentId) === link) throw error;
+      }
+      const current = this.links.get(environmentId);
+      if (current === link) return tools;
+      link = Date.now() < deadline ? current : undefined;
+    }
+    return null;
+  }
+
+  private async toolsOf(
+    link: EnvironmentLink,
+    deadline: number,
+  ): Promise<EnvironmentTool[] | null> {
+    if (!link.initialized) {
+      await untilDeadline(link.handshake, deadline, undefined);
+    }
+    if (!link.initialized || !this.isLinkOnline(link)) return null;
+    if (link.tools === undefined) {
+      // Shared by the runs of the session, so not bound to this run's time.
+      const listing = link.client
+        .listTools(undefined, { timeout: LIST_TOOLS_TIMEOUT_MS })
+        .then(({ tools }) => tools.map(toEnvironmentTool));
+      link.tools = listing;
+      listing.catch(() => {
+        if (link.tools === listing) link.tools = undefined;
+      });
+    }
+    return untilDeadline(link.tools, deadline, null);
+  }
+
   /** Ends sessions whose runner went offline, so their requests fail. */
   sweep(): void {
     const now = Date.now();
@@ -182,5 +237,37 @@ export class EnvironmentLinksRegistry implements OnModuleInit, OnModuleDestroy {
     return error instanceof SessionEndedError
       ? new RunnerSessionEndedError()
       : error;
+  }
+}
+
+function toEnvironmentTool({
+  name,
+  description,
+  inputSchema,
+}: McpTool): EnvironmentTool {
+  return {
+    name,
+    ...(description !== undefined && { description }),
+    inputSchema: inputSchema,
+  };
+}
+
+/** `promise`'s outcome, or `fallback` once `deadline` has passed. */
+async function untilDeadline<T, F>(
+  promise: Promise<T>,
+  deadline: number,
+  fallback: F,
+): Promise<T | F> {
+  let timer: NodeJS.Timeout | undefined;
+  const expired = new Promise<F>((resolve) => {
+    timer = setTimeout(
+      () => resolve(fallback),
+      Math.max(deadline - Date.now(), 0),
+    );
+  });
+  try {
+    return await Promise.race([promise, expired]);
+  } finally {
+    clearTimeout(timer);
   }
 }
