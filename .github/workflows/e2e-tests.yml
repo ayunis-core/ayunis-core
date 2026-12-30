@@ -424,6 +424,7 @@ jobs:
           FEATURE_OPARL_ENABLED=true
           FEATURE_EXCEL_ADDIN_ENABLED=true
           FEATURE_SLIDE_DECKS_ENABLED=true
+          FEATURE_REMOTE_ENVIRONMENTS_ENABLED=true
 
           # Release notes on, read from the Announcable stand-in, never the live feed.
           ANNOUNCABLE_ORG_ID=bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154
@@ -561,6 +562,7 @@ jobs:
           FEATURE_MEMORY_ENABLED: ''
           FEATURE_CONNECTORS_ENABLED: ''
           FEATURE_SLIDE_DECKS_ENABLED: ''
+          FEATURE_REMOTE_ENVIRONMENTS_ENABLED: ''
           CONNECTOR_ENCRYPTION_KEY: ''
           FEATURE_OPARL_ENABLED: 'false'
           FEATURE_EXCEL_ADDIN_ENABLED: 'false'

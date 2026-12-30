@@ -14,6 +14,7 @@ export const SETTABLE_FEATURE_FLAGS = [
   FeatureFlag.ExcelAddin,
   FeatureFlag.ReadAloud,
   FeatureFlag.SlideDecks,
+  FeatureFlag.RemoteEnvironments,
 ] as const;
 
 export type SettableFeatureFlag = (typeof SETTABLE_FEATURE_FLAGS)[number];

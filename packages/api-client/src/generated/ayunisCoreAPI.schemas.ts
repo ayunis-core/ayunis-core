@@ -33,6 +33,8 @@ export interface FeatureTogglesResponseDto {
   excelAddinEnabled: boolean;
   /** The assistant can create and change presentations */
   slideDecksEnabled: boolean;
+  /** Org admins can manage remote environments */
+  remoteEnvironmentsEnabled: boolean;
 }
 
 export interface CreateOrgRequestDto {
@@ -8483,6 +8485,7 @@ export const SettableFeatureFlag = {
   excelAddinEnabled: 'excelAddinEnabled',
   readAloudEnabled: 'readAloudEnabled',
   slideDecksEnabled: 'slideDecksEnabled',
+  remoteEnvironmentsEnabled: 'remoteEnvironmentsEnabled',
 } as const;
 
 export interface PlatformFeatureFlagResponseDto {
@@ -8775,6 +8778,92 @@ export interface ArtifactDataResponseDto {
   datasets: ArtifactDatasetDataResponseDto[];
   /** The images a deck holds, fetched one by one from GET /artifacts/:id/images/:name; they belong to the deck, not to a version. Empty for JSX artifacts. */
   images: ArtifactImageDataResponseDto[];
+}
+
+export interface CreateEnvironmentDto {
+  /**
+     * Unique within the organization. Surrounding whitespace is removed.
+     * @maxLength 100
+     */
+  name: string;
+  /**
+     * What the environment contains and when to use it.
+     * @maxLength 1000
+     */
+  description?: string;
+  /**
+     * Instructions from Ayunis Core for working in the environment.
+     * @maxLength 10000
+     */
+  instructions?: string;
+}
+
+export interface EnvironmentAssignmentsDto {
+  /** Everyone in the organization may use the environment. */
+  organization: boolean;
+  /** Teams whose members may use the environment. */
+  teamIds: string[];
+}
+
+/**
+ * none: no setup token is waiting to be used (never issued or already used).
+ */
+export type EnvironmentSetupTokenStatus = typeof EnvironmentSetupTokenStatus[keyof typeof EnvironmentSetupTokenStatus];
+
+
+export const EnvironmentSetupTokenStatus = {
+  none: 'none',
+  active: 'active',
+  expired: 'expired',
+} as const;
+
+export interface EnvironmentResponseDto {
+  id: string;
+  name: string;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  instructions: string | null;
+  assignments: EnvironmentAssignmentsDto;
+  /** none: no setup token is waiting to be used (never issued or already used). */
+  setupTokenStatus: EnvironmentSetupTokenStatus;
+  /** @nullable */
+  setupTokenExpiresAt: string | null;
+  /**
+     * When a runner was last connected; null if never.
+     * @nullable
+     */
+  lastSeenAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EnvironmentWithSetupTokenResponseDto {
+  environment: EnvironmentResponseDto;
+  /** The setup token. Returned only in this response; valid for 24 hours and for one use. */
+  setupToken: string;
+}
+
+export interface UpdateEnvironmentDto {
+  /**
+     * Unique within the organization. Surrounding whitespace is removed.
+     * @maxLength 100
+     */
+  name?: string;
+  /**
+     * Send null or an empty string to remove it.
+     * @maxLength 1000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * Send null or an empty string to remove them.
+     * @maxLength 10000
+     * @nullable
+     */
+  instructions?: string | null;
+  /** Replaces every assignment of the environment. */
+  assignments?: EnvironmentAssignmentsDto;
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

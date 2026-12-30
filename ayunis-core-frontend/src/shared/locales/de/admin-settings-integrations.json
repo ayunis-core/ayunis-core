@@ -217,7 +217,8 @@
     },
     "tabs": {
       "native": "Native Integrationen",
-      "mcp": "MCP-Integrationen"
+      "mcp": "MCP-Integrationen",
+      "remote-environments": "Remote-Umgebungen"
     }
   }
 }

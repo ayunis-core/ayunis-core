@@ -1,0 +1,98 @@
+{
+  "list": {
+    "create": "Umgebung erstellen",
+    "emptyTitle": "Noch keine Remote-Umgebungen",
+    "emptyDescription": "Eine Remote-Umgebung stellt Chats Dateien, Befehle und Werkzeuge aus Ihrer eigenen Infrastruktur bereit. Sie läuft auf Ihrem Server und verbindet sich von dort mit Ayunis Core.",
+    "loadError": "Die Remote-Umgebungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "neverConnected": "Nie verbunden",
+    "lastConnected": "Zuletzt verbunden: {{date}}",
+    "accessOrganization": "Ganze Organisation",
+    "accessTeams_one": "{{count}} Team",
+    "accessTeams_other": "{{count}} Teams",
+    "accessNone": "Niemandem zugewiesen"
+  },
+  "createDialog": {
+    "title": "Remote-Umgebung erstellen",
+    "description": "Danach erhalten Sie den Befehl, mit dem Sie die Umgebung auf Ihrem Server starten.",
+    "nameLabel": "Name",
+    "namePlaceholder": "z. B. Ratsprotokolle",
+    "descriptionLabel": "Beschreibung",
+    "descriptionPlaceholder": "Was die Umgebung enthält und wann sie genutzt werden soll",
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "creating": "Wird erstellt …"
+  },
+  "setupToken": {
+    "title": "Umgebung einrichten",
+    "description": "Führen Sie diesen Befehl auf dem Server aus, auf dem die Umgebung laufen soll. Ersetzen Sie {{placeholder}} durch das Verzeichnis, das die Umgebung bereitstellen soll.",
+    "warningTitle": "Nur jetzt sichtbar",
+    "warning": "Das Setup-Token wird nur einmal angezeigt. Es ist 24 Stunden gültig und kann einmal verwendet werden.",
+    "commandLabel": "Installationsbefehl",
+    "tokenLabel": "Setup-Token",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyError": "Kopieren fehlgeschlagen.",
+    "done": "Fertig"
+  },
+  "detail": {
+    "breadcrumb": "Integrationen",
+    "connection": "Verbindung",
+    "neverConnected": "Nie verbunden",
+    "lastConnected": "Zuletzt verbunden: {{date}}",
+    "tokenActive": "Setup-Token gültig bis {{date}}",
+    "tokenExpired": "Das Setup-Token ist abgelaufen. Erstellen Sie ein neues, um die Umgebung einzurichten.",
+    "tokenNone": "Kein Setup-Token offen.",
+    "newToken": "Neues Setup-Token",
+    "general": "Allgemein",
+    "nameLabel": "Name",
+    "descriptionLabel": "Beschreibung",
+    "descriptionPlaceholder": "Was die Umgebung enthält und wann sie genutzt werden soll",
+    "instructionsLabel": "Anweisungen",
+    "instructionsDescription": "Zusätzliche Anweisungen für die Arbeit in dieser Umgebung. Sie gelten neben den Anweisungen, die die Umgebung selbst mitbringt.",
+    "access": "Zugriff",
+    "accessDescription": "Wer die Umgebung in Chats nutzen darf.",
+    "organizationLabel": "Ganze Organisation",
+    "organizationDescription": "Alle Mitglieder der Organisation dürfen die Umgebung nutzen.",
+    "teamsLabel": "Teams",
+    "noTeams": "Die Organisation hat noch keine Teams.",
+    "teamsLoadError": "Die Teams konnten nicht geladen werden.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "delete": "Löschen"
+  },
+  "delete": {
+    "title": "Remote-Umgebung löschen?",
+    "description": "„{{name}}“ wird gelöscht und kann danach nicht mehr verbunden werden.",
+    "confirm": "Löschen",
+    "cancel": "Abbrechen"
+  },
+  "toast": {
+    "createSuccess": "Remote-Umgebung erstellt",
+    "createError": "Die Remote-Umgebung konnte nicht erstellt werden.",
+    "nameTaken": "Es gibt bereits eine Remote-Umgebung mit diesem Namen.",
+    "updateSuccess": "Änderungen gespeichert",
+    "updateError": "Die Änderungen konnten nicht gespeichert werden.",
+    "teamNotFound": "Ein ausgewähltes Team gibt es nicht mehr. Laden Sie die Seite neu.",
+    "notFound": "Die Remote-Umgebung gibt es nicht mehr.",
+    "tokenError": "Das Setup-Token konnte nicht erstellt werden.",
+    "deleteSuccess": "Remote-Umgebung gelöscht",
+    "deleteError": "Die Remote-Umgebung konnte nicht gelöscht werden."
+  },
+  "validation": {
+    "name": {
+      "isNotEmpty": "Bitte geben Sie einen Namen ein.",
+      "maxLength": "Der Name darf höchstens 100 Zeichen lang sein.",
+      "invalid": "Ungültiger Name"
+    },
+    "description": {
+      "maxLength": "Die Beschreibung darf höchstens 1000 Zeichen lang sein.",
+      "invalid": "Ungültige Beschreibung"
+    },
+    "instructions": {
+      "maxLength": "Die Anweisungen dürfen höchstens 10000 Zeichen lang sein.",
+      "invalid": "Ungültige Anweisungen"
+    },
+    "invalid": "Ungültige Eingabe"
+  }
+}

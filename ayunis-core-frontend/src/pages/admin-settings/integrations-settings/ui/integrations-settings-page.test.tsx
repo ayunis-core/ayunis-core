@@ -48,6 +48,14 @@ vi.mock('./delete-confirmation-dialog', () => ({
 vi.mock('./connections-section', () => ({
   ConnectionsSection: () => <div data-testid="office-add-ins-item" />,
 }));
+vi.mock('./remote-environments-tab', () => ({
+  RemoteEnvironmentsTab: () => (
+    <div data-testid="remote-environments-content" />
+  ),
+}));
+vi.mock('./create-environment-button', () => ({
+  CreateEnvironmentButton: () => null,
+}));
 vi.mock('./oparl-section', () => ({
   OparlSection: () => <div data-testid="integrations-oparl-section" />,
 }));
@@ -95,4 +103,23 @@ it('offers OParl body linking in the native integrations only while OParl is ena
   enabledFeatures.current = new Set(['oparlEnabled']);
   render(<IntegrationsSettingsPage tab="native" page={1} />);
   expect(screen.getByTestId('integrations-oparl-section')).toBeTruthy();
+});
+
+it('offers remote environments only while they are enabled, and shows the native tab for a link to them otherwise', () => {
+  const { unmount } = render(
+    <IntegrationsSettingsPage tab="remote-environments" page={1} />,
+  );
+  expect(
+    screen.queryByTestId('integrations-remote-environments-tab'),
+  ).toBeNull();
+  expect(screen.queryByTestId('remote-environments-content')).toBeNull();
+  expect(screen.getByTestId('office-add-ins-item')).toBeTruthy();
+  unmount();
+
+  enabledFeatures.current = new Set(['remoteEnvironmentsEnabled']);
+  render(<IntegrationsSettingsPage tab="remote-environments" page={1} />);
+  expect(
+    screen.getByTestId('integrations-remote-environments-tab'),
+  ).toBeTruthy();
+  expect(screen.getByTestId('remote-environments-content')).toBeTruthy();
 });

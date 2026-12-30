@@ -31,4 +31,9 @@ export enum FeatureFlag {
    * Decks that already exist stay viewable and exportable.
    */
   SlideDecks = 'slideDecksEnabled',
+  /**
+   * Off until released: org admins managing remote environments and
+   * everything that connects or uses them.
+   */
+  RemoteEnvironments = 'remoteEnvironmentsEnabled',
 }

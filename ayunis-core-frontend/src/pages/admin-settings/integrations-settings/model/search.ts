@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { searchParamString } from '@/shared/lib/search-params';
 
-export const INTEGRATIONS_TABS = ['native', 'mcp'] as const;
+export const INTEGRATIONS_TABS = [
+  'native',
+  'mcp',
+  'remote-environments',
+] as const;
 
 export type IntegrationsTab = (typeof INTEGRATIONS_TABS)[number];
 
