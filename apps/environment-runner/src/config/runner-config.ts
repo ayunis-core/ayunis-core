@@ -10,6 +10,7 @@ import { configFileSchema, IMAGE_COMMAND_HOME } from './config-file';
 
 const DEFAULT_CONFIG_PATH = '/etc/environment-runner/config.yaml';
 const DEFAULT_STATE_DIRECTORY = '/var/lib/environment-runner';
+const CLOUD_API_URL = 'https://core.ayunis.com/api';
 
 export interface ShellConfig {
   readonly allowedCommands: readonly RegExp[];
@@ -129,11 +130,7 @@ export function parseConfigFile(text: string, configPath: string) {
 
 function parseApiUrl(value: string | undefined): string {
   const raw = nonEmpty(value);
-  if (raw === undefined) {
-    throw new FatalError(
-      'AYUNIS_API_URL is not set. Set it to the API URL shown with the setup token, for example https://app.ayunis.de/api.',
-    );
-  }
+  if (raw === undefined) return CLOUD_API_URL;
   let url: URL;
   try {
     url = new URL(raw);

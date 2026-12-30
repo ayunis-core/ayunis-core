@@ -17,7 +17,7 @@ supported.
 
 ```sh
 docker run -d --name ayunis-environment --restart unless-stopped \
-  -e AYUNIS_API_URL=https://app.ayunis.de/api \
+  -e AYUNIS_API_URL=https://core.ayunis.com/api \
   -e AYUNIS_SETUP_TOKEN=<setup token> \
   -v ayunis-environment-state:/var/lib/environment-runner \
   -v /srv/ratsprotokolle:/workspace:ro \
@@ -45,7 +45,7 @@ Environment variables:
 
 | Variable | Purpose |
 | --- | --- |
-| `AYUNIS_API_URL` | Ayunis API URL including `/api`, shown with the setup token. Required. |
+| `AYUNIS_API_URL` | Ayunis API URL including `/api`, shown with the setup token. Default `https://core.ayunis.com/api` (Ayunis cloud); self-hosted instances must set their own API URL. The install command from the admin settings always sets it. |
 | `AYUNIS_SETUP_TOKEN` | Setup token from the admin settings. Required until the first connection. |
 | `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` | Proxy for the connection to Ayunis, for example `http://proxy.example.local:3128`; credentials in the URL are supported. |
 | `NODE_EXTRA_CA_CERTS` | PEM file with additional trusted certificates, for proxies that inspect TLS. Mount it into the container. |
