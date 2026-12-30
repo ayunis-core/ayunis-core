@@ -3,10 +3,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository.port';
-import {
-  InvalidMemoryKeyError,
-  UnexpectedMemoryError,
-} from 'src/domain/memory/application/memory.errors';
+import { UnexpectedMemoryError } from 'src/domain/memory/application/memory.errors';
+import { InvalidMemoryKeyError } from 'src/domain/memory/domain/memory.errors';
 import { isValidMemoryKey } from 'src/domain/memory/domain/memory.constants';
 import type { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
 import { GetMemoryEntryQuery } from './get-memory-entry.query';

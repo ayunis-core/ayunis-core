@@ -9,7 +9,7 @@ import { UpsertMemoryEntryUseCase } from 'src/domain/memory/application/use-case
 import { UpsertMemoryEntryCommand } from 'src/domain/memory/application/use-cases/upsert-memory-entry/upsert-memory-entry.command';
 import { DeleteMemoryEntryUseCase } from 'src/domain/memory/application/use-cases/delete-memory-entry/delete-memory-entry.use-case';
 import { DeleteMemoryEntryCommand } from 'src/domain/memory/application/use-cases/delete-memory-entry/delete-memory-entry.command';
-import { MemoryError } from 'src/domain/memory/application/memory.errors';
+import { MemoryError } from 'src/domain/memory/domain/memory.errors';
 import { isReservedMemoryKey } from 'src/domain/memory/domain/memory.constants';
 
 @Injectable()
