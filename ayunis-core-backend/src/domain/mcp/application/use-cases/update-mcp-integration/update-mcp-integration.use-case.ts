@@ -176,13 +176,7 @@ export class UpdateMcpIntegrationUseCase {
     integration: McpIntegration,
     command: UpdateMcpIntegrationCommand,
   ): Promise<McpIntegration> {
-    if (
-      this.hasConnectionChanges(command) &&
-      !(
-        integration instanceof SchemaConfiguredMcpIntegration &&
-        integration.requiresUserAuthorization
-      )
-    ) {
+    if (this.hasConnectionChanges(command)) {
       return this.connectionValidationService.validateAndUpdateStatus(
         integration,
       );

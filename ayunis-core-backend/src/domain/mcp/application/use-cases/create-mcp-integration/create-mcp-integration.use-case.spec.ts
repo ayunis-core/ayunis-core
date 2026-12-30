@@ -313,6 +313,34 @@ describe('CreateMcpIntegrationUseCase', () => {
       expect(result.getAuthType()).toBe(McpAuthMethod.NO_AUTH);
     });
 
+    it('leaves an integration with required user fields untested, like one waiting for OAuth', async () => {
+      const command = new CreateCustomMcpIntegrationCommand(
+        'Council Records',
+        'https://example.com/mcp',
+        {
+          authType: 'CUSTOM',
+          orgFields: [],
+          userFields: [
+            {
+              key: 'personalToken',
+              label: 'Personal token',
+              type: 'secret',
+              headerName: 'Authorization',
+              required: true,
+            },
+          ],
+        },
+        {},
+      );
+      context.get.mockReturnValue(orgId);
+
+      const result = await useCase.execute(command);
+
+      expect(validateUseCase.execute).not.toHaveBeenCalled();
+      expect(result.connectionStatus).toBe('pending');
+      expect(result.lastConnectionCheck).toBeUndefined();
+    });
+
     it('rejects missing required organization config values', async () => {
       const command = new CreateCustomMcpIntegrationCommand(
         'Custom',

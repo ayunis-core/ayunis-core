@@ -302,6 +302,34 @@ describe('InstallMarketplaceIntegrationUseCase', () => {
     expect(validateUseCase.execute).not.toHaveBeenCalled();
   });
 
+  it('leaves an integration with required user fields untested, like one waiting for OAuth', async () => {
+    getMarketplaceIntegrationUseCase.execute.mockResolvedValue({
+      ...oparlMarketplaceResponse,
+      configSchema: {
+        authType: 'BEARER_TOKEN',
+        orgFields: [],
+        userFields: [
+          {
+            key: 'personalToken',
+            type: 'secret' as const,
+            label: 'Personal token',
+            headerName: 'Authorization',
+            prefix: 'Bearer ',
+            required: true,
+          },
+        ],
+      },
+    });
+
+    const result = await useCase.execute(
+      new InstallMarketplaceIntegrationCommand('oparl-council-data', {}),
+    );
+
+    expect(validateUseCase.execute).not.toHaveBeenCalled();
+    expect(result.connectionStatus).toBe('pending');
+    expect(result.lastConnectionCheck).toBeUndefined();
+  });
+
   it('removes an OAuth integration when client initialization fails', async () => {
     getMarketplaceIntegrationUseCase.execute.mockResolvedValue({
       ...oauthIntegrationResponse,
