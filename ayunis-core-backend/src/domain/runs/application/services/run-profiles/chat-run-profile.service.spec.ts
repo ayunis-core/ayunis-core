@@ -34,6 +34,7 @@ import { McpCapability } from 'src/domain/runs/application/services/run-capabili
 import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
 import { RemoteEnvironmentCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/remote-environment.capability';
 import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import type { GetEnvironmentToolsResult } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.result';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
@@ -102,6 +103,7 @@ function buildChatProfile(
   principal: Principal = {},
   artifacts: Artifact[] = [],
   environments: EnvironmentWithStatus[] = [],
+  environmentTools: GetEnvironmentToolsResult = { status: 'not_accessible' },
 ): ChatRunProfile {
   const { mayManage = true } = principal;
   const userContext = userContextOf(principal);
@@ -216,6 +218,7 @@ function buildChatProfile(
       assembleTool,
       featureFlags,
       resolved(environments) as never,
+      resolved(environmentTools) as never,
       userContext as never,
     ),
     new McpCapability(mcpTools),
@@ -234,6 +237,7 @@ function assembleChat(
     /** The thread a refresh reads, after a tool changed it. */
     threadAfterRefresh?: Thread;
     environments?: EnvironmentWithStatus[];
+    environmentTools?: GetEnvironmentToolsResult;
   } = {},
 ) {
   const resolved = <T>(value: T) =>
@@ -263,6 +267,7 @@ function assembleChat(
     options.principal,
     options.artifacts,
     options.environments,
+    options.environmentTools,
   );
   return assembler.assemble(profile, {
     profile: { id: 'chat' },
@@ -418,11 +423,18 @@ describe('ChatRunProfile', () => {
       );
     });
 
-    it('drops the catalog in the run that continues after the user allowed the environment', async () => {
+    // The confirmed call runs while the decision is stored, after this run
+    // was assembled, so its tools only arrive through the hook's refresh.
+    it("offers the environment's tools and instructions instead of the catalog in the run that continues after the user allowed it", async () => {
       const thread = aThread();
       const assembled = await assembleChat({
         thread,
         environments,
+        environmentTools: {
+          status: 'online',
+          environment: ratsprotokolle,
+          tools: [{ name: 'read', inputSchema: { type: 'object' } }],
+        },
         threadAfterRefresh: aThread({
           id: thread.id,
           environmentId: ratsprotokolle.id,
@@ -453,12 +465,15 @@ describe('ChatRunProfile', () => {
       await hook.runStart!(ctx as never);
 
       const offered = ctx.setTools.mock.calls[0][0] as { name: string }[];
+      expect(offered.map(({ name }) => name)).toContain('environment__read');
       expect(offered.map(({ name }) => name)).not.toContain(
         ToolType.REQUEST_ENVIRONMENT,
       );
-      expect(ctx.setInstructions).toHaveBeenCalledWith(
-        expect.not.stringContaining('<available_environments>'),
+      const instructions = ctx.setInstructions.mock.calls[0][0] as string;
+      expect(instructions).toContain(
+        '<remote_environment name="Ratsprotokolle">',
       );
+      expect(instructions).not.toContain('<available_environments>');
     });
   });
 

@@ -6,14 +6,24 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { FeatureFlag } from 'src/config/feature-flag';
 import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
 import type { Environment } from 'src/domain/environments/domain/environment.entity';
+import { GetEnvironmentToolsQuery } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.query';
+import { GetEnvironmentToolsUseCase } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.use-case';
 import { ListAccessibleEnvironmentsUseCase } from 'src/domain/environments/application/use-cases/list-accessible-environments/list-accessible-environments.use-case';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
+import {
+  RemoteEnvironmentTool,
+  remoteEnvironmentToolName,
+} from 'src/domain/tools/domain/tools/remote-environment-tool.entity';
 import { requestableEnvironmentKey } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
 import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { assembleTools } from 'src/domain/runs/application/util/run-capabilities/assemble-tools.util';
 import { escapeXml } from 'src/domain/runs/application/util/xml-escape.util';
+import {
+  renderRemoteEnvironment,
+  renderRemoteEnvironmentOffline,
+} from 'src/domain/runs/application/util/run-capabilities/capabilities/remote-environment-prompt.util';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import {
   PromptSlot,
@@ -26,8 +36,10 @@ import {
  * The organization's remote environments in a chat. While the chat has none,
  * the `<available_environments>` catalog lists those the user may use that
  * are online, with `request_environment`, whose every call waits for the
- * user's confirmation. Access is read again on every assembly; when the user
- * lost access to the attached environment, the model is told so.
+ * user's confirmation. Once one is attached, the run gets its tools, its
+ * instructions and its skills. Access is read again on every assembly; when
+ * the user lost access to the attached environment, or it is offline, the
+ * model is told so instead.
  *
  * Its hook exists whenever the feature is on, because hooks are created only
  * once per run and a refresh can list an environment again.
@@ -42,6 +54,7 @@ export class RemoteEnvironmentCapability implements RunCapability {
     private readonly assembleToolUseCase: AssembleToolUseCase,
     private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
     private readonly listAccessibleEnvironmentsUseCase: ListAccessibleEnvironmentsUseCase,
+    private readonly getEnvironmentToolsUseCase: GetEnvironmentToolsUseCase,
     private readonly contextService: ContextService,
   ) {}
 
@@ -55,13 +68,9 @@ export class RemoteEnvironmentCapability implements RunCapability {
     );
     if (!flags[FeatureFlag.RemoteEnvironments].enabled) return {};
     const hooks = [createRemoteEnvironmentHook];
-    const accessible = await this.listAccessibleEnvironmentsUseCase.execute();
     const attachedId = context.thread.environmentId;
-    if (attachedId) {
-      return accessible.some(({ environment }) => environment.id === attachedId)
-        ? { hooks }
-        : { sections: [UNAVAILABLE_NOTICE], hooks };
-    }
+    if (attachedId) return { ...(await this.attached(attachedId)), hooks };
+    const accessible = await this.listAccessibleEnvironmentsUseCase.execute();
     const catalog = accessible
       .filter(({ online }) => online)
       .sort((a, b) => a.environment.name.localeCompare(b.environment.name));
@@ -79,7 +88,54 @@ export class RemoteEnvironmentCapability implements RunCapability {
       hooks,
     };
   }
+
+  private async attached(
+    environmentId: UUID,
+  ): Promise<Omit<CapabilityContribution, 'hooks'>> {
+    const result = await this.getEnvironmentToolsUseCase.execute(
+      new GetEnvironmentToolsQuery(environmentId),
+    );
+    if (result.status === 'not_accessible') {
+      return { sections: [UNAVAILABLE_NOTICE] };
+    }
+    const { environment } = result;
+    if (result.status === 'offline') {
+      return {
+        sections: [
+          {
+            slot: PromptSlot.TOOL_USAGE,
+            content: renderRemoteEnvironmentOffline(environment),
+          },
+        ],
+      };
+    }
+    const tools = result.tools.map(
+      (tool) =>
+        new RemoteEnvironmentTool({
+          environmentId: environment.id,
+          environmentName: environment.name,
+          originalName: tool.name,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+        }),
+    );
+    const read = result.tools.some(({ name }) => name === READ_TOOL)
+      ? remoteEnvironmentToolName(READ_TOOL)
+      : undefined;
+    return {
+      tools,
+      sections: [
+        {
+          slot: PromptSlot.RESOURCES,
+          content: renderRemoteEnvironment(environment, read),
+        },
+      ],
+    };
+  }
 }
+
+/** The runner's file reading tool, which skills are read with. */
+const READ_TOOL = 'read';
 
 /**
  * Refreshes a run that starts with the user's decision on

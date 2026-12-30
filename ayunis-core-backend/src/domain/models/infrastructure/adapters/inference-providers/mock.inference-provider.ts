@@ -24,6 +24,7 @@ import { mockMarketplaceSearchResponse } from './mock-marketplace-search-respons
 import { mockToolGroupsReport } from './mock-load-tools-response';
 import { mockScriptedToolCallResponse } from './mock-scripted-tool-call-response';
 import { mockRequestEnvironmentResponse } from './mock-request-environment-response';
+import { mockEnvironmentToolResponse } from './mock-environment-tool-response';
 import {
   mockNotifyRoutineResponse,
   mockQuoteNotificationResponse,
@@ -47,7 +48,8 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * slow tool preparation, paginated research, source citations,
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
- * the E2E MCP server's tool, a remote environment request,
+ * the E2E MCP server's tool, a remote environment request, a call of the
+ * attached remote environment's tool or its prompt section,
  * the Outlook and Excel panes' quick actions, a JSX artifact with the
  * spec's own source, a slow answer or compaction
  * summary, a recording search, list or turn listing, a recording's speaker
@@ -163,7 +165,8 @@ function mockConnectionToolResponse(
 ): AsyncIterable<ProviderChunk> | null {
   return (
     mockMcpToolResponse(request, userText) ??
-    mockRequestEnvironmentResponse(request, userText)
+    mockRequestEnvironmentResponse(request, userText) ??
+    mockEnvironmentToolResponse(request, userText)
   );
 }
 

@@ -6,11 +6,12 @@ import type {
   EnvironmentResponseDto,
   EnvironmentWithSetupTokenResponseDto,
   TextMessageContentResponseDto,
+  ToolResultMessageContentResponseDto,
   ToolUseMessageContentResponseDto,
 } from "../generated/ayunisCoreAPI.schemas";
 import { generatedApi } from "./generated-api";
 import { createChat } from "./memory.client";
-import { getThread } from "./threads.client";
+import { getThread, sendThreadMessage } from "./threads.client";
 
 /** The mock model requests the offered environment the text names. */
 export const REQUEST_ENVIRONMENT_PROMPT = "E2E request environment: ";
@@ -37,6 +38,18 @@ export function assignEnvironment(
   return generatedApi.environmentsControllerUpdate(
     environmentId,
     { assignments },
+    { api },
+  );
+}
+
+export function setEnvironmentInstructions(
+  api: APIRequestContext,
+  environmentId: string,
+  instructions: string,
+): Promise<EnvironmentResponseDto> {
+  return generatedApi.environmentsControllerUpdate(
+    environmentId,
+    { instructions },
     { api },
   );
 }
@@ -137,4 +150,95 @@ export async function askForEnvironment(
       .map((part) => (part as TextMessageContentResponseDto).text)
       .join(""),
   };
+}
+
+/** The mock model calls the attached environment's tool the JSON names. */
+export function useEnvironmentPrompt(
+  tool: string,
+  args: Record<string, unknown>,
+  pauseMs?: number,
+): string {
+  return `E2E use environment: ${JSON.stringify({
+    tool,
+    arguments: args,
+    ...(pauseMs !== undefined && { pauseMs }),
+  })}`;
+}
+
+/** The mock model answers with the system prompt's environment section. */
+export const SHOW_ENVIRONMENT_INSTRUCTIONS_PROMPT =
+  "E2E show environment instructions";
+
+/** Sends a message to the chat and returns the text of the reply. */
+export async function sendToChat(
+  api: APIRequestContext,
+  threadId: string,
+  text: string,
+  apiURL = config.apiURL,
+): Promise<string> {
+  const response = await sendThreadMessage(api, threadId, text, apiURL);
+  if (!response.ok()) {
+    throw new Error(`Run failed (${response.status()}): ${await response.text()}`);
+  }
+  return lastReply(api, threadId);
+}
+
+async function lastReply(
+  api: APIRequestContext,
+  threadId: string,
+): Promise<string> {
+  const answer = (await getThread(api, threadId)).messages.at(-1);
+  const content = answer?.role === "assistant" ? answer.content : [];
+  return content
+    .filter((part) => part.type === "text")
+    .map((part) => (part as TextMessageContentResponseDto).text)
+    .join("");
+}
+
+/**
+ * Allows the `request_environment` call the chat's last reply waits on, as
+ * the confirmation card does, and returns the reply of the run that follows.
+ */
+export async function allowRequestedEnvironment(
+  api: APIRequestContext,
+  threadId: string,
+  apiURL = config.apiURL,
+): Promise<string> {
+  const answer = (await getThread(api, threadId)).messages.at(-1);
+  const request = (answer?.content ?? []).find(
+    (part) =>
+      part.type === "tool_use" &&
+      (part as ToolUseMessageContentResponseDto).name === "request_environment",
+  ) as ToolUseMessageContentResponseDto | undefined;
+  if (!request) throw new Error("The chat waits on no request_environment");
+  const response = await api.post(`${apiURL}/api/runs/send-message`, {
+    multipart: {
+      threadId,
+      streaming: "true",
+      decisions: JSON.stringify([
+        { toolCallId: request.id, approved: true, alwaysAllow: false },
+      ]),
+    },
+  });
+  if (!response.ok()) {
+    throw new Error(`Decision failed (${response.status()}): ${await response.text()}`);
+  }
+  return lastReply(api, threadId);
+}
+
+/** The results the chat stored for calls of the environment's tools. */
+export async function environmentToolResults(
+  api: APIRequestContext,
+  threadId: string,
+): Promise<ToolResultMessageContentResponseDto[]> {
+  const { messages } = await getThread(api, threadId);
+  return messages
+    .flatMap((message): { type: string }[] => message.content)
+    .filter(
+      (part): part is ToolResultMessageContentResponseDto =>
+        part.type === "tool_result" &&
+        (part as ToolResultMessageContentResponseDto).toolName.startsWith(
+          "environment__",
+        ),
+    );
 }

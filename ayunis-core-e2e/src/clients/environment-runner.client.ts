@@ -96,8 +96,9 @@ export interface FakeRunner {
 /**
  * A runner that registers with the setup token, opens a session with the
  * manifest and keeps a poll open, so the environment stays online for the
- * whole test. It answers Core's MCP `initialize` and nothing else: enough
- * for Core to offer the environment, not to use its tools.
+ * whole test. It answers Core's MCP `initialize` and lists the manifest's
+ * tools: enough for Core to offer the environment and its tools, not to run
+ * them (the real runner in environment-runner-container.client.ts does).
  */
 export async function connectFakeRunner(
   publicApi: APIRequestContext,
@@ -113,8 +114,23 @@ export async function connectFakeRunner(
   let stopped = false;
   let ack = 0;
   let sent = 0;
+  const results: Record<string, (message: SequencedMessage["message"]) => unknown> = {
+    initialize: (message) => ({
+      protocolVersion: message.params?.protocolVersion,
+      capabilities: { tools: {} },
+      serverInfo: { name: "e2e-fake-runner", version: "e2e" },
+    }),
+    "tools/list": () => ({
+      tools: manifest.tools.map(({ name, description }) => ({
+        name,
+        description,
+        inputSchema: { type: "object" },
+      })),
+    }),
+  };
   const answer = async (message: SequencedMessage["message"]) => {
-    if (message.method !== "initialize" || message.id === undefined) return;
+    const result = message.method && results[message.method];
+    if (!result || message.id === undefined) return;
     sent += 1;
     await postRunnerMessages(publicApi, credential, sessionId, [
       {
@@ -122,11 +138,7 @@ export async function connectFakeRunner(
         message: {
           jsonrpc: "2.0",
           id: message.id,
-          result: {
-            protocolVersion: message.params?.protocolVersion,
-            capabilities: { tools: {} },
-            serverInfo: { name: "e2e-fake-runner", version: "e2e" },
-          },
+          result: result(message),
         } as SequencedMessage["message"],
       },
     ]);

@@ -5,7 +5,9 @@ import { SystemRole } from 'src/common/context/system-role.enum';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { FeatureFlag } from 'src/config/feature-flag';
 import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import type { GetEnvironmentToolsResult } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.result';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
+import type { RemoteEnvironmentTool } from 'src/domain/tools/domain/tools/remote-environment-tool.entity';
 import { RequestEnvironmentTool } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
@@ -66,12 +68,15 @@ const ARCHIV = environment(
 interface Setup {
   /** The environments the user may use, with their online status. */
   accessible?: EnvironmentWithStatus[];
+  /** What the environments module answers for the attached environment. */
+  attached?: GetEnvironmentToolsResult;
   flagOn?: boolean;
   apiKey?: boolean;
 }
 
 function buildCapability({
   accessible = [],
+  attached = { status: 'not_accessible' },
   flagOn = true,
   apiKey = false,
 }: Setup) {
@@ -89,6 +94,7 @@ function buildCapability({
       [TEST_ORG_ID]: flagOn ? [FeatureFlag.RemoteEnvironments] : [],
     }),
     { execute: () => Promise.resolve(accessible) } as never,
+    { execute: () => Promise.resolve(attached) } as never,
     { get: (key: string) => values[key] } as unknown as ContextService,
   );
 }
@@ -136,34 +142,134 @@ describe('RemoteEnvironmentCapability', () => {
     });
   });
 
-  it('offers no catalog once the chat uses an environment the user still may use', async () => {
-    const capability = buildCapability({
-      accessible: [online(RATSPROTOKOLLE), online(BAUAKTEN)],
+  describe('with an environment attached to the chat', () => {
+    const withSkills = new Environment({
+      id: RATSPROTOKOLLE.id,
+      orgId: TEST_ORG_ID,
+      name: 'Ratsprotokolle',
+      instructions: 'Antworte mit dem Datum des Beschlusses.',
+      manifest: {
+        ...manifest('Protokolle liegen unter protokolle/<jahr>/.'),
+        skills: [
+          {
+            name: 'beschluss-suche',
+            description: 'Findet Beschlüsse nach Thema & Jahr',
+            path: '/workspace/.agents/skills/beschluss-suche/SKILL.md',
+          },
+        ],
+      },
+    });
+    const tools = [
+      {
+        name: 'read',
+        description: 'Reads a file',
+        inputSchema: {
+          type: 'object',
+          properties: { path: { type: 'string' } },
+          required: ['path'],
+        },
+      },
+      { name: 'ratsinfo__ris__search', inputSchema: { type: 'object' } },
+    ];
+    const attachedContext = () =>
+      aCapabilityContext({
+        thread: aThread({ environmentId: RATSPROTOKOLLE.id }),
+      });
+    const resourcesIn = (contribution: Parameters<typeof sectionsIn>[0]) =>
+      sectionsIn(contribution, PromptSlot.RESOURCES).join('\n');
+
+    it('offers its tools, whose results are masked in anonymous chats, and no catalog', async () => {
+      const capability = buildCapability({
+        accessible: [online(BAUAKTEN)],
+        attached: { status: 'online', environment: withSkills, tools },
+      });
+
+      const contribution = await capability.contribute(attachedContext());
+
+      expect(toolNames(contribution)).toEqual([
+        'environment__read',
+        'environment__ratsinfo__ris__search',
+      ]);
+      const [read] = contribution.tools as RemoteEnvironmentTool[];
+      expect(read).toMatchObject({
+        environmentId: RATSPROTOKOLLE.id,
+        originalName: 'read',
+        parameters: tools[0].inputSchema,
+      });
+      expect(contribution.tools?.every((tool) => tool.returnsPii)).toBe(true);
+      expect(catalogIn(contribution)).not.toContain('Bauakten');
+      expect(contribution.hooks).toEqual([createRemoteEnvironmentHook]);
     });
 
-    const contribution = await capability.contribute(
-      aCapabilityContext({
-        thread: aThread({ environmentId: RATSPROTOKOLLE.id }),
-      }),
-    );
+    it('gives the model the instructions from Ayunis and from the environment side by side, and its skills to read with its read tool', async () => {
+      const capability = buildCapability({
+        attached: { status: 'online', environment: withSkills, tools },
+      });
 
-    expect(contribution).toEqual({ hooks: [createRemoteEnvironmentHook] });
-  });
+      const resources = resourcesIn(
+        await capability.contribute(attachedContext()),
+      );
 
-  it('tells the model when the user lost access to the environment the chat uses, offering no other', async () => {
-    const capability = buildCapability({ accessible: [online(BAUAKTEN)] });
+      expect(resources).toContain(`<ayunis-environment-instructions>
+<inside-ayunis>
+Antworte mit dem Datum des Beschlusses.
+</inside-ayunis>
+<inside-environment>
+Protokolle liegen unter protokolle/&lt;jahr&gt;/.
+</inside-environment>
+</ayunis-environment-instructions>`);
+      expect(resources).toContain(`  <skill>
+    <name>beschluss-suche</name>
+    <description>Findet Beschlüsse nach Thema &amp; Jahr</description>
+    <location>/workspace/.agents/skills/beschluss-suche/SKILL.md</location>
+  </skill>`);
+      expect(resources).toContain('with environment__read');
+    });
 
-    const contribution = await capability.contribute(
-      aCapabilityContext({
-        thread: aThread({ environmentId: RATSPROTOKOLLE.id }),
-      }),
-    );
+    it('lists no skills when the environment offers no read tool to read them with', async () => {
+      const capability = buildCapability({
+        attached: {
+          status: 'online',
+          environment: withSkills,
+          tools: [tools[1]],
+        },
+      });
 
-    expect(toolNames(contribution)).toEqual([]);
-    expect(catalogIn(contribution)).toContain(
-      '<remote_environment_unavailable>',
-    );
-    expect(catalogIn(contribution)).not.toContain('Bauakten');
+      const resources = resourcesIn(
+        await capability.contribute(attachedContext()),
+      );
+
+      expect(resources).toContain('<ayunis-environment-instructions>');
+      expect(resources).not.toContain('<environment_skills>');
+    });
+
+    it('tells the model when it is offline, offering none of its tools', async () => {
+      const capability = buildCapability({
+        attached: { status: 'offline', environment: withSkills },
+      });
+
+      const contribution = await capability.contribute(attachedContext());
+
+      expect(toolNames(contribution)).toEqual([]);
+      expect(catalogIn(contribution)).toContain('<remote_environment_offline>');
+      expect(resourcesIn(contribution)).toBe('');
+    });
+
+    it('tells the model when the user lost access to it, offering neither its tools nor another environment', async () => {
+      const capability = buildCapability({
+        accessible: [online(BAUAKTEN)],
+        attached: { status: 'not_accessible' },
+      });
+
+      const contribution = await capability.contribute(attachedContext());
+
+      expect(toolNames(contribution)).toEqual([]);
+      expect(catalogIn(contribution)).toContain(
+        '<remote_environment_unavailable>',
+      );
+      expect(catalogIn(contribution)).not.toContain('Bauakten');
+      expect(resourcesIn(contribution)).toBe('');
+    });
   });
 
   it.each([

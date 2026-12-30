@@ -176,6 +176,7 @@ function ActivityBlock({
         <CollapsibleTrigger asChild>
           <button
             type="button"
+            data-testid="agent-run-activity-toggle"
             className="flex items-center justify-between gap-2 w-full px-3 py-2 text-left"
           >
             <span

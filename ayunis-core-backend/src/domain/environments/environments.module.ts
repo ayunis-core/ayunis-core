@@ -3,13 +3,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EnvironmentsRepository } from 'src/domain/environments/application/ports/environments.repository.port';
 import { EnvironmentRunnerGuard } from 'src/domain/environments/application/guards/environment-runner.guard';
 import { EnvironmentCredentialFactory } from 'src/domain/environments/application/services/environment-credential.factory';
+import { AccessibleEnvironmentsService } from 'src/domain/environments/application/services/accessible-environments.service';
 import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { EnvironmentRunnerAccessService } from 'src/domain/environments/application/services/environment-runner-access.service';
 import { EnvironmentSetupTokenFactory } from 'src/domain/environments/application/services/environment-setup-token.factory';
+import { CallEnvironmentToolUseCase } from 'src/domain/environments/application/use-cases/call-environment-tool/call-environment-tool.use-case';
 import { AuthenticateEnvironmentRunnerUseCase } from 'src/domain/environments/application/use-cases/authenticate-environment-runner/authenticate-environment-runner.use-case';
 import { CreateEnvironmentUseCase } from 'src/domain/environments/application/use-cases/create-environment/create-environment.use-case';
 import { DeleteEnvironmentUseCase } from 'src/domain/environments/application/use-cases/delete-environment/delete-environment.use-case';
 import { DisconnectEnvironmentUseCase } from 'src/domain/environments/application/use-cases/disconnect-environment/disconnect-environment.use-case';
+import { GetEnvironmentToolsUseCase } from 'src/domain/environments/application/use-cases/get-environment-tools/get-environment-tools.use-case';
 import { GetEnvironmentUseCase } from 'src/domain/environments/application/use-cases/get-environment/get-environment.use-case';
 import { IssueEnvironmentSetupTokenUseCase } from 'src/domain/environments/application/use-cases/issue-environment-setup-token/issue-environment-setup-token.use-case';
 import { ListAccessibleEnvironmentsUseCase } from 'src/domain/environments/application/use-cases/list-accessible-environments/list-accessible-environments.use-case';
@@ -50,6 +53,7 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     EnvironmentCredentialFactory,
     EnvironmentLinksRegistry,
     EnvironmentRunnerAccessService,
+    AccessibleEnvironmentsService,
     EnvironmentRunnerGuard,
     ListEnvironmentsUseCase,
     CreateEnvironmentUseCase,
@@ -59,12 +63,18 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     DeleteEnvironmentUseCase,
     DisconnectEnvironmentUseCase,
     ListAccessibleEnvironmentsUseCase,
+    GetEnvironmentToolsUseCase,
+    CallEnvironmentToolUseCase,
     RegisterEnvironmentRunnerUseCase,
     AuthenticateEnvironmentRunnerUseCase,
     OpenEnvironmentSessionUseCase,
     PollEnvironmentSessionUseCase,
     ReceiveEnvironmentMessagesUseCase,
   ],
-  exports: [ListAccessibleEnvironmentsUseCase],
+  exports: [
+    ListAccessibleEnvironmentsUseCase,
+    GetEnvironmentToolsUseCase,
+    CallEnvironmentToolUseCase,
+  ],
 })
 export class EnvironmentsModule {}

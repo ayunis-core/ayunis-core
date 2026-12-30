@@ -20,6 +20,7 @@ export enum ToolType {
   LOAD_TOOLS = 'load_tools',
   ACTIVATE_MCP = 'activate_mcp',
   REQUEST_ENVIRONMENT = 'request_environment',
+  REMOTE_ENVIRONMENT_TOOL = 'remote_environment_tool',
   GET_MEMORY = 'get_memory',
   SET_MEMORY = 'set_memory',
   CHAT_LIST = 'chat_list',
