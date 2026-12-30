@@ -160,11 +160,12 @@ export class NpmPdfParseFileRetrieverHandler extends FileRetrieverHandler {
             new FileRetrieverPage(texts.get(index + 1) ?? '', index + 1),
         )
       : [new FileRetrieverPage(pdf.text, 1)];
-    if (pages.every((page) => page.text.trim() === '')) {
+    const result = new FileRetrieverResult(pages);
+    if (!result.hasText()) {
       const malformed = pageFailures.find(classifyMalformedPdfError);
       if (malformed) throw malformed;
     }
-    return new FileRetrieverResult(pages);
+    return result;
   }
 }
 

@@ -12,6 +12,11 @@ import {
   File,
   type LocalFile,
 } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
+import {
+  extractsAttachmentsAtDepth,
+  isExtractableAttachment,
+  MAX_EXTRACTED_EMAIL_ATTACHMENTS,
+} from 'src/domain/retrievers/file-retrievers/domain/email-attachment-policy';
 import { FileRetrieverType } from 'src/domain/retrievers/file-retrievers/domain/value-objects/file-retriever-type.enum';
 import {
   EmptyOcrResultError,
@@ -66,13 +71,6 @@ function pdfNameOf(fileName: string): string {
   return fileName.replace(/\.\w+$/, '.pdf');
 }
 
-// Attached emails are extracted, but their own attachments stay listed by name.
-const MAX_EML_ATTACHMENT_DEPTH = 1;
-
-// Each extracted attachment can cost an OCR call (and a Gotenberg conversion),
-// so one uploaded email must not fan out into an unbounded number of them.
-const MAX_EXTRACTED_EML_ATTACHMENTS = 10;
-
 // Bound additional work; an in-flight conversion or OCR request can outlast
 // this budget. The document consumer heartbeats during extraction.
 const EML_ATTACHMENT_TIME_BUDGET_MS = 5 * 60 * 1000;
@@ -81,8 +79,8 @@ function attachmentSkipNote(
   sectionCount: number,
   startedAt: number,
 ): string | undefined {
-  if (sectionCount >= MAX_EXTRACTED_EML_ATTACHMENTS) {
-    return `[Content not extracted: only the first ${MAX_EXTRACTED_EML_ATTACHMENTS} attachments of an email are extracted.]`;
+  if (sectionCount >= MAX_EXTRACTED_EMAIL_ATTACHMENTS) {
+    return `[Content not extracted: only the first ${MAX_EXTRACTED_EMAIL_ATTACHMENTS} attachments of an email are extracted.]`;
   }
   if (Date.now() - startedAt >= EML_ATTACHMENT_TIME_BUDGET_MS) {
     return "[Content not extracted: the time available for extracting this email's attachments ran out.]";
@@ -92,19 +90,6 @@ function attachmentSkipNote(
 
 function attachmentSection(filename: string, content: string): string {
   return `--- Attachment: ${filename} ---\n${content}`;
-}
-
-// Audio is deliberately absent: transcribing attachments would incur
-// transcription costs the user never asked for.
-function isExtractableAttachment(fileType: DetectedFileType): boolean {
-  return (
-    fileType === 'pdf' ||
-    fileType === 'txt' ||
-    isHtmlFile(fileType) ||
-    fileType === 'eml' ||
-    fileType === 'msg' ||
-    isOfficeDocumentFile(fileType)
-  );
 }
 
 @Injectable()
@@ -217,7 +202,7 @@ export class RetrieveFileContentUseCase {
   ): Promise<FileRetrieverResult> {
     const { text, attachments } = await parseEml(command.fileData);
     const sections = [text];
-    if (emlDepth < MAX_EML_ATTACHMENT_DEPTH) {
+    if (extractsAttachmentsAtDepth(emlDepth)) {
       sections.push(
         ...(await this.extractAttachments(attachments, command, emlDepth)),
       );
@@ -386,9 +371,7 @@ export class RetrieveFileContentUseCase {
       const result = await this.fileRetrieverRegistry
         .getHandler(FileRetrieverType.NPM_PDF_PARSE)
         .processFile(file);
-      if (result.pages.some((page) => page.text.trim().length > 0)) {
-        return result;
-      }
+      if (result.hasText()) return result;
     } catch (error) {
       this.logger.warn(
         { fileName: file.filename, err: error as Error },

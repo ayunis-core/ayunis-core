@@ -193,7 +193,7 @@ export class OparlFileTextReader {
         }),
       );
       const pages = result.pages.map(({ number, text }) => ({ number, text }));
-      if (!pages.some((page) => page.text.trim().length > 0))
+      if (!result.hasText())
         return skipped(OparlFileSkipReason.UNREADABLE, contentHash, 'No text');
       return { status: OparlFileTextStatus.EXTRACTED, contentHash, pages };
     } catch (error) {
