@@ -16,6 +16,7 @@ import {
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
+import { isEffectivelyAnonymous } from 'src/domain/models/domain/permitted-model.entity';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import type {
@@ -80,9 +81,8 @@ export class EditUserMessageUseCase {
   }
 
   /**
-   * The rule runs apply (`RunModelAdmissionService`): an anonymous chat, or a
-   * current grant of its model that is anonymous-only. Without a current
-   * grant it fails closed.
+   * Loads the grants only when the chat itself doesn't settle it; a chat
+   * without a model counts as anonymous.
    */
   private async isAnonymous(
     chat: EditedMessageChat,
@@ -93,6 +93,6 @@ export class EditUserMessageUseCase {
       new GetEffectiveLanguageModelsQuery(orgId, userId),
     );
     const permit = models.find(({ model }) => model.id === chat.modelId);
-    return permit?.anonymousOnly ?? true;
+    return isEffectivelyAnonymous(chat.isAnonymous, permit);
   }
 }

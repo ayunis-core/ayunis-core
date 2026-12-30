@@ -9,10 +9,8 @@ import { ThreadRecord } from './schema/thread.record';
 import { ThreadSourceAssignmentRecord } from './schema/thread-source-assignment.record';
 import { ThreadKnowledgeBaseAssignmentRecord } from './schema/thread-knowledge-base-assignment.record';
 import { ThreadSourceAssignmentMapper } from './mappers/thread-source-assignment.mapper';
-import {
-  ThreadNotFoundError,
-  ThreadSourceLimitExceededError,
-} from 'src/domain/threads/application/threads.errors';
+import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
+import { ThreadSourceLimitExceededError } from 'src/domain/threads/domain/threads.errors';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
 import type {

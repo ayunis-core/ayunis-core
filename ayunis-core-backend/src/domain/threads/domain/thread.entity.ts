@@ -9,6 +9,11 @@ import type { KnowledgeBaseSummary } from 'src/domain/knowledge-bases/domain/kno
 import { CHAT_ORIGIN, type ThreadOrigin } from './thread-origin';
 import type { SessionClient } from 'src/common/context/session-client';
 import type { ThreadCompaction } from './thread-compaction.entity';
+import { ThreadsConstants } from './threads.constants';
+import {
+  SourceAlreadyAssignedError,
+  ThreadSourceLimitExceededError,
+} from './threads.errors';
 
 export class Thread {
   id: UUID;
@@ -26,7 +31,10 @@ export class Thread {
   origin: ThreadOrigin;
   /** The token client (e.g. the Outlook pane) the chat was started from; null for the web app. */
   client: SessionClient | null;
-  /** The provider-measured context size of the last root-run model call. */
+  /**
+   * The provider-measured context size of the last root-run model call, or
+   * `ThreadsConstants.CONTEXT_NOT_MEASURED`.
+   */
   contextTokens: number;
   /** The newest compaction; only `FindThreadUseCase` loads it. */
   compaction: ThreadCompaction | null;
@@ -76,7 +84,8 @@ export class Thread {
     this.workspaceId = params.workspaceId ?? null;
     this.origin = params.origin ?? CHAT_ORIGIN;
     this.client = params.client ?? null;
-    this.contextTokens = params.contextTokens ?? 0;
+    this.contextTokens =
+      params.contextTokens ?? ThreadsConstants.CONTEXT_NOT_MEASURED;
     this.compaction = params.compaction ?? null;
     this.loadedCapabilityIds = params.loadedCapabilityIds ?? [];
     this.environmentId = params.environmentId ?? null;
@@ -89,6 +98,42 @@ export class Thread {
 
   getLastMessage(): Message | undefined {
     return this.messages.at(-1);
+  }
+
+  addMessage(message: Message): void {
+    this.messages.push(message);
+  }
+
+  withCompaction(compaction: ThreadCompaction | null): Thread {
+    return new Thread({ ...this, compaction });
+  }
+
+  assertCanAddSources(count = 1): void {
+    const assigned = this.sourceAssignments?.length ?? 0;
+    if (assigned + count > ThreadsConstants.MAX_SOURCES) {
+      throw new ThreadSourceLimitExceededError(ThreadsConstants.MAX_SOURCES);
+    }
+  }
+
+  assertSourceNotAssigned(sourceId: UUID): void {
+    if (this.sourceAssignments?.some(({ source }) => source.id === sourceId)) {
+      throw new SourceAlreadyAssignedError(sourceId);
+    }
+  }
+
+  /**
+   * The same knowledge base can be assigned once by the user (no origin
+   * skill) and once by each skill.
+   */
+  hasKnowledgeBaseAssignment(
+    knowledgeBaseId: UUID,
+    originSkillId: UUID | undefined,
+  ): boolean {
+    return (this.knowledgeBaseAssignments ?? []).some(
+      (assignment) =>
+        assignment.knowledgeBase.id === knowledgeBaseId &&
+        assignment.originSkillId === originSkillId,
+    );
   }
 
   /**

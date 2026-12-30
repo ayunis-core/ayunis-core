@@ -8,7 +8,7 @@ import { resolveModelMode } from 'src/domain/models/application/util/resolve-mod
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import type { ModelModeResolution } from './model-mode-resolution.result';
+import type { ModelModeResolution } from 'src/domain/models/domain/model-mode-resolution';
 
 @Injectable()
 export class ResolveModelModesUseCase {

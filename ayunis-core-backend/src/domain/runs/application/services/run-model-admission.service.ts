@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { isEffectivelyAnonymous } from 'src/domain/models/domain/permitted-model.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
@@ -47,7 +48,7 @@ export class RunModelAdmissionService {
     await this.checkFairUseUseCase.execute(
       new CheckFairUseQuery({ userId, orgId }, permit.model),
     );
-    const isAnonymous = thread.isAnonymous || permit.anonymousOnly;
+    const isAnonymous = isEffectivelyAnonymous(thread.isAnonymous, permit);
     return {
       model: permit.model,
       isAnonymous,

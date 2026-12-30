@@ -1,17 +1,20 @@
 import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
+import { assertSingleModelSelection } from 'src/domain/threads/domain/model-selection';
 import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { CreateThreadCommand } from './create-thread.command';
 import {
-  ConflictingModelSelectionError,
   ModelModeUnavailableError,
-  NoModelProvidedError,
   ThreadCreationError,
   UnexpecteThreadError,
 } from 'src/domain/threads/application/threads.errors';
 import { GetPermittedLanguageModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-model/get-permitted-language-model.use-case';
 import { GetPermittedLanguageModelQuery } from 'src/domain/models/application/use-cases/get-permitted-language-model/get-permitted-language-model.query';
-import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
+import {
+  isEffectivelyAnonymous,
+  PermittedLanguageModel,
+} from 'src/domain/models/domain/permitted-model.entity';
+import { selectModeModel } from 'src/domain/models/domain/model-mode-resolution';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ResolveModelModesUseCase } from 'src/domain/models/application/use-cases/resolve-model-modes/resolve-model-modes.use-case';
@@ -61,7 +64,10 @@ export class CreateThreadUseCase {
     }
 
     const model = await this.resolveModel(command, userId);
-    const isAnonymous = model.anonymousOnly || (command.isAnonymous ?? false);
+    const isAnonymous = isEffectivelyAnonymous(
+      command.isAnonymous ?? false,
+      model,
+    );
 
     const { mcpIntegrationIds, knowledgeBaseAssignments } =
       await this.assertLinksAccessible(command);
@@ -190,14 +196,9 @@ export class CreateThreadUseCase {
     command: CreateThreadCommand,
     userId: string,
   ): Promise<PermittedLanguageModel> {
-    if (command.modelId && command.mode) {
-      throw new ConflictingModelSelectionError();
-    }
+    assertSingleModelSelection(command, userId);
     if (command.mode) {
       return this.resolveMode(command.mode, command.isAnonymous ?? false);
-    }
-    if (!command.modelId) {
-      throw new NoModelProvidedError(userId);
     }
     return this.getPermittedLanguageModelUseCase.execute(
       new GetPermittedLanguageModelQuery({
@@ -212,11 +213,7 @@ export class CreateThreadUseCase {
   ): Promise<PermittedLanguageModel> {
     const resolutions = await this.resolveModelModesUseCase.execute();
     const resolution = resolutions.find((r) => r.mode === mode);
-    // A mode with only anonymous-only candidates still binds; execute() then
-    // marks the thread anonymous because the model requires it.
-    const model = isAnonymous
-      ? resolution?.anonymousPermittedModel
-      : (resolution?.permittedModel ?? resolution?.anonymousPermittedModel);
+    const model = resolution && selectModeModel(resolution, isAnonymous);
     if (!model) {
       throw new ModelModeUnavailableError(mode);
     }

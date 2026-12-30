@@ -3,6 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
+import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 import { InvalidateHistoryFromMessageCommand } from './invalidate-history-from-message.command';
 
 /**
@@ -36,7 +37,7 @@ export class InvalidateHistoryFromMessageUseCase {
     );
     await this.threadsRepository.updateContextTokens({
       threadId: command.threadId,
-      contextTokens: 0,
+      contextTokens: ThreadsConstants.CONTEXT_NOT_MEASURED,
     });
   }
 }

@@ -5,10 +5,8 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import {
-  ThreadNotFoundError,
-  ThreadSourceLimitExceededError,
-} from 'src/domain/threads/application/threads.errors';
+import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
+import { ThreadSourceLimitExceededError } from 'src/domain/threads/domain/threads.errors';
 import { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
 import { ThreadRecord } from './schema/thread.record';
 import { ThreadKnowledgeBaseAssignmentRecord } from './schema/thread-knowledge-base-assignment.record';

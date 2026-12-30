@@ -58,11 +58,9 @@ export class AddKnowledgeBaseToThreadUseCase {
       throw new KnowledgeBaseNotFoundError(command.knowledgeBaseId);
     }
 
-    const currentAssignments = thread.knowledgeBaseAssignments ?? [];
-    const alreadyAssigned = currentAssignments.some(
-      (a) =>
-        a.knowledgeBase.id === command.knowledgeBaseId &&
-        a.originSkillId === command.originSkillId,
+    const alreadyAssigned = thread.hasKnowledgeBaseAssignment(
+      command.knowledgeBaseId,
+      command.originSkillId,
     );
 
     if (alreadyAssigned) {

@@ -14,18 +14,14 @@ import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import {
-  NoModelProvidedError,
-  ThreadCreationError,
-} from 'src/domain/threads/application/threads.errors';
+import { ThreadCreationError } from 'src/domain/threads/application/threads.errors';
+import { NoModelProvidedError } from 'src/domain/threads/domain/threads.errors';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { UUID } from 'crypto';
 import { ResolveModelModesUseCase } from 'src/domain/models/application/use-cases/resolve-model-modes/resolve-model-modes.use-case';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import {
-  ConflictingModelSelectionError,
-  ModelModeUnavailableError,
-} from 'src/domain/threads/application/threads.errors';
+import { ModelModeUnavailableError } from 'src/domain/threads/application/threads.errors';
+import { ConflictingModelSelectionError } from 'src/domain/threads/domain/threads.errors';
 import { FindNotificationUseCase } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.use-case';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { aNotification } from 'src/domain/notifications/testing/notification.fixtures';

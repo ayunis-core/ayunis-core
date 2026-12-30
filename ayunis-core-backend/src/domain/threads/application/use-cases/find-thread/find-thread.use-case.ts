@@ -33,8 +33,8 @@ export class FindThreadUseCase {
     if (!thread) {
       throw new ThreadNotFoundError(query.id, userId);
     }
-    thread.compaction =
+    const compaction =
       await this.threadCompactionsRepository.findLatestByThreadId(thread.id);
-    return { thread };
+    return { thread: thread.withCompaction(compaction) };
   }
 }

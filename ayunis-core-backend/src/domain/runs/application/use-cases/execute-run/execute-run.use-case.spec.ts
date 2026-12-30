@@ -24,7 +24,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
@@ -261,6 +261,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     isAnonymous: overrides.anonymous ?? false,
     workspaceId: overrides.workspaceId,
     getLastMessage: () => overrides.lastMessage,
+    addMessage: Thread.prototype.addMessage,
   } as unknown as Thread;
 
   const contextService = {

@@ -18,9 +18,9 @@ import type { StartDataSourceProcessingUseCase } from 'src/domain/sources/applic
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import { UnsupportedFileTypeError } from 'src/domain/sources/application/sources.errors';
 import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
-import { ThreadSourceLimitExceededError } from 'src/domain/threads/application/threads.errors';
+import { ThreadSourceLimitExceededError } from 'src/domain/threads/domain/threads.errors';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
-import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import type { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import type { ContextService } from 'src/common/context/services/context.service';
@@ -28,7 +28,8 @@ import type { ContextService } from 'src/common/context/services/context.service
 describe('AddFileSourceToThreadUseCase', () => {
   const threadId = randomUUID();
   const orgId = randomUUID();
-  const thread = { id: threadId } as Thread;
+  const userId = randomUUID();
+  const thread = new Thread({ id: threadId, userId, messages: [] });
 
   let findThread: jest.Mocked<FindThreadUseCase>;
   let addSourceToThread: jest.Mocked<AddSourceToThreadUseCase>;
@@ -80,13 +81,15 @@ describe('AddFileSourceToThreadUseCase', () => {
   });
 
   it('rejects a thread at the source cap before any processing starts', async () => {
-    const fullThread = {
+    const fullThread = new Thread({
       id: threadId,
+      userId,
+      messages: [],
       sourceAssignments: Array.from(
         { length: ThreadsConstants.MAX_SOURCES },
         () => ({}) as SourceAssignment,
       ),
-    } as Thread;
+    });
     findThread.execute.mockResolvedValue({
       thread: fullThread,
     });
@@ -104,13 +107,15 @@ describe('AddFileSourceToThreadUseCase', () => {
   });
 
   it('passes a capacity check that accounts for every sheet of a workbook', async () => {
-    const nearCapThread = {
+    const nearCapThread = new Thread({
       id: threadId,
+      userId,
+      messages: [],
       sourceAssignments: Array.from(
         { length: ThreadsConstants.MAX_SOURCES - 1 },
         () => ({}) as SourceAssignment,
       ),
-    } as Thread;
+    });
     findThread.execute.mockResolvedValue({
       thread: nearCapThread,
     });

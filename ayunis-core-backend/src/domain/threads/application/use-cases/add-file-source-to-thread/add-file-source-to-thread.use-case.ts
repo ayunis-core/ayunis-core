@@ -28,7 +28,6 @@ import {
 } from 'src/domain/sources/application/sources.errors';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source-to-thread.use-case';
@@ -72,7 +71,7 @@ export class AddFileSourceToThreadUseCase {
     // on the already-loaded thread. AddSourceToThreadUseCase re-checks it
     // against a fresh thread inside a transaction and stays authoritative
     // for concurrent adds.
-    assertThreadHasSourceCapacity(thread.sourceAssignments ?? []);
+    thread.assertCanAddSources();
 
     if (isDocumentSourceFile(detectedType)) {
       return this.addDocumentSource(thread, command.file, detectedType);
@@ -125,10 +124,7 @@ export class AddFileSourceToThreadUseCase {
         // the real count so an oversized upload is rejected before any
         // sources, storage objects, or jobs exist.
         ensureCapacityFor: (sourceCount) =>
-          assertThreadHasSourceCapacity(
-            thread.sourceAssignments ?? [],
-            sourceCount,
-          ),
+          thread.assertCanAddSources(sourceCount),
       }),
     );
     await this.attachOrCompensate(thread, sources);

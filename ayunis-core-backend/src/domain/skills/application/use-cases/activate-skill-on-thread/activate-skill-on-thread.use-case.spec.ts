@@ -15,7 +15,7 @@ import { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cas
 import { AddMcpIntegrationToThreadUseCase } from 'src/domain/threads/application/use-cases/add-mcp-integration-to-thread/add-mcp-integration-to-thread.use-case';
 import { AddKnowledgeBaseToThreadUseCase } from 'src/domain/threads/application/use-cases/add-knowledge-base-to-thread/add-knowledge-base-to-thread.use-case';
 import { GetSourcesByIdsUseCase } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
-import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
+import { SourceAlreadyAssignedError } from 'src/domain/threads/domain/threads.errors';
 import {
   SkillNotFoundError,
   UnexpectedSkillError,
