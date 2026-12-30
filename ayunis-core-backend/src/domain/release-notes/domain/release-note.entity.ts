@@ -64,4 +64,21 @@ export class ReleaseNote {
   get date(): string {
     return this.publishedOn ?? this.createdAt.toISOString().slice(0, 10);
   }
+
+  /**
+   * Whether the stored note is up to date with the feed. Notes stored before
+   * their date or attention mechanism was kept get them on the next sync.
+   */
+  matches(
+    feed: Pick<
+      ReleaseNote,
+      'lastUpdateOn' | 'publishedOn' | 'attentionMechanism'
+    >,
+  ): boolean {
+    return (
+      this.lastUpdateOn === feed.lastUpdateOn &&
+      this.publishedOn === feed.publishedOn &&
+      this.attentionMechanism === feed.attentionMechanism
+    );
+  }
 }

@@ -1,7 +1,4 @@
-import {
-  NOTIFICATION_BODY_MAX_LENGTH,
-  NOTIFICATION_HEADLINE_MAX_LENGTH,
-} from 'src/domain/notifications/domain/notifications.constants';
+import { notificationTextViolation } from 'src/domain/notifications/domain/notification-text';
 import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import { RELEASE_NOTE_DEFAULT_LINK_LABEL } from 'src/domain/release-notes/domain/release-notes.constants';
 
@@ -15,18 +12,12 @@ export function releaseNoteText(note: AnnouncableReleaseNote): ReleaseNoteText {
   const body = [note.text.trim(), linkMarkdown(note)]
     .filter((part) => part.length > 0)
     .join('\n\n');
-  if (headline.length === 0) return { violation: 'the title is empty' };
-  if (headline.length > NOTIFICATION_HEADLINE_MAX_LENGTH) {
-    return {
-      violation: `the title is longer than ${NOTIFICATION_HEADLINE_MAX_LENGTH} characters`,
-    };
-  }
-  if (body.length === 0) return { violation: 'the note has no text' };
-  if (body.length > NOTIFICATION_BODY_MAX_LENGTH) {
-    return {
-      violation: `the text is longer than ${NOTIFICATION_BODY_MAX_LENGTH} characters`,
-    };
-  }
+  const violation = notificationTextViolation({
+    headline,
+    subheadline: null,
+    body,
+  });
+  if (violation) return { violation };
   return { headline, body };
 }
 
