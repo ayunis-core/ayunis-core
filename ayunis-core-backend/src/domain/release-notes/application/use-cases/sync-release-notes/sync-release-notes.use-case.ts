@@ -14,6 +14,7 @@ import {
   publishedOn,
   releaseNoteText,
 } from 'src/domain/release-notes/application/util/release-note-content.util';
+import { isAnnounced } from 'src/domain/release-notes/domain/release-note-announcement';
 import { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 
 export interface ReleaseNoteSyncResult {
@@ -73,9 +74,7 @@ export class SyncReleaseNotesUseCase {
         `no notes while ${stored.length} are stored`,
       );
     }
-    // Without stored notes this is the first sync: the feed is old news.
-    const announce = stored.length > 0;
-    const changes = await this.prepareChanges(feedNotes, stored, announce);
+    const changes = await this.prepareChanges(feedNotes, stored);
     await this.applyChanges(changes);
     await this.mediaService.removeUnusedImages(changes.kept);
     const result: ReleaseNoteSyncResult = {
@@ -92,8 +91,8 @@ export class SyncReleaseNotesUseCase {
   private async prepareChanges(
     feedNotes: AnnouncableReleaseNote[],
     stored: ReleaseNote[],
-    announce: boolean,
   ): Promise<ReleaseNoteChanges> {
+    const isFirstSync = stored.length === 0;
     const storedById = new Map(stored.map((n) => [n.announcableId, n]));
     const feedIds = new Set(feedNotes.map((note) => note.id));
     const changes: ReleaseNoteChanges = {
@@ -106,18 +105,19 @@ export class SyncReleaseNotesUseCase {
     };
     for (const feedNote of feedNotes) {
       const existing = storedById.get(feedNote.id) ?? null;
-      // Notes stored before their date or attention mechanism was kept get
-      // them on the next sync.
+      const { lastUpdateOn, attentionMechanism } = feedNote;
       if (
-        existing?.lastUpdateOn === feedNote.lastUpdateOn &&
-        existing.publishedOn === publishedOn(feedNote) &&
-        existing.attentionMechanism === feedNote.attentionMechanism
+        existing?.matches({
+          lastUpdateOn,
+          publishedOn: publishedOn(feedNote),
+          attentionMechanism,
+        })
       ) {
         changes.unchanged++;
         changes.kept.push(existing);
         continue;
       }
-      const next = await this.toReleaseNote(feedNote, existing, announce);
+      const next = await this.toReleaseNote(feedNote, existing, isFirstSync);
       if (!next) {
         changes.skipped++;
         if (existing) changes.kept.push(existing);
@@ -132,7 +132,7 @@ export class SyncReleaseNotesUseCase {
   private async toReleaseNote(
     feedNote: AnnouncableReleaseNote,
     existing: ReleaseNote | null,
-    announce: boolean,
+    isFirstSync: boolean,
   ): Promise<ReleaseNote | null> {
     const text = releaseNoteText(feedNote);
     if ('violation' in text) {
@@ -154,8 +154,7 @@ export class SyncReleaseNotesUseCase {
       media,
       imageSourcePath,
       lastUpdateOn: feedNote.lastUpdateOn,
-      // An edited note stays read for those who have read it.
-      announced: existing ? existing.announced : announce,
+      announced: isAnnounced(existing, isFirstSync),
       createdAt: existing?.createdAt,
       publishedOn: publishedOn(feedNote),
       attentionMechanism: feedNote.attentionMechanism,
