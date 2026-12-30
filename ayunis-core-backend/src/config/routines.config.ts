@@ -7,9 +7,9 @@ const intWithDefault = (value: string | undefined, fallback: number) => {
 };
 
 export const routinesConfig = registerAs('routines', () => ({
-  // Routine runs per backend instance at once. Each holds provider calls and
-  // a few database connections from the shared pool for its whole run.
-  workerConcurrency: intWithDefault(process.env.ROUTINES_WORKER_CONCURRENCY, 2),
+  // Routine runs per backend instance at once. Each holds provider calls for
+  // its whole run.
+  workerConcurrency: intWithDefault(process.env.ROUTINES_WORKER_CONCURRENCY, 5),
   // One execution, nudges included, is aborted after this long.
   runTimeoutMinutes: intWithDefault(
     process.env.ROUTINES_RUN_TIMEOUT_MINUTES,

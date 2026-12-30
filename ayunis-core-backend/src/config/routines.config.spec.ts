@@ -19,7 +19,7 @@ describe('routinesConfig', () => {
         delete process.env.ROUTINES_RUN_TIMEOUT_MINUTES;
       }
       expect(routinesConfig()).toEqual({
-        workerConcurrency: 2,
+        workerConcurrency: 5,
         runTimeoutMinutes: 15,
       });
     },

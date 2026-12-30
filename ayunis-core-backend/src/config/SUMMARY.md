@@ -37,7 +37,7 @@ The configuration module provides strongly-typed, namespaced configuration for e
 
 `voiceEnabled` has no `FEATURE_*` variable: it is on exactly when `MISTRAL_API_KEY` is set (blank counts as unset), because voice input runs on Mistral; without it the microphone is hidden. `FEATURE_READ_ALOUD_ENABLED` defaults to false and is exposed as `readAloudEnabled`, which also needs `voiceEnabled`. It gates the speech endpoint and the read-aloud button. It is opt-in because the Mistral TTS model is a preview model, whose inputs Mistral may use for training regardless of training opt-out or zero data retention (Commercial Terms §4.3).
 
-`routines.config.ts` (the `routines` namespace) holds `ROUTINES_WORKER_CONCURRENCY` (routine runs per instance at once, default 2) and `ROUTINES_RUN_TIMEOUT_MINUTES` (one routine execution, nudges included, default 15).
+`routines.config.ts` (the `routines` namespace) holds `ROUTINES_WORKER_CONCURRENCY` (routine runs per instance at once, default 5) and `ROUTINES_RUN_TIMEOUT_MINUTES` (one routine execution, nudges included, default 15).
 
 `FEATURE_RECORDINGS_ENABLED` defaults to false and is exposed as `recordingsEnabled`. It gates the recordings endpoints (404 when off) and whether an instance starts the recording summary worker; the recording permissions stay in the role matrix, and deletion listeners keep cleaning up recordings of deleted users, teams, workspaces and organizations. `recordings.config.ts` (the `recordings` namespace) holds `RECORDING_SUMMARY_CONCURRENCY` (recording summaries generated per instance at once, default 2).
 
