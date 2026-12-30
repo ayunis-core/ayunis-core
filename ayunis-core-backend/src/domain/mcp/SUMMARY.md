@@ -9,6 +9,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 
 - `SchemaConfiguredMcpIntegration` — whether users must sign in or enter their own details (`requiresUserAuthorization`) and whether a user has done so (`isAuthorizedFor`: required fields filled and, for OAuth, a token that is valid or refreshable, `McpOAuthUserToken.isUsable`)
 - `integration-config-schema.ts` — a schema has unique field keys and unique headers per scope (`assertValidConfigSchema`), values use only its keys (`assertKnownConfigKeys`), and required fields are filled (`assertRequiredConfigValues`)
+- Server URL — editable for custom integrations and where the customer provides it, and a static OAuth client must be replaced with it (`SchemaConfiguredMcpIntegration.assertServerUrlChangeAllowed`, `changeServerUrl`); `marketplace-server-url.ts` decides the URL at installation
 - `config-schema-change.ts` — an edited schema keeps its authentication method and the type and scope of existing fields (`assertCompatibleSchemaChange`); removed fields and, with a new server URL, all secrets are cleared for every user (`clearedUserFieldKeys`)
 - `config-value-merge.ts` — which config value wins: fixed by the schema, provided, or stored. An empty secret keeps the organization's stored secret but clears a user's own
 - `oauthClientViolation` — when static OAuth client data is required or refused

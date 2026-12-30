@@ -27,10 +27,6 @@ import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/s
 import { McpClientService } from 'src/domain/mcp/application/services/mcp-client.service';
 import { CustomMcpIntegration } from 'src/domain/mcp/domain/integrations/custom-mcp-integration.entity';
 import {
-  assertServerUrlConfigurable,
-  validateServerUrlUpdate,
-} from 'src/domain/mcp/application/util/mcp-server-url-update.util';
-import {
   assertCompatibleSchemaChange,
   clearedUserFieldKeys,
 } from 'src/domain/mcp/domain/config-schema-change';
@@ -70,11 +66,7 @@ export class UpdateMcpIntegrationUseCase {
       command.oauthClient,
     );
     this.validateConfigurationUpdate(integration, command);
-    const serverUrlChanged = validateServerUrlUpdate(
-      integration,
-      command.serverUrl,
-      command.oauthClient !== undefined,
-    );
+    const serverUrlChanged = this.validateServerUrlUpdate(integration, command);
     const clearedKeys =
       integration instanceof SchemaConfiguredMcpIntegration
         ? clearedUserFieldKeys(
@@ -121,6 +113,20 @@ export class UpdateMcpIntegrationUseCase {
     return integration;
   }
 
+  private validateServerUrlUpdate(
+    integration: McpIntegration,
+    { serverUrl, oauthClient }: UpdateMcpIntegrationCommand,
+  ): boolean {
+    if (serverUrl === undefined) return false;
+    if (!(integration instanceof SchemaConfiguredMcpIntegration)) {
+      throw new McpIntegrationNotConfigurableError(integration.id);
+    }
+    integration.assertServerUrlChangeAllowed(serverUrl, {
+      replacesOAuthClient: oauthClient !== undefined,
+    });
+    return serverUrl !== integration.serverUrl;
+  }
+
   private async getAuthorizedIntegration(
     integrationId: UUID,
   ): Promise<McpIntegration> {
@@ -158,7 +164,14 @@ export class UpdateMcpIntegrationUseCase {
       integration.updateInstructions(command.instructions);
     }
 
-    this.updateServerUrl(integration, command.serverUrl);
+    if (
+      command.serverUrl !== undefined &&
+      integration instanceof SchemaConfiguredMcpIntegration
+    ) {
+      integration.changeServerUrl(command.serverUrl, {
+        replacesOAuthClient: command.oauthClient !== undefined,
+      });
+    }
 
     if (
       command.credentials !== undefined ||
@@ -268,15 +281,6 @@ export class UpdateMcpIntegrationUseCase {
       integration.id,
       keys,
     );
-  }
-
-  private updateServerUrl(
-    integration: McpIntegration,
-    serverUrl?: string,
-  ): void {
-    if (serverUrl === undefined) return;
-    assertServerUrlConfigurable(integration);
-    integration.updateServerUrl(serverUrl);
   }
 
   private async updateOAuthAuthorization(

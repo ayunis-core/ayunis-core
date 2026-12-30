@@ -33,9 +33,11 @@ import { CredentialFieldType } from 'src/domain/mcp/domain/predefined-mcp-integr
 import {
   DuplicateMcpIntegrationError,
   InvalidPredefinedSlugError,
-  InvalidServerUrlError,
 } from 'src/domain/mcp/application/mcp.errors';
-import { McpMissingRequiredConfigError } from 'src/domain/mcp/domain/mcp.errors';
+import {
+  InvalidServerUrlError,
+  McpMissingRequiredConfigError,
+} from 'src/domain/mcp/domain/mcp.errors';
 
 describe('CreateMcpIntegrationUseCase', () => {
   let useCase: CreateMcpIntegrationUseCase;

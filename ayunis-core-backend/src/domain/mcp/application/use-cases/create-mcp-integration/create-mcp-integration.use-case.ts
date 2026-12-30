@@ -13,7 +13,6 @@ import { McpAuthMethod } from 'src/domain/mcp/domain';
 import { McpIntegrationKind } from 'src/domain/mcp/domain';
 import {
   InvalidPredefinedSlugError,
-  InvalidServerUrlError,
   UnexpectedMcpError,
   DuplicateMcpIntegrationError,
 } from 'src/domain/mcp/application/mcp.errors';
@@ -28,7 +27,7 @@ import {
 } from 'src/domain/mcp/domain/predefined-mcp-integration-config';
 import { McpIntegration, McpIntegrationAuth } from 'src/domain/mcp/domain';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
-import { isValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
+import { assertValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
 import {
   assertKnownConfigKeys,
   assertRequiredConfigValues,
@@ -196,10 +195,7 @@ export class CreateMcpIntegrationUseCase {
     this.logger.log({ url: command.serverUrl }, 'createCustomIntegration');
 
     try {
-      if (!isValidMcpServerUrl(command.serverUrl)) {
-        throw new InvalidServerUrlError(command.serverUrl);
-      }
-
+      assertValidMcpServerUrl(command.serverUrl);
       const { configSchema, orgConfigValues } = command;
       assertValidConfigSchema(configSchema, command.name);
       assertKnownConfigKeys(configSchema.orgFields, orgConfigValues);

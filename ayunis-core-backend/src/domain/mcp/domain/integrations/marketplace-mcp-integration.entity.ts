@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import { SchemaConfiguredMcpIntegration } from './schema-configured-mcp-integration.entity';
 import type { McpIntegrationAuth } from 'src/domain/mcp/domain/auth/mcp-integration-auth.entity';
+import { marketplaceServerUrlFixedError } from 'src/domain/mcp/domain/marketplace-server-url';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
@@ -14,7 +15,6 @@ export class MarketplaceMcpIntegration extends SchemaConfiguredMcpIntegration {
   public readonly logoUrl: string | null;
   public readonly customerProvidesServerUrl: boolean;
   public readonly serverUrlHint: string | null;
-  private _serverUrl: string;
 
   constructor(params: {
     id?: UUID;
@@ -42,6 +42,7 @@ export class MarketplaceMcpIntegration extends SchemaConfiguredMcpIntegration {
       id: params.id,
       orgId: params.orgId,
       name: params.name,
+      serverUrl: params.serverUrl,
       enabled: params.enabled,
       createdAt: params.createdAt,
       updatedAt: params.updatedAt,
@@ -60,24 +61,15 @@ export class MarketplaceMcpIntegration extends SchemaConfiguredMcpIntegration {
     this.logoUrl = params.logoUrl ?? null;
     this.customerProvidesServerUrl = params.customerProvidesServerUrl ?? false;
     this.serverUrlHint = params.serverUrlHint ?? null;
-    this._serverUrl = params.serverUrl;
   }
 
   get kind(): McpIntegrationKind {
     return McpIntegrationKind.MARKETPLACE;
   }
 
-  get serverUrl(): string {
-    return this._serverUrl;
-  }
-
-  updateServerUrl(serverUrl: string): void {
+  protected assertServerUrlEditable(): void {
     if (!this.customerProvidesServerUrl) {
-      throw new Error(
-        'The marketplace fixes the server URL of this integration',
-      );
+      throw marketplaceServerUrlFixedError(this.id, this.name);
     }
-    this._serverUrl = serverUrl;
-    this.touch();
   }
 }
