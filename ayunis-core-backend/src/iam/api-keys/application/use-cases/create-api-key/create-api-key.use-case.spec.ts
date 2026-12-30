@@ -12,8 +12,8 @@ import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import {
   ApiKeyExpirationInPastError,
   ApiKeyInvalidInputError,
-  UnexpectedApiKeyError,
-} from 'src/iam/api-keys/application/api-keys.errors';
+} from 'src/iam/api-keys/domain/api-key.errors';
+import { UnexpectedApiKeyError } from 'src/iam/api-keys/application/api-keys.errors';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 
 describe('CreateApiKeyUseCase', () => {

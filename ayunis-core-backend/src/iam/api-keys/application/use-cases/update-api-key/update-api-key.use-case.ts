@@ -7,12 +7,16 @@ import {
   type ApiKeyMetadataChanges,
 } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import {
-  ApiKeyInvalidInputError,
   ApiKeyNotEditableError,
   ApiKeyNotFoundError,
   UnexpectedApiKeyError,
 } from 'src/iam/api-keys/application/api-keys.errors';
 import type { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
+import {
+  normalizeKeyDescription,
+  normalizeKeyName,
+} from 'src/iam/api-keys/domain/api-key-details';
+import { ApiKeyInvalidInputError } from 'src/iam/api-keys/domain/api-key.errors';
 import { UpdateApiKeyCommand } from './update-api-key.command';
 
 @Injectable()
@@ -64,15 +68,11 @@ function normalizeChanges(changes: {
   const normalized: ApiKeyMetadataChanges = {};
 
   if (changes.name !== undefined) {
-    const name = changes.name.trim();
-    if (!name) {
-      throw new ApiKeyInvalidInputError('Name cannot be empty');
-    }
-    normalized.name = name;
+    normalized.name = normalizeKeyName(changes.name);
   }
 
   if (changes.description !== undefined) {
-    normalized.description = changes.description?.trim() || null;
+    normalized.description = normalizeKeyDescription(changes.description);
   }
 
   if (Object.keys(normalized).length === 0) {

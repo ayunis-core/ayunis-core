@@ -6,10 +6,11 @@ import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { CreateApiKeyCommand } from './create-api-key.command';
 import { CreateApiKeyResult } from './create-api-key.result';
 import {
-  ApiKeyExpirationInPastError,
-  ApiKeyInvalidInputError,
-  UnexpectedApiKeyError,
-} from 'src/iam/api-keys/application/api-keys.errors';
+  assertKeyExpiresInFuture,
+  normalizeKeyDescription,
+  normalizeKeyName,
+} from 'src/iam/api-keys/domain/api-key-details';
+import { UnexpectedApiKeyError } from 'src/iam/api-keys/application/api-keys.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
@@ -33,22 +34,15 @@ export class CreateApiKeyUseCase {
   async execute(command: CreateApiKeyCommand): Promise<CreateApiKeyResult> {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
 
-    const trimmedName = command.name.trim();
-
     this.logger.log({ orgId }, 'execute');
 
-    if (!trimmedName) {
-      throw new ApiKeyInvalidInputError('Name cannot be empty');
-    }
-
-    if (command.expiresAt && command.expiresAt.getTime() <= Date.now()) {
-      throw new ApiKeyExpirationInPastError();
-    }
+    const name = normalizeKeyName(command.name);
+    assertKeyExpiresInFuture(command.expiresAt, new Date());
 
     try {
       return await this.persistWithCollisionRetry({
-        name: trimmedName,
-        description: command.description?.trim() || null,
+        name,
+        description: normalizeKeyDescription(command.description),
         expiresAt: command.expiresAt,
         orgId,
         userId,
@@ -112,8 +106,7 @@ export class CreateApiKeyUseCase {
     hash: string;
   }> {
     const randomPart = randomBytes(SECRET_BYTES).toString('base64url');
-    const secret = `${ApiKey.KEY_PREFIX}${randomPart}`;
-    const prefix = randomPart.slice(0, ApiKey.LOOKUP_PREFIX_LENGTH);
+    const { secret, prefix } = ApiKey.formatSecret(randomPart);
     const hash = await this.hashTextUseCase.execute(
       new HashTextCommand(secret),
     );
