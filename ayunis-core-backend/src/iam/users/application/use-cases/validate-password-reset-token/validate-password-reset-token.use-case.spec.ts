@@ -11,6 +11,7 @@ import {
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
+import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
 import { UserRole } from 'src/common/context/role.object';
 
 describe('ValidatePasswordResetTokenUseCase', () => {
@@ -79,12 +80,32 @@ describe('ValidatePasswordResetTokenUseCase', () => {
     ).resolves.toEqual({ valid: false });
   });
 
-  function user(): User {
+  it('rejects a reset link for a user without a local password', async () => {
+    mockTokenService.findValid.mockResolvedValue(aPasswordSetToken());
+    mockUsersRepository.findOneById.mockResolvedValue(user(null));
+
+    await expect(
+      useCase.execute(new ValidatePasswordResetTokenQuery('token')),
+    ).resolves.toEqual({ valid: false });
+  });
+
+  it('accepts an initial-password link for a user without a local password', async () => {
+    mockTokenService.findValid.mockResolvedValue(
+      aPasswordSetToken({ purpose: PasswordSetTokenPurpose.INITIAL }),
+    );
+    mockUsersRepository.findOneById.mockResolvedValue(user(null));
+
+    await expect(
+      useCase.execute(new ValidatePasswordResetTokenQuery('token')),
+    ).resolves.toEqual({ valid: true });
+  });
+
+  function user(passwordHash: string | null = 'hash'): User {
     return new User({
       id: '11111111-1111-1111-1111-111111111111',
       email: 'user@example.com',
       emailVerified: true,
-      passwordHash: 'hash',
+      passwordHash,
       role: UserRole.USER,
       orgId: '22222222-2222-2222-2222-222222222222',
       name: 'User',
