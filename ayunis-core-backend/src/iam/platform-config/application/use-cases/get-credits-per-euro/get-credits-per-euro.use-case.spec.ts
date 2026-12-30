@@ -70,4 +70,17 @@ describe('GetCreditsPerEuroUseCase', () => {
       PlatformConfigInvalidValueError,
     );
   });
+
+  it.each(['0', '-50'])(
+    'should not hand a stored value of %s to billing',
+    async (value) => {
+      repository.get.mockResolvedValue(
+        new PlatformConfig({ key: PlatformConfigKey.CREDITS_PER_EURO, value }),
+      );
+
+      await expect(useCase.execute()).rejects.toThrow(
+        PlatformConfigInvalidValueError,
+      );
+    },
+  );
 });
