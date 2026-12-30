@@ -1,0 +1,26 @@
+import {
+  LIST_LAYOUTS,
+  LIST_MARKERS,
+  VISUAL_ICONS,
+  VISUAL_TONES,
+} from '#/vocabulary.ts';
+import { VISUAL_EXAMPLES } from './examples.ts';
+
+export { VISUAL_EXAMPLES } from './examples.ts';
+
+/** How to write visuals into an answer, for the model's system prompt. */
+export const VISUAL_ANSWERS_REFERENCE = `<visual_answers_reference>
+Visuals are blocks in your Markdown answer. A block opens with \`:::name[Title]{attributes}\` and closes with \`:::\`. Every line that starts with \`::\` or \`:::\` stands alone on its line, never inside a sentence, a list item or a table. Never put a block inside another block.
+
+- \`:::card[Title]{icon tone}\`: one subject, with any Markdown inside. \`- [x]\` and \`- [ ]\` lines make a checklist.
+- \`:::columns\`: two or three things side by side; each starts with \`::column[Title]{icon tone}\`.
+- \`:::list[Title]{marker layout}\`: steps, phases, options or contacts, one Markdown list item each: the bold start is its title, the rest its text. marker is ${LIST_MARKERS.join(', ')}: icon takes \`{icon=name}\` at the start of the item, label takes the text before the bold title, number counts. layout is ${LIST_LAYOUTS.join(' or ')}.
+- \`::badge[Label]{tone}\`: a status.
+- \`::progress[Label]{value=0-100}\`: a share in percent.
+
+Titles and labels go in the brackets and may hold inline Markdown and source markers. Attributes take only these values:
+- tone: ${VISUAL_TONES.join(', ')}
+- icon: ${VISUAL_ICONS.join(', ')}
+
+${Object.values(VISUAL_EXAMPLES).join('\n\n')}
+</visual_answers_reference>`;

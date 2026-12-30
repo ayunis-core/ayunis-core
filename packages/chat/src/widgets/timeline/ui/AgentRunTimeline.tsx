@@ -134,6 +134,7 @@ function AnswerText({
         renderLegalReferences
         renderSourceCitations
         renderUrlReferences
+        renderVisuals
       >
         {text}
       </Markdown>

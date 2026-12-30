@@ -4,6 +4,12 @@ import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
+import {
+  remarkVisuals,
+  withoutUnfinishedMarker,
+  type RemarkVisualsOptions,
+} from '@ayunis/visual-answers';
+import { VISUAL_COMPONENTS } from '#/shared/ui/visuals/index.ts';
 import DefaultCodeBlock, { type CodeBlockProps } from './Codeblock';
 import PiiMaskInline from './PiiMaskInline';
 import SpeakerName from './SpeakerName';
@@ -24,6 +30,14 @@ import { remarkOpenCodeFences } from '#/shared/lib/markdown/remark-open-code-fen
 // Module constants so react-markdown doesn't re-parse on every render.
 const REMARK_PLUGINS = [remarkGfm];
 const STREAMING_REMARK_PLUGINS = [remarkGfm, remarkOpenCodeFences];
+const VISUAL_REMARK_PLUGINS = [...REMARK_PLUGINS, remarkVisuals];
+const STREAMING_VISUAL_REMARK_PLUGINS = [
+  ...STREAMING_REMARK_PLUGINS,
+  [remarkVisuals, { streaming: true }] satisfies [
+    typeof remarkVisuals,
+    RemarkVisualsOptions,
+  ],
+];
 const REHYPE_PLUGINS = [rehypeInlineTokens];
 const LEGAL_REHYPE_PLUGINS = [rehypeInlineTokens, rehypeLegalMarkers];
 
@@ -37,6 +51,8 @@ export interface MarkdownProps {
   renderSourceCitations?: boolean;
   renderUrlReferences?: boolean;
   renderImages?: boolean;
+  /** Shows cards, columns, lists and other visuals an answer may contain. */
+  renderVisuals?: boolean;
   /** Called once a code block's copy reached the clipboard. */
   onCodeCopied?: () => void;
 }
@@ -243,6 +259,7 @@ const COMPONENTS: Components = {
   th: MarkdownTh,
   td: MarkdownTd,
   a: MarkdownAnchor,
+  ...VISUAL_COMPONENTS,
 };
 
 function Markdown({
@@ -254,13 +271,15 @@ function Markdown({
   renderSourceCitations = false,
   renderUrlReferences = false,
   renderImages = true,
+  renderVisuals = false,
   onCodeCopied,
 }: Readonly<MarkdownProps>) {
-  const { prepared, references } = prepareMarkdown(
-    children,
+  const { prepared, references } = prepareMarkdown(children, {
+    isStreaming,
+    renderVisuals,
     renderUrlReferences,
     renderSourceCitations,
-  );
+  });
   return (
     <div
       className={`text leading-relaxed prose prose-sm max-w-none dark:prose-invert ${className}`}
@@ -270,9 +289,7 @@ function Markdown({
         <CodeBlockContext.Provider value={codeBlock}>
           <CodeCopiedContext.Provider value={onCodeCopied}>
             <ReactMarkdown
-              remarkPlugins={
-                isStreaming ? STREAMING_REMARK_PLUGINS : REMARK_PLUGINS
-              }
+              remarkPlugins={resolveRemarkPlugins(isStreaming, renderVisuals)}
               rehypePlugins={resolveRehypePlugins(
                 renderLegalReferences,
                 renderSourceCitations,
@@ -292,15 +309,31 @@ function Markdown({
 
 function prepareMarkdown(
   children: string,
-  renderUrlReferences: boolean,
-  renderSourceCitations: boolean,
+  {
+    isStreaming = false,
+    renderVisuals,
+    renderUrlReferences,
+    renderSourceCitations,
+  }: Omit<MarkdownProps, 'children'>,
 ) {
-  const urls = protectUrlReferences(renderUrlReferences ? children : '');
-  const markdown = renderUrlReferences ? urls.markdown : children;
+  const shown = renderVisuals
+    ? withoutUnfinishedMarker(children, isStreaming)
+    : children;
+  const urls = protectUrlReferences(renderUrlReferences ? shown : '');
+  const markdown = renderUrlReferences ? urls.markdown : shown;
   const prepared = renderSourceCitations
     ? protectSourceCitationPipes(markdown)
     : { markdown };
   return { prepared, references: urls.references };
+}
+
+function resolveRemarkPlugins(isStreaming: boolean, renderVisuals: boolean) {
+  if (renderVisuals) {
+    return isStreaming
+      ? STREAMING_VISUAL_REMARK_PLUGINS
+      : VISUAL_REMARK_PLUGINS;
+  }
+  return isStreaming ? STREAMING_REMARK_PLUGINS : REMARK_PLUGINS;
 }
 
 function resolveRehypePlugins(

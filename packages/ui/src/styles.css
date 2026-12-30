@@ -90,6 +90,8 @@
   --destructive-foreground: #d93036;
   --warning: #f5a524;
   --warning-foreground: #9a5b00;
+  --success: #30a46c;
+  --success-foreground: #18794e;
   --border: var(--ui-hairline);
   --input: var(--ui-hairline-strong);
   --ring: var(--ui-accent);
@@ -181,6 +183,9 @@
   --brand-foreground: var(--ui-canvas);
   --destructive: #ff6369;
   --destructive-foreground: #ff6369;
+  --warning-foreground: #f7b955;
+  --success: #33b074;
+  --success-foreground: #5fd3a0;
 }
 
 @theme inline {
@@ -202,6 +207,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

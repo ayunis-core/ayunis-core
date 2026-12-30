@@ -1,2 +1,4 @@
 @import 'tailwindcss';
 @import '../src/styles.css';
+@import '../../chat/src/shared/ui/markdown/markdown.css';
+@source '../../chat/src';

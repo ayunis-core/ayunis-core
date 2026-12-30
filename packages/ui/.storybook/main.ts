@@ -2,7 +2,11 @@ import type { StorybookConfig } from '@storybook/react-vite';
 import tailwindcss from '@tailwindcss/vite';
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: [
+    '../src/**/*.stories.@(ts|tsx)',
+    // The chat's building blocks; the package has no Storybook of its own.
+    '../../chat/src/**/*.stories.@(ts|tsx)',
+  ],
   staticDirs: [
     {
       from: '../../../ayunis-core-frontend/src/shared/assets/brand',

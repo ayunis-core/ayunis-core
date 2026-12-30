@@ -33,6 +33,7 @@
   "dependencies": {
     "@ayunis/api-client": "workspace:*",
     "@ayunis/ui": "workspace:*",
+    "@ayunis/visual-answers": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "date-fns": "^4.4.0",
     "lucide-react": "catalog:",

@@ -12,6 +12,7 @@ on:
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'packages/artifact-sandbox/**'
+      - 'packages/visual-answers/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -28,6 +29,7 @@ on:
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'packages/artifact-sandbox/**'
+      - 'packages/visual-answers/**'
       - 'pnpm-lock.yaml'
 
 permissions:
@@ -95,6 +97,10 @@ jobs:
         working-directory: packages/artifact-sandbox
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
+      - name: Check visual answers package
+        working-directory: packages/visual-answers
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm run build
+
       - name: Run production build
         working-directory: ayunis-core-frontend
         run: pnpm run build
@@ -157,6 +163,10 @@ jobs:
 
       - name: Run artifact sandbox package tests
         working-directory: packages/artifact-sandbox
+        run: pnpm run test
+
+      - name: Run visual answers package tests
+        working-directory: packages/visual-answers
         run: pnpm run test
 
       - name: Run tests
