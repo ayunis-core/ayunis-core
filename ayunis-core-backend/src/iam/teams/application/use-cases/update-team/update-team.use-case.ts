@@ -3,8 +3,8 @@ import type { UUID } from 'crypto';
 import { UpdateTeamCommand } from './update-team.command';
 import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
+import { normalizeTeamName } from 'src/iam/teams/domain/team-name';
 import {
-  TeamInvalidInputError,
   TeamNameAlreadyExistsError,
   TeamNotFoundError,
   UnexpectedTeamError,
@@ -30,23 +30,15 @@ export class UpdateTeamUseCase {
   async execute(command: UpdateTeamCommand): Promise<Team> {
     const { orgId } = getRequiredUserContext(this.contextService);
 
-    const trimmedName = command.name.trim() || '';
-
     this.logger.log(
-      {
-        teamId: command.teamId,
-        name: trimmedName,
-      },
+      { teamId: command.teamId, name: command.name },
       'updateTeam',
     );
 
-    if (!trimmedName) {
-      this.logger.warn('Attempted to update team with empty name');
-      throw new TeamInvalidInputError('Team name cannot be empty');
-    }
+    const name = normalizeTeamName(command.name);
 
     try {
-      return await this.updateTeam(command, trimmedName, orgId);
+      return await this.updateTeam(command, name, orgId);
     } catch (error) {
       if (error instanceof ApplicationError) throw error;
       this.logger.error(
@@ -75,11 +67,11 @@ export class UpdateTeamUseCase {
       'Updating team',
     );
 
-    team.name = name;
+    const now = new Date();
+    team.rename(name, now);
     if (command.modelOverrideEnabled !== undefined) {
-      team.modelOverrideEnabled = command.modelOverrideEnabled;
+      team.setModelOverride(command.modelOverrideEnabled, now);
     }
-    team.updatedAt = new Date();
 
     const updatedTeam = await this.teamsRepository.update(team);
     this.logger.debug(
