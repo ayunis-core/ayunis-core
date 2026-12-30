@@ -11,8 +11,8 @@ import {
   MemoryContentEmptyError,
   MemoryContentTooLongError,
   MemoryDescriptionTooLongError,
-  MemoryEntryLimitReachedError,
-} from 'src/domain/memory/application/memory.errors';
+} from 'src/domain/memory/domain/memory.errors';
+import { MemoryEntryLimitReachedError } from 'src/domain/memory/application/memory.errors';
 import type { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
 import {
   MEMORY_CONTENT_MAX_LENGTH,

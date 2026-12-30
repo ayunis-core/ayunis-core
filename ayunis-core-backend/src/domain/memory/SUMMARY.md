@@ -8,7 +8,7 @@ Memory is strictly personal. Every use case derives the owner from the request c
 
 ## Domain
 
-- **`MemoryEntry`** — One snippet (`id`, `userId`, `key`, `content`, `description`, `createdAt`, `updatedAt`). Unique per (`userId`, `key`). `description` is optional (≤ 150 characters) and only meaningful for non-reserved keys.
+- **`MemoryEntry`** — One snippet (`id`, `userId`, `key`, `content`, `description`, `createdAt`, `updatedAt`). Unique per (`userId`, `key`). `description` is optional (≤ 150 characters) and only meaningful for non-reserved keys. `MemoryEntry.create` holds the rules for a write: valid key, non-blank content, content and description within their limits, a blank description means none. Its errors are in `domain/memory.errors.ts`.
 - **`memory.constants.ts`** — `RESERVED_MEMORY_KEYS`, key validation (`^[a-z][a-z0-9_]*$`, ≤ 48 chars), and the bounds that keep the system prompt finite: ≤ 2,000 characters per entry, ≤ 50 entries per user.
 
 ## Ports
@@ -19,7 +19,7 @@ Memory is strictly personal. Every use case derives the owner from the request c
 
 - **`FindUserMemoryUseCase`** — All entries of the authenticated user
 - **`GetMemoryEntryUseCase`** — One entry by key (`null` when absent)
-- **`UpsertMemoryEntryUseCase`** — Creates or replaces an entry; enforces key shape, non-blank content, content and description length and the entry limit. Blank content is rejected, because removing an entry is a delete. An omitted description keeps the stored one, an empty one clears it
+- **`UpsertMemoryEntryUseCase`** — Creates or replaces an entry built with `MemoryEntry.create`, within the entry limit. Blank content is rejected, because removing an entry is a delete. An omitted description keeps the stored one, an empty one clears it
 - **`DeleteMemoryEntryUseCase`** — Removes an entry (idempotent). A reserved key is cleared rather than removed, because the key itself always stays available
 - **`ClearUserMemoryUseCase`** — Removes every entry of the authenticated user
 

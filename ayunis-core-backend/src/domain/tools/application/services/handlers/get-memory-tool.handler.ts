@@ -8,7 +8,7 @@ import { GetMemoryTool } from 'src/domain/tools/domain/tools/get-memory-tool.ent
 import { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import { GetMemoryEntryUseCase } from 'src/domain/memory/application/use-cases/get-memory-entry/get-memory-entry.use-case';
 import { GetMemoryEntryQuery } from 'src/domain/memory/application/use-cases/get-memory-entry/get-memory-entry.query';
-import { MemoryError } from 'src/domain/memory/application/memory.errors';
+import { MemoryError } from 'src/domain/memory/domain/memory.errors';
 
 @Injectable()
 export class GetMemoryToolHandler extends ToolExecutionHandler {

@@ -4,10 +4,8 @@ import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.err
 import { GetMemoryTool } from 'src/domain/tools/domain/tools/get-memory-tool.entity';
 import { SetMemoryTool } from 'src/domain/tools/domain/tools/set-memory-tool.entity';
 import { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
-import {
-  InvalidMemoryKeyError,
-  UnexpectedMemoryError,
-} from 'src/domain/memory/application/memory.errors';
+import { UnexpectedMemoryError } from 'src/domain/memory/application/memory.errors';
+import { InvalidMemoryKeyError } from 'src/domain/memory/domain/memory.errors';
 import type { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import type { GetMemoryEntryUseCase } from 'src/domain/memory/application/use-cases/get-memory-entry/get-memory-entry.use-case';
 import type { UpsertMemoryEntryUseCase } from 'src/domain/memory/application/use-cases/upsert-memory-entry/upsert-memory-entry.use-case';
