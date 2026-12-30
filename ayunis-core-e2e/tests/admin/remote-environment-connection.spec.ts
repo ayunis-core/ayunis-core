@@ -33,6 +33,14 @@ const manifest: RunnerManifest = {
       reason: "plugin.json is missing",
     },
   ],
+  warnings: [
+    {
+      name: "ratsinfo",
+      path: "/plugins/ratsinfo/hooks.json",
+      message:
+        "Hooks are not supported by the environment runner; hooks.json is ignored.",
+    },
+  ],
 };
 
 test("an environment that connects with its setup token shows as online with what it offers, and disconnecting it locks the runner out", async ({
@@ -69,6 +77,9 @@ test("an environment that connects with its setup token shows as online with wha
   );
   await expect(page.getByTestId("environment-invalid-items")).toContainText(
     "plugin.json is missing",
+  );
+  await expect(page.getByTestId("environment-warnings")).toContainText(
+    "ratsinfo: Hooks are not supported",
   );
   await expect(page.getByTestId("environment-description")).toHaveAttribute(
     "placeholder",

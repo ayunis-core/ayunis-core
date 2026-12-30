@@ -57,6 +57,17 @@ export class EnvironmentInvalidItemDto {
   reason: string;
 }
 
+export class EnvironmentWarningDto {
+  @ApiPropertyOptional({ description: 'Plugin the warning is about' })
+  name?: string;
+
+  @ApiProperty()
+  path: string;
+
+  @ApiProperty()
+  message: string;
+}
+
 /** What the environment reported about itself when it last connected. */
 export class EnvironmentManifestDto {
   @ApiProperty({ type: EnvironmentCapabilitiesDto })
@@ -80,4 +91,11 @@ export class EnvironmentManifestDto {
     description: 'Plugins and skills the environment skipped, with the reason',
   })
   invalidItems: EnvironmentInvalidItemDto[];
+
+  @ApiProperty({
+    type: [EnvironmentWarningDto],
+    description:
+      'Parts the environment loaded only in part, such as plugin hooks it ignores',
+  })
+  warnings: EnvironmentWarningDto[];
 }

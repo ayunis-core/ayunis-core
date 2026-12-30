@@ -12,10 +12,10 @@ import { afterEach } from 'vitest';
 import type { RunnerConfig, ShellConfig } from '@/config/runner-config';
 import { runConnection } from '@/connection/connection';
 import { createCoreApi } from '@/connection/core-api';
+import { loadConfiguredPlugins, startEnvironment } from '@/environment';
 import { CredentialStore } from '@/connection/credential-store';
 import { createLogger } from '@/log';
 import { createToolServer, unavailableToolReasons } from '@/mcp/tool-server';
-import { buildManifest } from '@/workspace/manifest';
 import { preparePrivateDirectory } from '@/security/private-directory';
 import {
   commandOutputDirectory,
@@ -27,7 +27,7 @@ import type { FakeCore } from './fake-core';
 const APP_DIRECTORY = path.resolve(import.meta.dirname, '..', '..');
 
 /** Starts the runner's source entry point, as the file helper in tests. */
-const TEST_RUNNER_ENTRY = {
+export const TEST_RUNNER_ENTRY = {
   command: process.execPath,
   args: ['--import', 'tsx', path.join(APP_DIRECTORY, 'src', 'main.ts')],
   cwd: APP_DIRECTORY,
@@ -78,6 +78,7 @@ export function testConfig(
     files: 'read-only',
     shell: undefined,
     plugins: [],
+    pluginUser: undefined,
     ...overrides,
   };
 }
@@ -99,15 +100,19 @@ export async function createTestTools(
   config: RunnerConfig,
   executor: CommandExecutor | undefined,
 ): Promise<WorkspaceTool[]> {
+  await prepareCommandOutput(config);
+  const fileSystem = await createRunnerFileSystem(config, TEST_RUNNER_ENTRY);
+  onCleanup(() => fileSystem.close());
+  return createRunnerTools(config, executor, fileSystem);
+}
+
+async function prepareCommandOutput(config: RunnerConfig): Promise<void> {
   if (config.shell) {
     await preparePrivateDirectory(
       commandOutputDirectory(config.stateDirectory),
       'command output directory',
     );
   }
-  const fileSystem = await createRunnerFileSystem(config, TEST_RUNNER_ENTRY);
-  onCleanup(() => fileSystem.close());
-  return createRunnerTools(config, executor, fileSystem);
 }
 
 export interface RunningConnection {
@@ -128,8 +133,15 @@ export async function connect(
   const logs: string[] = [];
   const logger = createLogger((line) => logs.push(line));
   const executor = config.shell && createLocalCommandExecutor();
-  const tools = await createTestTools(config, executor);
-  const manifest = await buildManifest(config, tools, logger);
+  await prepareCommandOutput(config);
+  const environment = await startEnvironment(
+    config,
+    executor,
+    await loadConfiguredPlugins(config),
+    logger,
+    TEST_RUNNER_ENTRY,
+  );
+  onCleanup(() => environment.close());
   const api = createCoreApi({
     apiUrl: core.apiUrl,
     proxy: config.proxy,
@@ -140,11 +152,12 @@ export async function connect(
     api,
     store: new CredentialStore(config.stateDirectory),
     setupToken: config.setupToken,
-    manifest,
+    manifest: environment.manifest,
     runnerVersion: 'test',
     createServer: () =>
       createToolServer({
-        tools,
+        tools: environment.tools,
+        pluginTools: environment.pluginTools,
         unavailable: unavailableToolReasons(config),
         version: 'test',
       }),

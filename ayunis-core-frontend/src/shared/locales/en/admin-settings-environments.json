@@ -83,7 +83,9 @@
     "noInstructions": "The environment has no AGENTS.md.",
     "invalidTitle": "Skipped by the environment",
     "invalidPlugin": "Plugin {{name}}: {{reason}}",
-    "invalidSkill": "Skill {{name}}: {{reason}}"
+    "invalidSkill": "Skill {{name}}: {{reason}}",
+    "warningsTitle": "Loaded only in part",
+    "warning": "{{name}}: {{message}}"
   },
   "delete": {
     "title": "Delete remote environment?",

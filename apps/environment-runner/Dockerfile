@@ -8,6 +8,11 @@
 # by either stay changeable by the other (umask 002, shared group). With the
 # shell on, the file tools' I/O runs in a helper process (the runner's node)
 # with `command` as its effective user.
+#
+# `plugin` (10003, own group) runs the stdio MCP servers of Agent Plugins. With
+# such servers, the runner lets the group `plugin` enter (not list) the state
+# directory to reach the plugins' data in plugin-data/; the runner is a member
+# so it can hand those directories to the group.
 
 ARG NODE_IMAGE=node:22.24.0-trixie-slim
 
@@ -33,8 +38,11 @@ FROM ${NODE_IMAGE} AS runtime
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tini libcap2-bin \
  && groupadd --gid 10000 workspace \
- && useradd --uid 10001 --gid workspace --no-create-home \
+ && groupadd --gid 10003 plugin \
+ && useradd --uid 10001 --gid workspace --groups plugin --no-create-home \
       --home-dir /nonexistent --shell /usr/sbin/nologin runner \
+ && useradd --uid 10003 --gid plugin --no-create-home \
+      --home-dir /nonexistent --shell /usr/sbin/nologin plugin \
  && useradd --uid 10002 --gid workspace --create-home \
       --home-dir /home/command --shell /bin/bash command \
  && chmod 0700 /home/command \
@@ -44,7 +52,7 @@ RUN apt-get update \
  && chown runner:root /opt/environment-runner/node \
  && chmod 0500 /opt/environment-runner/node \
  && setcap cap_setuid,cap_setgid,cap_kill+ep /opt/environment-runner/node \
- && chown runner:workspace /var/lib/environment-runner \
+ && chown runner:plugin /var/lib/environment-runner \
  && chmod 0700 /var/lib/environment-runner \
  && chown runner:workspace /workspace \
  && chmod 2775 /workspace \

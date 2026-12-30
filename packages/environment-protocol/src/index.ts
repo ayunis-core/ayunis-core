@@ -44,6 +44,7 @@ export {
   manifestInvalidItemSchema,
   manifestSkillSchema,
   manifestToolSchema,
+  manifestWarningSchema,
   skillNameSchema,
   toolNameSchema,
   type EnvironmentManifest,
@@ -51,6 +52,7 @@ export {
   type ManifestInvalidItem,
   type ManifestSkill,
   type ManifestTool,
+  type ManifestWarning,
 } from './manifest';
 export {
   parseRunnerRequest,

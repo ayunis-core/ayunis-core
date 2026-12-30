@@ -19,6 +19,7 @@ export interface RunnerManifest {
     path: string;
     reason: string;
   }[];
+  warnings?: { name?: string; path: string; message: string }[];
 }
 
 export async function registerRunner(

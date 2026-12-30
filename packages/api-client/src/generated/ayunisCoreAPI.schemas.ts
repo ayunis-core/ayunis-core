@@ -8858,6 +8858,13 @@ export interface EnvironmentInvalidItemDto {
   reason: string;
 }
 
+export interface EnvironmentWarningDto {
+  /** Plugin the warning is about */
+  name?: string;
+  path: string;
+  message: string;
+}
+
 export interface EnvironmentManifestDto {
   capabilities: EnvironmentCapabilitiesDto;
   tools: EnvironmentToolDto[];
@@ -8869,6 +8876,8 @@ export interface EnvironmentManifestDto {
   skills: EnvironmentSkillDto[];
   /** Plugins and skills the environment skipped, with the reason */
   invalidItems: EnvironmentInvalidItemDto[];
+  /** Parts the environment loaded only in part, such as plugin hooks it ignores */
+  warnings: EnvironmentWarningDto[];
 }
 
 export interface EnvironmentResponseDto {

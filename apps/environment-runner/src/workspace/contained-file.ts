@@ -6,7 +6,7 @@ import { isWithin } from '@/paths';
 
 export type ContainedFile =
   | { readonly kind: 'missing' }
-  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'text'; readonly text: string; readonly canonical: string }
   | { readonly kind: 'invalid'; readonly reason: string };
 
 /**
@@ -34,7 +34,8 @@ export async function readContainedFile(
     };
   }
   try {
-    return await readText(canonical, maxBytes);
+    const content = await readText(canonical, maxBytes);
+    return content.kind === 'text' ? { ...content, canonical } : content;
   } catch (error) {
     return { kind: 'invalid', reason: describeError(error) };
   }
@@ -43,7 +44,10 @@ export async function readContainedFile(
 async function readText(
   path: string,
   maxBytes: number,
-): Promise<ContainedFile> {
+): Promise<
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'invalid'; readonly reason: string }
+> {
   // Without blocking: a FIFO, which a command may leave here, would
   // otherwise wait for a writer forever. It is refused below.
   const handle = await fs.open(

@@ -83,6 +83,27 @@ describe('environment manifest', () => {
     ).toBe(false);
   });
 
+  it('accepts warnings and manifests of runners that send none', () => {
+    const warnings = [
+      {
+        name: 'ratsinfo',
+        path: '/plugins/ratsinfo/hooks.json',
+        message: 'Hooks are not supported; hooks.json is ignored.',
+      },
+    ];
+
+    expect(
+      environmentManifestSchema.parse({ ...manifest, warnings }).warnings,
+    ).toEqual(warnings);
+    expect(environmentManifestSchema.parse(manifest).warnings).toBeUndefined();
+    expect(
+      environmentManifestSchema.safeParse({
+        ...manifest,
+        warnings: [{ path: '/plugins/x' }],
+      }).success,
+    ).toBe(false);
+  });
+
   it('ignores fields added by newer runners of the same protocol version', () => {
     const parsed = openSessionRequestSchema.parse(
       openSession({

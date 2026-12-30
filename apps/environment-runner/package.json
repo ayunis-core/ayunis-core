@@ -21,6 +21,7 @@
   "dependencies": {
     "@ayunis/environment-protocol": "workspace:*",
     "@ayunis/workspace-tools": "workspace:*",
+    "@modelcontextprotocol/client": "catalog:",
     "@modelcontextprotocol/server": "catalog:",
     "undici": "^8.12.2",
     "yaml": "^2.9.0",
@@ -28,7 +29,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@modelcontextprotocol/client": "catalog:",
     "@types/node": "^24.12.2",
     "eslint": "^10.6.0",
     "eslint-config-prettier": "^10.0.1",

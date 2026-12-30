@@ -68,6 +68,14 @@ const MANIFEST: EnvironmentManifest = {
       reason: 'plugin.json is missing',
     },
   ],
+  warnings: [
+    {
+      name: 'ratsinfo',
+      path: '/plugins/ratsinfo/hooks.json',
+      message:
+        'Hooks are not supported by the environment runner; hooks.json is ignored.',
+    },
+  ],
 };
 
 const FAST_BACKOFF = {

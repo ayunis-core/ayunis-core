@@ -44,7 +44,14 @@ export interface RunnerConfig {
   readonly files: 'read-only' | 'read-write';
   /** Undefined when the shell is off. */
   readonly shell: ShellConfig | undefined;
+  /** Absolute paths of Agent Plugin directories, in the configured order. */
   readonly plugins: readonly string[];
+  /**
+   * Runs the plugins' stdio MCP servers. Undefined runs them as the runner's
+   * own user, which only tests do.
+   */
+  readonly pluginUser:
+    { readonly uid: number; readonly gid: number } | undefined;
 }
 
 type Environment = Readonly<Record<string, string | undefined>>;
@@ -82,7 +89,8 @@ export async function loadRunnerConfig(
           },
         }
       : undefined,
-    plugins: file.plugins,
+    plugins: file.plugins.map((plugin) => absolute(plugin, 'plugins')),
+    pluginUser: file.pluginUser,
   };
 }
 
