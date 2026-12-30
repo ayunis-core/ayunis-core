@@ -1,0 +1,16 @@
+# Used instead of the root .dockerignore when building with
+# -f apps/environment-runner/Dockerfile from the repository root. The image
+# needs only the runner and the workspace packages it bundles.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!patches
+!packages/environment-protocol
+!packages/workspace-tools
+!apps/environment-runner
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*

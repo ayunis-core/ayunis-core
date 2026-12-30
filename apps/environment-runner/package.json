@@ -1,0 +1,48 @@
+{
+  "name": "@ayunis/environment-runner",
+  "version": "0.1.0",
+  "description": "Connects a host's working directory, shell and tools to Ayunis as a remote environment",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/main.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:image": "vitest run --config vitest.image.config.ts",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "deps:check": "madge --circular --extensions ts src"
+  },
+  "dependencies": {
+    "@ayunis/environment-protocol": "workspace:*",
+    "@ayunis/workspace-tools": "workspace:*",
+    "@modelcontextprotocol/server": "catalog:",
+    "undici": "^8.12.2",
+    "yaml": "^2.9.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "catalog:",
+    "@types/node": "^24.12.2",
+    "eslint": "^10.6.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-sonarjs": "^4.2.1",
+    "eslint-plugin-unused-imports": "^4.1.4",
+    "globals": "^16.0.0",
+    "knip": "^6.24.0",
+    "madge": "^8.0.0",
+    "prettier": "^3.9.4",
+    "tsup": "^9.0.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.64.0",
+    "vitest": "^4.1.9"
+  }
+}

@@ -15,6 +15,7 @@ ayunis-core/
 ├── ayunis-core-backend/       # NestJS API server
 ├── ayunis-core-frontend/      # React SPA (Feature-Sliced Design)
 ├── apps/outlook/              # Standalone Outlook add-in
+├── apps/environment-runner/   # Remote environment runner (Docker image hosts install)
 ├── ayunis-core-code-execution/# Sandboxed code execution microservice
 ├── ayunis-core-anonymize/     # PII anonymization service
 ├── packages/inference/        # Provider-agnostic inference contracts

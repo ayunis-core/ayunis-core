@@ -1,0 +1,90 @@
+name: Environment Runner
+
+on:
+  pull_request:
+    paths:
+      - 'apps/environment-runner/**'
+      - 'packages/environment-protocol/**'
+      - 'packages/workspace-tools/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/environment-runner.yml'
+      - '.github/actions/setup-node-pnpm/action.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/environment-runner/**'
+      - 'packages/environment-protocol/**'
+      - 'packages/workspace-tools/**'
+      - 'pnpm-lock.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/environment-runner
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      # Workspace deps resolve via their built `dist`, which `pnpm install`
+      # does not produce — build the dep closure first.
+      - name: Build workspace dependencies
+        run: pnpm --filter "@ayunis/environment-runner^..." build
+
+      - name: Run TypeScript type check
+        run: pnpm run typecheck
+
+      - name: Run linter
+        run: pnpm run lint
+
+      - name: Run tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check circular dependencies
+        run: pnpm run deps:check
+
+  # Builds the image for each architecture on a runner of that architecture
+  # (as build-images.yml publishes it) and runs the image tests against it:
+  # command user, credential and environment isolation, the read-only mount
+  # check, proxy and restart. Nothing is pushed.
+  image:
+    name: Image (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [amd64, arm64]
+    runs-on: ${{ matrix.platform == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Build image
+        run: docker build -f apps/environment-runner/Dockerfile --target runtime -t environment-runner:ci .
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Build workspace dependencies
+        run: pnpm --filter "@ayunis/environment-runner^..." build
+
+      - name: Run image tests
+        working-directory: apps/environment-runner
+        env:
+          ENVIRONMENT_RUNNER_IMAGE: environment-runner:ci
+        run: pnpm run test:image

@@ -1,10 +1,12 @@
 name: Build & Publish Images
 
-# Publishes the four Core images to GHCR (AYC-588):
+# Publishes the Core images to GHCR (AYC-588):
 #   ayunis-core-app             — frontend + backend (root Dockerfile)
 #   ayunis-core-code-execution  — sandbox orchestrator service
 #   ayunis-core-anonymize       — PII anonymization service
 #   ayunis-core-python-sandbox  — image user code executes in (DOCKER_IMAGE)
+#   environment-runner          — runner municipalities install for remote
+#                                 environments (apps/environment-runner)
 #
 # Pushes to main produce sha-<commit> + latest tags (what staging pulls,
 # AYC-589); release tags produce vX.Y.Z. Pull requests labelled `preview`
@@ -75,6 +77,7 @@ jobs:
           - ayunis-core-code-execution
           - ayunis-core-anonymize
           - ayunis-core-python-sandbox
+          - environment-runner
         platform: [amd64, arm64]
         # Keys here attach to every combination whose `image` matches, so each
         # entry covers both platform legs.
@@ -95,6 +98,13 @@ jobs:
             context: ./ayunis-core-code-execution/sandbox
             dockerfile: ./ayunis-core-code-execution/sandbox/Dockerfile
             target: ''
+          # Built from the repository root for the workspace packages it
+          # bundles; apps/environment-runner/Dockerfile.dockerignore narrows
+          # the context.
+          - image: environment-runner
+            context: .
+            dockerfile: ./apps/environment-runner/Dockerfile
+            target: runtime
     runs-on: ${{ matrix.platform == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
       # github.sha, not github.ref: on the push path the ref's tip may already
@@ -135,10 +145,11 @@ jobs:
           platforms: linux/${{ matrix.platform }}
           provenance: false
           labels: ${{ steps.meta.outputs.labels }}
-          # Consumed only by the app Dockerfile: inlined into the frontend
+          # Consumed by the app Dockerfile: inlined into the frontend
           # bundle as VITE_APP_REVISION and exported as ENV APP_REVISION, so
           # both ends report the built commit to AppSignal and the
           # `sourcemaps` job below uploads maps under the same revision.
+          # The environment runner appends it to the version it reports.
           build-args: |
             APP_REVISION=${{ github.event.pull_request.head.sha || github.sha }}
           outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
@@ -194,6 +205,7 @@ jobs:
           - ayunis-core-code-execution
           - ayunis-core-anonymize
           - ayunis-core-python-sandbox
+          - environment-runner
     steps:
       - name: Download digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

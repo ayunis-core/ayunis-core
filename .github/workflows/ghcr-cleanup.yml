@@ -1,8 +1,8 @@
 name: GHCR Cleanup
 
-# Every push to main publishes four sha-* images (build-images.yml), so the
+# Every push to main publishes five sha-* images (build-images.yml), so the
 # packages accumulate fast. This deletes untagged versions and sha-* tags
-# older than the cut-off across the four Core packages. Versions tagged
+# older than the cut-off across the Core packages. Versions tagged
 # vX.Y.Z or latest are safe even though release builds also carry a sha-*
 # tag: the action only deletes a version when ALL of its tags match the
 # image-tags filter (partial matches are kept and logged as warnings — see
@@ -55,7 +55,7 @@ jobs:
         with:
           account: ayunis-core
           token: ${{ secrets.GITHUB_TOKEN }}
-          image-names: 'ayunis-core-app ayunis-core-code-execution ayunis-core-anonymize ayunis-core-python-sandbox'
+          image-names: 'ayunis-core-app ayunis-core-code-execution ayunis-core-anonymize ayunis-core-python-sandbox environment-runner'
           image-tags: 'sha-*'
           tag-selection: both
           cut-off: 4w
