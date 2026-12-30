@@ -66,19 +66,28 @@ function CodeBlock({
       >
         {code}
       </SyntaxHighlighter>
-      <CodeCopyAction code={code} onCopied={onCopied} />
+      <CodeCopyAction
+        code={code}
+        onCopied={onCopied}
+        className="absolute top-1 right-1"
+      />
     </div>
   );
 }
 
-function CodeCopyAction({
+export function CodeCopyAction({
   code,
+  label,
+  className,
   onCopied,
 }: {
   readonly code: string;
+  readonly label?: string;
+  readonly className?: string;
   readonly onCopied?: () => void;
 }) {
   const { t } = useTranslation('chat');
+  const name = label ?? t('chat.copyToClipboard');
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -98,9 +107,9 @@ function CodeCopyAction({
         <Button
           variant="ghost"
           size="icon-sm"
-          className="absolute top-1 right-1"
+          className={className}
           onClick={() => void handleCopy()}
-          aria-label={t('chat.copyToClipboard')}
+          aria-label={name}
         >
           {copied ? (
             <Check className="h-3.5 w-3.5" />
@@ -109,7 +118,7 @@ function CodeCopyAction({
           )}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{t('chat.copyToClipboard')}</TooltipContent>
+      <TooltipContent>{name}</TooltipContent>
     </Tooltip>
   );
 }

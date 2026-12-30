@@ -14,6 +14,17 @@ import type { VisualProps } from './visual-element';
 export const SURFACE =
   'min-w-0 rounded-xl border border-border bg-surface text-sm wrap-anywhere';
 
+/**
+ * Breaks a word that doesn't fit at a syllable, as the visual's `lang` says.
+ * `--unbroken` is up to how many letters a word fits anyway, so that it wraps
+ * as a whole. The hyphens are only drawn: no text, copy or message has them.
+ */
+export const HYPHENATED =
+  'hyphens-auto [hyphenate-limit-chars:var(--unbroken,12)_4_4]';
+
+/** A title is wide enough for most words, even on a phone. */
+export const TITLE_HYPHENATED = cn(HYPHENATED, '[--unbroken:20]');
+
 /** The surface of a chart and of its placeholder, which must match it. */
 export const CHART_SURFACE = cn(
   SURFACE,
@@ -29,7 +40,7 @@ export const CONTENT = cn(
   '[&_table]:my-1! [&_table]:wrap-normal [&_thead]:border-border! [&_tr]:border-border! [&_tbody_tr:last-child]:border-b-0!',
 );
 
-const TONES: Readonly<Record<VisualTone, string>> = {
+export const TONES: Readonly<Record<VisualTone, string>> = {
   neutral: 'bg-fill-strong text-muted-foreground',
   info: 'bg-accent text-primary-soft-foreground',
   success: 'bg-success/15 text-success-foreground',
@@ -78,7 +89,12 @@ export function VisualHeader({
 
 export function VisualTitle({ children }: VisualProps<'visual-title'>) {
   return (
-    <h4 className="m-0! min-w-0 text-sm font-semibold leading-snug!">
+    <h4
+      className={cn(
+        TITLE_HYPHENATED,
+        'm-0! min-w-0 text-sm font-semibold leading-snug!',
+      )}
+    >
       {children}
     </h4>
   );

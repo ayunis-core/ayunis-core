@@ -126,6 +126,78 @@ ${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'Sept
 | Bürgerbüro | Ausweise |
 :::`;
 
+const SCHEDULES = `${VISUAL_EXAMPLES.schedule}
+
+:::schedule[Stellen von {{pii:PERSON_NAME_1}}]
+| | Q1 2026 | Q2 2026 | Q3 2026 | Q4 2026 |
+| --- | --- | --- | --- | --- |
+| Antrag ${SOURCE} | {{pii:PERSON_NAME_1}} prüft ${SOURCE} | | Bescheid | Bescheid |
+| Haushaltskonsolidierungskonzept | | {{pii:PERSON_NAME_1}} | {{pii:PERSON_NAME_1}} | |
+| Laufende Beratung | x | x | x | x |
+:::
+
+:::schedule[Jahresplanung]
+| Maßnahme | Jan | Feb | Mär | Apr | Mai | Jun | Jul | Aug | Sep | Okt | Nov | Dez |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Haushalt | Entwurf | Entwurf | Beratung | Beratung | Beschluss | | | | | | | |
+| Straßenbau | | | | Bauphase | Bauphase | Bauphase | Bauphase | Bauphase | Bauphase | | | |
+:::`;
+
+const LONG_WORDS = `:::schedule[Neubau]
+| Schritt | Januar | Februar | März | April |
+| --- | --- | --- | --- | --- |
+| Bestandsaufnahme | Bestandsaufnahme | | | |
+| Haushaltskonsolidierungskonzept | | Beschluss | | |
+| Vergabe | | | **Ausschreibung** nach [VgV](https://example.org) | Genehmigungsverfahren |
+:::
+
+:::schedule[Jahresplanung]
+| Schritt | Jan | Feb | Mär | Apr | Mai | Jun | Jul | Aug |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rathaus | Beschluss | | | x | x | x | | |
+| Grundstücksverkehrsgenehmigung | | Ausschreibung | | | | | | Abnahme |
+:::
+
+\`\`\`mermaid
+flowchart TD
+  A["Grundstücksverkehrsgenehmigungszuständigkeit klären<br/>Haushaltskonsolidierungskonzept beachten"] --> B{"Bestandsaufnahme vollständig?"}
+  B -->|"Ausschreibungsverfahren"| C(["Veröffentlichung"])
+\`\`\`
+
+:::list{marker=label}
+- Haushaltskonsolidierung: **Bestandsaufnahme** Vorhandene Daten sichten.
+- Woche 2: **Haushaltskonsolidierungskonzeptentwurf** Varianten abstimmen.
+:::
+
+:::card[Grundstücksverkehrsgenehmigungszuständigkeitsübertragungsverordnung]{icon=file-text}
+Text
+:::`;
+
+const FLOWCHARTS = `${VISUAL_EXAMPLES.flowchart}
+
+\`\`\`mermaid
+---
+title: Prüfung durch {{pii:PERSON_NAME_1}}
+---
+graph LR
+  A[Antrag von {{pii:PERSON_NAME_1}} geht ein<br/>1. Online & per Post {{source:123e4567-e89b-12d3-a456-426614174000|Haushalt S. 3}}] --> B{Vollständig?}
+  B -->|"{{pii:PERSON_NAME_1}} sagt ja"| C[Bewilligen]
+  B -. nein .-> D[Ablehnen]
+  subgraph amt [Fachamt Soziales]
+    C --> E((Ende))
+    D --> E
+  end
+  style C fill:#d4edda,stroke:#28a745,color:#155724
+  classDef rot fill:lightcoral
+  class D rot
+  style A fill:#e1f5fe
+\`\`\`
+
+\`\`\`mermaid
+flowchart TD
+  A[Kaputt --> B
+\`\`\``;
+
 const ANSWER = `So läuft ein Wohngeldantrag bei Ihnen ab:
 
 ${VISUAL_EXAMPLES.numberedList}
@@ -201,6 +273,20 @@ export const Charts = { args: { children: CHARTS } };
 export const ChartsNarrow = { args: { children: CHARTS, narrow: true } };
 export const ChartPending = {
   args: { children: VISUAL_EXAMPLES.chart.slice(0, 80), isStreaming: true },
+};
+export const Schedules = { args: { children: SCHEDULES } };
+export const SchedulesNarrow = { args: { children: SCHEDULES, narrow: true } };
+export const LongWords = { args: { children: LONG_WORDS } };
+export const LongWordsNarrow = { args: { children: LONG_WORDS, narrow: true } };
+export const SchedulePending = {
+  args: { children: VISUAL_EXAMPLES.schedule.slice(0, 80), isStreaming: true },
+};
+export const Flowcharts = { args: { children: FLOWCHARTS } };
+export const FlowchartsNarrow = {
+  args: { children: FLOWCHARTS, narrow: true },
+};
+export const FlowchartPending = {
+  args: { children: VISUAL_EXAMPLES.flowchart.slice(0, 80), isStreaming: true },
 };
 export const Columns = { args: { children: VISUAL_EXAMPLES.columns } };
 export const NumberedList = {

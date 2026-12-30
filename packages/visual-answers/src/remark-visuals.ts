@@ -14,7 +14,9 @@ import { directive } from 'micromark-extension-directive';
 import type { Processor } from 'unified';
 import { readDirective, type BuildVisual } from '#/directive.ts';
 import { checklist, isChecklist } from '#/kinds/checklist.ts';
+import { flowchart, isMermaid } from '#/kinds/flowchart.ts';
 import { CONTAINER_KINDS, LEAF_KINDS } from '#/kinds/index.ts';
+import { withLanguage } from '#/language.ts';
 import {
   endOffset,
   isVisual,
@@ -79,6 +81,10 @@ class VisualConverter {
     amongVisuals: boolean,
   ): BlockNode[] {
     if (isDirective(block)) return this.build(block);
+    if (isMermaid(block)) {
+      const pending = this.streaming && isUnclosed(block, this.source);
+      return withLanguage(flowchart(block, pending));
+    }
     if (block.type !== 'paragraph')
       return [this.convertNested(block, inVisual)];
     // While streaming, a last `:::` may be the start of a visual.
@@ -119,13 +125,15 @@ class VisualConverter {
     const placeholderInside =
       last?.type === 'containerDirective' && isUnclosed(last, this.source);
     const build = CONTAINER_KINDS.get(node.name) ?? buildUnknown;
-    return build(
-      { ...directive, children: shown },
-      {
-        pending: unclosed && !placeholderInside,
-        render: this.renderInVisual,
-        isCutOff: this.isCutOff,
-      },
+    return withLanguage(
+      build(
+        { ...directive, children: shown },
+        {
+          pending: unclosed && !placeholderInside,
+          render: this.renderInVisual,
+          isCutOff: this.isCutOff,
+        },
+      ),
     );
   }
 

@@ -281,8 +281,8 @@ allow"), every other call the generic card.
 
 ## Visuals
 
-An answer can contain cards, columns, lists and charts as blocks of its
-Markdown.
+An answer can contain cards, columns, lists, charts, schedules and flowcharts
+as blocks of its Markdown.
 [`@ayunis/visual-answers`](../visual-answers/SUMMARY.md) parses them into
 elements; `src/shared/ui/visuals` has one component per element, typed
 against `VisualElements`, so an element without a component doesn't compile.
@@ -310,6 +310,21 @@ statically. The table itself stays in the page, visually hidden, for copying,
 reading aloud and screen readers. Its names aren't controls there, and what
 its cells cite is listed below the drawing. `VisualBoundary` shows the
 content as text when a drawing can't load or fails.
+
+A `schedule` is one real table, whose merged cells are the bars. Each bar also
+names its periods in visually hidden text.
+
+A flowchart is Mermaid code, and Mermaid only parses and arranges it
+(`src/shared/ui/visuals/flowchart`, loaded with an answer's first flowchart).
+`readFlowchart` keeps what the code says: steps, connections, groups and
+tones. Mermaid then arranges a source written from that, whose labels are
+letters as wide as the texts (`layout-source.ts`), and `FlowchartDrawing`
+draws the positions in the chat's own components. So links, scripts, images
+and styles in the code, or Mermaid syntax in a name, never reach the page, and
+colours follow the theme. Settings go into that source: `mermaid.initialize`
+is global and would change the diagrams of Web's artifact viewer. The steps in
+words are the text version. Code Mermaid can't read, and other Mermaid
+diagrams, stay code blocks.
 
 The design system's Storybook (`./storybook up`) shows every visual under
 "Chat/Visual answers", light and dark, at chat width and at 360 px, and at

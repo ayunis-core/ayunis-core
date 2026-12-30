@@ -99,7 +99,10 @@
       "tasksDone": "{{done}} von {{total}}",
       "ticked": "Erledigt:",
       "open": "Offen:",
-      "downloadChart": "Diagramm als Bild herunterladen"
+      "downloadChart": "Diagramm als Bild herunterladen",
+      "copyFlowchart": "Code des Diagramms kopieren",
+      "nextStep": "weiter mit",
+      "lastStep": "Hier endet der Ablauf."
     },
     "piiMask": {
       "tooltip": "{{category}} — vor dem Senden an das KI-Modell anonymisiert",

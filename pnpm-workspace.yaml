@@ -20,6 +20,7 @@ catalog:
   sonner: ^2.0.8
   recharts: ^3.10.1
   lucide-react: ^1.55.0
+  mermaid: ^11.17.2
   tailwindcss: ^4.3.3
   '@tailwindcss/vite': ^4.3.3
   '@mistralai/mistralai': ^3.4.0

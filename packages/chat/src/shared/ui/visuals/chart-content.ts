@@ -5,18 +5,14 @@ import {
   type HastNode,
 } from '#/shared/lib/markdown/hast.ts';
 import { resolvePiiTokens } from '#/shared/lib/markdown/pii-token.ts';
-import type { SourceCitation } from '#/shared/lib/markdown/source-citation.ts';
-
-export type ChartSource =
-  | { readonly citation: SourceCitation }
-  | { readonly href: string; readonly label: string };
+import type { VisualSource } from './beside-drawing';
 
 export interface ChartContent {
   readonly title: string;
   readonly categories: string[];
   readonly series: { label: string; values: (number | null)[] }[];
   /** What the table's cells cite, each source once. */
-  readonly sources: ChartSource[];
+  readonly sources: VisualSource[];
 }
 
 /** What a chart draws, read from its rendered title and table. */
@@ -71,7 +67,7 @@ function textOf(node: HastNode): string {
   return 'children' in node ? (node.children ?? []).map(textOf).join('') : '';
 }
 
-function sourcesIn(nodes: HastElement[]): ChartSource[] {
+function sourcesIn(nodes: HastElement[]): VisualSource[] {
   const found = nodes
     .flatMap((node) => [...elements(node, 'span'), ...elements(node, 'a')])
     .flatMap((node) => sourceOf(node) ?? []);

@@ -17,13 +17,20 @@ export function speakableMessageText(container: Element): string {
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
-/** Whether markdown leaves anything to read once code blocks are dropped. */
+const FLOWCHART_FENCE = /^ {0,3}(?:`{3,}|~{3,})[ \t]*mermaid\b/i;
+
+/**
+ * Whether markdown leaves anything to read once code blocks are dropped. A
+ * flowchart is read as its steps.
+ */
 export function hasSpeakableText(markdown: string): boolean {
   let openFence: string | undefined;
   for (const line of markdown.split('\n')) {
     const fence = FENCE.exec(line)?.[1];
     if (openFence) {
       if (fence?.startsWith(openFence)) openFence = undefined;
+    } else if (FLOWCHART_FENCE.test(line)) {
+      return true;
     } else if (fence) {
       openFence = fence;
     } else if (line.trim()) {
