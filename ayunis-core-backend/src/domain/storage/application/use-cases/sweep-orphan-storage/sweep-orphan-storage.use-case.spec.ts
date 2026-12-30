@@ -1,10 +1,8 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
-import {
-  ORPHAN_STORAGE_SAFETY_WINDOW_MS,
-  SweepOrphanStorageUseCase,
-} from './sweep-orphan-storage.use-case';
+import { SweepOrphanStorageUseCase } from './sweep-orphan-storage.use-case';
+import { ORPHAN_STORAGE_SAFETY_WINDOW_MS } from 'src/domain/storage/domain/orphan-org-storage';
 import { ObjectStoragePort } from 'src/domain/storage/application/ports/object-storage.port';
 import { FindAllOrgIdsUseCase } from 'src/iam/orgs/application/use-cases/find-all-org-ids/find-all-org-ids.use-case';
 import { PurgeOrgStorageUseCase } from 'src/domain/storage/application/use-cases/purge-org-storage/purge-org-storage.use-case';

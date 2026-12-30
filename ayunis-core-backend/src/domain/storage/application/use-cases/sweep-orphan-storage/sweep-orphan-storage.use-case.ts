@@ -2,18 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { FindAllOrgIdsUseCase } from 'src/iam/orgs/application/use-cases/find-all-org-ids/find-all-org-ids.use-case';
 import { ObjectStoragePort } from 'src/domain/storage/application/ports/object-storage.port';
-import type { StorageObjectSummary } from 'src/domain/storage/application/ports/object-storage.port';
 import { PurgeOrgStorageUseCase } from 'src/domain/storage/application/use-cases/purge-org-storage/purge-org-storage.use-case';
 import { PurgeOrgStorageCommand } from 'src/domain/storage/application/use-cases/purge-org-storage/purge-org-storage.command';
-import { extractOrgIdFromKey } from 'src/domain/storage/domain/org-storage-layout';
-
-/**
- * How old the newest blob under an org's prefixes must be before the sweeper
- * will purge them. Guards against a race with org creation: a brand-new org may
- * write blobs before (or concurrently with) the org-id snapshot this sweep took,
- * so anything recently touched is left for the next run rather than purged.
- */
-export const ORPHAN_STORAGE_SAFETY_WINDOW_MS = 24 * 60 * 60 * 1000;
+import { selectPurgeableOrgs } from 'src/domain/storage/domain/orphan-org-storage';
 
 export interface SweepOrphanStorageResult {
   storageOrgCount: number;
@@ -51,28 +42,19 @@ export class SweepOrphanStorageUseCase {
     const existingOrgIds = new Set<string>(
       await this.findAllOrgIdsUseCase.execute(),
     );
-    const summaries = await this.objectStorage.listObjectsWithMetadata();
-    const newestByOrg = this.groupNewestByOrg(summaries);
+    const objects = await this.objectStorage.listObjectsWithMetadata();
+    const { storageOrgIds, orphanOrgIds, purgeableOrgIds } =
+      selectPurgeableOrgs(objects, existingOrgIds, new Date());
 
-    const cutoff = Date.now() - ORPHAN_STORAGE_SAFETY_WINDOW_MS;
     const result: SweepOrphanStorageResult = {
-      storageOrgCount: newestByOrg.size,
-      orphanOrgCount: 0,
+      storageOrgCount: storageOrgIds.length,
+      orphanOrgCount: orphanOrgIds.length,
       purgedOrgCount: 0,
-      skippedRecentOrgCount: 0,
+      skippedRecentOrgCount: orphanOrgIds.length - purgeableOrgIds.length,
       deletedObjectCount: 0,
       failedObjectCount: 0,
     };
-
-    for (const [orgId, newest] of newestByOrg) {
-      if (existingOrgIds.has(orgId)) {
-        continue;
-      }
-      result.orphanOrgCount++;
-      if (newest > cutoff) {
-        result.skippedRecentOrgCount++;
-        continue;
-      }
+    for (const orgId of purgeableOrgIds) {
       await this.purgeOrphan(orgId as UUID, result);
     }
 
@@ -91,29 +73,5 @@ export class SweepOrphanStorageUseCase {
     result.purgedOrgCount++;
     result.deletedObjectCount += purge.deletedCount;
     result.failedObjectCount += purge.failedCount;
-  }
-
-  /**
-   * Maps each org id present in storage to the epoch-ms of its newest blob.
-   * A blob whose last-modified time is unknown counts as "now" so an org is
-   * never purged on the strength of a missing timestamp.
-   */
-  private groupNewestByOrg(
-    summaries: StorageObjectSummary[],
-  ): Map<string, number> {
-    const now = Date.now();
-    const newestByOrg = new Map<string, number>();
-    for (const summary of summaries) {
-      const orgId = extractOrgIdFromKey(summary.objectName);
-      if (!orgId) {
-        continue;
-      }
-      const modified = summary.lastModified?.getTime() ?? now;
-      const current = newestByOrg.get(orgId);
-      if (current === undefined || modified > current) {
-        newestByOrg.set(orgId, modified);
-      }
-    }
-    return newestByOrg;
   }
 }
