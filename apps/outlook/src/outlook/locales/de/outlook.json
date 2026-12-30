@@ -4,7 +4,6 @@
     "loading": "Wird geladen …",
     "signIn": "Anmelden",
     "signingIn": "Anmeldung läuft …",
-    "signOut": "Abmelden",
     "switchAccount": "Anderes Konto verwenden",
     "dialogClosed": "Wenn Sie die Anmeldung im Anmeldefenster abgeschlossen haben, wählen Sie erneut „Anmelden“, um die Verbindung herzustellen.",
     "error": {
@@ -17,19 +16,5 @@
   "dialog": {
     "connecting": "Verbindung mit Outlook wird hergestellt …",
     "outlookRequired": "Schließen Sie dieses Fenster und wählen Sie im Ayunis-Core-Add-in in Outlook „Anmelden“, um die Anmeldung abzuschließen."
-  },
-  "chat": {
-    "newChat": "Neuer Chat",
-    "history": "Verlauf",
-    "signOut": "Abmelden",
-    "requestFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
-    "prepareReply": "Antwort vorbereiten",
-    "summarizeEmail": "E-Mail zusammenfassen",
-    "anonymous": "Anonymer Chat",
-    "unavailable": "Der Chat ist für dieses Konto nicht verfügbar.",
-    "previousPage": "Zurück",
-    "nextPage": "Weiter",
-    "retry": "Erneut versuchen",
-    "dismiss": "Schließen"
   }
 }

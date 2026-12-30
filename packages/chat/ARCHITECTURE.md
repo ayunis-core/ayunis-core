@@ -95,12 +95,12 @@ The engine shows nothing itself: it raises notices that the host's
 Every host mounts the session runtime, `ChatRuntimeProvider` from
 `@ayunis/chat/engine`, once at its app or pane root; the screens are thread
 scopes of it (`ThreadProvider`, `null` for a new chat), so a run is never
-handed from one screen to another. The compact signed-in entry point takes the
-session identity from the host, runs on the surrounding runtime and owns the
-pane's query client and new/history/thread screen selection. The host frame gets view state, navigation actions and a
-renderer for the selected canonical screen. Its domain integrations flow
-through typed events and the existing tool/card registries. Web continues to
-compose the screens through its router and query client.
+handed from one screen to another. The Office apps render one chat pane,
+`OfficeChatPane` from `@ayunis/office-addin/chat-pane`, which composes its
+new chat, conversation and history from the UI parts and owns its query
+client and screen selection; an app adds its tools, tool cards, starters,
+greeting and current item. Web continues to compose the screens through its
+router and query client.
 
 | Boundary             | Contract                                                     | Valid host responsibility                                                        |
 | -------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -135,15 +135,15 @@ Visual evidence is captured at the affected viewport during each migration PR;
 it is not stored as brittle screenshot assertions. Durable tests protect the
 user-visible behavior behind each state.
 
-| State               | Canonical Web baseline                                                 | Outlook baseline                                                                    | Durable checks                                                                                                                                                        |
-| ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New chat            | Web greeting, workspace context, backdrop, composer lift, privacy hint | Same product shell at pane width with mail greeting and starter prompts             | `new-chat-first-message.spec.ts`, `new-chat.test.tsx`, `new-thread.test.tsx`, `onboarding-hint.spec.ts`, `pane-new-chat.spec.ts`, `embedded-pane.spec.ts`             |
-| Active conversation | Shared messages/timeline, streaming, Stop, citations, PII reveal       | Same conversation/runtime with Office tools and pane navigation                     | `send-message.spec.ts`, `background-run.spec.ts`, `pane-chat.spec.ts`, `pane-review-regressions.spec.ts`                                                              |
-| Composer            | Web spacing, prompt history, send/stop, voice, anonymous mode          | Same hierarchy and interactions within the narrow pane                              | `new-chat-composer.test.tsx`, `draft-persistence.spec.ts`, `pane-review-regressions.spec.ts`                                                                          |
-| Model picker        | Desktop modes plus `More models`; phone lists models inline            | `layout: 'narrow'` keeps the desktop hierarchy; existing-chat selector stays locked | `ModelSelectorMenu.test.tsx`, `model-modes.spec.ts`, `embedded-pane.spec.ts`                                                                                          |
-| Attachments         | Pending/processing/error/ready states and send gating                  | Same states through the bearer transport                                            | `new-chat-slow-file.spec.ts`, `pdf-upload.spec.ts`, `pane-upload.spec.ts`, `pane-new-chat.spec.ts`                                                                    |
-| History             | Web-scoped rows, pin, Move to workspace, delete, pagination in the URL | Outlook-scoped rows; Back to start preserves draft while New chat clears it         | `test-host/neutral-host.test.tsx`, `history-scope.spec.ts`, `content-search.spec.ts`, `pane-chat.spec.ts`, `embedded-pane.spec.ts`, `pane-review-regressions.spec.ts` |
-| Notices/errors      | Provider fault, unavailable model and retry states                     | Shared notices plus pane sign-in/retry recovery                                     | `model-provider-fault.spec.ts`, `embedded-pane.spec.ts`                                                                                                               |
+| State               | Canonical Web baseline                                                 | Office pane baseline                                                                | Durable checks                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| New chat            | Web greeting, workspace context, backdrop, composer lift, privacy hint | Same product shell at pane width with the app's greeting and starter prompts        | `new-chat-first-message.spec.ts`, `new-chat.test.tsx`, `new-thread.test.tsx`, `onboarding-hint.spec.ts`, `pane-new-chat.spec.ts`, `embedded-pane.spec.ts`, `excel/task-pane.spec.ts`             |
+| Active conversation | Shared messages/timeline, streaming, Stop, citations, PII reveal       | Same conversation/runtime with Office tools and pane navigation                     | `send-message.spec.ts`, `background-run.spec.ts`, `pane-chat.spec.ts`, `pane-review-regressions.spec.ts`, `excel/task-pane.spec.ts`                                                              |
+| Composer            | Web spacing, prompt history, send/stop, voice, anonymous mode          | Same hierarchy and interactions within the narrow pane                              | `new-chat-composer.test.tsx`, `draft-persistence.spec.ts`, `pane-review-regressions.spec.ts`                                                                                                     |
+| Model picker        | Desktop modes plus `More models`; phone lists models inline            | `layout: 'narrow'` keeps the desktop hierarchy; existing-chat selector stays locked | `ModelSelectorMenu.test.tsx`, `model-modes.spec.ts`, `embedded-pane.spec.ts`                                                                                                                     |
+| Attachments         | Pending/processing/error/ready states and send gating                  | Same states through the bearer transport                                            | `new-chat-slow-file.spec.ts`, `pdf-upload.spec.ts`, `pane-upload.spec.ts`, `pane-new-chat.spec.ts`                                                                                               |
+| History             | Web-scoped rows, pin, Move to workspace, delete, pagination in the URL | Surface-scoped rows; Back to start preserves draft while New chat clears it         | `test-host/neutral-host.test.tsx`, `history-scope.spec.ts`, `content-search.spec.ts`, `pane-chat.spec.ts`, `embedded-pane.spec.ts`, `pane-review-regressions.spec.ts`, `excel/task-pane.spec.ts` |
+| Notices/errors      | Provider fault, unavailable model and retry states                     | Shared notices plus pane sign-in/retry recovery                                     | `model-provider-fault.spec.ts`, `embedded-pane.spec.ts`                                                                                                                                          |
 
 ## Migration rule
 
@@ -151,7 +151,8 @@ Extract from Web first, verify Web is unchanged, then adopt the package entry in
 Outlook and future surfaces. A migration is incomplete while a host retains a
 parallel run lifecycle or a second implementation of package-owned product UI.
 
-Web and Outlook render only the package screens, each with a `ChatConfig`.
+Web renders the package screens, each with a `ChatConfig`; the Office apps
+render the Office chat pane, composed from the parts.
 The neutral test host (`src/test-host`) builds the chat from `ChatConfig`
 alone and proves send, stream, stop, rejoin, switching chats mid-stream, a
 client tool, rename, delete and the history's pages;
