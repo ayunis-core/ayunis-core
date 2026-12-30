@@ -3,6 +3,7 @@ import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { Favorite } from 'src/domain/favorites/domain/favorite.entity';
+import { reorderFavorites } from 'src/domain/favorites/domain/favorite-order';
 import { FavoritesRepository } from 'src/domain/favorites/application/ports/favorites-repository.port';
 import { UnexpectedFavoriteError } from 'src/domain/favorites/application/favorites.errors';
 import { ReorderFavoritesCommand } from './reorder-favorites.command';
@@ -27,34 +28,13 @@ export class ReorderFavoritesUseCase {
     );
     const userId = this.requireUserId();
     const current = await this.favoritesRepository.findAllByUserId(userId);
-    const currentById = new Map(
-      current.map((favorite) => [favorite.id, favorite]),
-    );
-    const requested = this.resolveRequested(command.favoriteIds, currentById);
-    const requestedIds = new Set(requested.map((favorite) => favorite.id));
-    const ordered = [
-      ...requested,
-      ...current.filter((favorite) => !requestedIds.has(favorite.id)),
-    ];
+    const ordered = reorderFavorites(current, command.favoriteIds);
 
     await this.favoritesRepository.reorder(
       userId,
       ordered.map((favorite) => favorite.id),
     );
-    return ordered.map((favorite, position) => {
-      favorite.position = position;
-      return favorite;
-    });
-  }
-
-  private resolveRequested(
-    favoriteIds: UUID[],
-    currentById: Map<UUID, Favorite>,
-  ): Favorite[] {
-    return [...new Set(favoriteIds)].flatMap((id) => {
-      const favorite = currentById.get(id);
-      return favorite ? [favorite] : [];
-    });
+    return ordered;
   }
 
   private requireUserId(): UUID {
