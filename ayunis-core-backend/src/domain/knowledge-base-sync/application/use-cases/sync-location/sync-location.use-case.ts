@@ -25,7 +25,7 @@ import { throttlePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-sch
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { CheckSourceFileAcceptanceQuery } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.query';
 import { CheckSourceFileAcceptanceUseCase } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
-import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection.model';
+import { SourceFileRejection } from 'src/domain/sources/domain/source-file-rejection.enum';
 import { SyncLocationCommand } from './sync-location.command';
 import {
   SyncLocationOutcome,

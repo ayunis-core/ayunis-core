@@ -110,7 +110,7 @@ export class CompleteSourceUploadUseCase {
     session: SourceUploadSession,
     command: CompleteSourceUploadCommand,
   ): Promise<boolean> {
-    if (session.expiresAt.getTime() <= Date.now()) {
+    if (session.isExpired(new Date())) {
       if (await this.expire(session)) {
         throw new SourceUploadExpiredError(session.id);
       }

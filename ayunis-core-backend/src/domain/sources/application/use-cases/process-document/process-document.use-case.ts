@@ -205,7 +205,6 @@ export class ProcessDocumentUseCase {
       throw new Error(`Source ${sourceId} is not a TextSource`);
     }
 
-    const processingStartedAt = new Date();
     const alive =
       await this.sourceRepository.refreshProcessingHeartbeat(sourceId);
     if (!alive) {
@@ -213,7 +212,6 @@ export class ProcessDocumentUseCase {
       await this.cleanupMinioFile(cleanupPath);
       return null;
     }
-    source.processingStartedAt = processingStartedAt;
 
     return source;
   }

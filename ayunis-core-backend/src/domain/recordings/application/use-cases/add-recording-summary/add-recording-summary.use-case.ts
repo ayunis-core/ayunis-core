@@ -17,10 +17,8 @@ import { RecordingSummaryScheduler } from 'src/domain/recordings/application/ser
 import { RecordingSummaryTemplateService } from 'src/domain/recordings/application/services/recording-summary-template.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { hasUsableContent } from 'src/domain/sources/domain/source-availability';
 import { AddRecordingSummaryCommand } from './add-recording-summary.command';
-
-const TRANSCRIBED = [SourceStatus.READY, SourceStatus.REINDEXING];
 
 /**
  * "Add minutes": minutes from a template the user can read for a recording
@@ -75,7 +73,7 @@ export class AddRecordingSummaryUseCase {
     const audio = (await this.recordings.findAudio([recording.id])).get(
       recording.id,
     );
-    if (!audio || !TRANSCRIBED.includes(audio.sourceStatus)) {
+    if (!audio || !hasUsableContent(audio.sourceStatus)) {
       throw new RecordingTranscriptNotReadyError(recording.id);
     }
     const summary = await this.summaries.createAdded(

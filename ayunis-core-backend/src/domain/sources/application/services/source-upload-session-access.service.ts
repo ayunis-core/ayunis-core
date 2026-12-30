@@ -4,7 +4,6 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import { SourceUploadSession } from 'src/domain/sources/domain/upload/source-upload-session.entity';
-import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import {
   SourceUploadExpiredError,
   SourceUploadNotFoundError,
@@ -34,10 +33,7 @@ export class SourceUploadSessionAccessService {
   /** A session the browser may still transfer bytes for. */
   async requireTransferable(uploadId: UUID): Promise<SourceUploadSession> {
     const session = await this.requireOwned(uploadId);
-    if (
-      session.status !== SourceUploadSessionStatus.PENDING ||
-      session.expiresAt.getTime() <= Date.now()
-    ) {
+    if (!session.isTransferable(new Date())) {
       throw new SourceUploadExpiredError(uploadId);
     }
     return session;

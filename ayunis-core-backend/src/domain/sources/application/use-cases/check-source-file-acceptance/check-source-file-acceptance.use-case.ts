@@ -5,11 +5,9 @@ import transcriptionConfig from 'src/config/transcription.config';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { detectFileType } from 'src/common/util/file-type';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
-import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection.model';
-import {
-  isDocumentPipelineFile,
-  maxSourceFileBytes,
-} from 'src/domain/sources/application/util/source-file-limits.util';
+import { SourceFileRejection } from 'src/domain/sources/domain/source-file-rejection.enum';
+import { sourceFileRejection } from 'src/domain/sources/domain/source-file-acceptance';
+import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import { CheckSourceFileAcceptanceQuery } from './check-source-file-acceptance.query';
 
 /**
@@ -30,16 +28,16 @@ export class CheckSourceFileAcceptanceUseCase {
   execute(
     query: CheckSourceFileAcceptanceQuery,
   ): Promise<SourceFileRejection | null> {
-    const detected = detectFileType('', query.fileName);
-    if (!isDocumentPipelineFile(detected))
-      return Promise.resolve(SourceFileRejection.UNSUPPORTED_TYPE);
-    const maxBytes = maxSourceFileBytes(detected, {
-      documentMaxBytes: query.maxFileSizeBytes,
-      pdfMaxBytes: this.sourceUpload.pdfMaxBytes,
-      audioMaxBytes: this.transcription.maxUploadBytes,
-    });
     return Promise.resolve(
-      query.size > maxBytes ? SourceFileRejection.TOO_LARGE : null,
+      sourceFileRejection(
+        { type: detectFileType('', query.fileName), size: query.size },
+        SourceUploadTargetType.KNOWLEDGE_BASE,
+        {
+          documentMaxBytes: query.maxFileSizeBytes,
+          pdfMaxBytes: this.sourceUpload.pdfMaxBytes,
+          audioMaxBytes: this.transcription.maxUploadBytes,
+        },
+      ),
     );
   }
 }

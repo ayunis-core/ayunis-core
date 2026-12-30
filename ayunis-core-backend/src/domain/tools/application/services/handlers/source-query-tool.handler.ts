@@ -9,7 +9,7 @@ import {
   ToolExecutionHandler,
 } from 'src/domain/tools/application/ports/execution.handler.port';
 import { handleEmbeddingError } from 'src/domain/tools/application/util/embedding-error.util';
-import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
+import { isCitable } from 'src/domain/sources/domain/source-citation';
 import { SourceNotFoundError } from 'src/domain/sources/application/sources.errors';
 
 @Injectable()
@@ -42,7 +42,7 @@ export class SourceQueryToolHandler extends ToolExecutionHandler {
         chunkId: chunk.id,
         sourceId: result.sourceId,
         sourceName: result.sourceName,
-        citable: result.sourceCreatedBy !== SourceCreator.SYSTEM,
+        citable: isCitable(result.sourceCreatedBy),
         content: chunk.content,
         startLine: (chunk.meta.startLine as number | undefined) ?? null,
         endLine: (chunk.meta.endLine as number | undefined) ?? null,

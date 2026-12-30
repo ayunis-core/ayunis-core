@@ -63,6 +63,12 @@ export abstract class Source {
     this.updatedAt = params.updatedAt ?? new Date();
   }
 
+  fail(message: string, code: SourceProcessingErrorCode): void {
+    this.status = SourceStatus.FAILED;
+    this.processingError = message;
+    this.processingErrorCode = code;
+  }
+
   /** The uploaded file this source was read from, or null without one. */
   storedOriginal(): StoredOriginal | null {
     if (this.storageKey === null) return null;
