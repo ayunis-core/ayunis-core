@@ -87,3 +87,14 @@ export class McpInvalidConfigKeysError extends McpError {
     );
   }
 }
+
+export class InvalidServerUrlError extends McpError {
+  constructor(serverUrl: string, metadata?: ErrorMetadata) {
+    super(
+      `Invalid server URL: ${serverUrl}`,
+      McpErrorCode.INVALID_SERVER_URL,
+      400,
+      metadata,
+    );
+  }
+}

@@ -5,8 +5,6 @@ import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-inte
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
 export class CustomMcpIntegration extends SchemaConfiguredMcpIntegration {
-  private _serverUrl: string;
-
   constructor(params: {
     id?: UUID;
     orgId: UUID;
@@ -29,6 +27,7 @@ export class CustomMcpIntegration extends SchemaConfiguredMcpIntegration {
       id: params.id,
       orgId: params.orgId,
       name: params.name,
+      serverUrl: params.serverUrl,
       enabled: params.enabled,
       createdAt: params.createdAt,
       updatedAt: params.updatedAt,
@@ -42,20 +41,13 @@ export class CustomMcpIntegration extends SchemaConfiguredMcpIntegration {
       configSchema: params.configSchema,
       orgConfigValues: params.orgConfigValues,
     });
-
-    this._serverUrl = params.serverUrl;
   }
 
   get kind(): McpIntegrationKind {
     return McpIntegrationKind.CUSTOM;
   }
 
-  get serverUrl(): string {
-    return this._serverUrl;
-  }
-
-  updateServerUrl(serverUrl: string): void {
-    this._serverUrl = serverUrl;
-    this.touch();
+  protected assertServerUrlEditable(): void {
+    // A custom integration belongs to the organization.
   }
 }

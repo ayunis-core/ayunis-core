@@ -16,8 +16,10 @@ import type { ValidateMcpIntegrationUseCase } from 'src/domain/mcp/application/u
 import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
-import { InvalidServerUrlError } from 'src/domain/mcp/application/mcp.errors';
-import { McpValidationFailedError } from 'src/domain/mcp/domain/mcp.errors';
+import {
+  InvalidServerUrlError,
+  McpValidationFailedError,
+} from 'src/domain/mcp/domain/mcp.errors';
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 
 describe('UpdateMcpIntegrationUseCase — server URL', () => {

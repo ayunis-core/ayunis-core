@@ -21,7 +21,7 @@ import {
   type ConfigField,
 } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import { MarketplaceIntegrationInstalledEvent } from 'src/domain/mcp/application/events/marketplace-integration-installed.event';
-import { isValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
+import { marketplaceInstallServerUrl } from 'src/domain/mcp/domain/marketplace-server-url';
 import type {
   IntegrationConfigFieldDto,
   IntegrationConfigSchemaDto,
@@ -29,13 +29,8 @@ import type {
 } from 'src/common/clients/marketplace/generated/ayunisMarketplaceAPI.schemas';
 import {
   DuplicateMarketplaceMcpIntegrationError,
-  InvalidServerUrlError,
   UnexpectedMcpError,
 } from 'src/domain/mcp/application/mcp.errors';
-import {
-  McpMissingRequiredConfigError,
-  McpValidationFailedError,
-} from 'src/domain/mcp/domain/mcp.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { UUID } from 'crypto';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
@@ -189,26 +184,14 @@ export class InstallMarketplaceIntegrationUseCase {
     marketplace: IntegrationResponseDto,
     requestedServerUrl: string | undefined,
   ): string {
-    if (!marketplace.customerProvidesServerUrl) {
-      if (requestedServerUrl !== undefined) {
-        throw new McpValidationFailedError(
-          marketplace.identifier,
-          marketplace.name,
-          'The server URL is fixed by the marketplace.',
-          'serverUrl',
-        );
-      }
-      if (!marketplace.serverUrl) {
-        throw new UnexpectedMcpError(
-          `Marketplace integration '${marketplace.identifier}' has no server URL`,
-        );
-      }
-      return marketplace.serverUrl;
-    }
-    const serverUrl = requestedServerUrl?.trim();
-    if (!serverUrl) throw new McpMissingRequiredConfigError(['serverUrl']);
-    if (!isValidMcpServerUrl(serverUrl)) {
-      throw new InvalidServerUrlError(serverUrl);
+    const serverUrl = marketplaceInstallServerUrl(
+      marketplace,
+      requestedServerUrl,
+    );
+    if (!serverUrl) {
+      throw new UnexpectedMcpError(
+        `Marketplace integration '${marketplace.identifier}' has no server URL`,
+      );
     }
     return serverUrl;
   }

@@ -202,7 +202,9 @@ describe('MarketplaceMcpIntegration', () => {
       const integration = build({ customerProvidesServerUrl: true });
       const previousUpdatedAt = integration.updatedAt;
 
-      integration.updateServerUrl('https://andere.stadt.de/mcp');
+      integration.changeServerUrl('https://andere.stadt.de/mcp', {
+        replacesOAuthClient: false,
+      });
 
       expect(integration.serverUrl).toBe('https://andere.stadt.de/mcp');
       expect(integration.updatedAt.getTime()).toBeGreaterThanOrEqual(
@@ -214,7 +216,9 @@ describe('MarketplaceMcpIntegration', () => {
       const integration = build();
 
       expect(() =>
-        integration.updateServerUrl('https://evil.example.com/mcp'),
+        integration.changeServerUrl('https://evil.example.com/mcp', {
+          replacesOAuthClient: false,
+        }),
       ).toThrow();
       expect(integration.serverUrl).toBe('https://projekte.stadt.de/mcp');
     });

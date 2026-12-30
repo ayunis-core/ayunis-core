@@ -14,11 +14,9 @@ import { MarketplaceIntegrationInstalledEvent } from 'src/domain/mcp/application
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
+import { DuplicateMarketplaceMcpIntegrationError } from 'src/domain/mcp/application/mcp.errors';
 import {
-  DuplicateMarketplaceMcpIntegrationError,
   InvalidServerUrlError,
-} from 'src/domain/mcp/application/mcp.errors';
-import {
   McpMissingRequiredConfigError,
   McpValidationFailedError,
 } from 'src/domain/mcp/domain/mcp.errors';
