@@ -1,39 +1,37 @@
 import { useCallback } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import {
-  getThreadsControllerFindOneQueryKey,
-  useThreadsControllerUnmaskPiiMask,
-} from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { PiiMaskEntry } from '#/shared/ui/markdown/index.ts';
 import { showError, showSuccess } from '#/shared/lib/chat-toasts.ts';
 import { useConfirmDialog } from '#/shared/ui/confirm-dialog.tsx';
 import { mergePiiMasks } from '#/shared/lib/merge-pii-masks.ts';
 import { apiErrorCode } from '#/shared/lib/api-error-code.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 function useUnmaskMutation() {
   const { t } = useTranslation('chat');
   const queryClient = useQueryClient();
-  return useThreadsControllerUnmaskPiiMask({
-    mutation: {
-      onSuccess: async (masks, variables) => {
-        const queryKey = getThreadsControllerFindOneQueryKey(variables.id);
-        await queryClient.cancelQueries({ queryKey });
-        queryClient.setQueryData<GetThreadResponseDto>(queryKey, (thread) =>
-          thread
-            ? { ...thread, piiMasks: mergePiiMasks(thread.piiMasks, masks) }
-            : thread,
-        );
-        showSuccess(t('chat.piiMask.unmaskSuccess'));
-      },
-      onError: (error: unknown) => {
-        showError(
-          apiErrorCode(error) === 'THREAD_PII_MASK_NOT_FOUND'
-            ? t('chat.piiMask.unmaskNotFound')
-            : t('chat.piiMask.unmaskError'),
-        );
-      },
+  const client = useChatClient();
+  return useMutation({
+    mutationFn: ({ id, maskId }: { id: string; maskId: string }) =>
+      client.threads.unmaskPii(id, maskId),
+    onSuccess: async (masks, variables) => {
+      const queryKey = client.keys.thread(variables.id);
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData<GetThreadResponseDto>(queryKey, (thread) =>
+        thread
+          ? { ...thread, piiMasks: mergePiiMasks(thread.piiMasks, masks) }
+          : thread,
+      );
+      showSuccess(t('chat.piiMask.unmaskSuccess'));
+    },
+    onError: (error: unknown) => {
+      showError(
+        apiErrorCode(error) === 'THREAD_PII_MASK_NOT_FOUND'
+          ? t('chat.piiMask.unmaskNotFound')
+          : t('chat.piiMask.unmaskError'),
+      );
     },
   }).mutate;
 }

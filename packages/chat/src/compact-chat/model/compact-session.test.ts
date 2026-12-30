@@ -1,9 +1,10 @@
 import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
+import { createUserChatClient } from '#/user-client/create-user-chat-client.ts';
 import { createCompactSession } from './compact-session.ts';
 
 it('drops cached thread data, unsent drafts, and pending submissions on session reset', () => {
-  const session = createCompactSession(vi.fn());
+  const session = createCompactSession(createUserChatClient());
   const threadId = 'previous-thread';
   const threadKey = getThreadsControllerFindOneQueryKey(threadId);
   const signal = session.lifecycle.getSessionSignal();

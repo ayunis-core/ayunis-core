@@ -1,10 +1,3 @@
-import {
-  threadKnowledgeBasesControllerAddKnowledgeBase,
-  threadMcpIntegrationsControllerAddMcpIntegration,
-  threadSourcesControllerCompleteUpload,
-  threadSourcesControllerCreateUpload,
-  threadsControllerCreate,
-} from '@ayunis/api-client/endpoints';
 import type {
   GetThreadResponseDto,
   ModelMode,
@@ -13,8 +6,7 @@ import type {
   ChatResourceSummary,
   ChatStartOrigin,
 } from '#/shared/config/chat-config.ts';
-
-type ThreadSource = GetThreadResponseDto['sources'][number];
+import type { ChatClient } from '#/shared/api/chat-client.ts';
 import { sourceUploadErrorKey } from '#/shared/lib/composer-errors.ts';
 import type { ThreadRunStart } from '#/shared/lib/started-thread-run.ts';
 import type {
@@ -22,6 +14,8 @@ import type {
   NewChatSourceStatus,
 } from '#/features/attachments/index.ts';
 import { apiErrorCode } from '#/shared/lib/api-error-code.ts';
+
+type ThreadSource = GetThreadResponseDto['sources'][number];
 
 /** Everything a new chat starts with. */
 export interface ChatStartRequest {
@@ -58,11 +52,12 @@ export class ChatStartError extends Error {
 }
 
 async function createThread(
+  client: ChatClient,
   request: ChatStartRequest,
   signal: AbortSignal,
 ): Promise<GetThreadResponseDto> {
   try {
-    return await threadsControllerCreate(
+    return await client.threads.create(
       {
         modelId: request.modelId,
         mode: request.mode,
@@ -82,26 +77,17 @@ async function createThread(
 }
 
 async function uploadSource(
+  client: ChatClient,
   threadId: string,
   source: NewChatSourceFile,
   report: (status: NewChatSourceStatus) => void,
   signal: AbortSignal,
 ): Promise<ThreadSource[]> {
-  const { uploadSourceFile } = await import('@ayunis/api-client/source-upload');
   let reported = 0;
   try {
-    const added = await uploadSourceFile(
+    const added = await client.sources.upload(
+      threadId,
       source.file,
-      {
-        createSession: (file, signal) =>
-          threadSourcesControllerCreateUpload(
-            threadId,
-            { fileName: file.name, mimeType: file.type, fileSize: file.size },
-            signal,
-          ),
-        complete: (uploadId, signal) =>
-          threadSourcesControllerCompleteUpload(threadId, uploadId, signal),
-      },
       signal,
       (progress) => {
         // A retried part reports from zero again; never show it going back.
@@ -125,6 +111,7 @@ async function uploadSource(
  * them: one failure stops the others.
  */
 async function uploadSources(
+  client: ChatClient,
   threadId: string,
   request: ChatStartRequest,
   signal: AbortSignal,
@@ -140,7 +127,7 @@ async function uploadSources(
     report(id)({ kind: 'uploading', progress: 0 }),
   );
   const pending = request.sources.map((source) =>
-    uploadSource(threadId, source, report(source.id), uploads.signal),
+    uploadSource(client, threadId, source, report(source.id), uploads.signal),
   );
   try {
     return (await Promise.all(pending)).flat();
@@ -158,35 +145,32 @@ async function uploadSources(
 }
 
 async function attachResources(
+  client: ChatClient,
   threadId: string,
   request: ChatStartRequest,
   signal: AbortSignal,
 ): Promise<void> {
   for (const { id } of request.knowledgeBases) {
     signal.throwIfAborted();
-    await threadKnowledgeBasesControllerAddKnowledgeBase(
-      threadId,
-      id,
-      signal,
-    ).catch((error: unknown) => {
-      throw new ChatStartError(
-        { ns: 'chat', key: 'chat.errorAddKnowledgeBase' },
-        error,
-      );
-    });
+    await client.threads
+      .addKnowledgeBase(threadId, id, signal)
+      .catch((error: unknown) => {
+        throw new ChatStartError(
+          { ns: 'chat', key: 'chat.errorAddKnowledgeBase' },
+          error,
+        );
+      });
   }
   for (const { id } of request.integrations) {
     signal.throwIfAborted();
-    await threadMcpIntegrationsControllerAddMcpIntegration(
-      threadId,
-      id,
-      signal,
-    ).catch((error: unknown) => {
-      throw new ChatStartError(
-        { ns: 'chat', key: 'chat.errorAddIntegration' },
-        error,
-      );
-    });
+    await client.threads
+      .addIntegration(threadId, id, signal)
+      .catch((error: unknown) => {
+        throw new ChatStartError(
+          { ns: 'chat', key: 'chat.errorAddIntegration' },
+          error,
+        );
+      });
   }
 }
 
@@ -204,19 +188,20 @@ function withSources(
  * message. The chat it returns lists the uploaded files, which are processing.
  */
 export async function prepareChat(
+  client: ChatClient,
   request: ChatStartRequest,
   signal: AbortSignal,
 ): Promise<GetThreadResponseDto> {
-  let thread = await createThread(request, signal);
+  let thread = await createThread(client, request, signal);
   signal.throwIfAborted();
   if (request.sources.length > 0) {
     thread = withSources(
       thread,
-      await uploadSources(thread.id, request, signal),
+      await uploadSources(client, thread.id, request, signal),
     );
     signal.throwIfAborted();
   }
-  await attachResources(thread.id, request, signal);
+  await attachResources(client, thread.id, request, signal);
   signal.throwIfAborted();
   return thread;
 }

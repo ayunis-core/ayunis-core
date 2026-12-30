@@ -5,7 +5,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { Checkbox } from '@ayunis/ui/components/checkbox';
 import { Label } from '@ayunis/ui/components/label';
 import { ItemFooter } from '@ayunis/ui/components/item';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 import { useToolCallConfirmation } from '#/widgets/timeline/model/tool-call-confirmation.ts';
 
 type ConfirmationState = ToolCallDecision | 'pending' | 'answered';

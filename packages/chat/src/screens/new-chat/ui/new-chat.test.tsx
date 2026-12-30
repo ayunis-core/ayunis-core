@@ -14,6 +14,10 @@ import {
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
 import { NewChat } from './new-chat';
 import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
+import {
+  answerChatApi,
+  servedChatClient,
+} from '#/test-host/serve-chat-api.tsx';
 
 interface ServedConfig {
   readonly method: string;
@@ -23,9 +27,6 @@ interface ServedConfig {
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn<(config: ServedConfig) => Promise<unknown>>(),
-}));
-vi.mock('@ayunis/api-client/request', () => ({
-  customAxiosInstance: mocks.request,
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -82,7 +83,7 @@ function renderNewChat(config: Partial<ChatViewConfig> = {}) {
     <NewChat
       config={{
         sessionKey: 'user-1',
-        transport: { send: vi.fn() },
+        client: servedChatClient({ send: vi.fn() }),
         layout: 'page',
         events: { onNewChat: vi.fn() },
         ...overrides,
@@ -131,6 +132,7 @@ beforeEach(() => {
       ? Promise.resolve(API[key])
       : Promise.reject(new Error(`Not served: ${key}`));
   });
+  answerChatApi(mocks.request);
 });
 
 describe('NewChat', () => {

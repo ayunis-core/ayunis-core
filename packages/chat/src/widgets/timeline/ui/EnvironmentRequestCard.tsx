@@ -13,7 +13,7 @@ import type {
   EnvironmentOffersDto,
   ToolUseMessageContentResponseDto as ToolUseMessageContent,
 } from '@ayunis/api-client/schemas';
-import type { ToolCallDecision } from '@ayunis/api-client';
+import type { ToolCallDecision } from '@ayunis/api-client/schemas';
 import {
   type AccessibleEnvironmentLookup,
   useAccessibleEnvironment,

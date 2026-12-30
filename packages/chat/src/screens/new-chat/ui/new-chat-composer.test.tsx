@@ -23,6 +23,7 @@ import {
 import {
   renderWithQueryClient,
   serveChatApi,
+  servedChatClient,
   type ServedRequest,
 } from '#/test-host/serve-chat-api.tsx';
 
@@ -90,7 +91,11 @@ function mountComposer(props: Partial<NewChatComposerProps> = {}) {
     .mockImplementation(() => undefined);
   const view = renderWithQueryClient(
     <NewChatComposer
-      config={{ layout: 'page', events: { onNewChat: vi.fn() } }}
+      config={{
+        client: servedChatClient(),
+        layout: 'page',
+        events: { onNewChat: vi.fn() },
+      }}
       lifecycle={lifecycle}
       {...props}
     />,
@@ -617,6 +622,7 @@ describe('composer surface-specific features', () => {
     serveComposer({ 'POST /threads': () => new Promise(() => undefined) });
     await renderComposer({
       config: {
+        client: servedChatClient(),
         layout: 'page',
         knowledgeBases: {
           items: [],
@@ -656,6 +662,7 @@ describe('composer surface-specific features', () => {
     };
     const { starts } = await renderComposer({
       config: {
+        client: servedChatClient(),
         layout: 'page',
         knowledgeBases,
         events: { onNewChat: vi.fn() },
@@ -697,7 +704,7 @@ describe('conversation composer prompt recall', () => {
       <Conversation
         config={{
           sessionKey: 'test-user',
-          transport: { send: vi.fn() },
+          client: servedChatClient({ send: vi.fn() }),
           layout: 'page',
           events: { onNewChat: vi.fn() },
         }}

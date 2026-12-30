@@ -34,6 +34,7 @@ import { UnreadUpdatesPanel } from './new-chat-updates';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
 import { useChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
 import { WorkspacePicker } from '#/features/workspaces/index.ts';
 
 /** What the new chat says before the user writes. */
@@ -80,7 +81,11 @@ const NO_SELECTION: NewChatSelection = {
  * it through `events.onThreadStarted`.
  */
 export function NewChat(props: NewChatProps) {
-  return <NewChatSession key={props.config.sessionKey} {...props} />;
+  return (
+    <ChatClientProvider client={props.config.client}>
+      <NewChatSession key={props.config.sessionKey} {...props} />
+    </ChatClientProvider>
+  );
 }
 
 function useBackdropPhase() {

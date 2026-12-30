@@ -1,7 +1,10 @@
+import type { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { SourceCitationResponseDto } from '@ayunis/api-client/schemas';
 import { PiiMaskProvider } from '#/shared/ui/markdown/index.ts';
+import { ChatClientProvider } from '#/shared/api/chat-client-context.tsx';
+import { serveChatApi, servedChatClient } from '#/test-host/serve-chat-api.tsx';
 import { SourceCitationDialog } from './source-citation-dialog';
 
 vi.mock('react-i18next', () => ({
@@ -17,31 +20,6 @@ vi.mock('react-i18next', () => ({
     },
   }),
 }));
-
-const citationQuery = vi.hoisted(() => ({
-  current: {} as {
-    data?: SourceCitationResponseDto;
-    isLoading: boolean;
-    error: unknown;
-  },
-}));
-
-vi.mock('@ayunis/api-client/endpoints', () => ({
-  useThreadSourceCitationsControllerGetSourceCitation: () =>
-    citationQuery.current,
-}));
-
-function useSourceCitation(state: {
-  citation: unknown;
-  isLoading: boolean;
-  error: unknown;
-}) {
-  citationQuery.current = {
-    data: (state.citation ?? undefined) as SourceCitationResponseDto,
-    isLoading: state.isLoading,
-    error: state.error,
-  };
-}
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -62,26 +40,48 @@ const selectedCitation = {
   label: 'Source 1',
 };
 
-function renderDialog() {
+/** The citation as served and already loaded, or its request still loading or failed. */
+type CitationState = 'loading' | 'error' | Record<string, unknown>;
+
+function renderDialog(
+  state: CitationState,
+  wrap: (dialog: ReactElement) => ReactElement = (dialog) => dialog,
+) {
+  const route = `GET /threads/${threadId}/source-chunks/${selectedCitation.chunkId}`;
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const client = servedChatClient();
+  if (state === 'loading') {
+    serveChatApi({ [route]: () => new Promise(() => undefined) });
+  } else if (state === 'error') {
+    serveChatApi();
+  } else {
+    serveChatApi({ [route]: state });
+    queryClient.setQueryData(
+      client.keys.sourceCitation(threadId, selectedCitation.chunkId),
+      state,
+    );
+  }
   return render(
-    <SourceCitationDialog
-      threadId={threadId}
-      selectedCitation={selectedCitation}
-      events={{ onNewChat: vi.fn() }}
-      onClose={vi.fn()}
-    />,
+    <QueryClientProvider client={queryClient}>
+      <ChatClientProvider client={client}>
+        {wrap(
+          <SourceCitationDialog
+            threadId={threadId}
+            selectedCitation={selectedCitation}
+            events={{ onNewChat: vi.fn() }}
+            onClose={vi.fn()}
+          />,
+        )}
+      </ChatClientProvider>
+    </QueryClientProvider>,
   );
 }
 
 describe('SourceCitationDialog', () => {
   it('opens immediately with a loading state', () => {
-    useSourceCitation({
-      citation: null,
-      isLoading: true,
-      error: null,
-    });
-
-    renderDialog();
+    renderDialog('loading');
 
     const dialog = screen.getByTestId('source-citation-dialog');
     expect(dialog.className).toContain('max-h-[90vh]');
@@ -90,26 +90,20 @@ describe('SourceCitationDialog', () => {
   });
 
   it('shows source metadata and only the cited excerpt without remote images', () => {
-    useSourceCitation({
-      citation: {
-        chunk: {
-          id: selectedCitation.chunkId,
-          content: 'Excerpt ![tracker](https://tracker.example/excerpt.png)',
-          startLine: 3,
-          endLine: 5,
-        },
-        source: {
-          id: 'source-1',
-          name: 'Policy.pdf',
-          url: 'https://example.org/policy',
-        },
-        recording: null,
+    renderDialog({
+      chunk: {
+        id: selectedCitation.chunkId,
+        content: 'Excerpt ![tracker](https://tracker.example/excerpt.png)',
+        startLine: 3,
+        endLine: 5,
       },
-      isLoading: false,
-      error: null,
+      source: {
+        id: 'source-1',
+        name: 'Policy.pdf',
+        url: 'https://example.org/policy',
+      },
+      recording: null,
     });
-
-    renderDialog();
 
     expect(screen.getByRole('heading', { name: 'Policy.pdf' })).toBeTruthy();
     expect(screen.getByText('Lines 3–5')).toBeTruthy();
@@ -127,16 +121,10 @@ describe('SourceCitationDialog', () => {
     );
   });
 
-  it('shows a generic unavailable state for read errors', () => {
-    useSourceCitation({
-      citation: null,
-      isLoading: false,
-      error: new Error('Forbidden'),
-    });
+  it('shows a generic unavailable state for read errors', async () => {
+    renderDialog('error');
 
-    renderDialog();
-
-    expect(screen.getByTestId('source-citation-error')).toBeTruthy();
+    expect(await screen.findByTestId('source-citation-error')).toBeTruthy();
     expect(screen.getByText('chat.sourceCitation.unavailable')).toBeTruthy();
   });
 
@@ -149,8 +137,8 @@ describe('SourceCitationDialog', () => {
       category: 'PERSON',
       unmasked: false,
     };
-    useSourceCitation({
-      citation: {
+    renderDialog(
+      {
         chunk: {
           id: selectedCitation.chunkId,
           content: `Contact ${mask.token}`,
@@ -160,19 +148,11 @@ describe('SourceCitationDialog', () => {
         source: { id: 'source-1', name: 'Source', url: null },
         recording: null,
       },
-      isLoading: false,
-      error: null,
-    });
-
-    render(
-      <PiiMaskProvider masks={[mask]} onUnmaskRequest={onUnmaskRequest}>
-        <SourceCitationDialog
-          threadId={threadId}
-          selectedCitation={selectedCitation}
-          events={{ onNewChat: vi.fn() }}
-          onClose={vi.fn()}
-        />
-      </PiiMaskProvider>,
+      (dialog) => (
+        <PiiMaskProvider masks={[mask]} onUnmaskRequest={onUnmaskRequest}>
+          {dialog}
+        </PiiMaskProvider>
+      ),
     );
     fireEvent.click(screen.getByTestId('pii-mask'));
 
@@ -185,22 +165,16 @@ describe('SourceCitationDialog', () => {
     '/relative/source',
     'not a URL',
   ])('does not link an unsafe source URL: %s', (url) => {
-    useSourceCitation({
-      citation: {
-        chunk: {
-          id: selectedCitation.chunkId,
-          content: 'Excerpt',
-          startLine: null,
-          endLine: null,
-        },
-        source: { id: 'source-1', name: 'Source', url },
-        recording: null,
+    renderDialog({
+      chunk: {
+        id: selectedCitation.chunkId,
+        content: 'Excerpt',
+        startLine: null,
+        endLine: null,
       },
-      isLoading: false,
-      error: null,
+      source: { id: 'source-1', name: 'Source', url },
+      recording: null,
     });
-
-    renderDialog();
 
     expect(screen.queryByRole('link')).toBeNull();
   });

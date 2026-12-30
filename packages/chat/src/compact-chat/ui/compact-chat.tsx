@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import type {
   ChatConfig,
   ChatEvents,
@@ -90,7 +89,7 @@ function useSessionCleanup(
 function SignedInChat<Context, Outcome>(
   props: CompactChatProps<Context, Outcome>,
 ) {
-  const [runtime] = useState(() => createCompactSession(props.session.fetch));
+  const [runtime] = useState(() => createCompactSession(props.session.client));
   useSessionCleanup(props.session, runtime, props.onSessionEnd);
   return (
     <QueryClientProvider client={runtime.queryClient}>
@@ -168,7 +167,7 @@ function compactConfig<Context, Outcome>(
   const { view, controller, navigation } = controls;
   return {
     sessionKey: session.key,
-    transport: runtime.transport,
+    client: runtime.client,
     acquireMicrophone,
     layout: 'narrow',
     drafts: runtime.drafts,
@@ -180,7 +179,7 @@ function compactConfig<Context, Outcome>(
       onNewChat: controls.onNewChat,
       onThreadStarted: ({ thread }: ChatStarted) => {
         runtime.queryClient.setQueryData(
-          getThreadsControllerFindOneQueryKey(thread.id),
+          runtime.client.keys.thread(thread.id),
           thread,
         );
         const current = controller.current();

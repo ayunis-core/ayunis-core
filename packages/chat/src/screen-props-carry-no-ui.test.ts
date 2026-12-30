@@ -49,10 +49,11 @@ type WalkUIPaths<
 
 /**
  * Exempt on purpose: the tool-card and client-tool registries register a
- * tool's card by name (part of the contract), and `lifecycle` is the handle
- * `createChatRunLifecycle` makes.
+ * tool's card by name (part of the contract), `lifecycle` is the handle
+ * `createChatRunLifecycle` makes, and `client` is the backend connection,
+ * whose query keys are arrays of anything.
  */
-type Exempt = 'toolCards' | 'clientTools' | 'lifecycle';
+type Exempt = 'toolCards' | 'clientTools' | 'lifecycle' | 'client';
 type Checked<T> = {
   [K in keyof T]: K extends Exempt
     ? undefined

@@ -1,8 +1,3 @@
-import { activeRunsControllerCancel } from '@ayunis/api-client/endpoints';
-import { apiFetch } from '@ayunis/api-client/transport';
-import { createAuthenticatedRunEndpoints } from '@ayunis/chat/runs';
+import { createUserChatClient } from '@ayunis/chat/user-client';
 
-export const threadRunEndpoints = createAuthenticatedRunEndpoints(
-  apiFetch,
-  (threadId) => activeRunsControllerCancel(threadId),
-);
+export const userChatClient = createUserChatClient();

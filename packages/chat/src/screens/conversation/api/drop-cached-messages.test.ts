@@ -22,7 +22,7 @@ it('keeps a fetch that was under way from bringing the dropped answer back', asy
     })
     .catch(() => undefined);
 
-  dropCachedMessages(client, 'thread-1', new Set(['a2']));
+  dropCachedMessages(client, queryKey, new Set(['a2']));
   answer(stored);
   await fetching;
 

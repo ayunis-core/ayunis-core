@@ -2,7 +2,9 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/chat-surface', () => ({
-  threadRunEndpoints: { send: vi.fn(() => new Promise(() => undefined)) },
+  userChatClient: {
+    runs: { send: vi.fn(() => new Promise(() => undefined)) },
+  },
 }));
 
 const threadId = 'thread-1';

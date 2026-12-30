@@ -8,6 +8,7 @@ import {
 } from '@/widgets/chat-input';
 import { useWebChatStarted } from '@/features/chat-initiation';
 import { threadRunLifecycle } from '@/features/thread-run';
+import { userChatClient } from '@/features/chat-surface';
 import type {
   IntegrationSummary,
   KnowledgeBaseSummary,
@@ -47,6 +48,7 @@ export function ChatStarter({
   return (
     <NewChatComposer
       config={{
+        client: userChatClient,
         layout: 'page',
         knowledgeBases,
         integrations,

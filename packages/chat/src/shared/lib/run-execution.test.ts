@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAuthenticatedRunEndpoints } from './run-endpoints';
 import { executeRun } from './run-execution';
 
 describe('shared run engine', () => {
@@ -44,26 +43,5 @@ describe('shared run engine', () => {
       unauthorized: false,
       reattachFailed: false,
     });
-  });
-
-  it('preserves empty text and omits absent multipart data through the configured transport', async () => {
-    const fetch = vi.fn((_path: string, _init?: RequestInit) =>
-      Promise.resolve(new Response()),
-    );
-    const endpoints = createAuthenticatedRunEndpoints(fetch, vi.fn());
-    const controller = new AbortController();
-    await endpoints.send(
-      { threadId: 'thread', text: '', streaming: true },
-      controller.signal,
-    );
-
-    const [path, init] = fetch.mock.calls[0];
-    expect(path).toBe('/runs/send-message');
-    expect(init?.signal).toBe(controller.signal);
-    expect([...(init?.body as FormData).entries()]).toEqual([
-      ['threadId', 'thread'],
-      ['text', ''],
-      ['streaming', 'true'],
-    ]);
   });
 });

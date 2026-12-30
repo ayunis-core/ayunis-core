@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
 import type { useChatThreadState } from '#/shared/lib/use-chat-thread-state.ts';
 import { dropCachedMessages } from '#/screens/conversation/api/drop-cached-messages.ts';
 import { lastAnswerIds } from '#/screens/conversation/lib/last-answer.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 
 interface AnswerRegenerationOptions {
   readonly threadId: string;
@@ -21,6 +21,7 @@ interface AnswerRegenerationOptions {
  */
 export function useAnswerRegeneration(options: AnswerRegenerationOptions) {
   const queryClient = useQueryClient();
+  const client = useChatClient();
   async function regenerate() {
     const { threadId, state } = options;
     if (options.isBusy()) return;
@@ -30,12 +31,10 @@ export function useAnswerRegeneration(options: AnswerRegenerationOptions) {
     state.setMessages((messages) =>
       messages.filter(({ id }) => !answer.has(id)),
     );
-    dropCachedMessages(queryClient, threadId, answer);
+    const queryKey = client.keys.thread(threadId);
+    dropCachedMessages(queryClient, queryKey, answer);
     await options.regenerateAnswer();
-    await queryClient.invalidateQueries({
-      queryKey: getThreadsControllerFindOneQueryKey(threadId),
-      exact: true,
-    });
+    await queryClient.invalidateQueries({ queryKey, exact: true });
   }
   const latest = useRef(regenerate);
   useLayoutEffect(() => {

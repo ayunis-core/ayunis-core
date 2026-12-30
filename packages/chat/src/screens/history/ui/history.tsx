@@ -26,6 +26,10 @@ import {
   type ChatRunLifecycle,
 } from '#/shared/lib/run-lifecycle.ts';
 import { useDeleteHistoryChat } from '#/features/thread-actions/index.ts';
+import {
+  ChatClientProvider,
+  useChatClient,
+} from '#/shared/api/chat-client-context.tsx';
 
 /** A page the host keeps, e.g. in its URL. */
 export interface HistoryPagination {
@@ -58,12 +62,16 @@ export interface HistoryProps {
  * and moving show when `favorites` and `workspaces` are passed.
  */
 export function History(props: HistoryProps) {
-  return <HistorySession key={props.config.sessionKey} {...props} />;
+  return (
+    <ChatClientProvider client={props.config.client}>
+      <HistorySession key={props.config.sessionKey} {...props} />
+    </ChatClientProvider>
+  );
 }
 
 function HistorySession(props: HistoryProps) {
   const [ownedLifecycle] = useState(() =>
-    createChatRunLifecycle(props.config.transport),
+    createChatRunLifecycle(props.config.client.runs),
   );
   return (
     <HistoryPages
@@ -86,7 +94,10 @@ type PagesProps = HistoryProps & { readonly lifecycle: ChatRunLifecycle };
 function HistoryPages(props: PagesProps) {
   const { search, workspaceIds, onEmptyChange } = props;
   const [page, setPage] = useHistoryPage(props.pagination);
-  const query = useQuery(chatHistoryQuery({ search, workspaceIds, page }));
+  const client = useChatClient();
+  const query = useQuery(
+    chatHistoryQuery(client, { search, workspaceIds, page }),
+  );
   const total = query.data?.pagination.total;
   const pageInRange = chatHistoryPageInRange(page, total);
   const empty =

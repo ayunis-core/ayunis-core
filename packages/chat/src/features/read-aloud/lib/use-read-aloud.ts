@@ -1,11 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@ayunis/ui/lib/toast';
-import {
-  MAX_SPEECH_TEXT_LENGTH,
-  requestSpeech,
-} from '#/features/read-aloud/api/request-speech.ts';
+import { useChatClient } from '#/shared/api/chat-client-context.tsx';
 import { readAloudPlayer, type ReadAloudStatus } from './read-aloud-player';
+
+// SynthesizeSpeechDto's limit on the backend.
+const MAX_SPEECH_TEXT_LENGTH = 30_000;
 
 function speechLanguage(language: string): 'de' | 'en' {
   return language === 'de' ? 'de' : 'en';
@@ -16,6 +16,7 @@ export function useReadAloud(messageKey: string): {
   toggle: (readText: () => string) => void;
 } {
   const { t, i18n } = useTranslation('chat');
+  const client = useChatClient();
   const language = speechLanguage(i18n.language);
   // Short answers are read in the UI language, so their audio differs by it.
   const cacheKey = `${messageKey}:${language}`;
@@ -40,7 +41,7 @@ export function useReadAloud(messageKey: string): {
     const text = readText().slice(0, MAX_SPEECH_TEXT_LENGTH);
     if (!text.trim()) return;
     readAloudPlayer
-      .play(cacheKey, (signal) => requestSpeech({ text, language }, signal))
+      .play(cacheKey, (signal) => client.speech({ text, language }, signal))
       .catch(() =>
         toast.error(t('chat.readAloudError'), {
           position: 'bottom-center',

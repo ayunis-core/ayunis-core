@@ -1,5 +1,5 @@
 import { MessageImage } from './MessageImage';
-import { useApiImageSrc } from '#/widgets/message-list/api/use-api-image-src.ts';
+import { useMessageImageSrc } from '#/widgets/message-list/api/use-message-image-src.ts';
 
 /** An image the user sent, loaded with the surface's credentials. */
 export function ConversationMessageImage({
@@ -13,8 +13,6 @@ export function ConversationMessageImage({
   index: number;
   altText?: string;
 }>) {
-  const src = useApiImageSrc(
-    `/threads/${threadId}/messages/${messageId}/images/${index}`,
-  );
+  const src = useMessageImageSrc(threadId, messageId, index);
   return <MessageImage imageUrl={src} altText={altText} />;
 }

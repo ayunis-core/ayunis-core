@@ -109,6 +109,31 @@ module.exports = {
       to: { path: '^src/compact-chat/' },
     },
     {
+      name: 'backend-only-through-chat-client',
+      comment:
+        'The chat reaches the backend through the injected ChatClient. Only the user adapter imports endpoints, transport or uploads; generated schemas stay allowed. The unread hooks are Web-only and move to the frontend in AYC-2693.',
+      severity: 'error',
+      from: {
+        path: '^src/',
+        pathNot: [
+          '^src/user-client/',
+          '^src/screens/new-chat/api/use-unread-(notifications|release-notes)\\.ts$',
+        ],
+      },
+      to: {
+        path: '^(\\.\\./api-client|node_modules/@ayunis/api-client)/',
+        pathNot: 'src/generated/ayunisCoreAPI\\.schemas\\.ts$',
+      },
+    },
+    {
+      name: 'chat-uses-no-user-client',
+      comment:
+        'The chat works with any ChatClient; only the entry point exports the user adapter.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/user-client(/|\\.ts$)' },
+      to: { path: '^src/user-client(/|\\.ts$)' },
+    },
+    {
       name: 'no-host-apps',
       comment:
         'Host configuration flows into the chat package through its public API.',
