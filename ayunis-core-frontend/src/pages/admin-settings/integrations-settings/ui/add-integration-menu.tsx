@@ -70,7 +70,7 @@ export function AddIntegrationMenu({
         onSaved={(saved) =>
           void navigate({
             to: '/admin-settings/integrations',
-            search: { integration: saved.id },
+            search: { tab: 'mcp', integration: saved.id },
           })
         }
       />

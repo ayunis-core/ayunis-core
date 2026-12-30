@@ -14,6 +14,7 @@ interface InstallErrorStateProps {
   title: string;
   description: string;
   backTo?: string;
+  backSearch?: Record<string, string>;
   backLabel?: string;
   testId?: string;
 }
@@ -22,6 +23,7 @@ export function InstallErrorState({
   title,
   description,
   backTo,
+  backSearch,
   backLabel,
   testId,
 }: Readonly<InstallErrorStateProps>) {
@@ -40,7 +42,9 @@ export function InstallErrorState({
       </CardHeader>
       <CardFooter className="justify-center">
         <Button variant="outline" asChild>
-          <Link to={linkTo}>{linkLabel}</Link>
+          <Link to={linkTo} search={backSearch}>
+            {linkLabel}
+          </Link>
         </Button>
       </CardFooter>
     </Card>

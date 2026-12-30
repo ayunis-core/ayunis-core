@@ -19,7 +19,7 @@ const disabledApiUrl =
 // Seeded with the OParl catalog of the minimal fixture (OparlCatalogSeeder).
 const SEEDED_BODY = 'Ortsgemeinde Beispielhausen';
 
-test('with OParl disabled an org admin finds neither the council information routes nor the page, and the links stay', async ({
+test('with OParl disabled an org admin finds neither the council information routes nor the section, and the links stay', async ({
   api,
   page,
 }) => {
@@ -37,8 +37,9 @@ test('with OParl disabled an org admin finds neither the council information rou
 
   // The session cookie is per host, so it also signs in to the second backend.
   await page.goto(`${disabledBaseUrl}/admin-settings/oparl`);
-  await expect(page).toHaveURL(/\/admin-settings\/users/);
-  await expect(page.getByTestId('admin-settings-nav-oparl')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/admin-settings\/integrations\?tab=native$/);
+  await expect(page.getByTestId('office-add-ins-item')).toBeVisible();
+  await expect(page.getByTestId('integrations-oparl-section')).toHaveCount(0);
 
   expect((await findOparlCatalogBody(api, SEEDED_BODY)).linked).toBe(true);
 });

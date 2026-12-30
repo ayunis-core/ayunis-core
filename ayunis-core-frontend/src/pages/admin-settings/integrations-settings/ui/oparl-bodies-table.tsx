@@ -13,9 +13,9 @@ import {
 } from '@ayunis/ui/components/table';
 import type { OparlCatalogBodyResponseDto } from '@ayunis/api-client';
 import { SearchField } from '@/shared/ui/search-field';
-import { useLinkOparlBodies } from '@/pages/admin-settings/oparl-settings/api/useLinkOparlBodies';
-import { useUnlinkOparlBody } from '@/pages/admin-settings/oparl-settings/api/useUnlinkOparlBody';
-import { filterBodies } from '@/pages/admin-settings/oparl-settings/lib/filter-bodies';
+import { useLinkOparlBodies } from '@/pages/admin-settings/integrations-settings/api/useLinkOparlBodies';
+import { useUnlinkOparlBody } from '@/pages/admin-settings/integrations-settings/api/useUnlinkOparlBody';
+import { filterOparlBodies } from '@/pages/admin-settings/integrations-settings/lib/filter-oparl-bodies';
 
 function BodyRow({
   body,
@@ -80,7 +80,10 @@ export function OparlBodiesTable({
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const link = useLinkOparlBodies();
-  const visible = useMemo(() => filterBodies(bodies, search), [bodies, search]);
+  const visible = useMemo(
+    () => filterOparlBodies(bodies, search),
+    [bodies, search],
+  );
   // Only bodies still offered for linking count, so a body linked meanwhile
   // (or filtered out) is never sent.
   const toLink = visible

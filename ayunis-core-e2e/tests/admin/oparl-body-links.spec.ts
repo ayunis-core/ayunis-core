@@ -48,6 +48,7 @@ test('an org admin links and unlinks a council body that other orgs and members 
 
   try {
     await page.goto('/admin-settings/oparl');
+    await expect(page).toHaveURL(/\/admin-settings\/integrations\?tab=native$/);
     const row = page.getByTestId(`oparl-body-${body.id}`);
 
     // Before the link: not linked, and a member cannot link it.

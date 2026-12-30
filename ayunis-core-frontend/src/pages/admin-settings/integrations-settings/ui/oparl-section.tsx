@@ -16,9 +16,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@ayunis/ui/components/empty';
-import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
-import { useOparlCatalogBodies } from '@/pages/admin-settings/oparl-settings/api/useOparlCatalogBodies';
-import { OparlBodiesTable } from './OparlBodiesTable';
+import { useOparlCatalogBodies } from '@/pages/admin-settings/integrations-settings/api/useOparlCatalogBodies';
+import { OparlBodiesTable } from './oparl-bodies-table';
 
 function CatalogBodies() {
   const { t } = useTranslation('admin-settings-oparl');
@@ -57,10 +56,11 @@ function CatalogBodies() {
   return <OparlBodiesTable bodies={bodies} />;
 }
 
-export function OparlSettingsPage() {
+export function OparlSection() {
   const { t } = useTranslation('admin-settings-oparl');
   return (
-    <SettingsLayout title={t('title')}>
+    <section className="space-y-4" data-testid="integrations-oparl-section">
+      <h2 className="text-lg font-semibold">{t('title')}</h2>
       <Card>
         <CardHeader>
           <CardTitle>{t('bodies.title')}</CardTitle>
@@ -70,6 +70,6 @@ export function OparlSettingsPage() {
           <CatalogBodies />
         </CardContent>
       </Card>
-    </SettingsLayout>
+    </section>
   );
 }

@@ -1,10 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { McpIntegrationsPage } from './mcp-integrations-page';
+import { IntegrationsSettingsPage } from './integrations-settings-page';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, ...props }: { children: ReactNode }) => (
+    <a {...props}>{children}</a>
+  ),
+  useNavigate: () => vi.fn(),
 }));
 
 vi.mock(
@@ -19,13 +26,13 @@ vi.mock(
   }),
 );
 
-const { connectorsEnabled, mcpQuery } = vi.hoisted(() => ({
-  connectorsEnabled: { current: false },
+const { enabledFeatures, mcpQuery } = vi.hoisted(() => ({
+  enabledFeatures: { current: new Set<string>() },
   mcpQuery: { error: null as Error | null },
 }));
 vi.mock('@/features/feature-toggles', () => ({
   useIsFeatureEnabled: (feature: string) =>
-    feature === 'connectorsEnabled' && connectorsEnabled.current,
+    enabledFeatures.current.has(feature),
 }));
 
 vi.mock('@/shared/ui/help-link/HelpLink', () => ({ HelpLink: () => null }));
@@ -40,6 +47,9 @@ vi.mock('./delete-confirmation-dialog', () => ({
 }));
 vi.mock('./connections-section', () => ({
   ConnectionsSection: () => <div data-testid="office-add-ins-item" />,
+}));
+vi.mock('./oparl-section', () => ({
+  OparlSection: () => <div data-testid="integrations-oparl-section" />,
 }));
 vi.mock('@/pages/admin-settings/admin-settings-layout', () => ({
   default: ({
@@ -57,12 +67,12 @@ vi.mock('@/pages/admin-settings/admin-settings-layout', () => ({
 }));
 
 beforeEach(() => {
-  connectorsEnabled.current = false;
+  enabledFeatures.current = new Set();
   mcpQuery.error = null;
 });
 
 it('lists the Office add-ins without a feature toggle', () => {
-  render(<McpIntegrationsPage page={1} />);
+  render(<IntegrationsSettingsPage tab="native" page={1} />);
 
   expect(screen.getByTestId('office-add-ins-item')).toBeTruthy();
 });
@@ -70,7 +80,19 @@ it('lists the Office add-ins without a feature toggle', () => {
 // The add-ins have nothing to do with the MCP integrations.
 it('keeps the Office add-ins when the MCP integrations fail to load', () => {
   mcpQuery.error = new Error('MCP down');
-  render(<McpIntegrationsPage page={1} />);
+  render(<IntegrationsSettingsPage tab="native" page={1} />);
 
   expect(screen.getByTestId('office-add-ins-item')).toBeTruthy();
+});
+
+it('offers OParl body linking in the native integrations only while OParl is enabled', () => {
+  const { unmount } = render(
+    <IntegrationsSettingsPage tab="native" page={1} />,
+  );
+  expect(screen.queryByTestId('integrations-oparl-section')).toBeNull();
+  unmount();
+
+  enabledFeatures.current = new Set(['oparlEnabled']);
+  render(<IntegrationsSettingsPage tab="native" page={1} />);
+  expect(screen.getByTestId('integrations-oparl-section')).toBeTruthy();
 });

@@ -43,7 +43,7 @@ export function useInstallIntegrationFromMarketplace(
         });
         void router.navigate({
           to: '/admin-settings/integrations',
-          search: { integration: integration.id },
+          search: { tab: 'mcp', integration: integration.id },
         });
       },
       onError: (error) => {

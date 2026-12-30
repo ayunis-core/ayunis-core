@@ -60,7 +60,7 @@ test('with connectors disabled the integrations have no Connections section and 
   );
   await expect(page).toHaveURL(/\/admin-settings\/integrations(\?|$)/);
   await page.goto(
-    `${disabledBaseUrl}/admin-settings/integrations?integration=${integration.id}`,
+    `${disabledBaseUrl}/admin-settings/integrations?tab=mcp&integration=${integration.id}`,
   );
   await expect(
     page.getByTestId(`integration-card-${integration.id}`),

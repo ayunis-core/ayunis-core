@@ -47,7 +47,10 @@ export function IntegrationsList({
 
   useEffect(() => {
     if (savedIntegrationPage) {
-      void navigate({ search: { page: savedIntegrationPage }, replace: true });
+      void navigate({
+        search: { tab: 'mcp', page: savedIntegrationPage },
+        replace: true,
+      });
     } else if (currentPage !== page) {
       void navigate({
         search: (prev) => ({ ...prev, page: currentPage }),
@@ -80,7 +83,7 @@ export function IntegrationsList({
         totalPages={totalPages}
         labels={paginationLabels}
         renderLink={(page, children) => (
-          <Link to="/admin-settings/integrations" search={{ page }}>
+          <Link to="/admin-settings/integrations" search={{ tab: 'mcp', page }}>
             {children}
           </Link>
         )}

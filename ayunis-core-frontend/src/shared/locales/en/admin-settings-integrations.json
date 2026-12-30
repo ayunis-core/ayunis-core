@@ -43,7 +43,6 @@
       "errorLoadingMessage": "An error occurred while loading integrations",
       "retry": "Retry",
       "add": "Add integration",
-      "mcpTitle": "MCP integrations",
       "addMcpServer": "Add MCP server",
       "addFromMarketplace": "Add from the Marketplace"
     },
@@ -215,6 +214,10 @@
         }
       },
       "addFirst": "Add first integration"
+    },
+    "tabs": {
+      "native": "Native integrations",
+      "mcp": "MCP integrations"
     }
   }
 }

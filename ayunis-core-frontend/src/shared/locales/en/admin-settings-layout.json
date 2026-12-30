@@ -17,8 +17,7 @@
     "instructions": "Chat",
     "documents": "Documents",
     "apiKeys": "API Keys",
-    "academy": "Academy",
-    "oparl": "Council information"
+    "academy": "Academy"
   },
   "groups": {
     "membersAccess": "Members & Access",
