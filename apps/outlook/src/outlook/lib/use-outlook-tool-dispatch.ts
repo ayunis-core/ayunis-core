@@ -8,6 +8,7 @@ import {
   isOutlookTool,
   rememberChatItem,
   rememberOutlookDraftSource,
+  startedChatItemKey,
   waitsForUser,
   type OutlookToolDependencies,
   type OutlookToolOutcome,
@@ -49,7 +50,8 @@ function runOriginOnOpen(threadId: string): {
   resume: boolean;
 } {
   const chatItem = chatItemKey(threadId);
-  const itemKey = chatItem === undefined ? currentOutlookItemKey() : chatItem;
+  const startedOn = startedChatItemKey(threadId);
+  const itemKey = startedOn === undefined ? currentOutlookItemKey() : startedOn;
   return {
     origin: {
       itemKey,
@@ -89,8 +91,9 @@ export function useOutlookToolDispatch(
   executeRegistered: ExecuteRegistered,
 ) {
   // The mail the run started on; the tools refuse to act on another. A run
-  // the chat did not start, such as one reattached after a reload, belongs
-  // to the mail the chat was opened next to.
+  // this view did not start, such as one reattached after a reload, belongs
+  // to the mail the chat's runs started on in any pane of the device, or
+  // else to the mail the chat was opened next to.
   const runOrigin = useRef<RunOrigin>({
     itemKey: null,
     observingFromReply: false,

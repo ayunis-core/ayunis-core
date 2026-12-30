@@ -138,13 +138,6 @@ function internetMessageKey(id: string): string {
   return `read:internet:${id}`;
 }
 
-export function currentOutlookLegacyReadKey(): string | null {
-  const outlookItem = currentOutlookItem();
-  return outlookItem?.mode === 'read' && outlookItem.item.itemId
-    ? `read:${outlookItem.item.itemId}`
-    : null;
-}
-
 /** The original message of the reply that Outlook is currently editing. */
 export function currentOutlookReplySourceKey(): string | null {
   const outlookItem = currentOutlookItem();

@@ -7,7 +7,6 @@ export {
 } from '@/features/outlook-tools/lib/open-reply';
 export {
   currentOutlookItemKey,
-  currentOutlookLegacyReadKey,
   currentOutlookMailboxItem,
   currentOutlookReplySourceKey,
   isReadItemKey,
@@ -19,6 +18,7 @@ export {
   outlookDraftSource,
   rememberChatItem,
   rememberOutlookDraftSource,
+  startedChatItemKey,
 } from '@/features/outlook-tools/lib/chat-items';
 export {
   addAttachmentAsSource,
