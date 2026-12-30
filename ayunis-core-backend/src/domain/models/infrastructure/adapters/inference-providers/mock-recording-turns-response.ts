@@ -1,5 +1,6 @@
 import type { ProviderChunk, ProviderRequest } from '@ayunis/inference';
 import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
+import { mockCitationLabel } from './mock-citation-label';
 import { mockLoadToolsFirst } from './mock-load-tools-response';
 
 const PREFIX = 'E2E list turns';
@@ -69,9 +70,7 @@ function answer(toolResult: string): string {
   if (!Array.isArray(listed.turns)) {
     return `recording-turns::failed ${toolResult}`;
   }
-  const label =
-    (listed.recordingName ?? '').replace(/[|{}\r\n]/g, ' ').trim() ||
-    'Recording';
+  const label = mockCitationLabel(listed.recordingName ?? '', 'Recording');
   const citation = (chunkId?: string) =>
     chunkId ? ` {{source:${chunkId}|${label}}}` : '';
   return [

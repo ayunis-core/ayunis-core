@@ -3,6 +3,7 @@ import {
   splitSourceCitationMarkers,
 } from './source-citation';
 import type { SourceCitation } from './source-citation';
+import { PII_TOKEN_REGEX } from './pii-token';
 
 interface HastPoint {
   offset?: number;
@@ -113,8 +114,8 @@ function replaceMarker(parent: HastElement, match: CitationMatch): void {
   const endNode = parent.children[endIndex] as HastText;
   const opening = `{{source:${match.citation.chunkId}|`;
   const openingIndex = startNode.value.lastIndexOf(opening);
-  const closingIndex = endNode.value.indexOf(
-    '}}',
+  const closingIndex = findClosingIndex(
+    endNode.value,
     startNode === endNode ? openingIndex + opening.length : 0,
   );
   if (openingIndex < 0 || closingIndex < 0) return;
@@ -126,6 +127,16 @@ function replaceMarker(parent: HastElement, match: CitationMatch): void {
     endIndex - startIndex + 1,
     ...replacementNodes(startNode, endNode, prefix, suffix, match.citation),
   );
+}
+
+// The braces of a PII token in the label do not close the marker.
+function findClosingIndex(value: string, from: number): number {
+  const pattern = new RegExp(`${PII_TOKEN_REGEX.source}|\\}\\}`, 'g');
+  pattern.lastIndex = from;
+  for (let match = pattern.exec(value); match; match = pattern.exec(value)) {
+    if (match[0] === '}}') return match.index;
+  }
+  return -1;
 }
 
 function findBoundaryTextIndex(

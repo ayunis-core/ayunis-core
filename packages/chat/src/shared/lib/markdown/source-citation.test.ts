@@ -39,6 +39,22 @@ describe('parseSourceCitationMarker', () => {
     expect(parseSourceCitationMarker(marker)).toBeNull();
   });
 
+  it('keeps a PII token in the label intact so anonymous chats can unmask it', () => {
+    expect(
+      parseSourceCitationMarker(
+        `{{source:${CHUNK_ID}|Sitzung {{pii:ORGANIZATION_2}}}}`,
+      ),
+    ).toEqual({ chunkId: CHUNK_ID, label: 'Sitzung {{pii:ORGANIZATION_2}}' });
+  });
+
+  it.each([
+    `{{source:${CHUNK_ID}|{{pii:organization_2}}}}`,
+    `{{source:${CHUNK_ID}|{{speaker:2}}}}`,
+    `{{source:${CHUNK_ID}|{{pii:ORGANIZATION_2}}}`,
+  ])('rejects a label with a malformed or non-PII token in %s', (marker) => {
+    expect(parseSourceCitationMarker(marker)).toBeNull();
+  });
+
   it('accepts a 200-character label', () => {
     expect(
       parseSourceCitationMarker(`{{source:${CHUNK_ID}|${'a'.repeat(200)}}}`),
