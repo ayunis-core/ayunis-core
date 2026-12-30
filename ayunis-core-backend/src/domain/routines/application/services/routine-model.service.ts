@@ -16,11 +16,10 @@ import {
   RoutinePromptImprovementUnavailableError,
 } from 'src/domain/routines/application/routines.errors';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
-
-export interface RoutineModelChoice {
-  modelId: UUID | null;
-  mode: ModelMode | null;
-}
+import {
+  routineModelChoice,
+  type RoutineModelChoice,
+} from 'src/domain/routines/domain/routine-model-choice';
 
 /** Which permitted model a routine uses, checked against the current user's grants. */
 @Injectable()
@@ -38,22 +37,23 @@ export class RoutineModelService {
    * changes of the mode's list or the default; they are still resolved here
    * so a user without a usable model is told now.
    */
-  async select(choice: {
+  async select(requested: {
     modelId?: UUID | null;
     mode?: ModelMode | null;
   }): Promise<RoutineModelChoice> {
-    const { modelId, mode } = choice;
-    if (modelId && mode) throw new RoutineConflictingModelSelectionError();
-    if (mode) {
-      await this.assertModeAvailable(mode);
-      return { modelId: null, mode };
+    const result = routineModelChoice(requested);
+    if (!result.ok) throw new RoutineConflictingModelSelectionError();
+    const { choice } = result;
+    if (choice.mode) {
+      await this.assertModeAvailable(choice.mode);
+      return choice;
     }
-    if (!modelId) {
+    if (!choice.modelId) {
       await this.userDefault();
-      return { modelId: null, mode: null };
+      return choice;
     }
     const model = await this.getPermittedLanguageModelUseCase.execute(
-      new GetPermittedLanguageModelQuery({ id: modelId }),
+      new GetPermittedLanguageModelQuery({ id: choice.modelId }),
     );
     return { modelId: model.id, mode: null };
   }

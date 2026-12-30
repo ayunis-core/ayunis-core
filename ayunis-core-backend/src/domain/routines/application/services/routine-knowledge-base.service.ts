@@ -3,7 +3,8 @@ import type { UUID } from 'crypto';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { FindAccessibleKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-accessible-knowledge-base/find-accessible-knowledge-base.use-case';
 import { FindAccessibleKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-accessible-knowledge-bases-by-ids/find-accessible-knowledge-bases-by-ids.use-case';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
+import type { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
+import { isRoutineKnowledgeBase } from 'src/domain/routines/domain/routine-knowledge-base';
 
 /**
  * A routine uses the current user's own personal knowledge bases. One that is
@@ -22,7 +23,7 @@ export class RoutineKnowledgeBaseService {
     const knowledgeBase = await this.findAccessibleKnowledgeBaseUseCase.execute(
       { knowledgeBaseId },
     );
-    if (!(knowledgeBase instanceof PersonalKnowledgeBase)) {
+    if (!isRoutineKnowledgeBase(knowledgeBase)) {
       throw new KnowledgeBaseNotFoundError(knowledgeBaseId);
     }
   }
@@ -34,8 +35,6 @@ export class RoutineKnowledgeBaseService {
       await this.findAccessibleKnowledgeBasesByIdsUseCase.execute({
         knowledgeBaseIds,
       });
-    return knowledgeBases.filter(
-      (knowledgeBase) => knowledgeBase instanceof PersonalKnowledgeBase,
-    );
+    return knowledgeBases.filter(isRoutineKnowledgeBase);
   }
 }

@@ -13,7 +13,7 @@ import { RoutineModelService } from 'src/domain/routines/application/services/ro
 import { routineInternetSettings } from 'src/domain/routines/domain/routine-internet-access';
 import { routineSchedule } from 'src/domain/routines/domain/routine-frequency';
 import { Routine } from 'src/domain/routines/domain/routine.entity';
-import { nextRoutineRunAt } from 'src/domain/routines/domain/routine-schedule';
+import { initialNextRunAt } from 'src/domain/routines/domain/routine-schedule';
 import { CreateRoutineCommand } from './create-routine.command';
 
 @Injectable()
@@ -44,6 +44,7 @@ export class CreateRoutineUseCase {
       mode: command.mode,
     });
     const id = randomUUID();
+    const { enabled } = command;
     return this.routinesRepository.create(
       new Routine({
         id,
@@ -54,12 +55,10 @@ export class CreateRoutineUseCase {
         ...model,
         schedule,
         ...internet.settings,
-        enabled: command.enabled,
+        enabled,
         sourceToolCallId: command.sourceToolCallId,
         marketplaceIdentifier: command.marketplaceIdentifier,
-        nextRunAt: command.enabled
-          ? nextRoutineRunAt({ id, schedule }, new Date())
-          : null,
+        nextRunAt: initialNextRunAt({ id, schedule, enabled }, new Date()),
       }),
     );
   }
