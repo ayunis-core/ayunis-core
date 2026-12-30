@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -30,11 +30,18 @@ import {
 import { useSkillTextAssist } from '@/widgets/skill-improve-button';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import extractErrorData from '@/shared/api/extract-error-data';
+import { useIsFeatureEnabled } from '@/features/feature-toggles';
+import type { SkillPropertiesData } from '@/widgets/resource-properties-card/model/types';
+import { skillUpdatePayload } from '@/widgets/resource-properties-card/lib/skill-update-payload';
+import { RequiredEnvironmentField } from './RequiredEnvironmentField';
 
-export interface SkillPropertiesData {
-  name: string;
-  shortDescription: string;
-  instructions: string;
+function isEnvironmentRefused(error: unknown): boolean {
+  try {
+    return extractErrorData(error).code === 'SKILL_ENVIRONMENT_NOT_ACCESSIBLE';
+  } catch {
+    return false;
+  }
 }
 
 export function SkillPropertiesCard({
@@ -51,6 +58,7 @@ export function SkillPropertiesCard({
 }>) {
   const { t } = useTranslation('skill');
   const [isSaving, setIsSaving] = useState(false);
+  const environmentsEnabled = useIsFeatureEnabled('remoteEnvironmentsEnabled');
   const form = useForm<SkillPropertiesData>({
     resolver: zodResolver(
       z.object({
@@ -64,10 +72,20 @@ export function SkillPropertiesCard({
         instructions: z
           .string()
           .min(1, t('properties.validation.instructionsRequired')),
+        requiredEnvironmentId: z.string().nullable().optional(),
       }),
     ),
     defaultValues: skill,
   });
+
+  // An owner change can remove the environment on the server; a later save
+  // must not send the removed one back.
+  const storedEnvironmentId = skill.requiredEnvironmentId;
+  useEffect(() => {
+    form.resetField('requiredEnvironmentId', {
+      defaultValue: storedEnvironmentId,
+    });
+  }, [form, storedEnvironmentId]);
 
   const assist = useSkillTextAssist(form, {
     labels: {
@@ -81,11 +99,21 @@ export function SkillPropertiesCard({
   const submit = async (data: SkillPropertiesData) => {
     setIsSaving(true);
     try {
-      await onUpdate(data);
+      const environmentChanged =
+        environmentsEnabled &&
+        data.requiredEnvironmentId !==
+          form.formState.defaultValues?.requiredEnvironmentId;
+      await onUpdate(skillUpdatePayload(data, environmentChanged));
       assist.reset(data);
       showSuccess(t('update.success'));
-    } catch {
-      showError(t('update.error'));
+    } catch (error) {
+      if (isEnvironmentRefused(error)) {
+        form.setError('requiredEnvironmentId', {
+          message: t('properties.validation.environmentNotAccessible'),
+        });
+      } else {
+        showError(t('update.error'));
+      }
     } finally {
       setIsSaving(false);
     }
@@ -131,9 +159,17 @@ export function SkillPropertiesCard({
               className="min-h-[250px] max-h-[500px]"
               {...assist.instructions}
             />
+            {environmentsEnabled && (
+              <RequiredEnvironmentField
+                control={form.control}
+                name="requiredEnvironmentId"
+                disabled={disabled}
+              />
+            )}
             <Button
               type="submit"
               disabled={isSaving || disabled || assist.isBusy}
+              data-testid="skill-properties-save"
             >
               {isSaving
                 ? t('properties.buttons.saving')

@@ -68,10 +68,19 @@ test("an org admin creates a remote environment, sees its install command once, 
     "active",
   );
 
+  await page.getByTestId("environment-instructions").fill("Nur lesen.");
   await page
     .locator(`[data-testid="environment-team-checkbox"][data-team-name="${team.name}"]`)
     .click();
-  await page.getByTestId("environment-instructions").fill("Nur lesen.");
+  await expect
+    .poll(() => getEnvironment(api, environmentId))
+    .toMatchObject({
+      instructions: null,
+      assignments: { organization: false, teamIds: [team.id] },
+    });
+  await expect(page.getByTestId("environment-instructions")).toHaveValue(
+    "Nur lesen.",
+  );
   await page.getByTestId("environment-save").click();
   await expect(page.getByTestId("environment-save")).toBeDisabled();
   await expect

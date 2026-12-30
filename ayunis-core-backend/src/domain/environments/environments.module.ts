@@ -7,6 +7,8 @@ import { AccessibleEnvironmentsService } from 'src/domain/environments/applicati
 import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { EnvironmentRunnerAccessService } from 'src/domain/environments/application/services/environment-runner-access.service';
 import { EnvironmentSetupTokenFactory } from 'src/domain/environments/application/services/environment-setup-token.factory';
+import { CanAudienceUseEnvironmentUseCase } from 'src/domain/environments/application/use-cases/can-audience-use-environment/can-audience-use-environment.use-case';
+import { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';
 import { CallEnvironmentToolUseCase } from 'src/domain/environments/application/use-cases/call-environment-tool/call-environment-tool.use-case';
 import { AuthenticateEnvironmentRunnerUseCase } from 'src/domain/environments/application/use-cases/authenticate-environment-runner/authenticate-environment-runner.use-case';
 import { CreateEnvironmentUseCase } from 'src/domain/environments/application/use-cases/create-environment/create-environment.use-case';
@@ -65,6 +67,8 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     ListAccessibleEnvironmentsUseCase,
     GetEnvironmentToolsUseCase,
     CallEnvironmentToolUseCase,
+    GetEnvironmentAvailabilityUseCase,
+    CanAudienceUseEnvironmentUseCase,
     RegisterEnvironmentRunnerUseCase,
     AuthenticateEnvironmentRunnerUseCase,
     OpenEnvironmentSessionUseCase,
@@ -75,6 +79,8 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     ListAccessibleEnvironmentsUseCase,
     GetEnvironmentToolsUseCase,
     CallEnvironmentToolUseCase,
+    GetEnvironmentAvailabilityUseCase,
+    CanAudienceUseEnvironmentUseCase,
   ],
 })
 export class EnvironmentsModule {}

@@ -1,12 +1,16 @@
-import type { UseFormReturn } from 'react-hook-form';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { EnvironmentResponseDto } from '@ayunis/api-client';
+import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
 import {
+  Form,
   FormControl,
   FormDescription,
   FormField,
@@ -16,13 +20,15 @@ import {
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
 import { Textarea } from '@ayunis/ui/components/textarea';
-import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-detail/model/types';
+import { useUpdateEnvironment } from '@/pages/admin-settings/environment-detail/api/useUpdateEnvironment';
+import { toEnvironmentGeneralFormFields } from '@/pages/admin-settings/environment-detail/lib/environment-form';
+import type { EnvironmentGeneralFormFields } from '@/pages/admin-settings/environment-detail/model/types';
 
 interface FieldProps {
-  form: UseFormReturn<EnvironmentFormFields>;
+  form: UseFormReturn<EnvironmentGeneralFormFields>;
 }
 
-interface GeneralFieldsProps extends FieldProps {
+interface DescriptionFieldProps extends FieldProps {
   /** Used while the description is empty. */
   descriptionFromInstructions: string | null;
 }
@@ -54,7 +60,7 @@ function NameField({ form }: Readonly<FieldProps>) {
 function DescriptionField({
   form,
   descriptionFromInstructions,
-}: Readonly<GeneralFieldsProps>) {
+}: Readonly<DescriptionFieldProps>) {
   const { t } = useTranslation('admin-settings-environments');
   return (
     <FormField
@@ -112,25 +118,47 @@ function InstructionsField({ form }: Readonly<FieldProps>) {
   );
 }
 
+/** Saved with its own button, apart from the switches that save at once. */
 export function EnvironmentGeneralFields({
-  form,
-  descriptionFromInstructions,
-}: Readonly<GeneralFieldsProps>) {
+  environment,
+}: Readonly<{ environment: EnvironmentResponseDto }>) {
   const { t } = useTranslation('admin-settings-environments');
+  const form = useForm<EnvironmentGeneralFormFields>({
+    defaultValues: toEnvironmentGeneralFormFields(environment),
+  });
+  const { updateEnvironment, isUpdating } = useUpdateEnvironment(
+    environment.id,
+    form,
+  );
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('detail.general')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <NameField form={form} />
-        <DescriptionField
-          form={form}
-          descriptionFromInstructions={descriptionFromInstructions}
-        />
-        <InstructionsField form={form} />
-      </CardContent>
-    </Card>
+    <Form {...form}>
+      <form onSubmit={(e) => void form.handleSubmit(updateEnvironment)(e)}>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('detail.general')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <NameField form={form} />
+            <DescriptionField
+              form={form}
+              descriptionFromInstructions={
+                environment.descriptionFromInstructions
+              }
+            />
+            <InstructionsField form={form} />
+          </CardContent>
+          <CardFooter className="justify-end">
+            <Button
+              type="submit"
+              disabled={isUpdating || !form.formState.isDirty}
+              data-testid="environment-save"
+            >
+              {isUpdating ? t('detail.saving') : t('detail.save')}
+            </Button>
+          </CardFooter>
+        </Card>
+      </form>
+    </Form>
   );
 }

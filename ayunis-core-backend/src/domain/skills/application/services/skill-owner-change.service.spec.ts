@@ -9,6 +9,10 @@ import type { SkillRepository } from 'src/domain/skills/application/ports/skill.
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
+import type { CanAudienceUseEnvironmentUseCase } from 'src/domain/environments/application/use-cases/can-audience-use-environment/can-audience-use-environment.use-case';
+import type { CanAudienceUseEnvironmentQuery } from 'src/domain/environments/application/use-cases/can-audience-use-environment/can-audience-use-environment.query';
+import type { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';
+import { SkillEnvironmentService } from './skill-environment.service';
 import { SkillOwnerChangeService } from './skill-owner-change.service';
 
 describe(SkillOwnerChangeService.name, () => {
@@ -22,6 +26,8 @@ describe(SkillOwnerChangeService.name, () => {
   });
   const teamKb = new TeamKnowledgeBase({ name: 'Statutes', orgId, teamId });
   const orgKb = new OrgKnowledgeBase({ name: 'Bylaws', orgId });
+  /** Assigned to the team only, so the organization as a whole may not use it. */
+  const teamEnvironmentId = randomUUID();
   const params = {
     name: 'Council minutes',
     shortDescription: 'Drafts minutes.',
@@ -39,9 +45,24 @@ describe(SkillOwnerChangeService.name, () => {
     const findKnowledgeBases = {
       execute: jest.fn().mockResolvedValue([personalKb, teamKb, orgKb]),
     };
+    const canAudienceUse = {
+      execute: jest.fn(
+        ({ environmentId, audience }: CanAudienceUseEnvironmentQuery) =>
+          Promise.resolve(
+            environmentId === teamEnvironmentId &&
+              (audience.type === 'team'
+                ? audience.teamId === teamId
+                : audience.type === 'user'),
+          ),
+      ),
+    };
     const service = new SkillOwnerChangeService(
       repository as unknown as SkillRepository,
       findKnowledgeBases as unknown as FindKnowledgeBasesByIdsUseCase,
+      new SkillEnvironmentService(
+        {} as GetEnvironmentAvailabilityUseCase,
+        canAudienceUse as unknown as CanAudienceUseEnvironmentUseCase,
+      ),
       {
         get: jest.fn(getFromUserContext({ userId, orgId })),
       } as unknown as ContextService,
@@ -93,6 +114,46 @@ describe(SkillOwnerChangeService.name, () => {
       userId,
       knowledgeBaseIds: [personalKb.id],
     });
+  });
+
+  it("keeps the remote environment of a skill moved to a team only when the team's members may use it", async () => {
+    const skill = new PersonalSkill({
+      ...params,
+      userId,
+      requiredEnvironmentId: teamEnvironmentId,
+    });
+    const { service } = setup();
+
+    const toTeam = await service.plan(skill, { type: 'team', teamId });
+    const toOtherTeam = await service.plan(skill, {
+      type: 'team',
+      teamId: randomUUID(),
+    });
+    const toOrg = await service.plan(skill, { type: 'org' });
+
+    expect(toTeam.target.requiredEnvironmentId).toBe(teamEnvironmentId);
+    expect(toOtherTeam.target.requiredEnvironmentId).toBeNull();
+    expect(toOrg.target.requiredEnvironmentId).toBeNull();
+  });
+
+  it('keeps the remote environment of a skill the mover takes over only when the mover may use it', async () => {
+    const usable = new OrgSkill({
+      ...params,
+      orgId,
+      requiredEnvironmentId: teamEnvironmentId,
+    });
+    const unusable = new OrgSkill({
+      ...params,
+      orgId,
+      requiredEnvironmentId: randomUUID(),
+    });
+    const { service } = setup();
+
+    const kept = await service.plan(usable, { type: 'personal' });
+    const dropped = await service.plan(unusable, { type: 'personal' });
+
+    expect(kept.target.requiredEnvironmentId).toBe(teamEnvironmentId);
+    expect(dropped.target.requiredEnvironmentId).toBeNull();
   });
 
   it('drops links to knowledge bases that no longer exist', async () => {

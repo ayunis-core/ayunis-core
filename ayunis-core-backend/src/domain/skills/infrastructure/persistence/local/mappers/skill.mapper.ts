@@ -54,6 +54,7 @@ export class SkillMapper {
         record.mcpIntegrations?.map((integration) => integration.id) ?? [],
       knowledgeBaseIds: record.knowledgeBases?.map((kb) => kb.id) ?? [],
       marketplaceIdentifier: record.marketplaceIdentifier ?? null,
+      requiredEnvironmentId: record.requiredEnvironmentId ?? null,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
     };
@@ -80,6 +81,7 @@ export class SkillMapper {
     record.shortDescription = domain.shortDescription;
     record.instructions = domain.instructions;
     record.marketplaceIdentifier = domain.marketplaceIdentifier;
+    record.requiredEnvironmentId = domain.requiredEnvironmentId;
     record.userId = domain instanceof PersonalSkill ? domain.userId : null;
     record.workspaceId =
       domain instanceof WorkspaceSkill ? domain.workspaceId : null;

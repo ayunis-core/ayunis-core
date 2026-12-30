@@ -31,6 +31,11 @@ import type { UUID } from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SkillUsedEvent } from 'src/domain/skills/application/events/skill-used.event';
+import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
+import { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';
+import { CanAudienceUseEnvironmentUseCase } from 'src/domain/environments/application/use-cases/can-audience-use-environment/can-audience-use-environment.use-case';
+import type { EnvironmentAvailability } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.result';
+import { Environment } from 'src/domain/environments/domain/environment.entity';
 
 describe(ActivateSkillOnThreadUseCase.name, () => {
   let useCase: ActivateSkillOnThreadUseCase;
@@ -39,6 +44,7 @@ describe(ActivateSkillOnThreadUseCase.name, () => {
   let addMcpIntegrationToThreadUseCase: jest.Mocked<AddMcpIntegrationToThreadUseCase>;
   let addKnowledgeBaseToThreadUseCase: jest.Mocked<AddKnowledgeBaseToThreadUseCase>;
   let getSourcesByIdsUseCase: jest.Mocked<GetSourcesByIdsUseCase>;
+  let getEnvironmentAvailability: jest.Mocked<GetEnvironmentAvailabilityUseCase>;
   let eventEmitter: jest.Mocked<EventEmitter2>;
   let logger: LoggerMock;
 
@@ -115,6 +121,14 @@ describe(ActivateSkillOnThreadUseCase.name, () => {
           provide: ContextService,
           useValue: { get: jest.fn().mockReturnValue(orgId) },
         },
+        SkillEnvironmentService,
+        {
+          provide: GetEnvironmentAvailabilityUseCase,
+          useValue: {
+            execute: jest.fn().mockResolvedValue({ status: 'disabled' }),
+          },
+        },
+        { provide: CanAudienceUseEnvironmentUseCase, useValue: {} },
       ],
     }).compile();
 
@@ -129,6 +143,7 @@ describe(ActivateSkillOnThreadUseCase.name, () => {
     );
     getSourcesByIdsUseCase = module.get(GetSourcesByIdsUseCase);
     eventEmitter = module.get(EventEmitter2);
+    getEnvironmentAvailability = module.get(GetEnvironmentAvailabilityUseCase);
   });
 
   afterEach(() => jest.clearAllMocks());
@@ -552,6 +567,94 @@ describe(ActivateSkillOnThreadUseCase.name, () => {
         }),
         'Skipping non-ready source',
       );
+    });
+  });
+
+  describe('with a remote environment the skill works with', () => {
+    const environment = new Environment({
+      id: 'aaaaaaaa-0000-4000-8000-000000000001',
+      orgId,
+      name: 'Ratsprotokolle',
+    });
+    const instructions = 'Analyze the legal question thoroughly.';
+
+    async function activate(
+      availability: EnvironmentAvailability,
+      attachedEnvironmentId: UUID | null = null,
+    ): Promise<string> {
+      const thread = new Thread({
+        userId,
+        messages: [],
+        environmentId: attachedEnvironmentId,
+      });
+      findActivatableSkill.execute.mockResolvedValue(
+        makeSkill({
+          sourceIds: [],
+          mcpIntegrationIds: [],
+          knowledgeBaseIds: [],
+          requiredEnvironmentId: environment.id,
+        }),
+      );
+      getSourcesByIdsUseCase.execute.mockResolvedValue([]);
+      getEnvironmentAvailability.execute.mockResolvedValue(availability);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
+      return result.instructions;
+    }
+
+    it('tells the model to request the environment by the name request_environment offers', async () => {
+      const result = await activate({ status: 'online', environment });
+
+      expect(result.startsWith(instructions)).toBe(true);
+      expect(result).toContain(
+        'call request_environment with the name "Ratsprotokolle (aaaaaaaa)"',
+      );
+    });
+
+    it('tells the model why it cannot request an environment the user may not use, without naming it', async () => {
+      const result = await activate({ status: 'not_accessible' });
+
+      expect(result).toContain('a remote environment the user may not use');
+      expect(result).not.toContain('Ratsprotokolle');
+      expect(result).not.toContain('call request_environment');
+    });
+
+    it('tells the model that the environment is offline instead of requesting it', async () => {
+      const result = await activate({ status: 'offline', environment });
+
+      expect(result).toContain('"Ratsprotokolle", which is offline');
+      expect(result).not.toContain('call request_environment');
+    });
+
+    it('tells the model when the chat already uses a different environment', async () => {
+      const result = await activate(
+        { status: 'online', environment },
+        'bbbbbbbb-0000-4000-8000-000000000002',
+      );
+
+      expect(result).toContain('a different remote environment');
+      expect(result).not.toContain('call request_environment');
+    });
+
+    it('returns the instructions alone when the chat already uses the environment', async () => {
+      const result = await activate(
+        { status: 'online', environment },
+        environment.id,
+      );
+
+      expect(result).toBe(instructions);
+    });
+
+    it('returns the instructions alone while remote environments are off, also in a chat with an environment attached', async () => {
+      const fresh = await activate({ status: 'disabled' });
+      const attached = await activate(
+        { status: 'disabled' },
+        'bbbbbbbb-0000-4000-8000-000000000002',
+      );
+
+      expect(fresh).toBe(instructions);
+      expect(attached).toBe(instructions);
     });
   });
 });

@@ -3783,6 +3783,11 @@ export interface SkillResponseDto {
   instructions: string;
   /** @nullable */
   marketplaceIdentifier: string | null;
+  /**
+     * The remote environment the skill works with
+     * @nullable
+     */
+  requiredEnvironmentId: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -3883,6 +3888,11 @@ export interface UpdateSkillDto {
   shortDescription: string;
   /** Detailed instructions for the skill (injected when the skill is activated) */
   instructions: string;
+  /**
+     * The remote environment the skill works with; the user must be allowed to use a newly chosen one. Omitted keeps the current one, null removes it.
+     * @nullable
+     */
+  requiredEnvironmentId?: string | null;
 }
 
 export type SkillTransferOwnerDtoOwnerType = typeof SkillTransferOwnerDtoOwnerType[keyof typeof SkillTransferOwnerDtoOwnerType];

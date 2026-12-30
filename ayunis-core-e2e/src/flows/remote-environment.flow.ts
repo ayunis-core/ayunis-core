@@ -1,4 +1,4 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { config } from "../config";
 import { expect } from "../fixtures/test";
 import {
@@ -50,4 +50,24 @@ export async function connectEnvironment(
     throw error;
   }
   return { environment, runner };
+}
+
+/** Chooses the skill's remote environment in its editor and saves it. */
+export async function chooseSkillEnvironment(
+  page: Page,
+  skillId: string,
+  environmentId: string,
+): Promise<void> {
+  await page.goto(`/skills/${skillId}`);
+  await page.getByTestId("skill-required-environment").click();
+  await page
+    .getByTestId(`skill-required-environment-${environmentId}`)
+    .click();
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/skills/${skillId}`) &&
+      response.request().method() === "PUT",
+  );
+  await page.getByTestId("skill-properties-save").click();
+  expect((await saved).ok()).toBe(true);
 }

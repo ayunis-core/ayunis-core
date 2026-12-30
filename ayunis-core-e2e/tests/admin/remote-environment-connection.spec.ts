@@ -72,6 +72,7 @@ test("an environment that connects with its setup token shows as online with wha
   await expect(page.getByTestId("environment-skills")).toContainText(
     "protokoll-suche",
   );
+  await page.getByTestId("environment-agents-md-toggle").click();
   await expect(page.getByTestId("environment-agents-md")).toContainText(
     "Protokolle des Gemeinderats seit 2010.",
   );

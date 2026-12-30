@@ -17,6 +17,7 @@ import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/p
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
 import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { EnvironmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment.record';
 
 @Entity({ name: 'skills' })
 @Check(
@@ -81,6 +82,19 @@ export class SkillRecord extends BaseRecord {
 
   @Column({ default: false })
   isPinned: boolean;
+
+  /**
+   * The remote environment the skill works with. Deleting the environment
+   * keeps the skill; only the reference goes. Indexed only where set, which
+   * few skills are.
+   */
+  @Index({ where: '"required_environment_id" IS NOT NULL' })
+  @Column({ name: 'required_environment_id', type: 'varchar', nullable: true })
+  requiredEnvironmentId: UUID | null;
+
+  @ManyToOne(() => EnvironmentRecord, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'required_environment_id' })
+  requiredEnvironment?: EnvironmentRecord;
 
   @ManyToMany(() => SourceRecord)
   @JoinTable({ name: 'skill_sources' })

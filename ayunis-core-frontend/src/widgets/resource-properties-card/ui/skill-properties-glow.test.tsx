@@ -18,6 +18,10 @@ vi.mock('@ayunis/api-client/endpoints', () => ({
   skillsControllerImproveText: mocks.improveText,
 }));
 
+vi.mock('@/features/feature-toggles', () => ({
+  useIsFeatureEnabled: () => false,
+}));
+
 vi.mock('@/shared/lib/toast', () => ({
   showError: vi.fn(),
   showSuccess: vi.fn(),

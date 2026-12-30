@@ -40,6 +40,8 @@ export interface SkillParams {
   mcpIntegrationIds?: UUID[];
   knowledgeBaseIds?: UUID[];
   marketplaceIdentifier?: string | null;
+  /** The remote environment the skill works with, if any. */
+  requiredEnvironmentId?: UUID | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -53,6 +55,7 @@ export abstract class AbstractSkill {
   public readonly mcpIntegrationIds: UUID[];
   public readonly knowledgeBaseIds: UUID[];
   public readonly marketplaceIdentifier: string | null;
+  public readonly requiredEnvironmentId: UUID | null;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
 
@@ -66,6 +69,7 @@ export abstract class AbstractSkill {
     this.mcpIntegrationIds = params.mcpIntegrationIds ?? [];
     this.knowledgeBaseIds = params.knowledgeBaseIds ?? [];
     this.marketplaceIdentifier = params.marketplaceIdentifier ?? null;
+    this.requiredEnvironmentId = params.requiredEnvironmentId ?? null;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }

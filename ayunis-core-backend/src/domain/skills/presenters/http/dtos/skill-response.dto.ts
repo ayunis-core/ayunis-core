@@ -31,6 +31,14 @@ export class SkillResponseDto {
   @ApiProperty({ type: 'string', nullable: true })
   marketplaceIdentifier: string | null;
 
+  @ApiProperty({
+    type: 'string',
+    format: 'uuid',
+    nullable: true,
+    description: 'The remote environment the skill works with',
+  })
+  requiredEnvironmentId: UUID | null;
+
   @ApiProperty()
   isActive: boolean;
 

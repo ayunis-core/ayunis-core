@@ -27,12 +27,18 @@ export class AccessibleEnvironmentsService {
     private readonly contextService: ContextService,
   ) {}
 
-  async list(): Promise<Environment[]> {
+  /** Whether remote environments are on for the user's organization. */
+  async isEnabled(): Promise<boolean> {
     const { orgId } = getRequiredUserContext(this.contextService);
     const flags = await this.resolveFeatureFlagsUseCase.execute(
       new ResolveFeatureFlagsQuery(orgId),
     );
-    if (!flags[FeatureFlag.RemoteEnvironments].enabled) return [];
+    return flags[FeatureFlag.RemoteEnvironments].enabled;
+  }
+
+  async list(): Promise<Environment[]> {
+    if (!(await this.isEnabled())) return [];
+    const { orgId } = getRequiredUserContext(this.contextService);
     const { teamIds } =
       await this.listReadableCollectiveOwnersUseCase.execute();
     this.logger.log(

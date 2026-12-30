@@ -84,6 +84,9 @@ export async function updateSkill(
     if (skill.marketplaceIdentifier !== previous.marketplaceIdentifier) {
       changes.marketplaceIdentifier = skill.marketplaceIdentifier;
     }
+    if (skill.requiredEnvironmentId !== previous.requiredEnvironmentId) {
+      changes.requiredEnvironmentId = skill.requiredEnvironmentId;
+    }
     Object.assign(
       changes,
       ownerChanges(mapper, skill, previous),

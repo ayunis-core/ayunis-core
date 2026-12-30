@@ -74,7 +74,7 @@
     "filesReadWrite": "Dateien: lesen und ändern",
     "shellOn": "Befehle: erlaubt",
     "shellOff": "Befehle: nicht erlaubt",
-    "shellWarning": "Befehle sind erlaubt, daher kann die KI alles lesen, was die Umgebung für ihre Befehle lesbar macht. Verbotene Befehle und Bestätigungen verhindern Fehler; sie schützen keine Geheimnisse.",
+    "shellWarning": "Die KI kann in dieser Umgebung Befehle ausführen und damit alles lesen, was dort zugänglich ist. Legen Sie dort keine Passwörter oder Zugangsdaten ab, die die KI nicht sehen soll.",
     "tools": "Werkzeuge",
     "noTools": "Keine Werkzeuge.",
     "skills": "Skills",
