@@ -5,6 +5,7 @@ import { InvalidTokenError } from 'src/iam/authentication/application/authentica
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
+import { canRedeemPasswordToken } from 'src/iam/users/domain/password-token-redemption';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 
@@ -35,7 +36,13 @@ export class ValidatePasswordResetTokenUseCase {
       const policy = await this.getOrgAuthenticationPolicy.execute(
         new GetOrgAuthenticationPolicyQuery(user.orgId),
       );
-      return { valid: policy.localPasswordLoginEnabled };
+      return {
+        valid: canRedeemPasswordToken(
+          token,
+          user,
+          policy.localPasswordLoginEnabled,
+        ),
+      };
     } catch (error) {
       if (error instanceof InvalidTokenError) {
         return { valid: false };
