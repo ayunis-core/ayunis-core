@@ -164,9 +164,6 @@ export class SweepSourceUploadSessionsUseCase {
   // not named yet may be the one it just initiated. When the session leaves
   // PENDING, discard aborts the recorded id and this sweep the rest.
   private isClaimed(session: SourceUploadSession | null): boolean {
-    return (
-      session?.status === SourceUploadSessionStatus.PENDING &&
-      session.expiresAt.getTime() > Date.now()
-    );
+    return session?.isTransferable(new Date()) ?? false;
   }
 }

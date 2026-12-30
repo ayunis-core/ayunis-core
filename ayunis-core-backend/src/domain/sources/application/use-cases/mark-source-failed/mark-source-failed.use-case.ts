@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   SourceNotFoundError,
@@ -19,9 +18,7 @@ export class MarkSourceFailedUseCase {
     const source = await this.sourceRepository.findById(command.sourceId);
     if (!source) throw new SourceNotFoundError(command.sourceId);
 
-    source.status = SourceStatus.FAILED;
-    source.processingError = command.errorMessage;
-    source.processingErrorCode = command.errorCode;
+    source.fail(command.errorMessage, command.errorCode);
     await this.sourceRepository.save(source);
 
     this.logger.warn(

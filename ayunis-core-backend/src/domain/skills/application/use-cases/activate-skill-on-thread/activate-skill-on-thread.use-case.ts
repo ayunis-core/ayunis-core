@@ -12,7 +12,7 @@ import { GetSourcesByIdsQuery } from 'src/domain/sources/application/use-cases/g
 import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { hasUsableContent } from 'src/domain/sources/domain/source-availability';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 
 import type { UUID } from 'crypto';
@@ -115,10 +115,7 @@ export class ActivateSkillOnThreadUseCase {
       new GetSourcesByIdsQuery(skill.sourceIds),
     );
     const sources = allSources.filter((source) => {
-      if (
-        source.status !== SourceStatus.READY &&
-        source.status !== SourceStatus.REINDEXING
-      ) {
+      if (!hasUsableContent(source.status)) {
         this.logger.warn(
           {
             sourceId: source.id,

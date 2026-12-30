@@ -7,6 +7,7 @@ import {
   type SourceProcessingProgress,
 } from 'src/domain/sources/application/models/source-processing-progress.model';
 import type { Source } from 'src/domain/sources/domain/source.entity';
+import { hasUsableContent } from 'src/domain/sources/domain/source-availability';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
 import { DATA_SOURCE_PROCESSING_QUEUE } from './data-source-processing.constants';
@@ -60,15 +61,10 @@ export class SourceProcessingProgressAdapter extends SourceProcessingProgressPor
 function getSettledStage(
   status: SourceStatus,
 ): SourceProcessingStage | undefined {
-  switch (status) {
-    case SourceStatus.READY:
-    case SourceStatus.REINDEXING:
-      return SourceProcessingStage.READY;
-    case SourceStatus.FAILED:
-      return SourceProcessingStage.FAILED;
-    case SourceStatus.PROCESSING:
-      return undefined;
-  }
+  if (hasUsableContent(status)) return SourceProcessingStage.READY;
+  return status === SourceStatus.FAILED
+    ? SourceProcessingStage.FAILED
+    : undefined;
 }
 
 function resolveJobProgress(state: string, progress: unknown): ProgressDetails {

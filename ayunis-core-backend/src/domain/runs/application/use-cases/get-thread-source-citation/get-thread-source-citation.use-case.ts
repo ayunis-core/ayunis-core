@@ -33,8 +33,8 @@ import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors'
 import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target.model';
 import { FindSourceCitationTargetQuery } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.query';
 import { FindSourceCitationTargetUseCase } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.use-case';
-import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { hasUsableContent } from 'src/domain/sources/domain/source-availability';
+import { isCitable } from 'src/domain/sources/domain/source-citation';
 import type { TranscriptChunkPosition } from 'src/domain/sources/domain/transcript-chunk-position';
 import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
@@ -308,10 +308,8 @@ export class GetThreadSourceCitationUseCase {
 
   private isVisibleTarget(target: SourceCitationTarget): boolean {
     return (
-      target.source.createdBy !== SourceCreator.SYSTEM &&
-      // Re-indexing keeps the text and its chunk ids.
-      (target.source.status === SourceStatus.READY ||
-        target.source.status === SourceStatus.REINDEXING)
+      isCitable(target.source.createdBy) &&
+      hasUsableContent(target.source.status)
     );
   }
 

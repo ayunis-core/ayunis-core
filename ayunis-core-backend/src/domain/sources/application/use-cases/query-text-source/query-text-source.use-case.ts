@@ -13,7 +13,7 @@ import {
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import type { Source } from 'src/domain/sources/domain/source.entity';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { isSearchable } from 'src/domain/sources/domain/source-availability';
 import { QueryTextSourceCommand } from './query-text-source.command';
 
 const MAX_MATCHES_PER_QUERY = 10;
@@ -45,17 +45,15 @@ export class QueryTextSourceUseCase {
       { orgId: command.orgId, sourceIds, queryCount: command.queries.length },
       'execute',
     );
-    // Only READY sources are indexed with the org's current model; one being
-    // re-indexed would be compared against vectors of another model.
-    const readySourceIds = (await this.findExistingSources(sourceIds))
-      .filter((source) => source.status === SourceStatus.READY)
+    const searchableSourceIds = (await this.findExistingSources(sourceIds))
+      .filter((source) => isSearchable(source.status))
       .map((source) => source.id);
-    if (readySourceIds.length === 0) return [];
+    if (searchableSourceIds.length === 0) return [];
 
     const matches = await this.searchContentUseCase.executeMulti(
       new SearchMultiContentQuery({
         orgId: command.orgId,
-        documentIds: readySourceIds,
+        documentIds: searchableSourceIds,
         queries: command.queries,
         type: IndexType.PARENT_CHILD,
         limit: MAX_MATCHES_PER_QUERY,

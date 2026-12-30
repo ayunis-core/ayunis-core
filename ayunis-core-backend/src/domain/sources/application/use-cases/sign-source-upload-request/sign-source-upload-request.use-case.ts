@@ -7,10 +7,7 @@ import {
   UnexpectedSourceError,
 } from 'src/domain/sources/application/sources.errors';
 import type { SourceUploadSession } from 'src/domain/sources/domain/upload/source-upload-session.entity';
-import {
-  SOURCE_UPLOAD_PART_SIZE_BYTES,
-  SOURCE_UPLOAD_URL_TTL_SECONDS,
-} from 'src/domain/sources/domain/upload/source-upload.constants';
+import { SOURCE_UPLOAD_URL_TTL_SECONDS } from 'src/domain/sources/domain/upload/source-upload.constants';
 import type { UploadRequest } from 'src/domain/storage/domain/multipart-upload.object';
 import { PresignUploadRequestUseCase } from 'src/domain/storage/application/use-cases/presign-upload-request/presign-upload-request.use-case';
 import { PresignUploadRequestCommand } from 'src/domain/storage/application/use-cases/presign-upload-request/presign-upload-request.command';
@@ -94,13 +91,9 @@ export class SignSourceUploadRequestUseCase {
     uploadId: string,
     partNumber: number | undefined,
   ): UploadRequest {
-    const maxPart = Math.ceil(session.fileSize / SOURCE_UPLOAD_PART_SIZE_BYTES);
-    if (
-      partNumber === undefined ||
-      !Number.isSafeInteger(partNumber) ||
-      partNumber < 1 ||
-      partNumber > maxPart
-    ) {
+    const contentLength =
+      partNumber === undefined ? null : session.partLength(partNumber);
+    if (contentLength === null) {
       throw new SourceUploadRequestNotAllowedError(session.id, {
         method: 'PUT',
       });
@@ -108,10 +101,7 @@ export class SignSourceUploadRequestUseCase {
     return {
       method: 'PUT',
       query: { uploadId, partNumber: String(partNumber) },
-      contentLength: Math.min(
-        SOURCE_UPLOAD_PART_SIZE_BYTES,
-        session.fileSize - (partNumber - 1) * SOURCE_UPLOAD_PART_SIZE_BYTES,
-      ),
+      contentLength,
     };
   }
 }

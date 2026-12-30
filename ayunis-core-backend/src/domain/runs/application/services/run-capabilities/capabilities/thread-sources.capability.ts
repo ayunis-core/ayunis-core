@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { isSearchable } from 'src/domain/sources/domain/source-availability';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { Source } from 'src/domain/sources/domain/source.entity';
@@ -68,7 +69,7 @@ function buildFilesSection(sources: readonly Source[]): string {
   // Only TextSources are searchable via source_query — DataSources are
   // handled by the code_execution tool and listed separately.
   const readyTextSources = sources.filter(
-    (s) => s.status === SourceStatus.READY && s instanceof TextSource,
+    (s) => isSearchable(s.status) && s instanceof TextSource,
   );
   const readyDataSources = sources.filter(
     (s) => s.status === SourceStatus.READY && s instanceof DataSource,
