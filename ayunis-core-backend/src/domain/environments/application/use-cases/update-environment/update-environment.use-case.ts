@@ -9,7 +9,8 @@ import {
   UnexpectedEnvironmentError,
 } from 'src/domain/environments/application/environments.errors';
 import { environmentOrThrow } from 'src/domain/environments/application/util/environment-write-result.util';
-import type { Environment } from 'src/domain/environments/domain/environment.entity';
+import type { EnvironmentWithStatus } from 'src/domain/environments/application/models/environment-with-status.model';
+import { EnvironmentLinksRegistry } from 'src/domain/environments/application/services/environment-links.registry';
 import { FindTeamsByIdsAndOrgIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-ids-and-org-id/find-teams-by-ids-and-org-id.use-case';
 import { UpdateEnvironmentCommand } from './update-environment.command';
 
@@ -19,12 +20,15 @@ export class UpdateEnvironmentUseCase {
 
   constructor(
     private readonly environmentsRepository: EnvironmentsRepository,
+    private readonly links: EnvironmentLinksRegistry,
     private readonly findTeamsByIdsAndOrgIdUseCase: FindTeamsByIdsAndOrgIdUseCase,
     private readonly contextService: ContextService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedEnvironmentError)
-  async execute(command: UpdateEnvironmentCommand): Promise<Environment> {
+  async execute(
+    command: UpdateEnvironmentCommand,
+  ): Promise<EnvironmentWithStatus> {
     const { orgId } = getRequiredUserContext(this.contextService);
     const { environmentId, changes } = command;
     this.logger.log(
@@ -46,7 +50,8 @@ export class UpdateEnvironmentUseCase {
       orgId,
       changes,
     );
-    return environmentOrThrow(result, environmentId);
+    const environment = environmentOrThrow(result, environmentId);
+    return { environment, online: this.links.isOnline(environment.id) };
   }
 
   private async requireTeamsOfOrg(teamIds: UUID[], orgId: UUID): Promise<void> {

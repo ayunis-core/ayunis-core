@@ -15,12 +15,18 @@ export interface RateLimitOptions {
    * Optional custom message when rate limit is exceeded
    */
   message?: string;
-  /** Authenticated user quotas fall back to IP for unauthenticated requests. */
-  keyBy?: 'ip' | 'user';
+  /**
+   * Authenticated user quotas fall back to IP for unauthenticated requests.
+   * `bearer` keys by the Bearer credential a machine client presents (hashed;
+   * checked later by the route's guard), falling back to IP without one.
+   */
+  keyBy?: 'ip' | 'user' | 'bearer';
 }
 
 /**
- * Decorator to apply rate limiting to routes based on IP address
+ * Decorator to apply rate limiting to routes based on IP address. Several
+ * limits apply together, each counted on its own, in the given order; a
+ * request one limit refuses isn't counted by the ones after it.
  *
  * @param options Rate limiting configuration
  * @example
@@ -32,5 +38,6 @@ export interface RateLimitOptions {
  * }
  * ```
  */
-export const RateLimit = (options: RateLimitOptions) =>
-  SetMetadata(RATE_LIMIT_KEY, options);
+export const RateLimit = (
+  options: RateLimitOptions | readonly RateLimitOptions[],
+) => SetMetadata(RATE_LIMIT_KEY, options);

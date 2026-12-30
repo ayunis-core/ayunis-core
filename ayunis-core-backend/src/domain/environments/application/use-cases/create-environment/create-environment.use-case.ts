@@ -40,6 +40,7 @@ export class CreateEnvironmentUseCase {
     const result = await this.environmentsRepository.create(environment);
     return {
       environment: environmentOrThrow(result, environment.id),
+      online: false,
       setupToken: token.plaintext,
     };
   }

@@ -61,6 +61,7 @@
   "/document-defaults",
   "/environments",
   "/environments/{id}",
+  "/environments/{id}/disconnect",
   "/environments/{id}/setup-token",
   "/favorites",
   "/favorites/reorder",

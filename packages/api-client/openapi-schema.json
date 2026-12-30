@@ -18845,6 +18845,41 @@
         "summary": "Issue a new setup token, replacing the previous one. Returned only in this response.",
         "tags": ["environments"]
       }
+    },
+    "/environments/{id}/disconnect": {
+      "post": {
+        "operationId": "EnvironmentsController_disconnect",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvironmentResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an admin of the organization"
+          },
+          "404": {
+            "description": "Remote environments are disabled, or no such environment"
+          }
+        },
+        "summary": "Disconnect a remote environment: revokes its runner's credential and ends its session",
+        "tags": ["environments"]
+      }
     }
   },
   "info": {
@@ -33467,6 +33502,11 @@
             "type": "string",
             "nullable": true
           },
+          "descriptionFromInstructions": {
+            "type": "string",
+            "nullable": true,
+            "description": "The description taken from the environment's AGENTS.md while `description` is empty; null without AGENTS.md."
+          },
           "instructions": {
             "type": "string",
             "nullable": true
@@ -33493,6 +33533,24 @@
             "nullable": true,
             "description": "When a runner was last connected; null if never."
           },
+          "online": {
+            "type": "boolean",
+            "description": "A runner is connected: it polls now or did less than a minute ago."
+          },
+          "hasCredential": {
+            "type": "boolean",
+            "description": "A runner holds a valid credential. Disconnecting the environment revokes it."
+          },
+          "manifest": {
+            "nullable": true,
+            "description": "What the environment offered when it last connected; null until it has connected.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentManifestDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -33506,11 +33564,15 @@
           "id",
           "name",
           "description",
+          "descriptionFromInstructions",
           "instructions",
           "assignments",
           "setupTokenStatus",
           "setupTokenExpiresAt",
           "lastSeenAt",
+          "online",
+          "hasCredential",
+          "manifest",
           "createdAt",
           "updatedAt"
         ]
@@ -33562,6 +33624,120 @@
             ]
           }
         }
+      },
+      "EnvironmentCapabilitiesDto": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentFileAccess"
+              }
+            ]
+          },
+          "shell": {
+            "type": "boolean",
+            "description": "Whether commands can be run"
+          }
+        },
+        "required": ["files", "shell"]
+      },
+      "EnvironmentFileAccess": {
+        "type": "string",
+        "enum": ["read-only", "read-write"]
+      },
+      "EnvironmentInvalidItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentInvalidItemKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the environment skipped it"
+          }
+        },
+        "required": ["kind", "path", "reason"]
+      },
+      "EnvironmentInvalidItemKind": {
+        "type": "string",
+        "enum": ["plugin", "skill"]
+      },
+      "EnvironmentManifestDto": {
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/EnvironmentCapabilitiesDto"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentToolDto"
+            }
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true,
+            "description": "AGENTS.md of the working directory; null when it has none"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentSkillDto"
+            }
+          },
+          "invalidItems": {
+            "description": "Plugins and skills the environment skipped, with the reason",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentInvalidItemDto"
+            }
+          }
+        },
+        "required": [
+          "capabilities",
+          "tools",
+          "instructions",
+          "skills",
+          "invalidItems"
+        ]
+      },
+      "EnvironmentSkillDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["name", "description"]
+      },
+      "EnvironmentToolDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["name"]
       }
     }
   }

@@ -13,8 +13,10 @@ import {
   EnvironmentsRepository,
   type EnvironmentChanges,
   type EnvironmentWriteResult,
+  type RunnerActivity,
   type SetupTokenChange,
 } from 'src/domain/environments/application/ports/environments.repository.port';
+import type { RunnerCredential } from 'src/domain/environments/application/models/runner-credential.model';
 import type { Environment } from 'src/domain/environments/domain/environment.entity';
 import { EnvironmentAssignmentScope } from 'src/domain/environments/domain/environment-assignment-scope.enum';
 import { EnvironmentMapper } from 'src/domain/environments/infrastructure/persistence/postgres/mappers/environment.mapper';
@@ -26,6 +28,14 @@ const PG_UNIQUE_VIOLATION = '23505';
 const PG_FOREIGN_KEY_VIOLATION = '23503';
 
 type ConstraintFailure = 'name_taken' | 'team_not_found';
+
+interface ExchangedRow {
+  id: UUID;
+  org_id: UUID;
+}
+
+/** Runner activity is no edit of the environment, so `updated_at` stays. */
+const KEEP_UPDATED_AT = () => '"updatedAt"';
 
 @Injectable()
 export class PostgresEnvironmentsRepository extends EnvironmentsRepository {
@@ -151,6 +161,89 @@ export class PostgresEnvironmentsRepository extends EnvironmentsRepository {
   async delete(id: UUID, orgId: UUID): Promise<boolean> {
     const result = await this.manager.delete(EnvironmentRecord, { id, orgId });
     return (result.affected ?? 0) > 0;
+  }
+
+  async findOrgIdBySetupTokenHash(
+    setupTokenHash: string,
+  ): Promise<UUID | null> {
+    const record = await this.manager.findOne(EnvironmentRecord, {
+      select: { id: true, orgId: true },
+      where: { setupTokenHash },
+    });
+    return record?.orgId ?? null;
+  }
+
+  async exchangeSetupToken(
+    setupTokenHash: string,
+    credentialHash: string,
+    now: Date,
+  ): Promise<RunnerCredential | null> {
+    const result = await this.manager
+      .createQueryBuilder()
+      .update(EnvironmentRecord)
+      .set({
+        credentialHash,
+        setupTokenHash: null,
+        setupTokenExpiresAt: null,
+      })
+      .where(
+        'setup_token_hash = :setupTokenHash AND setup_token_expires_at > :now',
+        { setupTokenHash, now },
+      )
+      .returning('"id", "org_id"')
+      .execute();
+    const row = (result.raw as ExchangedRow[]).at(0);
+    if (!row) return null;
+    return { environmentId: row.id, orgId: row.org_id, credentialHash };
+  }
+
+  async findRunnerCredential(
+    credentialHash: string,
+  ): Promise<RunnerCredential | null> {
+    const record = await this.manager.findOne(EnvironmentRecord, {
+      select: { id: true, orgId: true, credentialHash: true },
+      where: { credentialHash },
+    });
+    if (!record?.credentialHash) return null;
+    return {
+      environmentId: record.id,
+      orgId: record.orgId,
+      credentialHash: record.credentialHash,
+    };
+  }
+
+  async recordRunnerActivity(
+    credential: RunnerCredential,
+    activity: RunnerActivity,
+  ): Promise<boolean> {
+    const set: QueryDeepPartialEntity<EnvironmentRecord> = {
+      lastSeenAt: activity.seenAt,
+      updatedAt: KEEP_UPDATED_AT,
+    };
+    if (activity.manifest) set.manifest = activity.manifest;
+    const result = await this.manager
+      .createQueryBuilder()
+      .update(EnvironmentRecord)
+      .set(set)
+      .where('id = :id AND credential_hash = :credentialHash', {
+        id: credential.environmentId,
+        credentialHash: credential.credentialHash,
+      })
+      .execute();
+    return (result.affected ?? 0) > 0;
+  }
+
+  async revokeCredential(id: UUID, orgId: UUID): Promise<Environment | null> {
+    return this.manager.transaction(async (manager) => {
+      const updated = await manager.update(
+        EnvironmentRecord,
+        { id, orgId },
+        { credentialHash: null },
+      );
+      if (!updated.affected) return null;
+      const record = await this.findWithAssignments(manager, id, orgId);
+      return record ? EnvironmentMapper.toDomain(record) : null;
+    });
   }
 
   private findWithAssignments(

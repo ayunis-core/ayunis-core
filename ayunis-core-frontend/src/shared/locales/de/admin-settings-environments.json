@@ -6,7 +6,8 @@
     "loadError": "Die Remote-Umgebungen konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "neverConnected": "Nie verbunden",
-    "lastConnected": "Zuletzt verbunden: {{date}}",
+    "online": "Online",
+    "offline": "Offline · zuletzt verbunden {{date}}",
     "accessOrganization": "Ganze Organisation",
     "accessTeams_one": "{{count}} Team",
     "accessTeams_other": "{{count}} Teams",
@@ -38,16 +39,19 @@
   "detail": {
     "breadcrumb": "Integrationen",
     "connection": "Verbindung",
+    "online": "Online",
+    "offline": "Offline · zuletzt verbunden {{date}}",
     "neverConnected": "Nie verbunden",
-    "lastConnected": "Zuletzt verbunden: {{date}}",
     "tokenActive": "Setup-Token gültig bis {{date}}",
     "tokenExpired": "Das Setup-Token ist abgelaufen. Erstellen Sie ein neues, um die Umgebung einzurichten.",
     "tokenNone": "Kein Setup-Token offen.",
     "newToken": "Neues Setup-Token",
+    "disconnect": "Umgebung trennen",
     "general": "Allgemein",
     "nameLabel": "Name",
     "descriptionLabel": "Beschreibung",
     "descriptionPlaceholder": "Was die Umgebung enthält und wann sie genutzt werden soll",
+    "descriptionFromInstructions": "Solange die Beschreibung leer ist, wird der Anfang der AGENTS.md der Umgebung verwendet.",
     "instructionsLabel": "Anweisungen",
     "instructionsDescription": "Zusätzliche Anweisungen für die Arbeit in dieser Umgebung. Sie gelten neben den Anweisungen, die die Umgebung selbst mitbringt.",
     "access": "Zugriff",
@@ -61,10 +65,36 @@
     "saving": "Wird gespeichert …",
     "delete": "Löschen"
   },
+  "manifest": {
+    "title": "Was die Umgebung bereitstellt",
+    "description": "So, wie die Umgebung es bei ihrer letzten Verbindung gemeldet hat.",
+    "notConnected": "Wird angezeigt, sobald sich die Umgebung verbunden hat.",
+    "capabilities": "Fähigkeiten",
+    "filesReadOnly": "Dateien: nur lesen",
+    "filesReadWrite": "Dateien: lesen und ändern",
+    "shellOn": "Befehle: erlaubt",
+    "shellOff": "Befehle: nicht erlaubt",
+    "shellWarning": "Befehle sind erlaubt, daher kann die KI alles lesen, was die Umgebung für ihre Befehle lesbar macht. Verbotene Befehle und Bestätigungen verhindern Fehler; sie schützen keine Geheimnisse.",
+    "tools": "Werkzeuge",
+    "noTools": "Keine Werkzeuge.",
+    "skills": "Skills",
+    "noSkills": "Keine Skills.",
+    "instructions": "Anweisungen der Umgebung (AGENTS.md)",
+    "noInstructions": "Die Umgebung hat keine AGENTS.md.",
+    "invalidTitle": "Von der Umgebung übersprungen",
+    "invalidPlugin": "Plugin {{name}}: {{reason}}",
+    "invalidSkill": "Skill {{name}}: {{reason}}"
+  },
   "delete": {
     "title": "Remote-Umgebung löschen?",
     "description": "„{{name}}“ wird gelöscht und kann danach nicht mehr verbunden werden.",
     "confirm": "Löschen",
+    "cancel": "Abbrechen"
+  },
+  "disconnect": {
+    "title": "Umgebung trennen?",
+    "description": "„{{name}}“ wird getrennt und kann sich erst wieder verbinden, wenn sie mit einem Setup-Token neu eingerichtet wird.",
+    "confirm": "Trennen",
     "cancel": "Abbrechen"
   },
   "toast": {
@@ -77,7 +107,9 @@
     "notFound": "Die Remote-Umgebung gibt es nicht mehr.",
     "tokenError": "Das Setup-Token konnte nicht erstellt werden.",
     "deleteSuccess": "Remote-Umgebung gelöscht",
-    "deleteError": "Die Remote-Umgebung konnte nicht gelöscht werden."
+    "deleteError": "Die Remote-Umgebung konnte nicht gelöscht werden.",
+    "disconnectSuccess": "Umgebung getrennt",
+    "disconnectError": "Die Umgebung konnte nicht getrennt werden."
   },
   "validation": {
     "name": {

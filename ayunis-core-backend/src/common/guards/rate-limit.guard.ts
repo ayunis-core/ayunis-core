@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -17,6 +18,15 @@ import { getClientIp } from 'src/common/util/ip.util';
 type RateLimitedRequest = Request & {
   user?: { id: string; orgId: string };
 };
+
+const BEARER_HEADER = /^Bearer (\S+)$/i;
+
+interface Attempt {
+  readonly request: RateLimitedRequest;
+  readonly clientIp: string | null;
+  readonly route: string;
+  readonly now: number;
+}
 
 interface RateLimitRecord {
   count: number;
@@ -42,30 +52,49 @@ export class RateLimitGuard implements CanActivate {
       return true;
     }
 
-    const rateLimitOptions = this.reflector.getAllAndOverride<
-      RateLimitOptions | undefined
+    const configured = this.reflector.getAllAndOverride<
+      RateLimitOptions | readonly RateLimitOptions[] | undefined
     >(RATE_LIMIT_KEY, [context.getHandler(), context.getClass()]);
 
-    if (!rateLimitOptions) {
+    if (!configured) {
       return true;
     }
 
     const request = context.switchToHttp().getRequest<RateLimitedRequest>();
-    const clientIp = getClientIp(request);
-    const identity = this.getIdentity(request, rateLimitOptions, clientIp);
+    const attempt: Attempt = {
+      request,
+      clientIp: getClientIp(request),
+      route: `${context.getClass().name}:${context.getHandler().name}`,
+      now: Date.now(),
+    };
+
+    // Clean up expired entries periodically
+    this.cleanupExpiredEntries(attempt.now);
+
+    const limits = Array.isArray(configured) ? configured : [configured];
+    return limits.every((rateLimitOptions: RateLimitOptions, index: number) =>
+      this.withinLimit(attempt, rateLimitOptions, index),
+    );
+  }
+
+  private withinLimit(
+    attempt: Attempt,
+    rateLimitOptions: RateLimitOptions,
+    index: number,
+  ): boolean {
+    const identity = this.getIdentity(
+      attempt.request,
+      rateLimitOptions,
+      attempt.clientIp,
+    );
 
     if (!identity) {
       this.logger.warn('Unable to determine client IP address');
       return true; // Allow request if IP cannot be determined
     }
 
-    const key = `${identity}:${context.getClass().name}:${context.getHandler().name}`;
-    const now = Date.now();
-
-    // Clean up expired entries periodically
-    this.cleanupExpiredEntries(now);
-
-    return this.consumeQuota(key, identity, rateLimitOptions, now);
+    const key = `${identity}:${attempt.route}:${index}`;
+    return this.consumeQuota(key, identity, rateLimitOptions, attempt.now);
   }
 
   private getIdentity(
@@ -76,6 +105,10 @@ export class RateLimitGuard implements CanActivate {
     const user = request.user;
     if (options.keyBy === 'user' && user?.id && user.orgId) {
       return `user:${user.orgId}:${user.id}`;
+    }
+    const bearer = BEARER_HEADER.exec(request.headers.authorization ?? '')?.[1];
+    if (options.keyBy === 'bearer' && bearer) {
+      return `bearer:${createHash('sha256').update(bearer).digest('hex')}`;
     }
     return clientIp ? `ip:${clientIp}` : undefined;
   }

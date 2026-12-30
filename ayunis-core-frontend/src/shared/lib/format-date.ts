@@ -6,3 +6,10 @@ export function formatDate(date: string, timeZone?: string) {
     year: 'numeric',
   });
 }
+
+export function formatDateTime(date: string): string {
+  return new Date(date).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}

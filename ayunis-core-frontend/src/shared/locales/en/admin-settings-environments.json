@@ -6,7 +6,8 @@
     "loadError": "The remote environments could not be loaded.",
     "retry": "Try again",
     "neverConnected": "Never connected",
-    "lastConnected": "Last connected: {{date}}",
+    "online": "Online",
+    "offline": "Offline · last connected {{date}}",
     "accessOrganization": "Whole organization",
     "accessTeams_one": "{{count}} team",
     "accessTeams_other": "{{count}} teams",
@@ -38,16 +39,19 @@
   "detail": {
     "breadcrumb": "Integrations",
     "connection": "Connection",
+    "online": "Online",
+    "offline": "Offline · last connected {{date}}",
     "neverConnected": "Never connected",
-    "lastConnected": "Last connected: {{date}}",
     "tokenActive": "Setup token valid until {{date}}",
     "tokenExpired": "The setup token has expired. Create a new one to set up the environment.",
     "tokenNone": "No setup token pending.",
     "newToken": "New setup token",
+    "disconnect": "Disconnect environment",
     "general": "General",
     "nameLabel": "Name",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "What the environment contains and when to use it",
+    "descriptionFromInstructions": "While the description is empty, the beginning of the environment's AGENTS.md is used.",
     "instructionsLabel": "Instructions",
     "instructionsDescription": "Additional instructions for working in this environment. They apply alongside the instructions the environment brings itself.",
     "access": "Access",
@@ -61,10 +65,36 @@
     "saving": "Saving …",
     "delete": "Delete"
   },
+  "manifest": {
+    "title": "What the environment offers",
+    "description": "As reported by the environment when it last connected.",
+    "notConnected": "Shown once the environment has connected.",
+    "capabilities": "Capabilities",
+    "filesReadOnly": "Files: read only",
+    "filesReadWrite": "Files: read and change",
+    "shellOn": "Commands: allowed",
+    "shellOff": "Commands: not allowed",
+    "shellWarning": "Commands are allowed, so the AI can read everything the environment makes readable to its commands. Forbidden commands and confirmations prevent mistakes; they do not protect secrets.",
+    "tools": "Tools",
+    "noTools": "No tools.",
+    "skills": "Skills",
+    "noSkills": "No skills.",
+    "instructions": "Instructions from the environment (AGENTS.md)",
+    "noInstructions": "The environment has no AGENTS.md.",
+    "invalidTitle": "Skipped by the environment",
+    "invalidPlugin": "Plugin {{name}}: {{reason}}",
+    "invalidSkill": "Skill {{name}}: {{reason}}"
+  },
   "delete": {
     "title": "Delete remote environment?",
     "description": "\"{{name}}\" will be deleted and can no longer connect.",
     "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "disconnect": {
+    "title": "Disconnect environment?",
+    "description": "\"{{name}}\" will be disconnected and can no longer connect until it is set up again with a setup token.",
+    "confirm": "Disconnect",
     "cancel": "Cancel"
   },
   "toast": {
@@ -77,7 +107,9 @@
     "notFound": "The remote environment no longer exists.",
     "tokenError": "The setup token could not be created.",
     "deleteSuccess": "Remote environment deleted",
-    "deleteError": "The remote environment could not be deleted."
+    "deleteError": "The remote environment could not be deleted.",
+    "disconnectSuccess": "Environment disconnected",
+    "disconnectError": "The environment could not be disconnected."
   },
   "validation": {
     "name": {

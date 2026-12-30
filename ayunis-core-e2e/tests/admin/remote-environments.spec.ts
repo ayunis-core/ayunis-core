@@ -118,7 +118,7 @@ test("team admins and members can neither manage remote environments nor open th
     for (const principal of [teamAdmin.api, member.api]) {
       expect(
         await statuses(requestEnvironmentRoutes(principal, environment.id)),
-      ).toEqual([403, 403, 403, 403, 403, 403]);
+      ).toEqual([403, 403, 403, 403, 403, 403, 403]);
     }
 
     const teamAdminPage = await context.newPage();
@@ -175,7 +175,7 @@ test.describe("with remote environments off", () => {
         await statuses(
           requestEnvironmentRoutes(orgA.api, environment.id, flagsApiUrl),
         ),
-      ).toEqual([404, 404, 404, 404, 404, 404]);
+      ).toEqual([404, 404, 404, 404, 404, 404, 404]);
 
       const page = await context.newPage();
       await page.goto(

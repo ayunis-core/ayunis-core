@@ -13,6 +13,7 @@ import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-d
 import { EnvironmentAccessFields } from './EnvironmentAccessFields';
 import { EnvironmentConnectionCard } from './EnvironmentConnectionCard';
 import { EnvironmentGeneralFields } from './EnvironmentGeneralFields';
+import { EnvironmentManifestCard } from './EnvironmentManifestCard';
 
 interface EnvironmentProps {
   environment: EnvironmentResponseDto;
@@ -50,7 +51,10 @@ function EnvironmentForm({ environment }: Readonly<EnvironmentProps>) {
         onSubmit={(e) => void form.handleSubmit(updateEnvironment)(e)}
         className="space-y-6"
       >
-        <EnvironmentGeneralFields form={form} />
+        <EnvironmentGeneralFields
+          form={form}
+          descriptionFromInstructions={environment.descriptionFromInstructions}
+        />
         <EnvironmentAccessFields form={form} />
         <div className="flex justify-end">
           <Button
@@ -83,6 +87,7 @@ function EnvironmentDetail({ environment }: Readonly<EnvironmentProps>) {
       <div className="space-y-6">
         <EnvironmentConnectionCard environment={environment} />
         <EnvironmentForm environment={environment} />
+        <EnvironmentManifestCard environment={environment} />
       </div>
     </SettingsLayout>
   );

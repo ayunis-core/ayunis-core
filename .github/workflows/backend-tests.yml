@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'ayunis-core-backend/**'
+      - 'packages/environment-protocol/**'
       - '.github/workflows/backend-tests.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
       - '.github/actions/start-minio/action.yml'

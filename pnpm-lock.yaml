@@ -390,6 +390,9 @@ importers:
       '@ayunis/artifact-sandbox':
         specifier: workspace:*
         version: link:../packages/artifact-sandbox
+      '@ayunis/environment-protocol':
+        specifier: workspace:*
+        version: link:../packages/environment-protocol
       '@ayunis/inference':
         specifier: workspace:*
         version: link:../packages/inference
@@ -712,6 +715,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@modelcontextprotocol/server':
+        specifier: 'catalog:'
+        version: 2.4.0
       '@nestjs/cli':
         specifier: ^12.0.10
         version: 12.0.10(@swc/cli@0.8.1(@swc/core@1.16.1)(chokidar@5.0.0))(@swc/core@1.16.1)(@types/node@24.19.2)(fork-ts-checker-webpack-plugin@9.1.0(typescript@6.0.3)(webpack@5.106.2(@swc/core@1.16.1)(cssnano@7.1.9(postcss@8.5.35))(postcss@8.5.35)))(prettier@3.9.6)(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.1)(cssnano@7.1.9(postcss@8.5.35))(postcss@8.5.35))

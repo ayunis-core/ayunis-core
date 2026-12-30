@@ -1,4 +1,6 @@
+import type { EnvironmentManifest } from '@ayunis/environment-protocol';
 import { randomUUID, type UUID } from 'crypto';
+import { descriptionFromInstructions } from './description-from-instructions';
 import { EnvironmentAssignments } from './environment-assignments';
 import { SetupTokenStatus } from './setup-token-status.enum';
 
@@ -6,7 +8,7 @@ import { SetupTokenStatus } from './setup-token-status.enum';
  * What the runner reported about itself when it last opened a session; `null`
  * until a runner has connected.
  */
-export type EnvironmentManifestSnapshot = object;
+export type EnvironmentManifestSnapshot = EnvironmentManifest;
 
 export class Environment {
   static readonly NAME_MAX_LENGTH = 100;
@@ -65,5 +67,25 @@ export class Environment {
     return this.setupTokenExpiresAt.getTime() > now.getTime()
       ? SetupTokenStatus.ACTIVE
       : SetupTokenStatus.EXPIRED;
+  }
+
+  /** A runner holds a credential it can open sessions with. */
+  get hasCredential(): boolean {
+    return this.credentialHash !== null;
+  }
+
+  /** The description from the environment's `AGENTS.md`, if it has one. */
+  descriptionFromInstructions(): string | null {
+    return descriptionFromInstructions(
+      this.manifest?.instructions ?? null,
+      Environment.DESCRIPTION_MAX_LENGTH,
+    );
+  }
+
+  /** The admin's description, or the one from `AGENTS.md` while it is empty. */
+  effectiveDescription(): string | null {
+    return this.description?.trim()
+      ? this.description
+      : this.descriptionFromInstructions();
   }
 }

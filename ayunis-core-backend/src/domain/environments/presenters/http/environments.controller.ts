@@ -28,6 +28,8 @@ import { CreateEnvironmentCommand } from 'src/domain/environments/application/us
 import { CreateEnvironmentUseCase } from 'src/domain/environments/application/use-cases/create-environment/create-environment.use-case';
 import { DeleteEnvironmentCommand } from 'src/domain/environments/application/use-cases/delete-environment/delete-environment.command';
 import { DeleteEnvironmentUseCase } from 'src/domain/environments/application/use-cases/delete-environment/delete-environment.use-case';
+import { DisconnectEnvironmentCommand } from 'src/domain/environments/application/use-cases/disconnect-environment/disconnect-environment.command';
+import { DisconnectEnvironmentUseCase } from 'src/domain/environments/application/use-cases/disconnect-environment/disconnect-environment.use-case';
 import { GetEnvironmentQuery } from 'src/domain/environments/application/use-cases/get-environment/get-environment.query';
 import { GetEnvironmentUseCase } from 'src/domain/environments/application/use-cases/get-environment/get-environment.use-case';
 import { IssueEnvironmentSetupTokenCommand } from 'src/domain/environments/application/use-cases/issue-environment-setup-token/issue-environment-setup-token.command';
@@ -65,6 +67,7 @@ export class EnvironmentsController {
     private readonly updateEnvironmentUseCase: UpdateEnvironmentUseCase,
     private readonly issueEnvironmentSetupTokenUseCase: IssueEnvironmentSetupTokenUseCase,
     private readonly deleteEnvironmentUseCase: DeleteEnvironmentUseCase,
+    private readonly disconnectEnvironmentUseCase: DisconnectEnvironmentUseCase,
   ) {}
 
   @Get()
@@ -72,9 +75,7 @@ export class EnvironmentsController {
   @ApiOkResponse({ type: [EnvironmentResponseDto] })
   async list(): Promise<EnvironmentResponseDto[]> {
     const environments = await this.listEnvironmentsUseCase.execute();
-    return environments.map((environment) =>
-      toEnvironmentResponseDto(environment),
-    );
+    return environments.map((status) => toEnvironmentResponseDto(status));
   }
 
   @Post()
@@ -148,6 +149,22 @@ export class EnvironmentsController {
       new IssueEnvironmentSetupTokenCommand(id),
     );
     return toEnvironmentWithSetupTokenResponseDto(result);
+  }
+
+  @Post(':id/disconnect')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      "Disconnect a remote environment: revokes its runner's credential and ends its session",
+  })
+  @ApiOkResponse({ type: EnvironmentResponseDto })
+  async disconnect(
+    @Param('id', ParseUUIDPipe) id: UUID,
+  ): Promise<EnvironmentResponseDto> {
+    const environment = await this.disconnectEnvironmentUseCase.execute(
+      new DisconnectEnvironmentCommand(id),
+    );
+    return toEnvironmentResponseDto(environment);
   }
 
   @Delete(':id')

@@ -8817,11 +8817,70 @@ export const EnvironmentSetupTokenStatus = {
   expired: 'expired',
 } as const;
 
+export type EnvironmentFileAccess = typeof EnvironmentFileAccess[keyof typeof EnvironmentFileAccess];
+
+
+export const EnvironmentFileAccess = {
+  'read-only': 'read-only',
+  'read-write': 'read-write',
+} as const;
+
+export interface EnvironmentCapabilitiesDto {
+  files: EnvironmentFileAccess;
+  /** Whether commands can be run */
+  shell: boolean;
+}
+
+export interface EnvironmentToolDto {
+  name: string;
+  title?: string;
+  description?: string;
+}
+
+export interface EnvironmentSkillDto {
+  name: string;
+  description: string;
+}
+
+export type EnvironmentInvalidItemKind = typeof EnvironmentInvalidItemKind[keyof typeof EnvironmentInvalidItemKind];
+
+
+export const EnvironmentInvalidItemKind = {
+  plugin: 'plugin',
+  skill: 'skill',
+} as const;
+
+export interface EnvironmentInvalidItemDto {
+  kind: EnvironmentInvalidItemKind;
+  name?: string;
+  path: string;
+  /** Why the environment skipped it */
+  reason: string;
+}
+
+export interface EnvironmentManifestDto {
+  capabilities: EnvironmentCapabilitiesDto;
+  tools: EnvironmentToolDto[];
+  /**
+     * AGENTS.md of the working directory; null when it has none
+     * @nullable
+     */
+  instructions: string | null;
+  skills: EnvironmentSkillDto[];
+  /** Plugins and skills the environment skipped, with the reason */
+  invalidItems: EnvironmentInvalidItemDto[];
+}
+
 export interface EnvironmentResponseDto {
   id: string;
   name: string;
   /** @nullable */
   description: string | null;
+  /**
+     * The description taken from the environment's AGENTS.md while `description` is empty; null without AGENTS.md.
+     * @nullable
+     */
+  descriptionFromInstructions: string | null;
   /** @nullable */
   instructions: string | null;
   assignments: EnvironmentAssignmentsDto;
@@ -8834,6 +8893,15 @@ export interface EnvironmentResponseDto {
      * @nullable
      */
   lastSeenAt: string | null;
+  /** A runner is connected: it polls now or did less than a minute ago. */
+  online: boolean;
+  /** A runner holds a valid credential. Disconnecting the environment revokes it. */
+  hasCredential: boolean;
+  /**
+     * What the environment offered when it last connected; null until it has connected.
+     * @nullable
+     */
+  manifest: EnvironmentManifestDto | null;
   createdAt: string;
   updatedAt: string;
 }
