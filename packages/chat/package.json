@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./surface": "./src/surface.ts",
-    "./surface.css": "./src/shared/ui/content-scroll.css",
     "./engine": "./src/engine.ts",
     "./ui": "./src/ui.ts",
+    "./ui.css": "./src/shared/ui/content-scroll.css",
     "./runs": "./src/runs.ts",
     "./user-client": "./src/user-client.ts",
     "./tool-cards": "./src/tool-cards.ts",
@@ -19,11 +18,8 @@
     "./i18n": "./src/i18n.ts",
     "./model-presentation": "./src/model-presentation.ts",
     "./new-chat": "./src/new-chat.ts",
-    "./pieces": "./src/pieces.ts",
-    "./notifications": "./src/notifications.ts",
     "./upload-policy": "./src/upload-policy.ts",
-    "./source-errors": "./src/source-errors.ts",
-    "./workspaces": "./src/workspaces.ts"
+    "./source-errors": "./src/source-errors.ts"
   },
   "imports": {
     "#/*": "./src/*"

@@ -27,14 +27,9 @@ export {
   type ChatInputSubmissionState,
 } from '#/widgets/composer/ui/ChatComposer.tsx';
 export { AnonymousButton } from '#/widgets/composer/ui/AnonymousButton.tsx';
-export { SkillBadge } from '#/widgets/composer/ui/SkillBadge.tsx';
 export {
   AttachmentFields,
   VoiceField,
   type MicrophoneAcquirer,
 } from '#/widgets/composer/ui/composer-features.tsx';
 export { ToolbarSendButton } from '#/widgets/composer/ui/composer-toolbar.tsx';
-export {
-  IntegrationsMenuAction,
-  KnowledgeBasesMenuAction,
-} from '#/widgets/composer/ui/composer-menu-actions.tsx';

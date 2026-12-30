@@ -14,7 +14,7 @@ import {
   type OutlookToolOutcome,
 } from '@/features/outlook-tools';
 import type { ClientToolDispatch } from '@ayunis/chat/runs';
-import type { ClientToolCall, ClientToolExecutor } from '@ayunis/chat/surface';
+import type { ClientToolCall, ClientToolExecutor } from '@ayunis/chat/engine';
 import { outlookClientTools } from '@/outlook/model/outlook-client-tools';
 
 export type CallItemKeys = Record<string, string | null>;

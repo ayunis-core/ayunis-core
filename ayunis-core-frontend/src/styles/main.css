@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import '@ayunis/ui/styles.css';
 @import './scroll-region.css';
-@import '@ayunis/chat/surface.css';
+@import '@ayunis/chat/ui.css';
 @import '@ayunis/chat/markdown.css';
 @import '@ayunis/chat/composer.css';
 @import './interactions.css';

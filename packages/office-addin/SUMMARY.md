@@ -37,9 +37,12 @@ signed-in user's `ChatClient` and the notice outlet). The pane owns:
   and the empty history's New chat keep it, the conversation's New chat
   clears it. Leaving the new chat for History or a new chat stops a chat
   still being created;
-- the open chat (`ThreadProvider` with its ID): the conversation header with
-  New chat, Rename and Delete, the messages, and the composer with its
-  notices. A created chat opens once its first message is on its way;
+- the open chat (`ThreadProvider` with its ID): the pane's conversation
+  header (`chat-pane-conversation-header.tsx`: the title with
+  `Thread.AnonymousBadge`, New chat, and `ThreadMenu` with Rename and
+  Delete), the messages, and the composer with its notices, or the offer of a
+  new chat once the chat's model was withdrawn (`useThreadModel`). A created
+  chat opens once its first message is on its way;
 - the history (`History.*`) under a heading with Back to start and Sign out;
   it lists only the session's surface's chats. Deleting the open chat shows
   the history;

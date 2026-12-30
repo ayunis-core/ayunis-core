@@ -45,3 +45,13 @@ export function useComposerScope(): ComposerScope {
   if (!scope) throw new Error('Render the composer parts inside Composer.Root');
   return scope;
 }
+
+export type ComposerStatus = ChatInputSubmissionState;
+
+/**
+ * Whether the composer is sending: `submitting` its message, `streaming` the
+ * answer, or `idle`; the root's `data-state`.
+ */
+export function useComposerStatus(): ComposerStatus {
+  return useComposerScope().state;
+}

@@ -82,6 +82,14 @@ it('does not take a search without matches for a scope without chats', async () 
   expect(state.dataset.empty).toBe('false');
 });
 
+it('does not take filters the user chose without matches for a user without chats', async () => {
+  backend = serveChatBackend([]);
+  renderHistory({ filters: { type: 'chat' }, filtered: true }, <HostState />);
+
+  const state = await screen.findByTestId('host-state');
+  expect(state.dataset.empty).toBe('false');
+});
+
 it('offers no Delete on a row the host made undeletable', async () => {
   renderHistory(
     {},

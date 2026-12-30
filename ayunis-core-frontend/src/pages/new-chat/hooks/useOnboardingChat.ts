@@ -6,15 +6,15 @@ import {
   type NewChatStart,
   type NewThreadComposer,
 } from '@ayunis/chat/engine';
+import { useNewChat } from '@ayunis/chat/ui';
 import {
   onboardingChat,
   writesProfile,
   type OnboardingChat,
-} from '@ayunis/chat/pieces';
-import { useNewChat } from '@ayunis/chat/ui';
+} from '@/pages/new-chat/lib/onboarding-chat';
 import type { NewChatOnboarding } from '@/pages/new-chat/model/new-chat-onboarding';
-
-type CurtainStart = 'greeting' | 'chapter';
+import type { OnboardingCurtainStart } from './useOnboardingCurtain';
+import { useLastDefined } from './useLastDefined';
 
 function useNewChatComposer(): NewThreadComposer {
   const composer = useComposer();
@@ -22,18 +22,11 @@ function useNewChatComposer(): NewThreadComposer {
   return composer;
 }
 
-/** The value, or the last one it had while it is undefined. */
-function useLastDefined<T>(value: T | undefined): T | undefined {
-  const [last, setLast] = useState(value);
-  if (value !== undefined && value !== last) setLast(value);
-  return value ?? last;
-}
-
 /** A new user is welcomed full screen until they start a chat. */
 function initialCurtain({
   hint,
   welcome,
-}: NewChatOnboarding): CurtainStart | null {
+}: NewChatOnboarding): OnboardingCurtainStart | null {
   return hint?.stage === 'welcome' && welcome ? 'greeting' : null;
 }
 
@@ -51,7 +44,7 @@ function useCurtain(onboarding: NewChatOnboarding) {
   }
   return {
     curtain,
-    open: (start: CurtainStart) => {
+    open: (start: OnboardingCurtainStart) => {
       setOpened(true);
       setCurtain(start);
     },

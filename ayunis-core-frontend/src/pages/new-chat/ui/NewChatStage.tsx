@@ -1,4 +1,3 @@
-import { OnboardingCurtain, UnreadUpdatesPanel } from '@ayunis/chat/pieces';
 import { NewChat, useNewChat } from '@ayunis/chat/ui';
 import {
   WebComposer,
@@ -21,6 +20,8 @@ import type { NewChatSelectionState } from '@/pages/new-chat/model/useNewChatSel
 import { useTimeBasedGreeting } from '@/pages/new-chat/model/useTimeBasedGreeting';
 import { NewChatLeading } from './NewChatLeading';
 import { NewChatPinnedSkills } from './NewChatPinnedSkills';
+import { OnboardingCurtain } from './OnboardingCurtain';
+import { UnreadUpdatesPanel } from './UnreadUpdatesPanel';
 
 interface NewChatStageProps {
   readonly selection: NewChatSelectionState;

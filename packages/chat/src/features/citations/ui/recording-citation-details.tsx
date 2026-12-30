@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
 import type { SourceCitationRecordingResponseDto } from '@ayunis/api-client/schemas';
-import type { ChatEvents } from '#/shared/config/chat-config.ts';
+import type { ChatNavigation } from '#/shared/model/chat-navigation.ts';
 import { ChatLink } from '#/shared/ui/chat-link.tsx';
 import {
   formatDate,
   formatTranscriptTime,
 } from '#/features/citations/lib/citation-format.ts';
-
-type CitationEvents = Pick<ChatEvents, 'onNavigate' | 'hrefFor'>;
 
 /** When the cited recording was uploaded, where the excerpt lies in it, and a way to open it. */
 export function RecordingCitationDetails({
@@ -16,7 +14,7 @@ export function RecordingCitationDetails({
   events,
 }: Readonly<{
   recording: SourceCitationRecordingResponseDto;
-  events: CitationEvents;
+  events: ChatNavigation;
 }>) {
   const { t } = useTranslation('chat');
   return (

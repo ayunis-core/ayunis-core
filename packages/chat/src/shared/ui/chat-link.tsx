@@ -1,12 +1,12 @@
 import type { ComponentProps, MouseEvent } from 'react';
 import type {
-  ChatEvents,
+  ChatNavigation,
   ChatNavigationTarget,
-} from '#/shared/config/chat-config.ts';
+} from '#/shared/model/chat-navigation.ts';
 
 type ChatLinkProps = Omit<ComponentProps<'a'>, 'href'> & {
   readonly to: ChatNavigationTarget;
-  readonly events: Pick<ChatEvents, 'onNavigate' | 'hrefFor'>;
+  readonly events: ChatNavigation;
 };
 
 function opensElsewhere(event: MouseEvent<HTMLAnchorElement>) {

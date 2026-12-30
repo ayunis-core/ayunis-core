@@ -1,22 +1,20 @@
 import {
-  useComposer,
   useComposerEnvironment,
-  useThread,
   type ChatStartOptions,
 } from '@ayunis/chat/engine';
-import {
-  IntegrationsMenuAction,
-  KnowledgeBasesMenuAction,
-  SkillBadge,
-} from '@ayunis/chat/pieces';
-import { Composer } from '@ayunis/chat/ui';
+import { Composer, useComposerStatus } from '@ayunis/chat/ui';
 import { TOUR_TARGET } from '@/widgets/onboarding';
 import type {
   WebIntegrations,
   WebKnowledgeBases,
   WebSelectedSkill,
 } from '@/widgets/chat-input/model/web-resource-menus';
+import {
+  IntegrationsMenuAction,
+  KnowledgeBasesMenuAction,
+} from './ComposerMenuActions';
 import { ComposerTourTarget } from './ComposerTourTarget';
+import { SkillBadge } from './SkillBadge';
 
 export interface WebComposerProps {
   readonly knowledgeBases: WebKnowledgeBases;
@@ -130,18 +128,9 @@ function VoiceControl() {
   );
 }
 
-function useComposerBusy() {
-  const composer = useComposer();
-  const thread = useThread();
-  if (composer.kind === 'new') return composer.busy;
-  return (
-    composer.isSubmitting || (thread.kind === 'thread' && thread.isStreaming)
-  );
-}
-
 /** The tour points at Send, not at the Stop that replaces it while sending. */
 function SendControl() {
-  if (useComposerBusy()) return <Composer.Send />;
+  if (useComposerStatus() !== 'idle') return <Composer.Send />;
   return (
     <ComposerTourTarget name={TOUR_TARGET.sendMessage}>
       <Composer.Send />
