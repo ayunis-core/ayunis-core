@@ -7,8 +7,6 @@ import {
   NotificationLimitReachedError,
   UnexpectedNotificationError,
 } from 'src/domain/notifications/application/notifications.errors';
-import type { NotificationText } from 'src/domain/notifications/application/util/valid-notification-text.util';
-import { validNotificationText } from 'src/domain/notifications/application/util/valid-notification-text.util';
 import { assertNever } from 'src/common/util/assert-never';
 import {
   IntegrationNotification,
@@ -20,6 +18,11 @@ import {
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
+import {
+  notificationTextViolation,
+  trimNotificationText,
+  type NotificationText,
+} from 'src/domain/notifications/domain/notification-text';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import type {
   NotifyUsersCommand,
@@ -54,9 +57,11 @@ export class NotifyUsersUseCase {
       { recipients: userIds.length, subject: subject.kind },
       'Notifying users',
     );
-    const text = validNotificationText(command);
+    const violation = notificationTextViolation(command);
+    if (violation) throw new NotificationInvalidError(violation);
     if (userIds.length === 0) return [];
 
+    const text = trimNotificationText(command);
     const createdAt = new Date();
     const params = userIds.map((userId) => ({
       userId,
