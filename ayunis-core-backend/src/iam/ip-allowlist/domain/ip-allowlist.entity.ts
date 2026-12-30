@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import { isValidCidr } from './cidr.util';
+import { isIpInCidrs, isValidCidr } from './cidr.util';
 import { EmptyCidrsError, InvalidCidrError } from './ip-allowlist.errors';
 
 export interface IpAllowlistParams {
@@ -26,6 +26,10 @@ export class IpAllowlist {
     this.updatedAt = params.updatedAt ?? new Date();
 
     this.validateCidrs();
+  }
+
+  allows(ip: string): boolean {
+    return isIpInCidrs(ip, this.cidrs);
   }
 
   private validateCidrs(): void {

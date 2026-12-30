@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { UpdateOrgCommand } from './update-org.command';
 import { Org } from 'src/iam/orgs/domain/org.entity';
+import { isBlankOrgName } from 'src/iam/orgs/domain/org-name';
 import {
   OrgUpdateFailedError,
   UnexpectedOrgError,
@@ -18,7 +19,7 @@ export class UpdateOrgUseCase {
   async execute(command: UpdateOrgCommand): Promise<Org> {
     this.logger.log({ id: command.orgId, name: command.name }, 'update');
 
-    if (!command.name || command.name.trim() === '') {
+    if (isBlankOrgName(command.name)) {
       this.logger.warn(
         { id: command.orgId },
         'Attempted to update organization with empty name',
