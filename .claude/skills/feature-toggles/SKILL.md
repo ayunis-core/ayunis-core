@@ -56,7 +56,7 @@ Server-config-only flags: `@RequireFeature` reads them from `featuresConfig`; el
 5. Add the property to `FeatureTogglesResponseDto` with `@ApiProperty`. `GetFeatureTogglesUseCase` returns every flag already.
 6. Gate consumers as in **Reading a settable flag**.
 7. Add the variable empty to `.env.example` and to the settable list in its comment and in `DEPLOYMENT.md` → "Letting super admins set feature flags".
-8. Run `pnpm test feature-flag` and the specs of the consumers. In unit specs, stub resolution with `createResolveFeatureFlagsUseCase({ [orgId]: [FeatureFlag.X] })` / `settableFeatureFlagStates` from `src/iam/feature-flags/application/testing/feature-flags.fixtures.ts`.
+8. Run `pnpm test feature-flag` and the specs of the consumers. In unit specs, stub resolution with `createResolveFeatureFlagsUseCase({ [orgId]: [FeatureFlag.X] })` / `settableFeatureFlagStates` from `src/iam/feature-flags/testing/feature-flags.fixtures.ts`.
 
 No migration is needed: settings are rows keyed by the flag string; the super admin endpoints and pages list `SETTABLE_FEATURE_FLAGS`.
 
