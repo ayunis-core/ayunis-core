@@ -17,6 +17,9 @@ import { getThread, sendThreadMessage } from "./threads.client";
 /** The mock model requests the offered environment the text names. */
 export const REQUEST_ENVIRONMENT_PROMPT = "E2E request environment: ";
 
+/** The mock model activates the skill the slug names. */
+export const USE_SKILL_PROMPT = "E2E use skill: ";
+
 export function createEnvironment(
   api: APIRequestContext,
   name: string,
@@ -65,6 +68,13 @@ export function setEnvironmentConfirmations(
     { confirmations },
     { api },
   );
+}
+
+export function deleteEnvironment(
+  api: APIRequestContext,
+  environmentId: string,
+): Promise<void> {
+  return generatedApi.environmentsControllerDelete(environmentId, { api });
 }
 
 export function disconnectEnvironment(
@@ -136,18 +146,37 @@ export function requestEnvironmentRoutes(
  * confirmation; otherwise `reply` is the model's answer, which lists the
  * environments the run offered.
  */
-export async function askForEnvironment(
+export function askForEnvironment(
   api: APIRequestContext,
   text: string,
   apiURL = config.apiURL,
 ): Promise<{ requested: boolean; reply: string }> {
+  return askInNewChat(api, `${REQUEST_ENVIRONMENT_PROMPT}${text}`, apiURL);
+}
+
+/**
+ * Has the mock model activate the skill with that slug in a new chat; it
+ * requests the environment the activation names (see
+ * mock-skill-environment-response.ts). `requested`: the run ended holding
+ * `request_environment`; otherwise `reply` is
+ * `skill-environment::activated=<activation result>`.
+ */
+export function useSkillInNewChat(
+  api: APIRequestContext,
+  skillSlug: string,
+  apiURL = config.apiURL,
+): Promise<{ requested: boolean; reply: string }> {
+  return askInNewChat(api, `${USE_SKILL_PROMPT}${skillSlug}`, apiURL);
+}
+
+async function askInNewChat(
+  api: APIRequestContext,
+  text: string,
+  apiURL: string,
+): Promise<{ requested: boolean; reply: string }> {
   const threadId = await createChat(api);
   const response = await api.post(`${apiURL}/api/runs/send-message`, {
-    multipart: {
-      threadId,
-      text: `${REQUEST_ENVIRONMENT_PROMPT}${text}`,
-      streaming: "true",
-    },
+    multipart: { threadId, text, streaming: "true" },
   });
   const body = await response.text();
   if (!response.ok()) {

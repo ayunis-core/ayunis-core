@@ -32,7 +32,7 @@
         "activate_skill": "Fähigkeit aktiviert",
         "load_tools": "Werkzeuge geladen",
         "activate_mcp": "Integration aktiviert",
-        "request_environment": "Remote-Arbeitsumgebung angefragt",
+        "request_environment": "Remote-Umgebung angefragt",
         "get_memory": "Gedächtnis gelesen",
         "set_memory": "Gedächtnis aktualisiert",
         "chat_list": "Frühere Chats aufgelistet",
@@ -70,7 +70,7 @@
       "rejected": "Abgelehnt"
     },
     "environmentRequest": {
-      "label": "Remote-Arbeitsumgebung",
+      "label": "Remote-Umgebung",
       "intro": "Die KI möchte diese Umgebung in diesem Chat nutzen.",
       "offersIntro": "Wenn Sie zustimmen, kann die KI:",
       "offers": {

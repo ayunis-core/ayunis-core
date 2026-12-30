@@ -1,23 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import {
-  getEnvironmentsControllerGetQueryKey,
-  useEnvironmentsControllerUpdate,
-} from '@ayunis/api-client';
+import { useEnvironmentsControllerUpdate } from '@ayunis/api-client';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';
-import { invalidateEnvironmentQueries } from '@/pages/admin-settings/environment-detail/api/invalidateEnvironmentQueries';
+import { patchCachedEnvironment } from '@/pages/admin-settings/environment-detail/api/patchCachedEnvironment';
 import {
-  toEnvironmentFormFields,
-  toUpdateEnvironmentDto,
+  toEnvironmentGeneralFormFields,
+  toUpdateEnvironmentGeneralDto,
 } from '@/pages/admin-settings/environment-detail/lib/environment-form';
-import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-detail/model/types';
+import type { EnvironmentGeneralFormFields } from '@/pages/admin-settings/environment-detail/model/types';
 
 export function useUpdateEnvironment(
   environmentId: string,
-  form: UseFormReturn<EnvironmentFormFields>,
+  form: UseFormReturn<EnvironmentGeneralFormFields>,
 ) {
   const { t } = useTranslation('admin-settings-environments');
   const queryClient = useQueryClient();
@@ -25,12 +22,13 @@ export function useUpdateEnvironment(
   const mutation = useEnvironmentsControllerUpdate({
     mutation: {
       onSuccess: (environment) => {
-        queryClient.setQueryData(
-          getEnvironmentsControllerGetQueryKey(environmentId),
-          environment,
-        );
-        form.reset(toEnvironmentFormFields(environment));
-        invalidateEnvironmentQueries(queryClient, environmentId);
+        patchCachedEnvironment(queryClient, environmentId, {
+          name: environment.name,
+          description: environment.description,
+          descriptionFromInstructions: environment.descriptionFromInstructions,
+          instructions: environment.instructions,
+        });
+        form.reset(toEnvironmentGeneralFormFields(environment));
         showSuccess(t('toast.updateSuccess'));
       },
       onError: (error: unknown) => {
@@ -40,8 +38,6 @@ export function useUpdateEnvironment(
             setValidationErrors(form, errors, t, 'validation');
           } else if (code === 'ENVIRONMENT_NAME_TAKEN') {
             form.setError('name', { message: t('toast.nameTaken') });
-          } else if (code === 'ENVIRONMENT_TEAM_NOT_FOUND') {
-            showError(t('toast.teamNotFound'));
           } else if (code === 'ENVIRONMENT_NOT_FOUND') {
             showError(t('toast.notFound'));
           } else {
@@ -55,10 +51,10 @@ export function useUpdateEnvironment(
   });
 
   return {
-    updateEnvironment: (fields: EnvironmentFormFields) =>
+    updateEnvironment: (fields: EnvironmentGeneralFormFields) =>
       mutation.mutate({
         id: environmentId,
-        data: toUpdateEnvironmentDto(fields),
+        data: toUpdateEnvironmentGeneralDto(fields),
       }),
     isUpdating: mutation.isPending,
   };

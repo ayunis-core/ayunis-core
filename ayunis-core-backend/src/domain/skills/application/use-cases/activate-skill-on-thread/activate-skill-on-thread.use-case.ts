@@ -21,6 +21,8 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { SkillUsedEvent } from 'src/domain/skills/application/events/skill-used.event';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
+import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
+import { renderSkillEnvironmentNote } from 'src/domain/skills/application/util/skill-environment-note.util';
 import type { ActivateSkillOnThreadCommand } from './activate-skill-on-thread.command';
 import type { ActivateSkillOnThreadResult } from './activate-skill-on-thread.result';
 
@@ -36,12 +38,15 @@ export class ActivateSkillOnThreadUseCase {
     private readonly getSourcesByIdsUseCase: GetSourcesByIdsUseCase,
     private readonly eventEmitter: EventEmitter2,
     private readonly contextService: ContextService,
+    private readonly skillEnvironment: SkillEnvironmentService,
   ) {}
 
   /**
    * Activates a skill on a thread by copying its sources, MCP integrations,
    * and knowledge bases, then returns the skill's instructions for inclusion
-   * in the user message.
+   * in the user message. When the skill works with a remote environment the
+   * chat doesn't use, the instructions end with a note that leads the model
+   * to request it, or says why it can't.
    */
   @HandleUnexpectedErrors(UnexpectedSkillError)
   async execute(
@@ -63,7 +68,19 @@ export class ActivateSkillOnThreadUseCase {
     await this.copyKnowledgeBasesToThread(skill, thread);
     this.emitSkillUsed(skill, thread.userId);
 
-    return { instructions: skill.instructions, skillName: skill.name };
+    return {
+      instructions: await this.instructionsFor(skill, thread),
+      skillName: skill.name,
+    };
+  }
+
+  private async instructionsFor(skill: Skill, thread: Thread): Promise<string> {
+    const requirement = await this.skillEnvironment.requirementOnActivation(
+      skill,
+      thread,
+    );
+    if (!requirement) return skill.instructions;
+    return `${skill.instructions}\n\n${renderSkillEnvironmentNote(requirement)}`;
   }
 
   private emitSkillUsed(skill: Skill, userId: UUID): void {

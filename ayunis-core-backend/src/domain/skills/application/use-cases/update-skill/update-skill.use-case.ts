@@ -12,6 +12,8 @@ import {
 import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
+import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
+import type { UUID } from 'crypto';
 import { UpdateSkillCommand } from './update-skill.command';
 
 @Injectable()
@@ -21,6 +23,7 @@ export class UpdateSkillUseCase {
   constructor(
     private readonly repository: SkillRepository,
     private readonly authorization: SkillAuthorizationService,
+    private readonly skillEnvironment: SkillEnvironmentService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
@@ -31,11 +34,16 @@ export class UpdateSkillUseCase {
     if (!existing) throw new SkillNotFoundError(command.skillId);
     await this.authorization.requireWrite(existing);
     await this.assertUniqueName(existing, command.name);
+    const requiredEnvironmentId = await this.chosenEnvironment(
+      existing,
+      command.requiredEnvironmentId,
+    );
     try {
       const updated = existing.withUpdates({
         name: command.name,
         shortDescription: command.shortDescription,
         instructions: command.instructions,
+        requiredEnvironmentId,
         updatedAt: new Date(),
       });
       return this.repository.update(updated, existing);
@@ -45,6 +53,21 @@ export class UpdateSkillUseCase {
       }
       throw error;
     }
+  }
+
+  /**
+   * Only a newly chosen environment is checked, so a user who may not use the
+   * one a colleague chose can still edit the rest of the skill.
+   */
+  private async chosenEnvironment(
+    skill: Skill,
+    requested: UUID | null | undefined,
+  ): Promise<UUID | null> {
+    if (requested === undefined) return skill.requiredEnvironmentId;
+    if (requested !== null && requested !== skill.requiredEnvironmentId) {
+      await this.skillEnvironment.requireChoosable(requested);
+    }
+    return requested;
   }
 
   private async assertUniqueName(skill: Skill, name: string): Promise<void> {

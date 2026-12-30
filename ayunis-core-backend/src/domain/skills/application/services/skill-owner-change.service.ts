@@ -8,6 +8,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { FindKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-bases-by-ids/find-knowledge-bases-by-ids.use-case';
 import type { SkillTransferOwner } from 'src/domain/skills/application/models/skill-owner.model';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
+import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
 import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import {
   AbstractCollectiveSkill,
@@ -28,13 +29,15 @@ export interface SkillOwnerChangePlan {
 /**
  * Plans moving a skill to another owner: the moved skill keeps its id, content
  * and resources, takes over the mover's state when it becomes collectively
- * owned, and keeps only knowledge-base links of the same owner.
+ * owned, keeps only knowledge-base links of the same owner, and keeps its
+ * remote environment only when every user of the new owner may use it.
  */
 @Injectable()
 export class SkillOwnerChangeService {
   constructor(
     private readonly repository: SkillRepository,
     private readonly findKnowledgeBases: FindKnowledgeBasesByIdsUseCase,
+    private readonly skillEnvironment: SkillEnvironmentService,
     private readonly context: ContextService,
   ) {}
 
@@ -56,12 +59,17 @@ export class SkillOwnerChangeService {
         .filter((knowledgeBase) => isSameOwner(moved, knowledgeBase))
         .map(({ id }) => id),
     );
+    const keepsEnvironment =
+      await this.skillEnvironment.keepsEnvironment(moved);
     return {
       changed: true,
       target: moved.withUpdates({
         knowledgeBaseIds: skill.knowledgeBaseIds.filter((id) =>
           keptIds.has(id),
         ),
+        requiredEnvironmentId: keepsEnvironment
+          ? skill.requiredEnvironmentId
+          : null,
       }),
       unlinkedKnowledgeBaseIds: skill.knowledgeBaseIds.filter(
         (id) => !keptIds.has(id),
@@ -113,6 +121,7 @@ export class SkillOwnerChangeService {
       mcpIntegrationIds: skill.mcpIntegrationIds,
       knowledgeBaseIds: skill.knowledgeBaseIds,
       marketplaceIdentifier: skill.marketplaceIdentifier,
+      requiredEnvironmentId: skill.requiredEnvironmentId,
       createdAt: skill.createdAt,
       updatedAt: new Date(),
     };

@@ -16,6 +16,7 @@ export enum SkillErrorCode {
   KNOWLEDGE_BASE_NOT_FOUND = 'KNOWLEDGE_BASE_NOT_FOUND',
   KNOWLEDGE_BASE_ALREADY_ASSIGNED = 'KNOWLEDGE_BASE_ALREADY_ASSIGNED',
   KNOWLEDGE_BASE_NOT_ASSIGNED = 'KNOWLEDGE_BASE_NOT_ASSIGNED',
+  SKILL_ENVIRONMENT_NOT_ACCESSIBLE = 'SKILL_ENVIRONMENT_NOT_ACCESSIBLE',
   MISSING_FILE = 'MISSING_FILE',
   UNSUPPORTED_FILE_TYPE = 'UNSUPPORTED_FILE_TYPE',
   MARKETPLACE_INSTALL_FAILED = 'MARKETPLACE_INSTALL_FAILED',
@@ -43,6 +44,21 @@ export class SkillNotFoundError extends SkillError {
       `Skill with ID ${skillId} not found`,
       SkillErrorCode.SKILL_NOT_FOUND,
       404,
+      metadata,
+    );
+  }
+}
+
+/**
+ * The remote environment chosen for a skill is not one the user may use, or
+ * remote environments are off; unknown ids are reported the same way.
+ */
+export class SkillEnvironmentNotAccessibleError extends SkillError {
+  constructor(environmentId: string, metadata?: ErrorMetadata) {
+    super(
+      `The remote environment ${environmentId} is not available to the user`,
+      SkillErrorCode.SKILL_ENVIRONMENT_NOT_ACCESSIBLE,
+      400,
       metadata,
     );
   }

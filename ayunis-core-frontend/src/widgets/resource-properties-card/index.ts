@@ -2,8 +2,8 @@ export {
   KnowledgeBasePropertiesCard,
   SkillPropertiesCard,
   type KnowledgeBasePropertiesData,
-  type SkillPropertiesData,
 } from './ui/ResourcePropertiesCards';
+export type { SkillPropertiesData } from './model/types';
 export {
   RecordingPropertiesCard,
   type RecordingPropertiesData,

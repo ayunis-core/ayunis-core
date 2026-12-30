@@ -1,15 +1,10 @@
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import type { EnvironmentResponseDto } from '@ayunis/api-client';
 import { Button } from '@ayunis/ui/components/button';
-import { Form } from '@ayunis/ui/components/form';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
 import { useDeleteEnvironment } from '@/pages/admin-settings/environment-detail/api/useDeleteEnvironment';
 import { useEnvironment } from '@/pages/admin-settings/environment-detail/api/useEnvironment';
-import { useUpdateEnvironment } from '@/pages/admin-settings/environment-detail/api/useUpdateEnvironment';
-import { toEnvironmentFormFields } from '@/pages/admin-settings/environment-detail/lib/environment-form';
-import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-detail/model/types';
 import { EnvironmentAccessFields } from './EnvironmentAccessFields';
 import { EnvironmentConfirmationFields } from './EnvironmentConfirmationFields';
 import { EnvironmentConnectionCard } from './EnvironmentConnectionCard';
@@ -36,45 +31,6 @@ function DeleteEnvironmentButton({ environment }: Readonly<EnvironmentProps>) {
   );
 }
 
-function EnvironmentForm({ environment }: Readonly<EnvironmentProps>) {
-  const { t } = useTranslation('admin-settings-environments');
-  const form = useForm<EnvironmentFormFields>({
-    defaultValues: toEnvironmentFormFields(environment),
-  });
-  const { updateEnvironment, isUpdating } = useUpdateEnvironment(
-    environment.id,
-    form,
-  );
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={(e) => void form.handleSubmit(updateEnvironment)(e)}
-        className="space-y-6"
-      >
-        <EnvironmentGeneralFields
-          form={form}
-          descriptionFromInstructions={environment.descriptionFromInstructions}
-        />
-        <EnvironmentAccessFields form={form} />
-        <EnvironmentConfirmationFields
-          form={form}
-          manifest={environment.manifest}
-        />
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={isUpdating || !form.formState.isDirty}
-            data-testid="environment-save"
-          >
-            {isUpdating ? t('detail.saving') : t('detail.save')}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  );
-}
-
 function EnvironmentDetail({ environment }: Readonly<EnvironmentProps>) {
   const { t } = useTranslation('admin-settings-environments');
   return (
@@ -91,7 +47,9 @@ function EnvironmentDetail({ environment }: Readonly<EnvironmentProps>) {
     >
       <div className="space-y-6">
         <EnvironmentConnectionCard environment={environment} />
-        <EnvironmentForm environment={environment} />
+        <EnvironmentGeneralFields environment={environment} />
+        <EnvironmentAccessFields environment={environment} />
+        <EnvironmentConfirmationFields environment={environment} />
         <EnvironmentManifestCard environment={environment} />
       </div>
     </SettingsLayout>

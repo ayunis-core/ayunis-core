@@ -27,7 +27,6 @@ async function confirmCommandsInSettings(
 ): Promise<void> {
   await page.goto(`/admin-settings/integrations/environments/${environmentId}`);
   await page.getByTestId("environment-confirm-commands").click();
-  await page.getByTestId("environment-save").click();
 }
 
 test("with commands to confirm, every command waits for the user's decision and a declined one doesn't run; without, commands run at once", async ({

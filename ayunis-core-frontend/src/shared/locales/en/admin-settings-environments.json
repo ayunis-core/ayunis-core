@@ -74,7 +74,7 @@
     "filesReadWrite": "Files: read and change",
     "shellOn": "Commands: allowed",
     "shellOff": "Commands: not allowed",
-    "shellWarning": "Commands are allowed, so the AI can read everything the environment makes readable to its commands. Forbidden commands and confirmations prevent mistakes; they do not protect secrets.",
+    "shellWarning": "The AI can run commands in this environment and so read everything accessible there. Don't store passwords or credentials there that the AI shouldn't see.",
     "tools": "Tools",
     "noTools": "No tools.",
     "skills": "Skills",

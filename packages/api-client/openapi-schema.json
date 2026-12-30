@@ -24514,6 +24514,12 @@
             "type": "string",
             "nullable": true
           },
+          "requiredEnvironmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The remote environment the skill works with"
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -24536,6 +24542,7 @@
           "shortDescription",
           "instructions",
           "marketplaceIdentifier",
+          "requiredEnvironmentId",
           "isActive",
           "createdAt",
           "updatedAt",
@@ -24671,6 +24678,12 @@
             "type": "string",
             "description": "Detailed instructions for the skill (injected when the skill is activated)",
             "example": "You are a legal research assistant. When activated, search through the attached legal databases..."
+          },
+          "requiredEnvironmentId": {
+            "type": "string",
+            "description": "The remote environment the skill works with; the user must be allowed to use a newly chosen one. Omitted keeps the current one, null removes it.",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "required": ["name", "shortDescription", "instructions"]

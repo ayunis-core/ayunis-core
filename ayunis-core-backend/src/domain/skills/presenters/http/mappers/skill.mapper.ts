@@ -20,6 +20,7 @@ export class SkillDtoMapper {
       shortDescription: skill.shortDescription,
       instructions: skill.instructions,
       marketplaceIdentifier: skill.marketplaceIdentifier,
+      requiredEnvironmentId: skill.requiredEnvironmentId,
       isActive: context.isActive,
       isPinned: context.isPinned,
       createdAt: skill.createdAt,

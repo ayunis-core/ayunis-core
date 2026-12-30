@@ -1,6 +1,9 @@
-import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { TeamResponseDto } from '@ayunis/api-client';
+import type {
+  EnvironmentAssignmentsDto,
+  EnvironmentResponseDto,
+  TeamResponseDto,
+} from '@ayunis/api-client';
 import {
   Card,
   CardContent,
@@ -12,17 +15,20 @@ import { Checkbox } from '@ayunis/ui/components/checkbox';
 import { Label } from '@ayunis/ui/components/label';
 import { Switch } from '@ayunis/ui/components/switch';
 import { useEnvironmentTeams } from '@/pages/admin-settings/environment-detail/api/useEnvironmentTeams';
-import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-detail/model/types';
+import { useUpdateEnvironmentSettings } from '@/pages/admin-settings/environment-detail/api/useUpdateEnvironmentSettings';
+
+interface TeamsProps {
+  selected: string[];
+  onChange: (teamIds: string[]) => void;
+  disabled: boolean;
+}
 
 function TeamCheckboxes({
   teams,
   selected,
   onChange,
-}: Readonly<{
-  teams: TeamResponseDto[];
-  selected: string[];
-  onChange: (teamIds: string[]) => void;
-}>) {
+  disabled,
+}: Readonly<TeamsProps & { teams: TeamResponseDto[] }>) {
   const toggle = (teamId: string, checked: boolean) =>
     onChange(
       checked ? [...selected, teamId] : selected.filter((id) => id !== teamId),
@@ -36,6 +42,7 @@ function TeamCheckboxes({
             id={`environment-team-${team.id}`}
             checked={selected.includes(team.id)}
             onCheckedChange={(checked) => toggle(team.id, checked === true)}
+            disabled={disabled}
             data-testid="environment-team-checkbox"
             data-team-name={team.name}
           />
@@ -46,12 +53,9 @@ function TeamCheckboxes({
   );
 }
 
-function TeamsSection({
-  form,
-}: Readonly<{ form: UseFormReturn<EnvironmentFormFields> }>) {
+function TeamsSection(props: Readonly<TeamsProps>) {
   const { t } = useTranslation('admin-settings-environments');
   const { teams, isLoading, isError } = useEnvironmentTeams();
-  const selected = form.watch('teamIds');
 
   if (isLoading) return null;
   if (isError) {
@@ -64,22 +68,19 @@ function TeamsSection({
       <p className="text-sm text-muted-foreground">{t('detail.noTeams')}</p>
     );
   }
-  return (
-    <TeamCheckboxes
-      teams={teams}
-      selected={selected}
-      onChange={(teamIds) =>
-        form.setValue('teamIds', teamIds, { shouldDirty: true })
-      }
-    />
-  );
+  return <TeamCheckboxes teams={teams} {...props} />;
 }
 
 export function EnvironmentAccessFields({
-  form,
-}: Readonly<{ form: UseFormReturn<EnvironmentFormFields> }>) {
+  environment,
+}: Readonly<{ environment: EnvironmentResponseDto }>) {
   const { t } = useTranslation('admin-settings-environments');
-  const organization = form.watch('organization');
+  const { updateSettings, pending, isUpdating } = useUpdateEnvironmentSettings(
+    environment.id,
+  );
+  const assignments = pending?.assignments ?? environment.assignments;
+  const save = (change: Partial<EnvironmentAssignmentsDto>) =>
+    updateSettings({ assignments: { ...assignments, ...change } });
 
   return (
     <Card>
@@ -99,16 +100,19 @@ export function EnvironmentAccessFields({
           </div>
           <Switch
             id="environment-organization"
-            checked={organization}
-            onCheckedChange={(checked) =>
-              form.setValue('organization', checked, { shouldDirty: true })
-            }
+            checked={assignments.organization}
+            onCheckedChange={(organization) => save({ organization })}
+            disabled={isUpdating}
             data-testid="environment-organization-switch"
           />
         </div>
         <div className="space-y-3">
           <Label>{t('detail.teamsLabel')}</Label>
-          <TeamsSection form={form} />
+          <TeamsSection
+            selected={assignments.teamIds}
+            onChange={(teamIds) => save({ teamIds })}
+            disabled={isUpdating}
+          />
         </div>
       </CardContent>
     </Card>

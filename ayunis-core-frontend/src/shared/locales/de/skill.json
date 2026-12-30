@@ -12,7 +12,11 @@
       "shortDescriptionPlaceholder": "Beschreiben Sie, wann Ayunis Core diese Fähigkeit aktivieren soll...",
       "shortDescriptionHint": "Ein guter Auslöser hilft Ayunis Core zu verstehen, wann diese Fähigkeit verwendet werden soll.",
       "instructionsLabel": "Anweisungen",
-      "instructionsPlaceholder": "Detaillierte Anweisungen, die eingefügt werden, wenn die Fähigkeit aktiviert wird..."
+      "instructionsPlaceholder": "Detaillierte Anweisungen, die eingefügt werden, wenn die Fähigkeit aktiviert wird...",
+      "environmentLabel": "Remote-Umgebung",
+      "environmentNone": "Keine",
+      "environmentUnavailable": "Eine Umgebung, die Sie nicht nutzen können",
+      "environmentHint": "Wird die Fähigkeit in einem Chat aktiviert, fragt Ayunis Core, ob es diese Umgebung nutzen darf."
     },
     "buttons": {
       "save": "Änderungen speichern",
@@ -21,7 +25,8 @@
     "validation": {
       "nameRequired": "Name ist erforderlich",
       "shortDescriptionRequired": "Auslöser ist erforderlich",
-      "instructionsRequired": "Anweisungen sind erforderlich"
+      "instructionsRequired": "Anweisungen sind erforderlich",
+      "environmentNotAccessible": "Diese Remote-Umgebung können Sie nicht nutzen."
     }
   },
   "additionalDocuments": {

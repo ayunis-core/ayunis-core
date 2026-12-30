@@ -1,4 +1,6 @@
 import { ActivateWorkspaceSkillByNameUseCase } from './application/use-cases/activate-workspace-skill-by-name/activate-workspace-skill-by-name.use-case';
+import { EnvironmentsModule } from 'src/domain/environments/environments.module';
+import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SourcesModule } from 'src/domain/sources/sources.module';
@@ -103,6 +105,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     forwardRef(() => ModelsModule),
     QuotasModule,
     NotificationsModule,
+    EnvironmentsModule,
   ],
   providers: [
     ActivateWorkspaceSkillByNameUseCase,
@@ -113,6 +116,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     },
     // Services
     SkillAuthorizationService,
+    SkillEnvironmentService,
     SkillSourceCleanupService,
     SkillOwnerChangeService,
     SkillMadeAvailableNotifier,

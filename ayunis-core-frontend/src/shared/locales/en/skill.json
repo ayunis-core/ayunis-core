@@ -12,7 +12,11 @@
       "shortDescriptionPlaceholder": "Describe when Ayunis Core should activate this skill...",
       "shortDescriptionHint": "A good trigger helps Ayunis Core understand when to use this skill.",
       "instructionsLabel": "Instructions",
-      "instructionsPlaceholder": "Detailed instructions injected when the skill is activated..."
+      "instructionsPlaceholder": "Detailed instructions injected when the skill is activated...",
+      "environmentLabel": "Remote environment",
+      "environmentNone": "None",
+      "environmentUnavailable": "An environment you cannot use",
+      "environmentHint": "When the skill is activated in a chat, Ayunis Core asks to use this environment."
     },
     "buttons": {
       "save": "Save changes",
@@ -21,7 +25,8 @@
     "validation": {
       "nameRequired": "Name is required",
       "shortDescriptionRequired": "Trigger is required",
-      "instructionsRequired": "Instructions are required"
+      "instructionsRequired": "Instructions are required",
+      "environmentNotAccessible": "You cannot use this remote environment."
     }
   },
   "additionalDocuments": {

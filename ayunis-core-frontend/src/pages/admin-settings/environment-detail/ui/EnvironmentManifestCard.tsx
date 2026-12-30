@@ -8,6 +8,12 @@ import type {
   EnvironmentWarningDto,
 } from '@ayunis/api-client';
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@ayunis/ui/components/accordion';
+import {
   Alert,
   AlertDescription,
   AlertTitle,
@@ -37,36 +43,82 @@ function Section({
   );
 }
 
+interface NamedItem {
+  name: string;
+  label?: string;
+  description?: string;
+}
+
+function ItemName({ item }: Readonly<{ item: NamedItem }>) {
+  if (!item.label || item.label === item.name) {
+    return <span className="font-mono">{item.name}</span>;
+  }
+  return (
+    <span>
+      <span className="font-medium">{item.label}</span>{' '}
+      <span className="font-mono text-xs text-muted-foreground">
+        {item.name}
+      </span>
+    </span>
+  );
+}
+
 function NamedList({
   items,
   empty,
-}: Readonly<{
-  items: { name: string; label?: string; description?: string }[];
-  empty: string;
-}>) {
+}: Readonly<{ items: NamedItem[]; empty: string }>) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">{empty}</p>;
   }
   return (
-    <ul className="space-y-2 text-sm">
-      {items.map((item) => (
-        <li key={item.name}>
-          {item.label && item.label !== item.name ? (
-            <span>
-              <span className="font-medium">{item.label}</span>{' '}
-              <span className="font-mono text-xs text-muted-foreground">
-                {item.name}
-              </span>
-            </span>
-          ) : (
-            <span className="font-mono">{item.name}</span>
-          )}
-          {item.description && (
-            <p className="text-muted-foreground">{item.description}</p>
-          )}
-        </li>
-      ))}
-    </ul>
+    <Accordion type="multiple" variant="outline">
+      {items.map((item) =>
+        item.description ? (
+          <AccordionItem key={item.name} value={item.name}>
+            <AccordionTrigger>
+              <ItemName item={item} />
+            </AccordionTrigger>
+            <AccordionContent>
+              <p className="text-muted-foreground">{item.description}</p>
+            </AccordionContent>
+          </AccordionItem>
+        ) : (
+          <div
+            key={item.name}
+            className="border-b px-4 py-4 text-sm font-medium last:border-b-0"
+          >
+            <ItemName item={item} />
+          </div>
+        ),
+      )}
+    </Accordion>
+  );
+}
+
+function Instructions({
+  instructions,
+}: Readonly<{ instructions: string | null }>) {
+  const { t } = useTranslation('admin-settings-environments');
+  if (!instructions) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('manifest.noInstructions')}
+      </p>
+    );
+  }
+  return (
+    <Accordion type="single" collapsible variant="outline">
+      <AccordionItem value="agents-md">
+        <AccordionTrigger data-testid="environment-agents-md-toggle">
+          <span className="font-mono">AGENTS.md</span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <pre className="max-h-80 overflow-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
+            {instructions}
+          </pre>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
@@ -172,15 +224,7 @@ function Manifest({ manifest }: Readonly<ManifestProps>) {
         title={t('manifest.instructions')}
         testId="environment-agents-md"
       >
-        {manifest.instructions ? (
-          <pre className="max-h-80 overflow-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-            {manifest.instructions}
-          </pre>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {t('manifest.noInstructions')}
-          </p>
-        )}
+        <Instructions instructions={manifest.instructions} />
       </Section>
     </CardContent>
   );
