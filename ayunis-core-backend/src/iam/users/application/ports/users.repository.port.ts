@@ -64,5 +64,4 @@ export abstract class UsersRepository {
   abstract resetFailedLoginAttempts(userId: UUID): Promise<boolean>;
   abstract clearLoginLock(userId: UUID): Promise<boolean>;
   abstract delete(id: UUID): Promise<void>;
-  abstract isValidPassword(password: string): Promise<boolean>;
 }

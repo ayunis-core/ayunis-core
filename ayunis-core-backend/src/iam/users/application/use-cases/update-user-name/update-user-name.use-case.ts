@@ -46,7 +46,7 @@ export class UpdateUserNameUseCase {
     if (!user) throw new UserNotFoundError(command.userId);
 
     this.logger.debug({ userId: user.id, name: user.name }, 'user found');
-    user.name = command.newName;
+    user.rename(command.newName);
     const updatedUser = await this.usersRepository.update(user);
     this.logger.log(
       { userId: updatedUser.id, name: updatedUser.name },

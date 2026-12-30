@@ -3,7 +3,6 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { PromoteToSuperAdminCommand } from './promote-to-super-admin.command';
 import { User } from 'src/iam/users/domain/user.entity';
-import { SystemRole } from 'src/common/context/system-role.enum';
 import {
   UserNotFoundError,
   UserUnexpectedError,
@@ -26,12 +25,7 @@ export class PromoteToSuperAdminUseCase {
         throw new UserNotFoundError(command.email);
       }
 
-      if (user.systemRole === SystemRole.SUPER_ADMIN) {
-        return user;
-      }
-
-      user.systemRole = SystemRole.SUPER_ADMIN;
-
+      if (!user.promoteToSuperAdmin()) return user;
       return await this.usersRepository.update(user);
     } catch (error) {
       if (error instanceof ApplicationError) {

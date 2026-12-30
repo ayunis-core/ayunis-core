@@ -4,10 +4,8 @@ import {
   UserExportRow,
   UsersExportRepository,
 } from 'src/iam/users/application/ports/users-export.repository.port';
-import {
-  UserError,
-  UserUnexpectedError,
-} from 'src/iam/users/application/users.errors';
+import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
+import { UserError } from 'src/iam/users/domain/user.errors';
 
 @Injectable()
 export class ExportUsersUseCase {

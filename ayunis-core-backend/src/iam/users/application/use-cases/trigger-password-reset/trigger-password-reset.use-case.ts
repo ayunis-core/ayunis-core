@@ -31,7 +31,7 @@ export class TriggerPasswordResetUseCase {
       this.logger.debug({ email: command.email }, 'User not found');
       return false;
     }
-    if (user.passwordHash === null) {
+    if (!user.hasLocalPassword()) {
       this.logger.debug({ userId: user.id }, 'User has no local password');
       return false;
     }

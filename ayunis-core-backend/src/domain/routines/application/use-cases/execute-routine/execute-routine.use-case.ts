@@ -211,7 +211,7 @@ export class ExecuteRoutineUseCase {
     owner: User,
     attempt: RunAttempt,
   ): Promise<RoutineRunOutcome> {
-    if (owner.lockedAt) throw new RoutineOwnerLockedError();
+    if (owner.isLocked()) throw new RoutineOwnerLockedError();
     if (!(await this.mayManageRoutines(owner))) {
       return { status: 'skipped', reason: 'permission_missing' };
     }

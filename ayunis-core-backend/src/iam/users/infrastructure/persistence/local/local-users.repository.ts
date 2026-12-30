@@ -460,22 +460,6 @@ export class LocalUsersRepository extends UsersRepository {
     await this.users.delete(id);
     this.logger.debug({ userId: id }, 'User deleted successfully');
   }
-
-  async isValidPassword(password: string): Promise<boolean> {
-    if (password.length < 8) {
-      return Promise.resolve(false);
-    }
-    if (!/[A-Z]/.test(password)) {
-      return Promise.resolve(false);
-    }
-    if (!/\d/.test(password)) {
-      return Promise.resolve(false);
-    }
-    if (!/[a-z]/.test(password)) {
-      return Promise.resolve(false);
-    }
-    return Promise.resolve(true);
-  }
 }
 
 function isUserEmailUniqueViolation(error: unknown): boolean {

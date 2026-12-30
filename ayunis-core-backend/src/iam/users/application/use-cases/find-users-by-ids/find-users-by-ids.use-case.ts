@@ -2,10 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { FindUsersByIdsQuery } from './find-users-by-ids.query';
 import { User } from 'src/iam/users/domain/user.entity';
-import {
-  UserError,
-  UserUnexpectedError,
-} from 'src/iam/users/application/users.errors';
+import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
+import { UserError } from 'src/iam/users/domain/user.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 

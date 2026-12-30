@@ -52,7 +52,7 @@ export class UpdateUserRoleUseCase {
       }
 
       // Update the role
-      user.role = command.newRole;
+      user.changeRole(command.newRole);
 
       // Save the updated user
       const updatedUser = await this.usersRepository.update(user);

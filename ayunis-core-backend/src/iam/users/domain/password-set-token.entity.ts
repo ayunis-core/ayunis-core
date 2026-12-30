@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import type { PasswordSetTokenPurpose } from './value-objects/password-set-token-purpose.enum';
+import type { User } from './user.entity';
+import { PasswordSetTokenPurpose } from './value-objects/password-set-token-purpose.enum';
 
 export interface PasswordSetTokenParams {
   id?: UUID;
@@ -46,5 +47,12 @@ export class PasswordSetToken {
 
   isUsed(): boolean {
     return this.usedAt !== null;
+  }
+
+  /** Only an initial-password link may create a user's first local password. */
+  canSetPasswordOf(user: User): boolean {
+    return (
+      this.purpose !== PasswordSetTokenPurpose.RESET || user.hasLocalPassword()
+    );
   }
 }

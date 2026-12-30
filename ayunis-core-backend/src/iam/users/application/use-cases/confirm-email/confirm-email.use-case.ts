@@ -3,7 +3,6 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConfirmEmailCommand } from './confirm-email.command';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import {
-  UserEmailMismatchError,
   UserNotFoundError,
   InvalidEmailConfirmationTokenError,
   UserUnexpectedError,
@@ -67,15 +66,7 @@ export class ConfirmEmailUseCase {
       this.logger.error({ userId: payload.userId }, 'User not found');
       throw new UserNotFoundError(payload.userId);
     }
-    if (user.email !== payload.email) {
-      this.logger.error(
-        { userId: payload.userId, email: payload.email, userEmail: user.email },
-        'Email mismatch',
-      );
-      throw new UserEmailMismatchError(payload.userId);
-    }
-
-    user.emailVerified = true;
+    user.confirmEmail(payload.email);
     await this.usersRepository.update(user);
     this.logger.debug(
       { userId: user.id, email: user.email },

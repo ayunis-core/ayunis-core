@@ -22,7 +22,7 @@ export class AuthorizeUserLoginUseCase {
     if (!user) {
       this.rejectLogin(command.userId);
     }
-    if (user.lockedAt !== null) {
+    if (user.isLocked()) {
       this.logger.warn(
         { userId: command.userId },
         'User login rejected because account is locked',

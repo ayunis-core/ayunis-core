@@ -3,6 +3,11 @@ import { SystemRole } from 'src/common/context/system-role.enum';
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { Org } from 'src/iam/orgs/domain/org.entity';
+import {
+  UserEmailMismatchError,
+  UserLastSuperAdminError,
+  UserNotSuperAdminError,
+} from './user.errors';
 
 export class User {
   public id: UUID;
@@ -48,5 +53,57 @@ export class User {
     this.lockedAt = params.lockedAt ?? null;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
+  }
+
+  isLocked(): boolean {
+    return this.lockedAt !== null;
+  }
+
+  hasLocalPassword(): this is this & { passwordHash: string } {
+    return this.passwordHash !== null;
+  }
+
+  setPasswordHash(passwordHash: string): void {
+    this.passwordHash = passwordHash;
+  }
+
+  rename(name: string): void {
+    this.name = name;
+  }
+
+  changeRole(role: UserRole): void {
+    this.role = role;
+  }
+
+  /** A new address has to be confirmed again. Returns whether it changed. */
+  changeEmail(email: string): boolean {
+    if (email === this.email) return false;
+    this.email = email;
+    this.emailVerified = false;
+    return true;
+  }
+
+  confirmEmail(email: string): void {
+    if (email !== this.email) throw new UserEmailMismatchError(this.id);
+    this.emailVerified = true;
+  }
+
+  /** Returns whether the user was promoted, false if already a super admin. */
+  promoteToSuperAdmin(): boolean {
+    if (this.systemRole === SystemRole.SUPER_ADMIN) return false;
+    this.systemRole = SystemRole.SUPER_ADMIN;
+    return true;
+  }
+
+  assertSuperAdmin(): void {
+    if (this.systemRole !== SystemRole.SUPER_ADMIN) {
+      throw new UserNotSuperAdminError(this.id);
+    }
+  }
+
+  demoteFromSuperAdmin(superAdminCount: number): void {
+    this.assertSuperAdmin();
+    if (superAdminCount <= 1) throw new UserLastSuperAdminError();
+    this.systemRole = SystemRole.CUSTOMER;
   }
 }

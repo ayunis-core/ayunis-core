@@ -47,7 +47,7 @@ export class SuperAdminTriggerPasswordResetUseCase {
       if (!user) {
         throw new UserNotFoundError(command.userId);
       }
-      if (user.passwordHash === null) {
+      if (!user.hasLocalPassword()) {
         throw new UserInvalidInputError(
           'Password reset is unavailable for users without a local password',
         );

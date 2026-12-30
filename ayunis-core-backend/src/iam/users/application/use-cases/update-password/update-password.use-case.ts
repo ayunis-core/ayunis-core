@@ -18,6 +18,7 @@ import { RevokeOtherSessionsForUserCommand } from 'src/iam/sessions/application/
 import { ContextService } from 'src/common/context/services/context.service';
 import { CompareHashUseCase } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.use-case';
 import { CompareHashCommand } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.command';
+import { isAcceptablePassword } from 'src/iam/users/domain/password-policy';
 import type { User } from 'src/iam/users/domain/user.entity';
 
 @Injectable()
@@ -47,11 +48,7 @@ export class UpdatePasswordUseCase {
 
     await this.assertCurrentPassword(user, command.currentPassword);
 
-    const isValidPassword = await this.usersRepository.isValidPassword(
-      command.newPassword,
-    );
-
-    if (!isValidPassword) {
+    if (!isAcceptablePassword(command.newPassword)) {
       throw new InvalidPasswordError(
         'Password does not meet security requirements',
       );
@@ -68,7 +65,7 @@ export class UpdatePasswordUseCase {
     user: User,
     newHashedPassword: string,
   ): Promise<void> {
-    user.passwordHash = newHashedPassword;
+    user.setPasswordHash(newHashedPassword);
     await this.usersRepository.update(user);
     await this.revokeOtherSessions(user.id);
   }
@@ -77,7 +74,7 @@ export class UpdatePasswordUseCase {
     user: User,
     currentPassword: string,
   ): Promise<void> {
-    if (user.passwordHash === null) {
+    if (!user.hasLocalPassword()) {
       throw new UserAuthenticationFailedError('Invalid password');
     }
     const isValid = await this.compareHashUseCase.execute(
