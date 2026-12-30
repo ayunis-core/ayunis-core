@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import type { McpIntegrationAuth } from 'src/domain/mcp/domain/auth/mcp-integration-auth.entity';
 import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
+import type { McpOAuthUserToken } from 'src/domain/mcp/domain/mcp-oauth-user-token.entity';
 import type {
   ConfigField,
   IntegrationConfigSchema,
@@ -62,7 +63,17 @@ export abstract class SchemaConfiguredMcpIntegration extends McpIntegration {
     );
   }
 
-  isUserAuthorized(userConfigValues: Record<string, string> | null): boolean {
+  isAuthorizedFor(
+    userConfigValues: Record<string, string> | null,
+    token: McpOAuthUserToken | null,
+  ): boolean {
+    if (!this.hasRequiredUserValues(userConfigValues)) return false;
+    return !this.configSchema.oauth || Boolean(token?.isUsable());
+  }
+
+  hasRequiredUserValues(
+    userConfigValues: Record<string, string> | null,
+  ): boolean {
     return this.userFieldsRequiringInput.every((field) =>
       isConfigValuePresent(userConfigValues?.[field.key]),
     );

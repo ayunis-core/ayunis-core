@@ -126,7 +126,9 @@ export class ListAvailableMcpIntegrationsUseCase {
     token: McpOAuthUserToken | null,
     observation: McpConnectionObservation | undefined,
   ): AvailableMcpIntegration {
-    const userAuthorized = this.isAuthorized(integration, config, token);
+    const userAuthorized =
+      !(integration instanceof SchemaConfiguredMcpIntegration) ||
+      integration.isAuthorizedFor(config?.configValues ?? null, token);
     const revision = mcpConnectionRevision(integration, config, token);
     return {
       integration,
@@ -153,20 +155,6 @@ export class ListAvailableMcpIntegrationsUseCase {
       userId,
     );
     return new Map(tokens.map((token) => [token.integrationId, token]));
-  }
-
-  private isAuthorized(
-    integration: McpIntegration,
-    config: McpIntegrationUserConfig | null,
-    token: McpOAuthUserToken | null,
-  ): boolean {
-    if (!(integration instanceof SchemaConfiguredMcpIntegration)) return true;
-    if (!integration.isUserAuthorized(config?.configValues ?? null))
-      return false;
-    if (!integration.configSchema.oauth) return true;
-    return Boolean(
-      token && (!token.isExpired() || token.encryptedRefreshToken),
-    );
   }
 
   private connectionHealth(
