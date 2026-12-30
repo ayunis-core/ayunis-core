@@ -89,4 +89,15 @@ describe('sentPrompts', () => {
       'And on weekends?',
     ]);
   });
+
+  it('lists a waiting prompt with masked values once, in its original wording', () => {
+    const text = 'Check the form of {{pii:PERSON_NAME_1}}';
+    const piiMasks = [
+      { token: '{{pii:PERSON_NAME_1}}', value: 'Erika Muster' },
+    ];
+
+    expect(
+      sentPrompts([message('user', [{ type: 'text', text }])], piiMasks, text),
+    ).toEqual(['Check the form of Erika Muster']);
+  });
 });

@@ -457,6 +457,11 @@
       "rename": "Sprecher umbenennen",
       "suggested": "Von KI vorgeschlagen"
     },
+    "visuals": {
+      "tasksDone": "{{done}} von {{total}}",
+      "ticked": "Erledigt:",
+      "open": "Offen:"
+    },
     "piiMask": {
       "tooltip": "{{category}} — vor dem Senden an das KI-Modell anonymisiert",
       "tooltipClickable": "{{category}} — vor dem Senden an das KI-Modell anonymisiert. Klicken, um die Maskierung aufzuheben.",

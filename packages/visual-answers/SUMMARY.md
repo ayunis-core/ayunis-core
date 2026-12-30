@@ -7,8 +7,10 @@ learns it. `packages/chat` draws them.
 ```text
 :::card[Wohngeldantrag]{icon=file-text}
 ::badge[Unterlagen fehlen]{tone=warning}
+::progress[Vollständigkeit]
 - [x] Einkommensnachweis
 - [ ] Mietvertrag
+::button[Antrag prüfen]
 :::
 ```
 
@@ -33,6 +35,9 @@ learns it. `packages/chat` draws them.
 - **Attributes hold fixed values only** (icon, tone, layout, marker,
   percentage). Unknown values count as absent. Anything a person reads is a
   title, a label or content.
+- **A checklist belongs to its card, column or list**, which carries how many
+  items it has and how many are ticked (`tasks`, `tasksDone`). A `progress`
+  without a value and the buttons in the same one follow it.
 - **Unknown kinds** show their title and content as Markdown; a line such as
   `::before` stays as written.
 - **While streaming** (`{ streaming: true }`), a visual without its closing

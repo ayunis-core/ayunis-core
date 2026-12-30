@@ -14,6 +14,7 @@ import DefaultCodeBlock, { type CodeBlockProps } from './Codeblock';
 import PiiMaskInline from './PiiMaskInline';
 import SpeakerName from './SpeakerName';
 import SourceCitationInline from './SourceCitationInline';
+import { InsideButtonContext } from './inside-button-context';
 import UrlReferenceInline from './UrlReferenceInline';
 import {
   protectUrlReferences,
@@ -226,7 +227,9 @@ function MarkdownAnchor({
   'data-url-reference': urlReference,
   title,
 }: Readonly<AnchorComponentProps>) {
+  const insideButton = useContext(InsideButtonContext);
   const isLegalReference = legalReference === 'true';
+  if (insideButton) return <>{children}</>;
   if (urlReference === 'true') {
     return <UrlReferenceInline href={href}>{children}</UrlReferenceInline>;
   }

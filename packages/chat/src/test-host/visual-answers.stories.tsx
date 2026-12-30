@@ -9,6 +9,7 @@ import {
   SourceCitationProvider,
   type PiiMaskEntry,
 } from '#/markdown.ts';
+import { MessageRequestContext } from '#/shared/model/message-request.ts';
 
 /*
  * Every visual of an answer as the chat shows it, light and dark, at chat
@@ -61,6 +62,30 @@ Termin um 10:30 Uhr, siehe {{source:123e4567-e89b-12d3-a456-426614174000|Wohngel
 2. Dann **unterschreiben**
 :::`;
 
+const CHECKLISTS = `:::card[Umzug von {{pii:PERSON_NAME_1}}]{icon=house}
+::progress[Vorbereitung]
+- [x] Wohnungsgeberbestätigung
+- [ ] Personalausweis von {{pii:PERSON_NAME_1}}
+- [ ] Alle weiteren Unterlagen, die das Bürgerbüro für die Ummeldung im Einzelfall verlangt
+
+  Nur auf Nachfrage.
+::button[Termin vorbereiten]
+::button[Fehlende Unterlagen für {{pii:PERSON_NAME_1}} einzeln erklären]
+:::
+
+:::columns
+::column[Antragsteller:in]
+::progress[Fertig]
+- [x] Antrag
+- [x] Ausweis
+::button[Weiter]
+::column[Sachbearbeitung]
+::progress[Fertig]
+- [ ] Prüfung
+- [ ] Bescheid
+::button[Bescheid entwerfen]
+:::`;
+
 const ANSWER = `So läuft ein Wohngeldantrag bei Ihnen ab:
 
 ${VISUAL_EXAMPLES.numberedList}
@@ -80,32 +105,38 @@ function Chat({
   narrow,
   isStreaming,
 }: Readonly<{ children: string; narrow?: boolean; isStreaming?: boolean }>) {
+  const messageRequest = {
+    canSend: !isStreaming,
+    send: (text: string) => window.alert(text),
+  };
   return (
     <I18nextProvider i18n={i18n}>
       <PiiMaskProvider masks={MASKS} onUnmaskRequest={() => undefined}>
         <SourceCitationProvider onCitationClick={() => undefined}>
-          <div className="flex flex-wrap items-start gap-4">
-            {['', 'dark'].map((theme) => (
-              <div
-                key={theme}
-                className={cn(
-                  'theme-core bg-background p-4 text-foreground',
-                  theme,
-                  narrow ? 'w-[360px]' : 'w-[768px]',
-                )}
-              >
-                <Markdown
-                  isStreaming={isStreaming}
-                  renderLegalReferences
-                  renderSourceCitations
-                  renderUrlReferences
-                  renderVisuals
+          <MessageRequestContext.Provider value={messageRequest}>
+            <div className="flex flex-wrap items-start gap-4">
+              {['', 'dark'].map((theme) => (
+                <div
+                  key={theme}
+                  className={cn(
+                    'theme-core bg-background p-4 text-foreground',
+                    theme,
+                    narrow ? 'w-[360px]' : 'w-[768px]',
+                  )}
                 >
-                  {children}
-                </Markdown>
-              </div>
-            ))}
-          </div>
+                  <Markdown
+                    isStreaming={isStreaming}
+                    renderLegalReferences
+                    renderSourceCitations
+                    renderUrlReferences
+                    renderVisuals
+                  >
+                    {children}
+                  </Markdown>
+                </div>
+              ))}
+            </div>
+          </MessageRequestContext.Provider>
         </SourceCitationProvider>
       </PiiMaskProvider>
     </I18nextProvider>
@@ -122,6 +153,10 @@ export default {
 export const Answer = { args: { children: ANSWER } };
 export const AnswerNarrow = { args: { children: ANSWER, narrow: true } };
 export const Card = { args: { children: VISUAL_EXAMPLES.card } };
+export const Checklists = { args: { children: CHECKLISTS } };
+export const ChecklistsNarrow = {
+  args: { children: CHECKLISTS, narrow: true },
+};
 export const Columns = { args: { children: VISUAL_EXAMPLES.columns } };
 export const NumberedList = {
   args: { children: VISUAL_EXAMPLES.numberedList },

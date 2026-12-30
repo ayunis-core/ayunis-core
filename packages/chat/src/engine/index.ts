@@ -36,6 +36,7 @@ export {
 export { apiErrorCode } from '#/engine/lib/api-error-code.ts';
 export type { ChatNotice, ChatNotices } from '#/engine/notices/chat-notices.ts';
 export { mergePiiMasks } from '#/engine/runs/merge-pii-masks.ts';
+export { useMessageRequest } from '#/engine/runs/use-message-request.ts';
 export type {
   PendingImage,
   SendMessageInput,
