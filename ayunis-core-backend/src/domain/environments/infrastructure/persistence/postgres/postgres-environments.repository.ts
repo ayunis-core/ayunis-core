@@ -284,6 +284,11 @@ export class PostgresEnvironmentsRepository extends EnvironmentsRepository {
     if (changes.instructions !== undefined) {
       set.instructions = changes.instructions;
     }
+    if (changes.confirmations) {
+      set.confirmFileChanges = changes.confirmations.fileChanges;
+      set.confirmCommands = changes.confirmations.commands;
+      set.confirmedTools = [...changes.confirmations.pluginTools];
+    }
     return set;
   }
 

@@ -2,6 +2,7 @@ import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import { Environment } from 'src/domain/environments/domain/environment.entity';
 import { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
+import { EnvironmentConfirmations } from 'src/domain/environments/domain/environment-confirmations';
 import { EnvironmentAssignmentScope } from 'src/domain/environments/domain/environment-assignment-scope.enum';
 import { EnvironmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment.record';
 import { EnvironmentAssignmentRecord } from 'src/domain/environments/infrastructure/persistence/postgres/schema/environment-assignment.record';
@@ -23,6 +24,11 @@ export class EnvironmentMapper {
       assignments: EnvironmentMapper.assignmentsToDomain(
         record.assignments ?? [],
       ),
+      confirmations: new EnvironmentConfirmations({
+        fileChanges: record.confirmFileChanges,
+        commands: record.confirmCommands,
+        pluginTools: record.confirmedTools,
+      }),
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
     });
@@ -40,6 +46,9 @@ export class EnvironmentMapper {
     record.credentialHash = environment.credentialHash;
     record.lastSeenAt = environment.lastSeenAt;
     record.manifest = environment.manifest;
+    record.confirmFileChanges = environment.confirmations.fileChanges;
+    record.confirmCommands = environment.confirmations.commands;
+    record.confirmedTools = [...environment.confirmations.pluginTools];
     record.createdAt = environment.createdAt;
     record.updatedAt = environment.updatedAt;
     return record;

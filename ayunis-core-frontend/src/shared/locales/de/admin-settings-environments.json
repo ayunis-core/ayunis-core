@@ -87,6 +87,17 @@
     "warningsTitle": "Nur teilweise geladen",
     "warning": "{{name}}: {{message}}"
   },
+  "confirmations": {
+    "title": "Bestätigungen",
+    "description": "Welche Aktionen Benutzer im Chat vor jedem Aufruf bestätigen. Änderungen gelten ab der nächsten Nachricht in jedem Chat. Welche Befehle überhaupt erlaubt sind, legt der Host der Umgebung fest.",
+    "fileChanges": "Dateiänderungen bestätigen",
+    "fileChangesDescription": "Dateien schreiben und bearbeiten.",
+    "commands": "Befehle bestätigen",
+    "commandsDescription": "Befehle in der Shell der Umgebung ausführen.",
+    "pluginTools": "Werkzeuge bestätigen",
+    "noTools": "Die Umgebung bietet keine weiteren Werkzeuge an.",
+    "unavailable": "Nicht mehr angeboten"
+  },
   "delete": {
     "title": "Remote-Umgebung löschen?",
     "description": "„{{name}}“ wird gelöscht und kann danach nicht mehr verbunden werden.",

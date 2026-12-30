@@ -5,6 +5,7 @@ import type {
 } from 'src/domain/environments/domain/environment.entity';
 import type { RunnerCredential } from 'src/domain/environments/application/models/runner-credential.model';
 import type { EnvironmentAssignments } from 'src/domain/environments/domain/environment-assignments';
+import type { EnvironmentConfirmations } from 'src/domain/environments/domain/environment-confirmations';
 
 export interface EnvironmentChanges {
   name?: string;
@@ -12,6 +13,7 @@ export interface EnvironmentChanges {
   instructions?: string | null;
   /** Replaces every assignment of the environment. */
   assignments?: EnvironmentAssignments;
+  confirmations?: EnvironmentConfirmations;
 }
 
 export interface SetupTokenChange {

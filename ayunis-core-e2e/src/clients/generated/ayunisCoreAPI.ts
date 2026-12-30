@@ -7330,7 +7330,7 @@ const environmentsControllerGet = (
     }
 
 /**
- * @summary Change the name, description, instructions or assignments of a remote environment
+ * @summary Change the name, description, instructions, assignments or confirmations of a remote environment
  */
 const environmentsControllerUpdate = (
     id: string,

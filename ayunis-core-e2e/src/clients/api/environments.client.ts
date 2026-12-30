@@ -3,6 +3,7 @@ import { config } from "../../config";
 import type {
   AccessibleEnvironmentResponseDto,
   EnvironmentAssignmentsDto,
+  EnvironmentConfirmationsDto,
   EnvironmentResponseDto,
   EnvironmentWithSetupTokenResponseDto,
   TextMessageContentResponseDto,
@@ -54,6 +55,18 @@ export function setEnvironmentInstructions(
   );
 }
 
+export function setEnvironmentConfirmations(
+  api: APIRequestContext,
+  environmentId: string,
+  confirmations: EnvironmentConfirmationsDto,
+): Promise<EnvironmentResponseDto> {
+  return generatedApi.environmentsControllerUpdate(
+    environmentId,
+    { confirmations },
+    { api },
+  );
+}
+
 export function disconnectEnvironment(
   api: APIRequestContext,
   environmentId: string,
@@ -92,8 +105,8 @@ export function requestEnvironments(
 
 /**
  * Raw responses of every environment admin route, for asserting the status a
- * principal gets: list, create, get, update, new setup token, disconnect,
- * delete.
+ * principal gets: list, create, get, update (also of the confirmations), new
+ * setup token, disconnect, delete.
  */
 export function requestEnvironmentRoutes(
   api: APIRequestContext,
@@ -105,7 +118,12 @@ export function requestEnvironmentRoutes(
     api.get(base),
     api.post(base, { data: { name: `Probe ${Date.now()}` } }),
     api.get(`${base}/${environmentId}`),
-    api.patch(`${base}/${environmentId}`, { data: { name: "Taken over" } }),
+    api.patch(`${base}/${environmentId}`, {
+      data: {
+        name: "Taken over",
+        confirmations: { fileChanges: true, commands: true, pluginTools: [] },
+      },
+    }),
     api.post(`${base}/${environmentId}/setup-token`),
     api.post(`${base}/${environmentId}/disconnect`),
     api.delete(`${base}/${environmentId}`),

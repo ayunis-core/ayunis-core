@@ -33,6 +33,11 @@ export const FIXTURE_WORKSPACE = fileURLToPath(
   new URL("../../fixtures/remote-environment", import.meta.url),
 );
 
+/** Host configuration that switches the shell on, files still read-only. */
+const SHELL_CONFIG = fileURLToPath(
+  new URL("../../fixtures/remote-environment-config/shell.yaml", import.meta.url),
+);
+
 async function docker(...args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("docker", args, {
     maxBuffer: 16 * 1024 * 1024,
@@ -46,6 +51,11 @@ export interface RunnerContainer {
   remove(): Promise<void>;
 }
 
+export interface RunnerOptions {
+  /** Switches the shell on; otherwise the default host configuration keeps it off. */
+  readonly shell?: boolean;
+}
+
 /**
  * Starts a real environment runner that connects to the backend at `apiURL`
  * with the setup token, with the fixture working directory mounted
@@ -54,6 +64,7 @@ export interface RunnerContainer {
 export async function startRunnerContainer(
   setupToken: string,
   apiURL = config.apiURL,
+  options: RunnerOptions = {},
 ): Promise<RunnerContainer> {
   const name = `ayunis-e2e-environment-${randomUUID().slice(0, 8)}`;
   const port = new URL(apiURL).port;
@@ -73,6 +84,9 @@ export async function startRunnerContainer(
     `AYUNIS_SETUP_TOKEN=${setupToken}`,
     "--volume",
     `${FIXTURE_WORKSPACE}:/workspace:ro`,
+    ...(options.shell
+      ? ["--volume", `${SHELL_CONFIG}:/etc/environment-runner/config.yaml:ro`]
+      : []),
     IMAGE,
   );
   return {

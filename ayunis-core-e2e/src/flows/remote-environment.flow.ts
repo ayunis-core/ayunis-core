@@ -8,6 +8,7 @@ import {
 import {
   startRunnerContainer,
   type RunnerContainer,
+  type RunnerOptions,
 } from "../clients/environment-runner-container.client";
 import type { EnvironmentResponseDto } from "../clients/generated/ayunisCoreAPI.schemas";
 
@@ -25,9 +26,10 @@ export async function connectEnvironment(
   api: APIRequestContext,
   name: string,
   apiURL = config.apiURL,
+  options: RunnerOptions = {},
 ): Promise<ConnectedEnvironment> {
   const { environment, setupToken } = await createEnvironment(api, name);
-  const runner = await startRunnerContainer(setupToken, apiURL);
+  const runner = await startRunnerContainer(setupToken, apiURL, options);
   try {
     await expect
       .poll(

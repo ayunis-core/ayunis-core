@@ -11,6 +11,7 @@ import { useUpdateEnvironment } from '@/pages/admin-settings/environment-detail/
 import { toEnvironmentFormFields } from '@/pages/admin-settings/environment-detail/lib/environment-form';
 import type { EnvironmentFormFields } from '@/pages/admin-settings/environment-detail/model/types';
 import { EnvironmentAccessFields } from './EnvironmentAccessFields';
+import { EnvironmentConfirmationFields } from './EnvironmentConfirmationFields';
 import { EnvironmentConnectionCard } from './EnvironmentConnectionCard';
 import { EnvironmentGeneralFields } from './EnvironmentGeneralFields';
 import { EnvironmentManifestCard } from './EnvironmentManifestCard';
@@ -56,6 +57,10 @@ function EnvironmentForm({ environment }: Readonly<EnvironmentProps>) {
           descriptionFromInstructions={environment.descriptionFromInstructions}
         />
         <EnvironmentAccessFields form={form} />
+        <EnvironmentConfirmationFields
+          form={form}
+          manifest={environment.manifest}
+        />
         <div className="flex justify-end">
           <Button
             type="submit"

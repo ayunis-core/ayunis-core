@@ -1,4 +1,15 @@
 const CANONICAL_MCP_NAME = /^mcp__(?:tool|resource)__(.+)__[0-9a-f]{8}$/i;
+const ENVIRONMENT_TOOL_PREFIX = 'environment__';
+
+/**
+ * The name the remote environment lists a tool under, or undefined for a
+ * tool that is no environment tool.
+ */
+export function environmentToolName(toolName: string): string | undefined {
+  return toolName.startsWith(ENVIRONMENT_TOOL_PREFIX)
+    ? toolName.slice(ENVIRONMENT_TOOL_PREFIX.length)
+    : undefined;
+}
 
 /** The name the MCP server gave a tool, or `toolName` for any other tool. */
 export function upstreamToolName(toolName: string): string {

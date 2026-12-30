@@ -2,6 +2,7 @@ import type { EnvironmentManifest } from '@ayunis/environment-protocol';
 import { randomUUID, type UUID } from 'crypto';
 import { descriptionFromInstructions } from './description-from-instructions';
 import { EnvironmentAssignments } from './environment-assignments';
+import { EnvironmentConfirmations } from './environment-confirmations';
 import {
   environmentOffers,
   type EnvironmentOffers,
@@ -31,6 +32,7 @@ export class Environment {
   readonly lastSeenAt: Date | null;
   readonly manifest: EnvironmentManifestSnapshot | null;
   readonly assignments: EnvironmentAssignments;
+  readonly confirmations: EnvironmentConfirmations;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -46,6 +48,7 @@ export class Environment {
     lastSeenAt?: Date | null;
     manifest?: EnvironmentManifestSnapshot | null;
     assignments?: EnvironmentAssignments;
+    confirmations?: EnvironmentConfirmations;
     createdAt?: Date;
     updatedAt?: Date;
   }) {
@@ -60,6 +63,8 @@ export class Environment {
     this.lastSeenAt = params.lastSeenAt ?? null;
     this.manifest = params.manifest ?? null;
     this.assignments = params.assignments ?? EnvironmentAssignments.none();
+    this.confirmations =
+      params.confirmations ?? EnvironmentConfirmations.none();
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }
