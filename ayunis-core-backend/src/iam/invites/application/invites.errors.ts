@@ -77,15 +77,6 @@ export class UnauthorizedInviteAccessError extends InviteError {
   }
 }
 
-/**
- * Error thrown when seats are invalid
- */
-export class InvalidSeatsError extends InviteError {
-  constructor(metadata?: ErrorMetadata) {
-    super('Invalid seats', InvitesErrorCode.INVALID_SEATS, 400, metadata);
-  }
-}
-
 export class InvalidPasswordError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
