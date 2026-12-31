@@ -2,6 +2,12 @@ import type { UUID } from 'crypto';
 import type { UserTotp } from 'src/iam/mfa/domain/user-totp.entity';
 
 export abstract class UserTotpsRepository {
+  /**
+   * Makes other enrollment changes and code checks of this user wait until
+   * the surrounding transaction ends. Has no effect outside a transaction.
+   */
+  abstract lockEnrollment(userId: UUID): Promise<void>;
+
   abstract findByUserId(userId: UUID): Promise<UserTotp | null>;
 
   abstract upsert(totp: UserTotp): Promise<UserTotp>;

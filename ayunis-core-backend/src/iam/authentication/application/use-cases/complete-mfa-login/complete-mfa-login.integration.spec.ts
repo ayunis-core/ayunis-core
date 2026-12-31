@@ -1,7 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { randomUUID } from 'crypto';
-import { DataSource, EntitySchema } from 'typeorm';
+import { DataSource } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
@@ -9,6 +9,10 @@ import { LocalMfaRecoveryCodesRepository } from 'src/iam/mfa/infrastructure/pers
 import { LocalUserTotpsRepository } from 'src/iam/mfa/infrastructure/persistence/local/local-user-totps.repository';
 import { MfaRecoveryCodeRecord } from 'src/iam/mfa/infrastructure/persistence/local/schema/mfa-recovery-code.record';
 import { UserTotpRecord } from 'src/iam/mfa/infrastructure/persistence/local/schema/user-totp.record';
+import {
+  mfaRecoveryCodeSchema,
+  userTotpSchema,
+} from 'src/iam/mfa/testing/mfa-schema.fixtures';
 import { CompleteMfaLoginUseCase } from './complete-mfa-login.use-case';
 import { CompleteMfaLoginCommand } from './complete-mfa-login.command';
 import { VerifyMfaCodeUseCase } from 'src/iam/mfa/application/use-cases/verify-mfa-code/verify-mfa-code.use-case';
@@ -27,37 +31,6 @@ import type { TotpSecretEncryptionPort } from 'src/iam/mfa/application/ports/tot
 import type { TotpPort } from 'src/iam/mfa/application/ports/totp.port';
 import type { CompareHashUseCase } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.use-case';
 
-const userTotpSchema = new EntitySchema<UserTotpRecord>({
-  name: 'UserTotpRecord',
-  target: UserTotpRecord,
-  tableName: 'user_totps',
-  columns: {
-    id: { type: 'uuid', primary: true },
-    userId: { type: 'uuid', unique: true },
-    encryptedSecret: { type: String },
-    confirmedAt: { type: 'timestamptz', nullable: true },
-    failedAttempts: { type: Number, default: 0 },
-    lockedUntil: { type: 'timestamptz', nullable: true },
-    lastUsedCounter: { type: Number, nullable: true },
-    createdAt: { type: 'timestamptz', createDate: true },
-    updatedAt: { type: 'timestamptz', updateDate: true },
-  },
-});
-
-const recoveryCodeSchema = new EntitySchema<MfaRecoveryCodeRecord>({
-  name: 'MfaRecoveryCodeRecord',
-  target: MfaRecoveryCodeRecord,
-  tableName: 'mfa_recovery_codes',
-  columns: {
-    id: { type: 'uuid', primary: true },
-    userId: { type: 'uuid' },
-    codeHash: { type: String },
-    usedAt: { type: 'timestamptz', nullable: true },
-    createdAt: { type: 'timestamptz', createDate: true },
-    updatedAt: { type: 'timestamptz', updateDate: true },
-  },
-});
-
 describe('MFA completion transaction', () => {
   let dataSource: DataSource;
   let schemaName: string;
@@ -71,7 +44,7 @@ describe('MFA completion transaction', () => {
     dataSource = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema: schemaName,
-      entities: [userTotpSchema, recoveryCodeSchema],
+      entities: [userTotpSchema, mfaRecoveryCodeSchema],
       migrations: [],
       migrationsRun: false,
       poolSize: 2,

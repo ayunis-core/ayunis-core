@@ -22,6 +22,15 @@ export class LocalUserTotpsRepository extends UserTotpsRepository {
     return this.txHost.tx.getRepository(UserTotpRecord);
   }
 
+  async lockEnrollment(userId: UUID): Promise<void> {
+    // An advisory lock rather than a row lock, because a user without an
+    // enrollment has no row to lock.
+    await this.txHost.tx.query(
+      'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+      [`mfa-enrollment:${userId}`],
+    );
+  }
+
   async findByUserId(userId: UUID): Promise<UserTotp | null> {
     const record = await this.records.findOne({ where: { userId } });
     return record ? UserTotpMapper.toDomain(record) : null;
