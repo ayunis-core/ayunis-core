@@ -22,6 +22,7 @@ describe('VerifyMfaCodeUseCase', () => {
   let userTotps: jest.Mocked<
     Pick<
       UserTotpsRepository,
+      | 'lockEnrollment'
       | 'findByUserId'
       | 'markVerified'
       | 'registerFailedAttempt'
@@ -45,6 +46,7 @@ describe('VerifyMfaCodeUseCase', () => {
 
   beforeAll(async () => {
     userTotps = {
+      lockEnrollment: jest.fn(),
       findByUserId: jest.fn(),
       markVerified: jest.fn(),
       registerFailedAttempt: jest.fn(),

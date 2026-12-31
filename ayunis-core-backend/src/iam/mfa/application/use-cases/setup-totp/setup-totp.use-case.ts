@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
+import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
 import { TotpSecretEncryptionPort } from 'src/iam/mfa/application/ports/totp-secret-encryption.port';
@@ -30,9 +32,21 @@ export class SetupTotpUseCase {
   async execute(command: SetupTotpCommand): Promise<SetupTotpResult> {
     this.logger.log({ userId: command.userId }, 'setupTotp');
 
-    const existing = await this.userTotpsRepository.findByUserId(
-      command.userId,
-    );
+    const secret = await this.startEnrollment(command.userId);
+
+    const otpauthUri = this.totp.buildOtpauthUri({
+      label: command.email,
+      secret,
+    });
+    const qrCodeDataUri = await this.totp.generateQrDataUri(otpauthUri);
+
+    return { secret, otpauthUri, qrCodeDataUri };
+  }
+
+  @Transactional()
+  private async startEnrollment(userId: UUID): Promise<string> {
+    await this.userTotpsRepository.lockEnrollment(userId);
+    const existing = await this.userTotpsRepository.findByUserId(userId);
     if (existing?.isConfirmed()) {
       throw new MfaAlreadyEnabledError();
     }
@@ -44,18 +58,12 @@ export class SetupTotpUseCase {
     await this.userTotpsRepository.upsert(
       new UserTotp({
         id: existing?.id,
-        userId: command.userId,
+        userId,
         encryptedSecret,
         createdAt: existing?.createdAt,
       }),
     );
 
-    const otpauthUri = this.totp.buildOtpauthUri({
-      label: command.email,
-      secret,
-    });
-    const qrCodeDataUri = await this.totp.generateQrDataUri(otpauthUri);
-
-    return { secret, otpauthUri, qrCodeDataUri };
+    return secret;
   }
 }

@@ -27,6 +27,8 @@ const TOTP_CODE_PATTERN = /^\d{6}$/;
  * Shared verification core for login-time MFA and code-guarded settings
  * operations. Succeeds silently; throws on any failure. Failed attempts are
  * counted per user in the database and lock MFA after MAX_FAILED_ATTEMPTS.
+ * Call it inside a transaction that commits a rejected code, so that the
+ * failure is counted and the enrollment stays locked while it is checked.
  */
 @Injectable()
 export class VerifyMfaCodeUseCase {
@@ -44,6 +46,7 @@ export class VerifyMfaCodeUseCase {
     this.logger.log({ userId: command.userId }, 'verifyMfaCode');
 
     try {
+      await this.userTotpsRepository.lockEnrollment(command.userId);
       const totp = await this.userTotpsRepository.findByUserId(command.userId);
       if (!totp?.isConfirmed()) {
         throw new MfaNotEnabledError();
