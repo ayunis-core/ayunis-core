@@ -60,9 +60,7 @@ function visibleMessage(message: Message, number: number): PastChatMessage[] {
   const text = message.content
     .filter(
       (content): content is TextMessageContent =>
-        content instanceof TextMessageContent &&
-        !content.isSkillInstruction &&
-        !content.isNudge,
+        content instanceof TextMessageContent && content.isConversationText,
     )
     .map((content) => content.text)
     .join('\n\n')

@@ -1,8 +1,8 @@
-import type { ImageUpload } from 'src/domain/messages/application/util/validate-image-uploads.util';
-import { validateImageUploads } from 'src/domain/messages/application/util/validate-image-uploads.util';
+import type { ImageUpload } from 'src/domain/messages/domain/image-upload';
+import { assertValidImageUploads } from 'src/domain/messages/domain/image-upload';
 
 export class PrepareImagesForInferenceCommand {
   constructor(public readonly uploads: readonly ImageUpload[]) {
-    validateImageUploads(uploads);
+    assertValidImageUploads(uploads);
   }
 }

@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import sharp from 'sharp';
 import { crc32, deflateSync } from 'zlib';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import {
   MAX_IMAGE_LONG_EDGE_PX,
   MAX_IMAGE_SIZE_BYTES,

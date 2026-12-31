@@ -1,10 +1,10 @@
 import { randomUUID } from 'crypto';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
+import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
 import {
-  MAX_IMAGE_SIZE_BYTES,
   MAX_TOTAL_UPLOAD_IMAGE_SIZE_BYTES,
   MAX_UPLOAD_IMAGE_SIZE_BYTES,
-} from 'src/domain/messages/application/util/image-upload-policy.util';
+} from 'src/domain/messages/domain/image-upload';
 import { CreateUserMessageCommand } from './create-user-message.command';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];

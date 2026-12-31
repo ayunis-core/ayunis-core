@@ -50,9 +50,5 @@ export class UserMessage extends Message<
 function isWrittenByUser(
   content: TextMessageContent | ImageMessageContent,
 ): boolean {
-  return (
-    content instanceof TextMessageContent &&
-    !content.isSkillInstruction &&
-    !content.isNudge
-  );
+  return content instanceof TextMessageContent && content.isConversationText;
 }

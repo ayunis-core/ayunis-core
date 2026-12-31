@@ -54,9 +54,7 @@ function detectReplyLanguageHint(thread: Thread): string {
   const text = latest?.content
     .filter(
       (part): part is TextMessageContent =>
-        part instanceof TextMessageContent &&
-        !part.isSkillInstruction &&
-        !part.isNudge,
+        part instanceof TextMessageContent && part.isConversationText,
     )
     .map((part) => part.text)
     .join(' ')
