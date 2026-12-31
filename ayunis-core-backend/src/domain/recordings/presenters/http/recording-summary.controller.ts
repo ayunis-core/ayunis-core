@@ -123,10 +123,7 @@ export class RecordingSummaryController {
     @Param('id', ParseUUIDPipe) id: UUID,
     @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
   ): Promise<RecordingSummaryResponseDto> {
-    const { summary, speakers } = await this.getSummary.execute(
-      new GetRecordingSummaryQuery(id, summaryId),
-    );
-    return { content: summary.content ?? '', speakers };
+    return this.getSummary.execute(new GetRecordingSummaryQuery(id, summaryId));
   }
 
   @Get(':id/summaries/:summaryId/export')

@@ -58,7 +58,7 @@ export class ExportRecordingSummaryUseCase {
       recordingId,
       summaryId,
     );
-    if (!summary?.isGenerated() || !summary.content) {
+    if (!summary?.isGenerated()) {
       throw new RecordingSummaryNotFoundError(summaryId);
     }
     const buffer = await this.exportDocument.execute(

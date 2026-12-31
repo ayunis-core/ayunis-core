@@ -10,11 +10,11 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
-import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { GetRecordingSummaryQuery } from './get-recording-summary.query';
 
 export interface ReadRecordingSummary {
-  summary: RecordingSummary;
+  /** Markdown. */
+  content: string;
   /** The speakers the summary may refer to, with their names. */
   speakers: RecordingSpeaker[];
 }
@@ -48,7 +48,7 @@ export class GetRecordingSummaryUseCase {
       throw new RecordingSummaryNotFoundError(summaryId);
     }
     return {
-      summary,
+      content: summary.content,
       speakers: await this.speakers.speakersOf(recording.id),
     };
   }
