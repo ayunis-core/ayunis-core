@@ -5,7 +5,6 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import {
-  EffectiveImageGenerationModelConflictError,
   PermittedImageGenerationModelNotFoundForOrgError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
@@ -13,6 +12,7 @@ import { PermittedModelsRepository } from 'src/domain/models/application/ports/p
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
+import { selectTeamImageModel } from 'src/domain/models/domain/team-grants';
 import { GetPermittedImageGenerationModelQuery } from './get-permitted-image-generation-model.query';
 
 @Injectable()
@@ -66,17 +66,6 @@ export class GetPermittedImageGenerationModelUseCase {
         overrideTeamIds,
         orgId,
       );
-    const byCatalogModelId = new Map<UUID, PermittedImageGenerationModel>();
-    for (const grant of grants) {
-      if (!byCatalogModelId.has(grant.model.id)) {
-        byCatalogModelId.set(grant.model.id, grant);
-      }
-    }
-    if (byCatalogModelId.size > 1) {
-      throw new EffectiveImageGenerationModelConflictError(orgId, [
-        ...byCatalogModelId.keys(),
-      ]);
-    }
-    return [...byCatalogModelId.values()][0] ?? null;
+    return selectTeamImageModel(orgId, grants);
   }
 }

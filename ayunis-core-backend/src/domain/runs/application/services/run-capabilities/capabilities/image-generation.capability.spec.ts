@@ -1,8 +1,6 @@
 import { createLoggerMock } from 'src/common/testing/logger.mock';
-import {
-  EffectiveImageGenerationModelConflictError,
-  PermittedImageGenerationModelNotFoundForOrgError,
-} from 'src/domain/models/application/models.errors';
+import { PermittedImageGenerationModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
+import { EffectiveImageGenerationModelConflictError } from 'src/domain/models/domain/models.errors';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import {
   aCapabilityContext,

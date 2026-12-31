@@ -2,10 +2,10 @@ import { randomUUID } from 'crypto';
 import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
-  ModelErrorCode,
   ModelNotFoundByIdError,
   ModelStillPermittedError,
 } from 'src/domain/models/application/models.errors';
+import { ModelErrorCode } from 'src/domain/models/domain/models.errors';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { DeleteModelCommand } from './delete-model.command';
