@@ -13,6 +13,9 @@ Business rules are in `domain/` (AYC-2744):
 
 - `model-mode-resolution.ts`: which models a mode accepts (`isModelAllowedInMode`), which one it resolves to, and which one a chat binds or settings show.
 - `default-model-selection.ts`: the order of the default levels and of several teams' defaults, what a stored default selects, and the Auto and alphabetical fallback.
+- `team-grants.ts`: how the grants of several override teams combine (`mergeTeamGrants`, `selectTeamImageModel`).
+
+Errors the domain throws are in `domain/models.errors.ts`.
 
 ## Terms
 

@@ -3,10 +3,8 @@ import { SetUserDefaultLanguageModelCommand } from './set-user-default-language-
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
-import {
-  ModelError,
-  PermittedModelNotFoundError,
-} from 'src/domain/models/application/models.errors';
+import { PermittedModelNotFoundError } from 'src/domain/models/application/models.errors';
+import { ModelError } from 'src/domain/models/domain/models.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 

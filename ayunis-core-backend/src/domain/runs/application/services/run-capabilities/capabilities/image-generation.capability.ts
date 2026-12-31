@@ -1,8 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import {
-  EffectiveImageGenerationModelConflictError,
-  PermittedImageGenerationModelNotFoundForOrgError,
-} from 'src/domain/models/application/models.errors';
+import { PermittedImageGenerationModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
+import { EffectiveImageGenerationModelConflictError } from 'src/domain/models/domain/models.errors';
 import { GetPermittedImageGenerationModelQuery } from 'src/domain/models/application/use-cases/get-permitted-image-generation-model/get-permitted-image-generation-model.query';
 import { GetPermittedImageGenerationModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-image-generation-model/get-permitted-image-generation-model.use-case';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';

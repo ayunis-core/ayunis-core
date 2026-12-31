@@ -15,10 +15,8 @@ import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model'
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import {
-  ModelAlreadyExistsError,
-  ModelErrorCode,
-} from 'src/domain/models/application/models.errors';
+import { ModelAlreadyExistsError } from 'src/domain/models/application/models.errors';
+import { ModelErrorCode } from 'src/domain/models/domain/models.errors';
 
 describe('LocalModelsRepository', () => {
   let repository: LocalModelsRepository;

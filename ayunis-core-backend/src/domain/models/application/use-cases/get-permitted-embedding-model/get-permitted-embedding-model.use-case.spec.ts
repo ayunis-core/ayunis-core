@@ -15,10 +15,10 @@ import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import {
-  ModelErrorCode,
   PermittedEmbeddingModelNotFoundForOrgError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import { ModelErrorCode } from 'src/domain/models/domain/models.errors';
 import { GetPermittedEmbeddingModelQuery } from './get-permitted-embedding-model.query';
 import { GetPermittedEmbeddingModelUseCase } from './get-permitted-embedding-model.use-case';
 

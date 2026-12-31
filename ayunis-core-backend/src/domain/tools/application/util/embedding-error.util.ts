@@ -1,7 +1,5 @@
-import {
-  ModelNotFoundByIdError,
-  ModelError,
-} from 'src/domain/models/application/models.errors';
+import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
+import { ModelError } from 'src/domain/models/domain/models.errors';
 import {
   EmbeddingsProviderNotFoundError,
   NoEmbeddingsProviderAvailableError,
