@@ -74,3 +74,23 @@ export class SsoMustRemainEnabledError extends SsoError {
     );
   }
 }
+
+export class SsoJitProvisioningDisabledError extends SsoError {
+  constructor() {
+    super(
+      'This organization requires an invitation before the first SSO login',
+      SsoErrorCode.JIT_PROVISIONING_DISABLED,
+      403,
+    );
+  }
+}
+
+export class SsoInviteExpiredError extends SsoError {
+  constructor() {
+    super(
+      'The invitation for this SSO account has expired',
+      SsoErrorCode.INVITE_EXPIRED,
+      409,
+    );
+  }
+}
