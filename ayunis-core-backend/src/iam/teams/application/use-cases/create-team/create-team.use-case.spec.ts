@@ -5,10 +5,10 @@ import { CreateTeamCommand } from './create-team.command';
 import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import {
-  TeamInvalidInputError,
   TeamNameAlreadyExistsError,
   UnexpectedTeamError,
 } from 'src/iam/teams/application/teams.errors';
+import { TeamInvalidInputError } from 'src/iam/teams/domain/teams.errors';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';

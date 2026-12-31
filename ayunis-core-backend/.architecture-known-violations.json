@@ -26,10 +26,6 @@
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.confirmedAt",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.failedAttempts",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lastUsedCounter",
-    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lockedUntil",
-    "src/iam/teams/application/use-cases/update-team-member-role/update-team-member-role.use-case.ts sets TeamMember.role",
-    "src/iam/teams/application/use-cases/update-team/update-team.use-case.ts sets Team.modelOverrideEnabled",
-    "src/iam/teams/application/use-cases/update-team/update-team.use-case.ts sets Team.name",
-    "src/iam/teams/application/use-cases/update-team/update-team.use-case.ts sets Team.updatedAt"
+    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lockedUntil"
   ]
 }

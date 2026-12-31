@@ -12,7 +12,7 @@ import type { TeamAccessService } from 'src/iam/teams/application/services/team-
 import type { TeamRolePolicyService } from 'src/iam/teams/application/services/team-role-policy.service';
 import type { DeleteTeamNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-team-notifications/delete-team-notifications.use-case';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
-import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
+import { TeamLastAdminError } from 'src/iam/teams/domain/team-members.errors';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { UserRole } from 'src/common/context/role.object';

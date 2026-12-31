@@ -3,8 +3,8 @@ import type { UUID } from 'crypto';
 import { CreateTeamCommand } from './create-team.command';
 import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
+import { normalizeTeamName } from 'src/iam/teams/domain/team-name';
 import {
-  TeamInvalidInputError,
   TeamNameAlreadyExistsError,
   UnexpectedTeamError,
 } from 'src/iam/teams/application/teams.errors';
@@ -24,17 +24,12 @@ export class CreateTeamUseCase {
   async execute(command: CreateTeamCommand): Promise<Team> {
     const orgId = getRequiredOrgId(this.contextService);
 
-    const trimmedName = command.name.trim() || '';
+    this.logger.log({ name: command.name, orgId }, 'createTeam');
 
-    this.logger.log({ name: trimmedName, orgId }, 'createTeam');
-
-    if (!trimmedName) {
-      this.logger.warn('Attempted to create team with empty name');
-      throw new TeamInvalidInputError('Team name cannot be empty');
-    }
+    const name = normalizeTeamName(command.name);
 
     try {
-      return await this.createTeam(trimmedName, orgId);
+      return await this.createTeam(name, orgId);
     } catch (error) {
       if (error instanceof ApplicationError) throw error;
       this.logger.error(

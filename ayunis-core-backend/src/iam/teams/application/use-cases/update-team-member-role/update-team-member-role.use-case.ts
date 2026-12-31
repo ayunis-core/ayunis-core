@@ -60,7 +60,7 @@ export class UpdateTeamMemberRoleUseCase {
         command.userId,
         command.role,
       );
-      member.role = command.role;
+      member.changeRole(command.role);
     }
     return member;
   }

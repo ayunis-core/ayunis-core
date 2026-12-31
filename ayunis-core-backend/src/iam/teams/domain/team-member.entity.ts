@@ -29,4 +29,8 @@ export class TeamMember {
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }
+
+  changeRole(role: UserRole): void {
+    this.role = role;
+  }
 }

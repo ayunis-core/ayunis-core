@@ -3,7 +3,7 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { TeamRolePolicyService } from './team-role-policy.service';
 import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
-import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
+import { TeamLastAdminError } from 'src/iam/teams/domain/team-members.errors';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { UserRole } from 'src/common/context/role.object';
