@@ -2,6 +2,7 @@ import { UnexpectedSkillError } from 'src/domain/skills/application/skills.error
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
+import { initialSkillState } from 'src/domain/skills/domain/skill-pinning';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
@@ -101,10 +102,11 @@ export class CreateSkillWithUniqueNameUseCase {
       return;
     }
 
-    if (command.isActive || command.isPinned) {
+    const { isActive, isPinned } = initialSkillState(command);
+    if (isActive) {
       await this.skillRepository.activateSkill(skill.id, command.userId);
     }
-    if (command.isPinned) {
+    if (isPinned) {
       await this.skillRepository.pinSkill(skill.id, command.userId);
     }
   }

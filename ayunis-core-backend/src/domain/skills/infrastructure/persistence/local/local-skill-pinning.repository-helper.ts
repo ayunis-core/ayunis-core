@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { Repository } from 'typeorm';
-import { SkillNotActiveError } from 'src/domain/skills/application/skills.errors';
+import { SkillNotActiveError } from 'src/domain/skills/domain/skills.errors';
 import { SkillActivationRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill-activation.record';
 
 export async function pinSkill(

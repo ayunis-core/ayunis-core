@@ -14,6 +14,9 @@ Rules about one skill are methods on it:
 The other rules are functions in `domain/`:
 
 - `skill-owner-change.ts` (`planOwnerChange`): what a skill keeps when it moves, which state it takes over and which links it loses.
+- `skill-pinning.ts` (`assertPinnable`, `initialSkillState`): only active skills can be pinned, and a skill pinned on creation starts active. The repository repeats the check in its atomic update.
+
+Errors these rules throw live in `domain/skills.errors.ts`, the others in `application/skills.errors.ts`.
 
 Use cases and services check access, load the facts these rules need and hold the locks.
 
