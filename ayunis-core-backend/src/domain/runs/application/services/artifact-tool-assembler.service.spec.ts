@@ -6,7 +6,7 @@ import { ArtifactToolAssemblerService } from './artifact-tool-assembler.service'
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import type { AssembleToolCommand } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.command';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
-import type { Tool } from 'src/domain/tools/domain/tool.entity';
+import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { FindArtifactsByThreadUseCase } from 'src/domain/artifacts/application/use-cases/find-artifacts-by-thread/find-artifacts-by-thread.use-case';
 import { FindArtifactWithVersionsUseCase } from 'src/domain/artifacts/application/use-cases/find-artifact-with-versions/find-artifact-with-versions.use-case';
 import { FindAllLetterheadsUseCase } from 'src/domain/letterheads/application/use-cases/find-all-letterheads/find-all-letterheads.use-case';
@@ -53,12 +53,14 @@ describe('ArtifactToolAssemblerService', () => {
   beforeEach(async () => {
     const mockAssembleToolUseCase = {
       execute: jest.fn((command: AssembleToolCommand) =>
-        Promise.resolve({
-          name: command.type,
-          type: command.type,
-          description: `${command.type} description`,
-          descriptionLong: undefined,
-        } as unknown as Tool),
+        Promise.resolve(
+          Object.assign(Object.create(Tool.prototype) as Tool, {
+            name: command.type,
+            type: command.type,
+            description: `${command.type} description`,
+            descriptionLong: undefined,
+          }),
+        ),
       ),
     };
 

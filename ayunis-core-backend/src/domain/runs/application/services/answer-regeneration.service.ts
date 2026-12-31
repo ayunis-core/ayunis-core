@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { Message } from 'src/domain/messages/domain/message.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import { DeleteMessagesUseCase } from 'src/domain/messages/application/use-cases/delete-messages/delete-messages.use-case';
 import { DeleteMessagesCommand } from 'src/domain/messages/application/use-cases/delete-messages/delete-messages.command';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 import { UpdateThreadContextTokensUseCase } from 'src/domain/threads/application/use-cases/update-thread-context-tokens/update-thread-context-tokens.use-case';
 import { UpdateThreadContextTokensCommand } from 'src/domain/threads/application/use-cases/update-thread-context-tokens/update-thread-context-tokens.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -29,7 +26,7 @@ export class AnswerRegenerationService {
   ) {}
 
   validate(thread: Thread): void {
-    if (lastAnswer(thread.messages).length === 0) {
+    if (thread.lastAnswer().length === 0) {
       throw new RunInvalidInputError('There is no answer to regenerate');
     }
   }
@@ -58,39 +55,15 @@ export class AnswerRegenerationService {
     await this.updateThreadContextTokensUseCase.execute(
       new UpdateThreadContextTokensCommand({
         threadId: thread.id,
-        contextTokens: 0,
+        contextTokens: ThreadsConstants.CONTEXT_NOT_MEASURED,
       }),
     );
-    thread.contextTokens = 0;
-    const answer = new Set(lastAnswer(thread.messages).map(({ id }) => id));
     await this.deleteMessagesUseCase.execute(
-      new DeleteMessagesCommand(thread.id, [...answer]),
+      new DeleteMessagesCommand(
+        thread.id,
+        thread.lastAnswer().map(({ id }) => id),
+      ),
     );
-    thread.messages = thread.messages.filter(({ id }) => !answer.has(id));
+    thread.removeLastAnswer();
   }
-}
-
-/**
- * The messages after the last user message. Results a stopped run stored
- * late for calls from before that message belong to the earlier answer.
- */
-function lastAnswer(messages: Message[]): Message[] {
-  const lastPrompt = messages.findLastIndex(
-    (message) => message instanceof UserMessage,
-  );
-  if (lastPrompt === -1) return [];
-  const earlierCalls = new Set(messages.slice(0, lastPrompt).flatMap(callIds));
-  return messages
-    .slice(lastPrompt + 1)
-    .filter(
-      (message) =>
-        !(message instanceof ToolResultMessage) ||
-        !message.content.every(({ toolId }) => earlierCalls.has(toolId)),
-    );
-}
-
-function callIds(message: Message): string[] {
-  return message.content.flatMap((content) =>
-    content instanceof ToolUseMessageContent ? [content.id] : [],
-  );
 }

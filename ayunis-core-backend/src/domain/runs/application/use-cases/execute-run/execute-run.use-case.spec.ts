@@ -43,7 +43,6 @@ import { FinishRoutineTool } from 'src/domain/tools/domain/tools/finish-routine-
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
-import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-calls.util';
 import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RuntimeHistoryMaterializer as RealRuntimeHistoryMaterializer } from 'src/domain/runs/application/services/agent-runtime/runtime-history-materializer.service';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
@@ -253,16 +252,16 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     memoryAccess: overrides.storedPersonalContextAccess ?? false,
     chatHistoryAccess: overrides.storedPersonalContextAccess ?? false,
   } as unknown as PermittedLanguageModel;
-  const thread = {
+  const thread = Object.assign(Object.create(Thread.prototype) as Thread, {
     id: threadId,
     model: permitted,
     mode: overrides.mode ?? null,
-    messages: overrides.messages ?? [],
+    messages:
+      overrides.messages ??
+      (overrides.lastMessage ? [overrides.lastMessage] : []),
     isAnonymous: overrides.anonymous ?? false,
     workspaceId: overrides.workspaceId,
-    getLastMessage: () => overrides.lastMessage,
-    addMessage: Thread.prototype.addMessage,
-  } as unknown as Thread;
+  });
 
   const contextService = {
     get: jest.fn(getFromUserContext({ userId: userId, orgId: orgId })),
@@ -3648,7 +3647,7 @@ describe('ExecuteRunUseCase', () => {
         (item): item is ToolResultMessage => item instanceof ToolResultMessage,
       );
       expect(streamed.flatMap((message) => message.content)).toHaveLength(2);
-      expect(findOpenToolCalls(thread)).toEqual([]);
+      expect(thread.openToolCalls()).toEqual([]);
     });
 
     it('ends a write call such as outlook__draft_email with the stored placeholder, like send_email', async () => {

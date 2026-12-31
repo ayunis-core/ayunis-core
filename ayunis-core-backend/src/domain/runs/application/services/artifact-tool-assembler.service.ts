@@ -144,9 +144,7 @@ export class ArtifactToolAssemblerService {
     const tools: Tool[] = [];
     for (const type of types) {
       const tool = await this.assembleTool(type);
-      if (listing) {
-        tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${listing}`;
-      }
+      tool.extendLongDescription(listing);
       tools.push(tool);
     }
     return tools;
@@ -166,9 +164,7 @@ export class ArtifactToolAssemblerService {
     letterheadSuffix: string,
   ): Promise<Tool> {
     const tool = await this.assembleTool(ToolType.CREATE_DOCUMENT);
-    if (letterheadSuffix) {
-      tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${letterheadSuffix}`;
-    }
+    tool.extendLongDescription(letterheadSuffix);
     return tool;
   }
 
@@ -214,9 +210,7 @@ export class ArtifactToolAssemblerService {
         type === ToolType.UPDATE_DOCUMENT
           ? `${suffix}${letterheadSuffix}`
           : suffix;
-      if (extra) {
-        tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${extra}`;
-      }
+      tool.extendLongDescription(extra);
       tools.push(tool);
     }
     return tools;
@@ -240,7 +234,7 @@ export class ArtifactToolAssemblerService {
     const tool = await this.assembleToolsUseCase.execute(
       new AssembleToolCommand({ type: toolType }),
     );
-    tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${suffix}`;
+    tool.extendLongDescription(suffix);
     return [tool];
   }
 

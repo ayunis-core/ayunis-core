@@ -1,6 +1,7 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { DeleteMessageUseCase } from 'src/domain/messages/application/use-cases/delete-message/delete-message.use-case';
 import type { DeleteMessageCommand } from 'src/domain/messages/application/use-cases/delete-message/delete-message.command';
+import type { Message } from 'src/domain/messages/domain/message.entity';
 import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
 import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
@@ -8,6 +9,7 @@ import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-
 import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import type { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
+import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { Logger } from '@nestjs/common';
 import { MessageCleanupService } from './message-cleanup.service';
@@ -75,9 +77,8 @@ describe('MessageCleanupService', () => {
       orphanedAssistant,
     ];
 
-    await service.deleteMessagesUntilAssistant(
-      threadId,
-      messages,
+    await service.deleteUnfinishedTurn(
+      threadOf(messages),
       new Set(messages.map((message) => message.id)),
     );
 
@@ -109,9 +110,8 @@ describe('MessageCleanupService', () => {
       toolResultMessage,
     ];
 
-    await service.deleteMessagesUntilAssistant(
-      threadId,
-      messages,
+    await service.deleteUnfinishedTurn(
+      threadOf(messages),
       new Set(messages.map((message) => message.id)),
     );
 
@@ -138,9 +138,8 @@ describe('MessageCleanupService', () => {
       ownQuestion,
     ];
 
-    await service.deleteMessagesUntilAssistant(
-      threadId,
-      messages,
+    await service.deleteUnfinishedTurn(
+      threadOf(messages),
       new Set([ownQuestion.id]),
     );
 
@@ -158,7 +157,7 @@ describe('MessageCleanupService', () => {
       userText('Find permit B-2026-184.'),
     ];
 
-    await service.deleteMessagesUntilAssistant(threadId, messages, new Set());
+    await service.deleteUnfinishedTurn(threadOf(messages), new Set());
 
     expect(deleteMessageUseCase.execute).not.toHaveBeenCalled();
   });
@@ -168,6 +167,10 @@ function deletingUseCase(): jest.Mocked<Pick<DeleteMessageUseCase, 'execute'>> {
   return {
     execute: jest.fn().mockResolvedValue(undefined),
   };
+}
+
+function threadOf(messages: Message[]): Thread {
+  return new Thread({ id: threadId, userId: randomUUID(), messages });
 }
 
 function deletedMessageIds(

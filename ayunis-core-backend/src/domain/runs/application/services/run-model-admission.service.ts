@@ -8,10 +8,8 @@ import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fa
 import { RunNoModelFoundError } from 'src/domain/runs/application/runs.errors';
 import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import { EffectiveRunModelResolverService } from './effective-run-model-resolver.service';
-import {
-  PersonalContextAccessService,
-  type PersonalContextAccess,
-} from './personal-context-access.service';
+import type { PersonalContextAccess } from 'src/domain/runs/domain/personal-context';
+import { PersonalContextAccessService } from './personal-context-access.service';
 
 export interface AdmittedRunModel {
   readonly model: LanguageModel;

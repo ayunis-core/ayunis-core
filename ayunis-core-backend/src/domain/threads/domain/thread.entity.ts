@@ -1,6 +1,11 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { Message } from 'src/domain/messages/domain/message.entity';
+import type { MessageContent } from 'src/domain/messages/domain/message-content.entity';
+import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
+import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
+import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
+import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { SourceAssignment } from './thread-source-assignment.entity';
@@ -104,6 +109,68 @@ export class Thread {
     this.messages.push(message);
   }
 
+  /**
+   * The messages after the last user message. Results a stopped run stored
+   * late for calls from before that message belong to the earlier answer.
+   */
+  lastAnswer(): Message[] {
+    const lastPrompt = this.messages.findLastIndex(
+      (message) => message instanceof UserMessage,
+    );
+    if (lastPrompt === -1) return [];
+    const earlierCalls = new Set(
+      this.messages
+        .slice(0, lastPrompt)
+        .flatMap(({ content }) => toolCallsIn(content).map(({ id }) => id)),
+    );
+    return this.messages
+      .slice(lastPrompt + 1)
+      .filter(
+        (message) =>
+          !(message instanceof ToolResultMessage) ||
+          !message.content.every(({ toolId }) => earlierCalls.has(toolId)),
+      );
+  }
+
+  /** The measured context size still counts the answer, so it is cleared. */
+  removeLastAnswer(): void {
+    const answer = new Set(this.lastAnswer().map(({ id }) => id));
+    this.messages = this.messages.filter(({ id }) => !answer.has(id));
+    this.contextTokens = ThreadsConstants.CONTEXT_NOT_MEASURED;
+  }
+
+  /**
+   * The calls of the latest assistant turn that no result answers yet. A run
+   * that ends on a call awaiting a client result still stores the results of
+   * that call's siblings, so the open call can sit behind a tool-result
+   * message.
+   */
+  openToolCalls(): ToolUseMessageContent[] {
+    const turn = this.messages.findLastIndex(
+      (message) => !(message instanceof ToolResultMessage),
+    );
+    if (turn === -1) return [];
+    const answered = new Set(
+      this.messages
+        .slice(turn + 1)
+        .filter((message) => message instanceof ToolResultMessage)
+        .flatMap(({ content }) => content.map(({ toolId }) => toolId)),
+    );
+    return toolCallsIn(this.messages[turn].content).filter(
+      ({ id }) => !answered.has(id),
+    );
+  }
+
+  /** Everything after the last assistant message without tool calls. */
+  unfinishedTurn(): Message[] {
+    const lastFinished = this.messages.findLastIndex(
+      (message) =>
+        message instanceof AssistantMessage &&
+        toolCallsIn(message.content).length === 0,
+    );
+    return this.messages.slice(lastFinished + 1);
+  }
+
   withCompaction(compaction: ThreadCompaction | null): Thread {
     return new Thread({ ...this, compaction });
   }
@@ -152,4 +219,10 @@ export class Thread {
     }
     return result;
   }
+}
+
+function toolCallsIn(
+  contents: readonly MessageContent[],
+): ToolUseMessageContent[] {
+  return contents.filter((content) => content instanceof ToolUseMessageContent);
 }

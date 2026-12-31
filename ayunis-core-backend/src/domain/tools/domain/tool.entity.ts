@@ -27,6 +27,12 @@ export abstract class Tool {
     this.type = params.type;
   }
 
+  /** Starts from the short description when there is no long one yet. */
+  extendLongDescription(text: string): void {
+    if (!text) return;
+    this.descriptionLong = `${this.descriptionLong ?? this.description}${text}`;
+  }
+
   abstract validateParams(
     params: Record<string, unknown>,
   ): FromSchema<typeof this.parameters>;
