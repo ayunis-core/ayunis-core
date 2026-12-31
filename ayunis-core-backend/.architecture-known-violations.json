@@ -2,10 +2,5 @@
   "root-module-exports": [],
   "folder-names": [],
   "file-suffixes": [],
-  "entity-state": [
-    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.confirmedAt",
-    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.failedAttempts",
-    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lastUsedCounter",
-    "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lockedUntil"
-  ]
+  "entity-state": []
 }

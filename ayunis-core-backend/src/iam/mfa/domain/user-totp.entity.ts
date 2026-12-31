@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
+import { MfaAlreadyEnabledError } from 'src/iam/mfa/domain/mfa.errors';
 
 export interface UserTotpParams {
   id?: UUID;
@@ -47,6 +48,20 @@ export class UserTotp {
 
   isConfirmed(): boolean {
     return this.confirmedAt !== null;
+  }
+
+  /** A confirmed enrollment can neither be replaced nor confirmed again. */
+  assertPending(): void {
+    if (this.isConfirmed()) throw new MfaAlreadyEnabledError();
+  }
+
+  /** `counter` is the time step of the accepted code. */
+  confirm(counter: number, now: Date): void {
+    this.assertPending();
+    this.confirmedAt = now;
+    this.lastUsedCounter = counter;
+    this.failedAttempts = 0;
+    this.lockedUntil = null;
   }
 
   isLocked(now: Date): boolean {
