@@ -4,7 +4,7 @@ import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import { RunCapabilityContextFactory } from 'src/domain/runs/application/services/run-capabilities/run-capability-context.factory';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';

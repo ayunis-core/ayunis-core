@@ -98,10 +98,10 @@ import { ToolUsageHookFactory } from 'src/domain/runs/application/services/agent
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import {
   RunAnonymizationUnavailableError,
-  RunInvalidInputError,
   RunMaxIterationsReachedError,
   RunNoModelFoundError,
 } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import { RunCapabilityContextFactory } from 'src/domain/runs/application/services/run-capabilities/run-capability-context.factory';
 import { createSkillActivationHook } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { RunProfileAssembler } from 'src/domain/runs/application/services/run-profiles/run-profile-assembler.service';

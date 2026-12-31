@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import { assembleTools } from 'src/domain/runs/application/util/run-capabilities/assemble-tools.util';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import type {

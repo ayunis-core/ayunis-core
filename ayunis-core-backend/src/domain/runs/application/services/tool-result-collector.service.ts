@@ -46,7 +46,7 @@ import {
   truncateAnonymousToolResult,
 } from 'src/domain/runs/application/util/limit-tool-result.util';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
-import { REJECTED_TOOL_RESULT } from 'src/domain/runs/application/services/tool-call-confirmation.service';
+import { rejectedCallResult } from 'src/domain/runs/domain/tool-call-confirmation';
 import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-calls.util';
 
 const DISPLAY_ACK = 'Tool has been displayed successfully';
@@ -134,13 +134,7 @@ export class ToolResultCollectorService {
         : undefined;
     if (decision === ToolCallDecision.REJECTED) {
       return {
-        content: new ToolResultMessageContent(
-          content.id,
-          content.name,
-          REJECTED_TOOL_RESULT,
-          decision,
-          {},
-        ),
+        content: rejectedCallResult(content),
         piiMasks: null,
         succeeded: false,
       };
@@ -156,8 +150,7 @@ export class ToolResultCollectorService {
     }
     const outcome = result.succeeded ? 'success' : 'error';
     this.emitToolCompleted(context.executionPath, outcome, content.name);
-    result.content.decision = decision;
-    result.content.isError ||= !result.succeeded;
+    result.content.recordOutcome(decision, result.succeeded);
     return result;
   }
 

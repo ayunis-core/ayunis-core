@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import { PromptSlot } from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
 import {
   aCapabilityContext,

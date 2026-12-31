@@ -15,7 +15,7 @@ import type { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application
 import {
   alwaysRequiresApproval,
   requiresApproval,
-} from 'src/domain/runs/application/services/agent-runtime/runtime-tool.policy';
+} from 'src/domain/tools/domain/tool-approval';
 import type {
   CapabilityCatalogEntry,
   CapabilityHookFactory,
