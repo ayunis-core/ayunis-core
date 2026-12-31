@@ -3,10 +3,10 @@ import { RenewalCycle } from './value-objects/renewal-cycle.enum';
 import { SubscriptionType } from './value-objects/subscription-type.enum';
 import { Subscription, type SubscriptionParams } from './subscription.entity';
 import type { SubscriptionBillingInfo } from './subscription-billing-info.entity';
-import { InsufficientSeatsError } from './subscription.errors';
 import { getNextDate } from './renewal-period';
 import {
   assertPositiveSeatCount,
+  assertSeatsAvailable,
   assertSeatsCoverUsage,
   occupiedSeats,
   type SeatUsage,
@@ -65,8 +65,7 @@ export class SeatBasedSubscription extends Subscription {
   }
 
   assertSeatAvailable(usage: SeatUsage): void {
-    const available = this.availableSeats(usage);
-    if (available < 1) throw new InsufficientSeatsError(1, available);
+    assertSeatsAvailable(this.availableSeats(usage), 1);
   }
 
   changeSeats(noOfSeats: number, usage: SeatUsage): void {

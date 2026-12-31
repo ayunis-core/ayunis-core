@@ -10,7 +10,7 @@ import {
   type BulkInviteResult,
 } from 'src/iam/invites/application/services/bulk-invite-delivery.service';
 import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
-import { Invite } from 'src/iam/invites/domain/invite.entity';
+import type { Invite } from 'src/iam/invites/domain/invite.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { ResendExpiredInvitesCommand } from './resend-expired-invites.command';
 
@@ -96,17 +96,7 @@ export class ResendExpiredInvitesUseCase {
     );
     const replacements = expiredInvites
       .filter((invite) => deletedIds.has(invite.id))
-      .map(
-        (invite) =>
-          new Invite({
-            email: invite.email,
-            orgId: invite.orgId,
-            role: invite.role,
-            inviterId: invite.inviterId,
-            expiresAt,
-            teamIds: invite.teamIds,
-          }),
-      );
+      .map((invite) => invite.renew(expiresAt));
     await this.invitesRepository.createMany(replacements);
     return replacements;
   }

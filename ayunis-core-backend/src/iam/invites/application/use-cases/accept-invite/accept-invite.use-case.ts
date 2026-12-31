@@ -2,8 +2,8 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
+import { InviteAlreadyAcceptedError } from 'src/iam/invites/domain/invite.errors';
 import {
-  InviteAlreadyAcceptedError,
   InviteExpiredError,
   InviteNotFoundError,
   InvalidInviteTokenError,
@@ -161,7 +161,7 @@ export class AcceptInviteUseCase {
   }
 
   private rejectExpiredInvite(invite: Invite): void {
-    if (invite.expiresAt >= new Date()) return;
+    if (!invite.isExpired(new Date())) return;
     this.logger.error(
       { inviteId: invite.id, expiresAt: invite.expiresAt },
       'Invite expired',

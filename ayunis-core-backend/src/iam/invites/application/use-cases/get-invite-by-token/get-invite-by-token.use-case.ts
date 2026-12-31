@@ -9,7 +9,7 @@ import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-
 import { FindOrgByIdQuery } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.query';
 import type { UUID } from 'crypto';
 import type { UserRole } from 'src/common/context/role.object';
-import { InviteStatus } from 'src/iam/invites/domain/invite-status.enum';
+import type { InviteStatus } from 'src/iam/invites/domain/invite-status.enum';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import type { InviteJwtPayload } from 'src/iam/invites/application/services/invite-jwt.service';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
@@ -70,7 +70,7 @@ export class GetInviteByTokenUseCase {
       orgId: invite.orgId,
       email: invite.email,
       role: invite.role,
-      status: getInviteStatus(invite.acceptedAt, invite.expiresAt),
+      status: invite.status(new Date()),
       sentDate: invite.createdAt,
       expiresAt: invite.expiresAt,
       acceptedAt: invite.acceptedAt,
@@ -87,13 +87,4 @@ export class GetInviteByTokenUseCase {
       throw new InvalidInviteTokenError('Token verification failed');
     }
   }
-}
-
-function getInviteStatus(
-  acceptedAt: Date | undefined,
-  expiresAt: Date,
-): InviteStatus {
-  if (acceptedAt) return InviteStatus.ACCEPTED;
-  if (expiresAt < new Date()) return InviteStatus.EXPIRED;
-  return InviteStatus.PENDING;
 }

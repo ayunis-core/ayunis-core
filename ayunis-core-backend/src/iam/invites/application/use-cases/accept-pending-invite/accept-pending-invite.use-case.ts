@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
-import {
-  InviteAlreadyAcceptedError,
-  UnexpectedInviteError,
-} from 'src/iam/invites/application/invites.errors';
+import { UnexpectedInviteError } from 'src/iam/invites/application/invites.errors';
+import { InviteAlreadyAcceptedError } from 'src/iam/invites/domain/invite.errors';
 import { AcceptPendingInviteCommand } from 'src/iam/invites/application/use-cases/accept-pending-invite/accept-pending-invite.command';
 
 @Injectable()

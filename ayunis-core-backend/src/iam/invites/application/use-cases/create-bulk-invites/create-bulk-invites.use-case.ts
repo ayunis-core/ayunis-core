@@ -17,10 +17,8 @@ import { InvitesRepository } from 'src/iam/invites/application/ports/invites.rep
 import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 import { CreateBulkInvitesCommand } from 'src/iam/invites/application/use-cases/create-bulk-invites/create-bulk-invites.command';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import {
-  InsufficientSeatsError,
-  SubscriptionNotFoundError,
-} from 'src/iam/subscriptions/domain/subscription.errors';
+import { assertSeatsAvailable } from 'src/iam/subscriptions/domain/seat-allocation';
+import { SubscriptionNotFoundError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { GetActiveSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/get-active-subscription/get-active-subscription.query';
 import { GetActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/get-active-subscription/get-active-subscription.use-case';
@@ -146,30 +144,19 @@ export class CreateBulkInvitesUseCase {
       return;
     }
 
-    const subscription = await this.activeSubscription(command);
-    if (!subscription || !isSeatBased(subscription.subscription)) {
+    const active = await this.activeSubscription(command);
+    if (!active || !isSeatBased(active.subscription)) {
       return;
     }
 
-    if (
-      subscription.availableSeats !== null &&
-      subscription.availableSeats < 0
-    ) {
-      throw new InvalidSeatsError({
-        orgId: command.orgId,
-        availableSeats: subscription.availableSeats,
-      });
+    const { availableSeats } = active;
+    if (availableSeats === null) {
+      return;
     }
-
-    if (
-      subscription.availableSeats !== null &&
-      subscription.availableSeats < command.invites.length
-    ) {
-      throw new InsufficientSeatsError(
-        command.invites.length,
-        subscription.availableSeats,
-      );
+    if (availableSeats < 0) {
+      throw new InvalidSeatsError({ orgId: command.orgId, availableSeats });
     }
+    assertSeatsAvailable(availableSeats, command.invites.length);
   }
 
   private async activeSubscription(

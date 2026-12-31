@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { BulkInviteValidationError } from 'src/iam/invites/application/services/bulk-invite-validator.service';
+import type { BulkInviteValidationError } from 'src/iam/invites/domain/bulk-invite-validation';
 import type { CreateBulkInvitesCommand } from 'src/iam/invites/application/use-cases/create-bulk-invites/create-bulk-invites.command';
 import { FindTeamsByOrgIdQuery } from 'src/iam/teams/application/use-cases/find-teams-by-org-id/find-teams-by-org-id.query';
 import { FindTeamsByOrgIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-org-id/find-teams-by-org-id.use-case';
