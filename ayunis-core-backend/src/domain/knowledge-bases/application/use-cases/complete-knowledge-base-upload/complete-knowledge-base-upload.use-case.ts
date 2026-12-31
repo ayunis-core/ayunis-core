@@ -5,10 +5,9 @@ import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/applicati
 import {
   DocumentNotInKnowledgeBaseError,
   KnowledgeBaseNotFoundError,
-  KnowledgeBaseSourceLimitExceededError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
+import { assertCapacityFor } from 'src/domain/knowledge-bases/domain/knowledge-base-capacity';
 import { Source } from 'src/domain/sources/domain/source.entity';
 import { CompleteSourceUploadUseCase } from 'src/domain/sources/application/use-cases/complete-source-upload/complete-source-upload.use-case';
 import { CompleteSourceUploadCommand } from 'src/domain/sources/application/use-cases/complete-source-upload/complete-source-upload.command';
@@ -56,16 +55,11 @@ export class CompleteKnowledgeBaseUploadUseCase {
               source.id,
               knowledgeBaseId,
             );
-            source.knowledgeBaseId = knowledgeBaseId;
+            source.assignToKnowledgeBase(knowledgeBaseId);
           }
         },
-        ensureCapacityFor: (sourceCount) => {
-          if (count + sourceCount > KnowledgeBasesConstants.MAX_SOURCES) {
-            throw new KnowledgeBaseSourceLimitExceededError(
-              KnowledgeBasesConstants.MAX_SOURCES,
-            );
-          }
-        },
+        ensureCapacityFor: (sourceCount) =>
+          assertCapacityFor(count, sourceCount),
       }),
     );
     if (sources.length === 0) {

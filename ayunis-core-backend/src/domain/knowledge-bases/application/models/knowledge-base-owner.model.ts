@@ -1,7 +1,7 @@
 import type {
   ResourceOwner,
   TransferableResourceOwner,
-} from 'src/domain/ownership/application/models/resource-owner.model';
+} from 'src/domain/ownership/domain/resource-owner';
 
 export type KnowledgeBaseOwner = ResourceOwner;
 

@@ -19,4 +19,9 @@ export abstract class AbstractCollectiveKnowledgeBase extends AbstractKnowledgeB
     super(params);
     this.isActive = params.isActive ?? false;
   }
+
+  setActive(isActive: boolean): void {
+    this.isActive = isActive;
+    this.updatedAt = new Date();
+  }
 }

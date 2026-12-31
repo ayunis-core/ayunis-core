@@ -1,17 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import {
-  getRequiredUserContext,
-  type UserContext,
-} from 'src/common/context/required-context';
+import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import type { KnowledgeBaseTransferOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { AbstractCollectiveKnowledgeBase } from 'src/domain/knowledge-bases/domain/collective-knowledge-base.entity';
 import type { NonWorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
-import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
+import { isKnowledgeBaseActive } from 'src/domain/knowledge-bases/domain/knowledge-base-activation';
+import { moveToOwner } from 'src/domain/knowledge-bases/domain/knowledge-base-owner-change';
+import { toResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 
 export interface KnowledgeBaseOwnerChangePlan {
   changed: boolean;
@@ -32,75 +29,29 @@ export class KnowledgeBaseOwnerChangeService {
 
   async plan(
     knowledgeBase: NonWorkspaceKnowledgeBase,
-    owner: KnowledgeBaseTransferOwner,
+    requestedOwner: KnowledgeBaseTransferOwner,
   ): Promise<KnowledgeBaseOwnerChangePlan> {
     const user = getRequiredUserContext(this.context);
-    if (this.isCurrentOwner(knowledgeBase, owner, user)) {
+    const owner = toResourceOwnerRef(requestedOwner, user);
+    if (knowledgeBase.isOwnedBy(owner)) {
       return { changed: false, target: knowledgeBase };
     }
-    const isActive = await this.activeStateFor(knowledgeBase, user.userId);
+    const hasActivation = await this.hasActivation(knowledgeBase, user.userId);
     return {
       changed: true,
-      target: this.reown(knowledgeBase, owner, user, isActive),
+      target: moveToOwner(
+        knowledgeBase,
+        owner,
+        isKnowledgeBaseActive(knowledgeBase, hasActivation),
+      ),
     };
   }
 
-  private isCurrentOwner(
-    knowledgeBase: NonWorkspaceKnowledgeBase,
-    owner: KnowledgeBaseTransferOwner,
-    user: UserContext,
-  ): boolean {
-    switch (owner.type) {
-      case 'personal':
-        return (
-          knowledgeBase instanceof PersonalKnowledgeBase &&
-          knowledgeBase.userId === user.userId
-        );
-      case 'team':
-        return (
-          knowledgeBase instanceof TeamKnowledgeBase &&
-          knowledgeBase.teamId === owner.teamId
-        );
-      case 'org':
-        return knowledgeBase instanceof OrgKnowledgeBase;
-    }
-  }
-
-  private activeStateFor(
+  private async hasActivation(
     knowledgeBase: NonWorkspaceKnowledgeBase,
     userId: UUID,
   ): Promise<boolean> {
-    if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) {
-      return Promise.resolve(knowledgeBase.isActive);
-    }
+    if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) return false;
     return this.repository.isActive(knowledgeBase.id, userId);
-  }
-
-  private reown(
-    knowledgeBase: NonWorkspaceKnowledgeBase,
-    owner: KnowledgeBaseTransferOwner,
-    user: UserContext,
-    isActive: boolean,
-  ): NonWorkspaceKnowledgeBase {
-    const params = {
-      id: knowledgeBase.id,
-      name: knowledgeBase.name,
-      description: knowledgeBase.description,
-      orgId: knowledgeBase.orgId,
-      createdAt: knowledgeBase.createdAt,
-      updatedAt: new Date(),
-    };
-    switch (owner.type) {
-      case 'personal':
-        return new PersonalKnowledgeBase({ ...params, userId: user.userId });
-      case 'team':
-        return new TeamKnowledgeBase({
-          ...params,
-          teamId: owner.teamId,
-          isActive,
-        });
-      case 'org':
-        return new OrgKnowledgeBase({ ...params, isActive });
-    }
   }
 }

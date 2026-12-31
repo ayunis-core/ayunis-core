@@ -7,9 +7,9 @@ import { UnexpectedKnowledgeBaseError } from 'src/domain/knowledge-bases/applica
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
+import { isKnowledgeBaseActive } from 'src/domain/knowledge-bases/domain/knowledge-base-activation';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { AbstractCollectiveKnowledgeBase } from 'src/domain/knowledge-bases/domain/collective-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 
 export type AccessibleKnowledgeBaseContext = KnowledgeBaseContext;
@@ -67,27 +67,14 @@ export class GetAccessibleKnowledgeBaseContextsUseCase {
     ]);
     return knowledgeBases.map((knowledgeBase) => ({
       knowledgeBase,
-      isActive: this.isActive(
+      isActive: isKnowledgeBaseActive(
         knowledgeBase,
-        activePersonalIds,
-        workspaceStates,
+        knowledgeBase instanceof PersonalKnowledgeBase
+          ? activePersonalIds.has(knowledgeBase.id)
+          : (workspaceStates.get(knowledgeBase.id)?.isActive ?? false),
       ),
       documentCount: counts.get(knowledgeBase.id) ?? 0,
     }));
-  }
-
-  private isActive(
-    knowledgeBase: KnowledgeBase,
-    activePersonalIds: Set<UUID>,
-    workspaceStates: Map<UUID, { isActive: boolean }>,
-  ): boolean {
-    if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) {
-      return knowledgeBase.isActive;
-    }
-    if (knowledgeBase instanceof PersonalKnowledgeBase) {
-      return activePersonalIds.has(knowledgeBase.id);
-    }
-    return workspaceStates.get(knowledgeBase.id)?.isActive ?? false;
   }
 
   private groupWorkspaceIds(

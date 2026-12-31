@@ -18,9 +18,7 @@ import type {
   KnowledgeBase,
   NonWorkspaceKnowledgeBase,
 } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
-import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
+import { isActivatedForMover } from 'src/domain/knowledge-bases/domain/knowledge-base-owner-change';
 import { DeleteKnowledgeBaseNotificationsCommand } from 'src/domain/notifications/application/use-cases/delete-knowledge-base-notifications/delete-knowledge-base-notifications.command';
 import { DeleteKnowledgeBaseNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-knowledge-base-notifications/delete-knowledge-base-notifications.use-case';
 import { UnlinkKnowledgeBaseFromOtherOwnersCommand } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.command';
@@ -151,11 +149,7 @@ export class ChangeKnowledgeBaseOwnerUseCase {
     userId: UUID,
   ): Promise<void> {
     await this.repository.deactivateAllUsers(moved.id);
-    if (
-      previous instanceof AbstractCollectiveKnowledgeBase &&
-      previous.isActive &&
-      !(moved instanceof AbstractCollectiveKnowledgeBase)
-    ) {
+    if (isActivatedForMover(previous, moved)) {
       await this.repository.activate(moved.id, userId);
     }
   }
@@ -173,15 +167,15 @@ export class ChangeKnowledgeBaseOwnerUseCase {
   }
 
   private audienceOf(knowledgeBase: KnowledgeBase): ResourceAudience {
-    if (knowledgeBase instanceof TeamKnowledgeBase) {
-      return { type: 'team', teamId: knowledgeBase.teamId };
+    const { owner } = knowledgeBase;
+    switch (owner.type) {
+      case 'personal':
+        return { type: 'user', userId: owner.userId };
+      case 'team':
+      case 'org':
+        return owner;
+      case 'workspace':
+        throw new KnowledgeBaseOwnerChangeNotAllowedError(knowledgeBase.id);
     }
-    if (knowledgeBase instanceof OrgKnowledgeBase) {
-      return { type: 'org', orgId: knowledgeBase.orgId };
-    }
-    if (knowledgeBase instanceof PersonalKnowledgeBase) {
-      return { type: 'user', userId: knowledgeBase.userId };
-    }
-    throw new KnowledgeBaseOwnerChangeNotAllowedError(knowledgeBase.id);
   }
 }

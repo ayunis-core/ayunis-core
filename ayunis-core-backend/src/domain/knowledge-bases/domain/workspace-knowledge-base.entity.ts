@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { ResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import {
   AbstractKnowledgeBase,
   type AbstractKnowledgeBaseParams,
@@ -10,5 +11,9 @@ export class WorkspaceKnowledgeBase extends AbstractKnowledgeBase {
   constructor(params: AbstractKnowledgeBaseParams & { workspaceId: UUID }) {
     super(params);
     this.workspaceId = params.workspaceId;
+  }
+
+  get owner(): ResourceOwnerRef {
+    return { type: 'workspace', workspaceId: this.workspaceId };
   }
 }

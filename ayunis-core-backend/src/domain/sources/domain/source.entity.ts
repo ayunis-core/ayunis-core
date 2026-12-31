@@ -69,6 +69,10 @@ export abstract class Source {
     this.processingErrorCode = code;
   }
 
+  assignToKnowledgeBase(knowledgeBaseId: UUID): void {
+    this.knowledgeBaseId = knowledgeBaseId;
+  }
+
   /** The uploaded file this source was read from, or null without one. */
   storedOriginal(): StoredOriginal | null {
     if (this.storageKey === null) return null;

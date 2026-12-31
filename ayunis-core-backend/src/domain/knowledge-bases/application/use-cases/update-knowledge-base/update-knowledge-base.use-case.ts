@@ -35,9 +35,7 @@ export class UpdateKnowledgeBaseUseCase {
     }
     await this.writeAccess.requireWrite(existing);
 
-    existing.name = command.name ?? existing.name;
-    existing.description = command.description ?? existing.description;
-    existing.updatedAt = new Date();
+    existing.update({ name: command.name, description: command.description });
     return this.repository.save(existing);
   }
 }

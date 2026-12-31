@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import type {
   ResourceOwner,
   TransferableResourceOwner,
-} from 'src/domain/ownership/application/models/resource-owner.model';
+} from 'src/domain/ownership/domain/resource-owner';
 import type { AbstractRecordingParams } from 'src/domain/recordings/domain/abstract-recording.entity';
 import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
