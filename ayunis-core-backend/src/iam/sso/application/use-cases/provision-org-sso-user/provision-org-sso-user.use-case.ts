@@ -215,7 +215,7 @@ export class ProvisionOrgSsoUserUseCase {
       new FindPendingInviteByEmailAndOrgQuery(login.email, login.orgId),
     );
     if (!invite) return null;
-    const expired = invite.expiresAt <= new Date();
+    const expired = invite.isExpired(new Date());
     try {
       await this.acceptInvite.execute(
         new AcceptPendingInviteCommand(invite.id),
@@ -235,7 +235,7 @@ export class ProvisionOrgSsoUserUseCase {
     const invite = await this.findInvite.execute(
       new FindPendingInviteByEmailAndOrgQuery(login.email, login.orgId),
     );
-    if (invite?.expiresAt && invite.expiresAt <= new Date()) {
+    if (invite?.isExpired(new Date())) {
       throw new SsoInviteExpiredError();
     }
     if (invite) return invite;
