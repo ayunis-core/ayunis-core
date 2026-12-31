@@ -1,5 +1,5 @@
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import {
   aCapabilityContext,
   createAssembleToolUseCase,

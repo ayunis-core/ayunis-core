@@ -34,4 +34,13 @@ export class ToolResultMessageContent extends MessageContent {
   /** False for results stored before failures were recorded, even failed ones. */
   public isError: boolean;
   public errorCode?: string;
+
+  /** `decision` is the user's, if the call was held for confirmation. */
+  recordOutcome(
+    decision: ToolCallDecision | undefined,
+    succeeded: boolean,
+  ): void {
+    this.decision = decision;
+    this.isError ||= !succeeded;
+  }
 }

@@ -41,7 +41,6 @@ import {
 } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import {
   RunAnonymizationUnavailableError,
-  RunInvalidInputError,
   UnexpectedRunError,
 } from 'src/domain/runs/application/runs.errors';
 import { MessageCleanupService } from 'src/domain/runs/application/services/message-cleanup.service';
@@ -50,10 +49,12 @@ import { ThreadRunLock } from 'src/domain/runs/application/services/thread-run-l
 import { RunTelemetryService } from 'src/domain/runs/application/services/run-telemetry.service';
 import { ToolResultCollectorService } from 'src/domain/runs/application/services/tool-result-collector.service';
 import { ToolResultImagesService } from 'src/domain/runs/application/services/tool-result-images.service';
+import { ToolCallConfirmationService } from 'src/domain/runs/application/services/tool-call-confirmation.service';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import {
-  ToolCallConfirmationService,
-  answerWithoutRunning,
-} from 'src/domain/runs/application/services/tool-call-confirmation.service';
+  assertAnswersHeldCalls,
+  rejectUndecidedCalls,
+} from 'src/domain/runs/domain/tool-call-confirmation';
 import type { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
 import type { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
@@ -184,7 +185,7 @@ export class ExecuteRunUseCase {
   }
 
   private validateInput(thread: Thread, input: RunInput): void {
-    this.toolCallConfirmationService.validateInput(thread, input);
+    assertAnswersHeldCalls(thread, input);
     if (input instanceof RunRegenerateInput) {
       this.answerRegeneration.validate(thread);
     }
@@ -385,7 +386,7 @@ export class ExecuteRunUseCase {
     prepared: PreparedRun,
     own: OwnMessage,
   ): Promise<ToolResultMessage[] | null> {
-    const contents = answerWithoutRunning(prepared.thread);
+    const contents = rejectUndecidedCalls(prepared.thread);
     if (contents.length === 0) return [];
     const message = await this.persistToolResults(prepared, contents, own);
     return message && [message];

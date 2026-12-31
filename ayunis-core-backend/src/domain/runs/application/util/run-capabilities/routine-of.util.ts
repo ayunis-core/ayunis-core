@@ -1,4 +1,4 @@
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import type { RoutineRunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 

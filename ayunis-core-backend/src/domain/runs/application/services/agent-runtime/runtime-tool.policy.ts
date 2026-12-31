@@ -3,8 +3,6 @@ import type { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.e
 import { CreateFileTool } from 'src/domain/tools/domain/tools/create-file-tool.entity';
 import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-tool.entity';
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
-import type { McpToolAllowance } from 'src/domain/mcp/domain/mcp-tool-allowance.entity';
-import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { BarChartTool } from 'src/domain/tools/domain/tools/bar-chart-tool.entity';
 import { CreateDiagramTool } from 'src/domain/tools/domain/tools/create-diagram-tool.entity';
 import { CreateDocumentTool } from 'src/domain/tools/domain/tools/create-document-tool.entity';
@@ -29,8 +27,6 @@ import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.ent
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
-import { RequestEnvironmentTool } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
-import { RemoteEnvironmentTool } from 'src/domain/tools/domain/tools/remote-environment-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -136,37 +132,5 @@ export function requiresExclusiveExecution(tool: Tool): boolean {
     tool instanceof UpdateJsxTool ||
     tool instanceof EditJsxTool ||
     tool instanceof EditDeckTool
-  );
-}
-
-/**
- * Tools whose every call waits for the user's confirmation, in every profile,
- * and that the user can never always allow: requesting a remote environment
- * grants the chat access to the organization's systems, and the tools of a
- * remote environment its admins chose to have confirmed act on them.
- */
-export function alwaysRequiresApproval(tool: Tool): boolean {
-  return (
-    tool instanceof RequestEnvironmentTool ||
-    (tool instanceof RemoteEnvironmentTool && tool.requiresConfirmation)
-  );
-}
-
-/**
- * Calls to an MCP tool wait for the user's confirmation unless the user always
- * allowed that tool of that integration. Tool annotations such as
- * `readOnlyHint` are ignored: servers report them unverified.
- */
-export function requiresApproval(
-  tool: Tool,
-  allowances: readonly McpToolAllowance[],
-): boolean {
-  return (
-    tool instanceof McpIntegrationTool &&
-    !allowances.some(
-      (allowance) =>
-        allowance.integrationId === tool.integrationId &&
-        allowance.toolName === tool.originalName,
-    )
   );
 }

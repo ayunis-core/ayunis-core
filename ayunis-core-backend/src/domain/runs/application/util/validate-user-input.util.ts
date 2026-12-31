@@ -1,5 +1,5 @@
 import type { PreparedRun } from 'src/domain/runs/application/models/run-assembly.model';
-import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import type { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 
 /** Returns whether the message has text. */
