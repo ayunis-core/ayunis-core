@@ -25,8 +25,7 @@ export class SsoAccountLinkPolicyService {
     const domain = emailDomainFromAddress(user.email);
     if (
       user.orgId !== orgId ||
-      !connection?.enabled ||
-      !connection.zitadelOrgId ||
+      !connection?.isAvailable() ||
       !issuer ||
       !domain ||
       !connection.hasEmailDomain(domain)

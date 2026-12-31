@@ -27,7 +27,7 @@ export class StartOrgSsoLoginUseCase {
       'Starting organization SSO login',
     );
     const connection = await this.connections.findByOrgId(command.orgId);
-    if (!connection?.enabled || !connection.zitadelOrgId) {
+    if (!connection?.isAvailable()) {
       throw new SsoConnectionNotAvailableError();
     }
     return this.authorizationTransactions.start({
