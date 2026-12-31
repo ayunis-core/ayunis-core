@@ -14,10 +14,12 @@ import {
 import {
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
-  SsoMustRemainEnabledError,
   SsoPasswordlessUsersExistError,
 } from 'src/iam/sso/application/sso.errors';
-import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
+import {
+  InvalidSsoConfigurationError,
+  SsoMustRemainEnabledError,
+} from 'src/iam/sso/domain/sso.errors';
 import { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
 import { SetOrgSsoEnabledUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.use-case';
 import { ReviewedSsoMapping } from 'src/iam/sso/domain/reviewed-sso-mapping';

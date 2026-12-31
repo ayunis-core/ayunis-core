@@ -83,12 +83,7 @@ export class SetOrgLocalPasswordLoginEnabledUseCase {
     hasCanonicalEmailDomains: boolean,
   ): Promise<void> {
     if (command.enabled) return;
-    if (!connection.enabled || !connection.zitadelOrgId) {
-      throw new InvalidSsoConfigurationError('enabled');
-    }
-    if (!hasCanonicalEmailDomains) {
-      throw new InvalidSsoConfigurationError('emailDomains');
-    }
+    connection.assertCanRequireSso(hasCanonicalEmailDomains);
     if (command.reviewedMapping?.zitadelIdpId === undefined) {
       throw new InvalidSsoConfigurationError('confirmation');
     }
