@@ -1,5 +1,104 @@
 # Changelog
 
+## [2.104.0](https://github.com/ayunis-core/ayunis-core/compare/v2.103.0...v2.104.0) (2026-12-31)
+
+
+### Features
+
+* **chat:** answer with visuals where they are easier to read than text (AYC-2726) ([#3062](https://github.com/ayunis-core/ayunis-core/issues/3062)) ([5e73f62](https://github.com/ayunis-core/ayunis-core/commit/5e73f62fc1492b17b7c66657243c4b135c1a12c4))
+* **environments:** remote environments for chats (AYC-2712) ([#3030](https://github.com/ayunis-core/ayunis-core/issues/3030)) ([acd1e12](https://github.com/ayunis-core/ayunis-core/commit/acd1e124681fb1df16cfccfe9ecb70f53af7619d))
+* **outlook:** keep the pane's chat when switching emails (AYC-2694) ([#2999](https://github.com/ayunis-core/ayunis-core/issues/2999)) ([bc0c107](https://github.com/ayunis-core/ayunis-core/commit/bc0c107e29123c7c7cf6200b3a27d3bd7ddf8c36))
+
+
+### Bug Fixes
+
+* **environments:** default the environment runner to core.ayunis.com (AYC-2718) ([#3032](https://github.com/ayunis-core/ayunis-core/issues/3032)) ([c0fc5bd](https://github.com/ayunis-core/ayunis-core/commit/c0fc5bdcf171b44a1cd89d6e5228e6e208712b0f))
+* **invites:** return INSUFFICIENT_SEATS when an organization is overbooked (AYC-2767) ([#3095](https://github.com/ayunis-core/ayunis-core/issues/3095)) ([231baa2](https://github.com/ayunis-core/ayunis-core/commit/231baa2e4f2cdb2906a9646569bade751718319c))
+* **invites:** treat invites as expired from the exact expiry time on (AYC-2770) ([#3096](https://github.com/ayunis-core/ayunis-core/issues/3096)) ([9b09c40](https://github.com/ayunis-core/ayunis-core/commit/9b09c40faeb8d0dae2b6419971368bfcfb6e1465))
+* **mcp:** skip the connection test for integrations that need user details (AYC-2765) ([#3053](https://github.com/ayunis-core/ayunis-core/issues/3053)) ([ec65261](https://github.com/ayunis-core/ayunis-core/commit/ec65261a8f0446ee6e18e7edfdd704d838e513df))
+* **platform-config:** reject stored credits per euro of 0 or less (AYC-2768) ([#3051](https://github.com/ayunis-core/ayunis-core/issues/3051)) ([bcca1bf](https://github.com/ayunis-core/ayunis-core/commit/bcca1bf00826ab417f1cde8be6a3cf6daa5f09d2))
+* **recordings:** treat minutes without content as not found (AYC-2769) ([#3086](https://github.com/ayunis-core/ayunis-core/issues/3086)) ([b8df837](https://github.com/ayunis-core/ayunis-core/commit/b8df83790df2805ee2a8f12a86b2b61ca4b36b27))
+* **users:** allow organization subdomains that start with a provider name (AYC-2763) ([#3090](https://github.com/ayunis-core/ayunis-core/issues/3090)) ([3fbef00](https://github.com/ayunis-core/ayunis-core/commit/3fbef00a0e5c2332f24fcb4929b1778a97b9b4ef))
+* **users:** block private email providers the same way everywhere (AYC-2764) ([#3043](https://github.com/ayunis-core/ayunis-core/issues/3043)) ([3f16da4](https://github.com/ayunis-core/ayunis-core/commit/3f16da4ccd44ea8593376456af96d833c9138f41))
+* **users:** reject reset links early for users without a local password (AYC-2766) ([#3045](https://github.com/ayunis-core/ayunis-core/issues/3045)) ([93a5ea3](https://github.com/ayunis-core/ayunis-core/commit/93a5ea39d3325663448e9bf1eebb3a2564730dbe))
+
+
+### Code Refactoring
+
+* **academy-access:** move the academy access rules into the domain (AYC-2742) ([#3065](https://github.com/ayunis-core/ayunis-core/issues/3065)) ([947de38](https://github.com/ayunis-core/ayunis-core/commit/947de38de091239c5721d793be16109c9e094619))
+* **academy:** move the academy rules into the domain (AYC-2743) ([#3063](https://github.com/ayunis-core/ayunis-core/issues/3063)) ([d3b77a3](https://github.com/ayunis-core/ayunis-core/commit/d3b77a343c32d86e7aa99715acb89bbb049fc08c))
+* **advent-calendar:** move the door and quiz rules into the domain (AYC-2761) ([#3075](https://github.com/ayunis-core/ayunis-core/issues/3075)) ([15799a6](https://github.com/ayunis-core/ayunis-core/commit/15799a609fa39f1e7d135792483f2f4bcfd8efb2))
+* **anonymization:** move the whitelist and mask rules into the domain (AYC-2758) ([#3066](https://github.com/ayunis-core/ayunis-core/issues/3066)) ([2a58b01](https://github.com/ayunis-core/ayunis-core/commit/2a58b016a8e920147f7d102616beb461bd3ed4b3))
+* **api-keys:** move the api key rules into the domain (AYC-2735) ([#3049](https://github.com/ayunis-core/ayunis-core/issues/3049)) ([57820ea](https://github.com/ayunis-core/ayunis-core/commit/57820ea1bcb435c8985730beca939951a5179808))
+* **chat:** split the shared chat into an engine and composable parts (AYC-2693) ([#3009](https://github.com/ayunis-core/ayunis-core/issues/3009)) ([76511de](https://github.com/ayunis-core/ayunis-core/commit/76511de6eba930ab94e962fa7f8f825b05ffc015))
+* **credit-limits:** move the credit limit rules into the domain (AYC-2736) ([#3088](https://github.com/ayunis-core/ayunis-core/issues/3088)) ([24b6bb9](https://github.com/ayunis-core/ayunis-core/commit/24b6bb9d1fc97849f7770798c1e55c73b2435fb1))
+* **documents:** move the typography fallback into the domain (AYC-2762) ([#3080](https://github.com/ayunis-core/ayunis-core/issues/3080)) ([9d6d682](https://github.com/ayunis-core/ayunis-core/commit/9d6d6827b33be7fdff16b2d788e1f3cdacba0c4f))
+* **environments:** decide in the domain whom an environment reaches (AYC-2760) ([#3070](https://github.com/ayunis-core/ayunis-core/issues/3070)) ([a0c8f05](https://github.com/ayunis-core/ayunis-core/commit/a0c8f05715c99143544860988f9a66b2ede4d410))
+* **favorites:** move the reorder rule into the domain (AYC-2761) ([#3073](https://github.com/ayunis-core/ayunis-core/issues/3073)) ([218af9a](https://github.com/ayunis-core/ayunis-core/commit/218af9a6da134b76d0c94982fed7d2b62c6a6fde))
+* **invites:** move the invite rules into the domain (AYC-2729) ([#3094](https://github.com/ayunis-core/ayunis-core/issues/3094)) ([fcbd953](https://github.com/ayunis-core/ayunis-core/commit/fcbd9534f3091916ad9ffc1f49f84974eebcf641))
+* **knowledge-base-sync:** move the sync rules into the domain (AYC-2747) ([#3089](https://github.com/ayunis-core/ayunis-core/issues/3089)) ([3bed280](https://github.com/ayunis-core/ayunis-core/commit/3bed2803da6509611f5059c6da667482e9764141))
+* **knowledge-bases:** move the knowledge base rules into the domain (AYC-2746) ([#3084](https://github.com/ayunis-core/ayunis-core/issues/3084)) ([5b33471](https://github.com/ayunis-core/ayunis-core/commit/5b33471ef0c59318796e745e6a37ca342d00e376))
+* **letterheads:** move the change and margin rules into the domain (AYC-2762) ([#3081](https://github.com/ayunis-core/ayunis-core/issues/3081)) ([97a1822](https://github.com/ayunis-core/ayunis-core/commit/97a18229bbd4b705ea181b13d6fbd6e1cd8adaac))
+* **mcp:** decide in the domain when an oauth client is required (AYC-2753) ([#3055](https://github.com/ayunis-core/ayunis-core/issues/3055)) ([d133520](https://github.com/ayunis-core/ayunis-core/commit/d133520beaf204cc626005894e6dac875c031d8c))
+* **mcp:** decide in the domain whether a user is authorized (AYC-2753) ([#3054](https://github.com/ayunis-core/ayunis-core/issues/3054)) ([635b9c7](https://github.com/ayunis-core/ayunis-core/commit/635b9c718fb289f60471036a0819d63faab3e9d1))
+* **mcp:** decide in the domain which config value wins (AYC-2753) ([#3057](https://github.com/ayunis-core/ayunis-core/issues/3057)) ([fcaa6b9](https://github.com/ayunis-core/ayunis-core/commit/fcaa6b9a8fa32a49a3edf8e866a212f65350601e))
+* **mcp:** move the config schema rules into the domain (AYC-2753) ([#3056](https://github.com/ayunis-core/ayunis-core/issues/3056)) ([117e45d](https://github.com/ayunis-core/ayunis-core/commit/117e45d2a53f3d117d83aba1a0a30b717fda694e))
+* **mcp:** move the schema change rules into the domain (AYC-2753) ([#3058](https://github.com/ayunis-core/ayunis-core/issues/3058)) ([db32936](https://github.com/ayunis-core/ayunis-core/commit/db32936596cf5dd865359e172591b0113a360093))
+* **mcp:** move the server url rules into the domain (AYC-2753) ([#3059](https://github.com/ayunis-core/ayunis-core/issues/3059)) ([3c7a4ec](https://github.com/ayunis-core/ayunis-core/commit/3c7a4ecc9a11a927e502fdfc53eba2cbe0f4a0af))
+* **memory:** move the memory entry rules into the domain (AYC-2761) ([#3074](https://github.com/ayunis-core/ayunis-core/issues/3074)) ([4019b06](https://github.com/ayunis-core/ayunis-core/commit/4019b067e3c2ef4046b528e8e91faabb19a53b78))
+* **messages:** move the message rules into the domain (AYC-2756) ([#3083](https://github.com/ayunis-core/ayunis-core/issues/3083)) ([79888a7](https://github.com/ayunis-core/ayunis-core/commit/79888a714cd771621cf456b4e22ab9637f5a048b))
+* **models:** decide in the domain when stored vectors become unusable (AYC-2744) ([#3111](https://github.com/ayunis-core/ayunis-core/issues/3111)) ([99ea992](https://github.com/ayunis-core/ayunis-core/commit/99ea99284d95c8e3615ddd906319c7486e04ddcf))
+* **models:** decide in the domain which default model wins (AYC-2744) ([#3106](https://github.com/ayunis-core/ayunis-core/issues/3106)) ([5bd0904](https://github.com/ayunis-core/ayunis-core/commit/5bd090421f2bf65d1c976a60d2509dcf0da241d0))
+* **models:** decide in the domain which grant can be a default (AYC-2744) ([#3109](https://github.com/ayunis-core/ayunis-core/issues/3109)) ([9ba2c0c](https://github.com/ayunis-core/ayunis-core/commit/9ba2c0ce68337781be775917c2e38e91060df6ac))
+* **models:** merge the grants of several teams in the domain (AYC-2744) ([#3107](https://github.com/ayunis-core/ayunis-core/issues/3107)) ([3ed3d58](https://github.com/ayunis-core/ayunis-core/commit/3ed3d58cded5b206da57cb5fdad2ef939df0f7d0))
+* **models:** move the model mode rules into the domain (AYC-2744) ([#3105](https://github.com/ayunis-core/ayunis-core/issues/3105)) ([c9170e8](https://github.com/ayunis-core/ayunis-core/commit/c9170e8e5d10d593a420fe7aeb8a1beab1e7fcc1))
+* **models:** move the permitted model limits into the domain (AYC-2744) ([#3108](https://github.com/ayunis-core/ayunis-core/issues/3108)) ([e5920f0](https://github.com/ayunis-core/ayunis-core/commit/e5920f01081f75c6fcbba1244cf811f0204c4fab))
+* **models:** move the token cost rules into the domain (AYC-2744) ([#3110](https://github.com/ayunis-core/ayunis-core/issues/3110)) ([29201b2](https://github.com/ayunis-core/ayunis-core/commit/29201b29bdf904fcd954c7c4970475f3e2a3f37b))
+* **notifications:** move the text limits into the domain (AYC-2761) ([#3076](https://github.com/ayunis-core/ayunis-core/issues/3076)) ([344adcf](https://github.com/ayunis-core/ayunis-core/commit/344adcf8cb79b6fa2e2fab55875c7b7903035cef))
+* **onboarding:** move the onboarding stage rules into the domain (AYC-2734) ([#3064](https://github.com/ayunis-core/ayunis-core/issues/3064)) ([3f3a16f](https://github.com/ayunis-core/ayunis-core/commit/3f3a16f23cbdf5723258e7c7c1405e1d2f0a1570))
+* **oparl:** move the OParl rules into the domain layer (AYC-2749) ([#3067](https://github.com/ayunis-core/ayunis-core/issues/3067)) ([6f8f18f](https://github.com/ayunis-core/ayunis-core/commit/6f8f18fd8dd69ee15e0da6349dd199fdeacc05dc))
+* **orgs:** move the org name and ip allowlist rules into the domain (AYC-2759) ([#3068](https://github.com/ayunis-core/ayunis-core/issues/3068)) ([5afadc4](https://github.com/ayunis-core/ayunis-core/commit/5afadc4d27e7691103fec8857248fbf80e387f96))
+* **recording-templates:** move the usability and built-in rules into the domain (AYC-2760) ([#3071](https://github.com/ayunis-core/ayunis-core/issues/3071)) ([c69c601](https://github.com/ayunis-core/ayunis-core/commit/c69c601d81cfd0d710ebc8a6ea13142b86925904))
+* **recordings:** move the recording rules into the domain (AYC-2752) ([#3085](https://github.com/ayunis-core/ayunis-core/issues/3085)) ([34c5386](https://github.com/ayunis-core/ayunis-core/commit/34c5386434ab69a4475e3cf261a18a50e86aa9f0))
+* **release-notes:** move the sync rules into the domain (AYC-2761) ([#3077](https://github.com/ayunis-core/ayunis-core/issues/3077)) ([153915f](https://github.com/ayunis-core/ayunis-core/commit/153915f7c4a612ff7292724d381d092c241813d9))
+* **retrievers:** move the file and URL retrieval rules into the domain (AYC-2748) ([#3052](https://github.com/ayunis-core/ayunis-core/issues/3052)) ([ad7b13c](https://github.com/ayunis-core/ayunis-core/commit/ad7b13c5f433f471ba3c11311047da88f210eabd))
+* **routines:** move the routine rules into the domain (AYC-2760) ([#3069](https://github.com/ayunis-core/ayunis-core/issues/3069)) ([4ea0368](https://github.com/ayunis-core/ayunis-core/commit/4ea0368b1d4c538aa2fcbb5cc7e529bdacece56a))
+* **runs:** move personal context and history rules into the domain (AYC-2755) ([#3092](https://github.com/ayunis-core/ayunis-core/issues/3092)) ([5498577](https://github.com/ayunis-core/ayunis-core/commit/5498577fb8f3ff7c60e607dd5ef081d687499a5a))
+* **runs:** move the tool approval rules into the domain (AYC-2755) ([#3091](https://github.com/ayunis-core/ayunis-core/issues/3091)) ([30bcf29](https://github.com/ayunis-core/ayunis-core/commit/30bcf29af120509bae289a266951a04f5f0897fa))
+* **sessions:** move the session and sign-in rules into the domain (AYC-2733) ([#3048](https://github.com/ayunis-core/ayunis-core/issues/3048)) ([5d924e3](https://github.com/ayunis-core/ayunis-core/commit/5d924e3e1aa983981cb17791d275ec14a8a3082e))
+* **skill-templates:** move the distribution mode rules into the domain (AYC-2760) ([#3072](https://github.com/ayunis-core/ayunis-core/issues/3072)) ([a8547d3](https://github.com/ayunis-core/ayunis-core/commit/a8547d3ff5c49ccb31e1a7fce385ee80e942fe8a))
+* **skills:** move the knowledge base link rule into the domain (AYC-2750) ([#3098](https://github.com/ayunis-core/ayunis-core/issues/3098)) ([9ac23f7](https://github.com/ayunis-core/ayunis-core/commit/9ac23f7711aad0829a96543265d353813b2c66de))
+* **skills:** move the link and capacity rules into the domain (AYC-2750) ([#3101](https://github.com/ayunis-core/ayunis-core/issues/3101)) ([eb49af0](https://github.com/ayunis-core/ayunis-core/commit/eb49af0b70f9ca50f50b0790b50b27fa50a71a3b))
+* **skills:** move the owner change rules into the domain (AYC-2750) ([#3099](https://github.com/ayunis-core/ayunis-core/issues/3099)) ([bab5150](https://github.com/ayunis-core/ayunis-core/commit/bab5150410f44a189b5689027577cce4b32bbeb6))
+* **skills:** move the pin rules into the domain (AYC-2750) ([#3100](https://github.com/ayunis-core/ayunis-core/issues/3100)) ([cf4bc03](https://github.com/ayunis-core/ayunis-core/commit/cf4bc033b2e2ea285e844b7d4272101e978c160b))
+* **skills:** move the required environment rule into the domain (AYC-2750) ([#3103](https://github.com/ayunis-core/ayunis-core/issues/3103)) ([0bce738](https://github.com/ayunis-core/ayunis-core/commit/0bce7389c0c64ff91b4336b10fa1f29d8e7af6e8))
+* **skills:** move the unique name rules into the domain (AYC-2750) ([#3102](https://github.com/ayunis-core/ayunis-core/issues/3102)) ([c6fad86](https://github.com/ayunis-core/ayunis-core/commit/c6fad86dccf0e295bec7dc31c5988c42f0806368))
+* **sources:** move the source rules into the domain (AYC-2745) ([#3041](https://github.com/ayunis-core/ayunis-core/issues/3041)) ([1892d13](https://github.com/ayunis-core/ayunis-core/commit/1892d13ddc2244eba6bcd0577138aa4bacda1de0))
+* **sso:** decide in one place whether a connection is usable (AYC-2730) ([#3115](https://github.com/ayunis-core/ayunis-core/issues/3115)) ([3c0c3bb](https://github.com/ayunis-core/ayunis-core/commit/3c0c3bbd6b19a73d3cfb75e5e24d30d5c84e6841))
+* **sso:** decide in one place which identities are admitted (AYC-2730) ([#3116](https://github.com/ayunis-core/ayunis-core/issues/3116)) ([972e149](https://github.com/ayunis-core/ayunis-core/commit/972e149c5134419b7d2bd9f83a4c4a5a4a565983))
+* **sso:** move the account linking rules into the domain (AYC-2730) ([#3118](https://github.com/ayunis-core/ayunis-core/issues/3118)) ([081768e](https://github.com/ayunis-core/ayunis-core/commit/081768ea7634421f5ed634b7881680f3bdd140b2))
+* **sso:** move the admission of new users into the domain (AYC-2730) ([#3117](https://github.com/ayunis-core/ayunis-core/issues/3117)) ([c3fe683](https://github.com/ayunis-core/ayunis-core/commit/c3fe6831403edc6e3ee0b4684658436f00c3bc14))
+* **sso:** move the login switch rules into the domain (AYC-2730) ([#3114](https://github.com/ayunis-core/ayunis-core/issues/3114)) ([82c052d](https://github.com/ayunis-core/ayunis-core/commit/82c052deb65bcd93b34652b4e13f1129aa7f0491))
+* **sso:** move the mapping change rules into the domain (AYC-2730) ([#3113](https://github.com/ayunis-core/ayunis-core/issues/3113)) ([dad44a6](https://github.com/ayunis-core/ayunis-core/commit/dad44a69bbdbb4b5ba1b896492368497e8a46574))
+* **storage:** move the orphan purge rule into the domain (AYC-2762) ([#3079](https://github.com/ayunis-core/ayunis-core/issues/3079)) ([508e211](https://github.com/ayunis-core/ayunis-core/commit/508e211a1f25724668b714c963564cd872dddb81))
+* **subscriptions:** move the subscription rules into the domain (AYC-2721) ([#3034](https://github.com/ayunis-core/ayunis-core/issues/3034)) ([4e14ec8](https://github.com/ayunis-core/ayunis-core/commit/4e14ec8fb236bac6b44650b57c81972fe9f7eb21))
+* **subscriptions:** move the trial and remaining subscription rules into the domain (AYC-2738) ([#3050](https://github.com/ayunis-core/ayunis-core/issues/3050)) ([017422f](https://github.com/ayunis-core/ayunis-core/commit/017422fea55f2f0c244af0bc6817a1e22558f776))
+* **teams:** move the team rules into the domain (AYC-2731) ([#3040](https://github.com/ayunis-core/ayunis-core/issues/3040)) ([46e3ca3](https://github.com/ayunis-core/ayunis-core/commit/46e3ca3ee96d047d7482b49b6c93b9893eb291e3))
+* **threads:** move the thread rules into the domain (AYC-2754) ([#3047](https://github.com/ayunis-core/ayunis-core/issues/3047)) ([a813a45](https://github.com/ayunis-core/ayunis-core/commit/a813a459cd5baa0581d950420b4a1f78f6a6eda4))
+* **transcriptions:** move the audio and speaker rules into the domain (AYC-2762) ([#3082](https://github.com/ayunis-core/ayunis-core/issues/3082)) ([6168e23](https://github.com/ayunis-core/ayunis-core/commit/6168e23b829556db7e3b2c095fb4ad78c90d0a6d))
+* **users:** move the user rules into the domain (AYC-2728) ([#3044](https://github.com/ayunis-core/ayunis-core/issues/3044)) ([a6bd315](https://github.com/ayunis-core/ayunis-core/commit/a6bd3151fa60afbeef4fe0971d2b95662cd483be))
+* **workspaces:** move the workspace rules into the domain (AYC-2751) ([#3042](https://github.com/ayunis-core/ayunis-core/issues/3042)) ([20ad75f](https://github.com/ayunis-core/ayunis-core/commit/20ad75f0b5aaa2e2d3b6983e0fb4316e4bb6b682))
+
+
+### Documentation
+
+* **agents:** sync complexity gate command and fixture path from agentfiles (AYC-000) ([#3038](https://github.com/ayunis-core/ayunis-core/issues/3038)) ([784a780](https://github.com/ayunis-core/ayunis-core/commit/784a780a05a84062bef94460b1f3eae9664fff89))
+
+
+### CI/CD
+
+* **backend:** keep business rules in the domain layer (AYC-2720) ([#3033](https://github.com/ayunis-core/ayunis-core/issues/3033)) ([d4469ce](https://github.com/ayunis-core/ayunis-core/commit/d4469cef17d3d20caea0ca78b9477a5681623a84))
+
 ## [2.103.0](https://github.com/ayunis-core/ayunis-core/compare/v2.102.0...v2.103.0) (2026-12-29)
 
 
