@@ -100,6 +100,10 @@ export class OrgSsoConnection {
     };
   }
 
+  isAvailable(): this is OrgSsoConnection & { zitadelOrgId: string } {
+    return this.enabled && this.zitadelOrgId !== null;
+  }
+
   hasEmailDomain(value: string): boolean {
     const normalized = normalizeEmailDomain(value);
     return this.emailDomains.some(
@@ -166,7 +170,7 @@ export class OrgSsoConnection {
   }
 
   assertCanRequireSso(hasCanonicalEmailDomains: boolean): void {
-    if (!this.enabled || !this.zitadelOrgId) {
+    if (!this.isAvailable()) {
       throw new InvalidSsoConfigurationError('enabled');
     }
     if (!hasCanonicalEmailDomains) {

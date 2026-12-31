@@ -27,7 +27,7 @@ export class DiscoverOrgSsoUseCase {
     this.logger.log('Discovering organization SSO connection');
     const domain = this.emailDomain(query.email);
     const connection = await this.connections.findByEmailDomain(domain);
-    if (!connection?.enabled || !connection.zitadelOrgId) {
+    if (!connection?.isAvailable()) {
       return { available: false };
     }
     return {
