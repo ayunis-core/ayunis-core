@@ -49,6 +49,17 @@ export function recordingSpeakers(
   return [...speakers.values()];
 }
 
+/**
+ * The speaker after a person named it, or cleared its name; either way the
+ * AI's suggestion ends.
+ */
+export function renamedSpeaker(
+  speaker: RecordingSpeaker,
+  name: string | null,
+): RecordingSpeaker {
+  return { ...speaker, name, suggested: false };
+}
+
 /** A speaker's name on one line, or null while unnamed or unknown. */
 export function nameOfSpeaker(
   number: number,

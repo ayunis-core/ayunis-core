@@ -8,7 +8,7 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import {
   recordingSpeakers,
   type SuggestedSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
   recordingSummaryInput,

@@ -6,14 +6,11 @@ import {
   RecordingNotFoundError,
   RecordingOwnerChangeNotAllowedError,
 } from 'src/domain/recordings/application/recordings.errors';
-import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
-import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
+import { AbstractRecording } from 'src/domain/recordings/domain/abstract-recording.entity';
 import type {
   Recording,
   TransferableRecording,
 } from 'src/domain/recordings/domain/recording';
-import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
-import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
 import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
@@ -63,18 +60,10 @@ export class RecordingAccessService extends ResourceAccessService<
   }
 
   ownerOf(recording: Recording): ResourceOwnerRef {
-    if (recording instanceof PersonalRecording) {
-      return { type: 'personal', userId: recording.userId };
+    // A plain copy has lost its class and with it its owner: deny access.
+    if (!(recording instanceof AbstractRecording)) {
+      throw new RecordingNotFoundError((recording as Recording).id);
     }
-    if (recording instanceof WorkspaceRecording) {
-      return { type: 'workspace', workspaceId: recording.workspaceId };
-    }
-    if (recording instanceof TeamRecording) {
-      return { type: 'team', teamId: recording.teamId };
-    }
-    if (recording instanceof OrgRecording) {
-      return { type: 'org', orgId: recording.orgId };
-    }
-    throw new RecordingNotFoundError((recording as Recording).id);
+    return recording.owner;
   }
 }

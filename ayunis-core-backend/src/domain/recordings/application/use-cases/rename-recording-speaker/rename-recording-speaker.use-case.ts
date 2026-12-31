@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker.model';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import {
@@ -11,6 +10,10 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
+import {
+  renamedSpeaker,
+  type RecordingSpeaker,
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RenameRecordingSpeakerCommand } from './rename-recording-speaker.command';
 
 /** Names one speaker of a recording, or clears its name; returns all speakers. */
@@ -43,8 +46,8 @@ export class RenameRecordingSpeakerUseCase {
     if (!speaker) throw new RecordingSpeakerNotFoundError(recording.id);
     if (name === null) await this.names.clearName(recording.id, label);
     else await this.names.setName(recording.id, label, name);
-    speaker.name = name;
-    speaker.suggested = false;
-    return speakers;
+    return speakers.map((candidate) =>
+      candidate === speaker ? renamedSpeaker(speaker, name) : candidate,
+    );
   }
 }

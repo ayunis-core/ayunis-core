@@ -1,4 +1,8 @@
 import { randomUUID, type UUID } from 'crypto';
+import {
+  isSameResourceOwner,
+  type ResourceOwnerRef,
+} from 'src/domain/ownership/domain/resource-owner';
 
 export interface AbstractRecordingParams {
   id?: UUID;
@@ -29,6 +33,12 @@ export abstract class AbstractRecording {
     this.createdByUserId = params.createdByUserId;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
+  }
+
+  abstract get owner(): ResourceOwnerRef;
+
+  isOwnedBy(owner: ResourceOwnerRef): boolean {
+    return isSameResourceOwner(this.owner, owner);
   }
 
   rename(name: string): void {

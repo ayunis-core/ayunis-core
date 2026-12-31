@@ -1,7 +1,7 @@
 import {
   speakerName,
   type RecordingSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 
 /**
  * The rules every set of minutes is written with, whatever its template says:

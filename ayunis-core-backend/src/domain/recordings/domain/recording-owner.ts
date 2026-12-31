@@ -3,15 +3,12 @@ import type {
   ResourceOwner,
   TransferableResourceOwner,
 } from 'src/domain/ownership/domain/resource-owner';
-import type { AbstractRecordingParams } from 'src/domain/recordings/domain/abstract-recording.entity';
-import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
-import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
-import type {
-  Recording,
-  TransferableRecording,
-} from 'src/domain/recordings/domain/recording';
-import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
-import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
+import type { AbstractRecordingParams } from './abstract-recording.entity';
+import { OrgRecording } from './org-recording.entity';
+import { PersonalRecording } from './personal-recording.entity';
+import type { Recording, TransferableRecording } from './recording';
+import { TeamRecording } from './team-recording.entity';
+import { WorkspaceRecording } from './workspace-recording.entity';
 
 export type RecordingOwner = ResourceOwner;
 
@@ -57,23 +54,22 @@ export function recordingOwnedBy(
   }
 }
 
-/** Whether `recording` already belongs to `owner` as seen by the acting user. */
-export function isOwnedBy(
+/** `recording` under its new owner; it keeps everything but `updatedAt`. */
+export function recordingMovedTo(
   recording: TransferableRecording,
   owner: RecordingTransferOwner,
   actingUserId: UUID,
-): boolean {
-  switch (owner.type) {
-    case 'personal':
-      return (
-        recording instanceof PersonalRecording &&
-        recording.userId === actingUserId
-      );
-    case 'team':
-      return (
-        recording instanceof TeamRecording && recording.teamId === owner.teamId
-      );
-    case 'org':
-      return recording instanceof OrgRecording;
-  }
+): TransferableRecording {
+  return recordingOwnedBy(
+    owner,
+    {
+      id: recording.id,
+      name: recording.name,
+      namePending: recording.namePending,
+      orgId: recording.orgId,
+      createdByUserId: recording.createdByUserId,
+      createdAt: recording.createdAt,
+    },
+    actingUserId,
+  );
 }
