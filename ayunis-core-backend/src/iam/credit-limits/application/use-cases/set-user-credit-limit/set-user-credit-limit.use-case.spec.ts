@@ -5,10 +5,8 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
-import {
-  CreditLimitTargetNotFoundError,
-  InvalidCreditLimitError,
-} from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditLimitTargetNotFoundError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import { InvalidCreditLimitError } from 'src/iam/credit-limits/domain/credit-limit.errors';
 import {
   aUserCreditLimit,
   createMockCreditLimitRepository,

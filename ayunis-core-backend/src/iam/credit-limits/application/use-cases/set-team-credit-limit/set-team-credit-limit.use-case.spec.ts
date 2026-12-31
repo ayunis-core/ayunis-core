@@ -6,7 +6,7 @@ import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';
-import { InvalidCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import { InvalidCreditLimitError } from 'src/iam/credit-limits/domain/credit-limit.errors';
 import {
   aTeamCreditLimit,
   createMockCreditLimitRepository,
