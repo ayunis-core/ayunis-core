@@ -1,5 +1,5 @@
 import { GlobalAnonymizationWhitelistWord } from 'src/domain/anonymization-settings/domain/global-anonymization-whitelist-word.entity';
-import { GlobalAnonymizationWhitelistWordRecord } from '../schema/global-anonymization-whitelist-word.record';
+import { GlobalAnonymizationWhitelistWordRecord } from 'src/domain/anonymization-settings/infrastructure/persistence/postgres/schema/global-anonymization-whitelist-word.record';
 
 export class GlobalAnonymizationWhitelistWordMapper {
   static toDomain(
@@ -23,7 +23,7 @@ export class GlobalAnonymizationWhitelistWordMapper {
     record.id = domain.id;
     record.category = domain.category;
     record.word = domain.word;
-    record.wordLowercase = domain.word.toLowerCase();
+    record.wordLowercase = domain.key;
     record.createdByUserId = domain.createdByUserId;
     record.createdAt = domain.createdAt;
     record.updatedAt = new Date();

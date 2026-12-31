@@ -30,9 +30,7 @@ export class UnmaskThreadPiiMaskUseCase {
       if (!mask) {
         throw new ThreadPiiMaskNotFoundError(command.threadId, command.maskId);
       }
-      if (!mask.unmasked) {
-        mask.unmasked = true;
-        mask.updatedAt = new Date();
+      if (mask.unmask()) {
         await this.repository.saveMany([mask]);
       }
       return masks;

@@ -1,16 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AnonymizeTextUseCase } from 'src/common/anonymization/application/use-cases/anonymize-text/anonymize-text.use-case';
 import { AnonymizeTextCommand } from 'src/common/anonymization/application/use-cases/anonymize-text/anonymize-text.command';
-import { PiiWhitelistEntry } from 'src/common/anonymization/domain/pii-whitelist-entry';
 import type { AnonymizationResult } from 'src/common/anonymization/application/ports/anonymization.port';
 import { GetPiiWhitelistUseCase } from 'src/domain/anonymization-settings/application/use-cases/get-pii-whitelist/get-pii-whitelist.use-case';
 import { GetPiiWhitelistQuery } from 'src/domain/anonymization-settings/application/use-cases/get-pii-whitelist/get-pii-whitelist.query';
 import { GetGlobalPiiWhitelistUseCase } from 'src/domain/anonymization-settings/application/use-cases/get-global-pii-whitelist/get-global-pii-whitelist.use-case';
-import { toWhitelistEntry } from 'src/domain/anonymization-settings/domain/global-word-whitelist-entry';
+import { orgWhitelist } from 'src/domain/anonymization-settings/domain/org-whitelist';
 import { ThreadPiiMaskRepository } from 'src/domain/thread-pii-masks/application/ports/thread-pii-mask.repository.port';
 import { ThreadMaskAllocationLock } from 'src/domain/thread-pii-masks/application/services/thread-mask-allocation-lock.service';
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
-import { toUnmaskedWhitelistEntry } from 'src/domain/thread-pii-masks/domain/unmasked-mask-whitelist';
+import { threadWhitelist } from 'src/domain/thread-pii-masks/domain/thread-whitelist';
 import {
   ThreadPiiMaskAnonymizationError,
   ThreadPiiMaskThreadMissingError,
@@ -64,20 +63,13 @@ export class AnonymizeTextForThreadUseCase {
       command,
       logContext,
     );
-    const whitelist = [
-      ...entries.map(
-        (entry) => new PiiWhitelistEntry(entry.category, entry.pattern),
-      ),
-      ...globalWords.map(toWhitelistEntry),
-      // Keep manually unmasked rows in `existing` so historical mask tokens
-      // stay stable while their current values remain exempt for this thread.
-      ...existing.filter((mask) => mask.unmasked).map(toUnmaskedWhitelistEntry),
-    ];
     const result = await this.anonymizeTextUseCase.execute(
       new AnonymizeTextCommand(
         command.text,
         undefined,
-        whitelist,
+        threadWhitelist(orgWhitelist(entries, globalWords), existing),
+        // Keep manually unmasked rows here so historical mask tokens stay
+        // stable while their current values remain exempt for this thread.
         existing.map((mask) => mask.toPiiMask()),
         { ...command.measurementCaller, orgId: command.orgId },
       ),

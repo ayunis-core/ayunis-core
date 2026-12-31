@@ -50,6 +50,16 @@ export class ThreadPiiMask {
     return formatPiiToken(this);
   }
 
+  /** One-way. Returns whether the entry changed. */
+  unmask(): boolean {
+    if (this.unmasked) {
+      return false;
+    }
+    this.unmasked = true;
+    this.updatedAt = new Date();
+    return true;
+  }
+
   toPiiMask(): PiiMask {
     return {
       category: this.category,

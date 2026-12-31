@@ -2,12 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { AnonymizeTextUseCase } from 'src/common/anonymization/application/use-cases/anonymize-text/anonymize-text.use-case';
 import { AnonymizeTextCommand } from 'src/common/anonymization/application/use-cases/anonymize-text/anonymize-text.command';
-import { PiiWhitelistEntry } from 'src/common/anonymization/domain/pii-whitelist-entry';
 import type { AnonymizationResult } from 'src/common/anonymization/application/ports/anonymization.port';
 import { AnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/anonymization-whitelist.repository.port';
 import { UnexpectedAnonymizationSettingsError } from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
 import { GetGlobalPiiWhitelistUseCase } from 'src/domain/anonymization-settings/application/use-cases/get-global-pii-whitelist/get-global-pii-whitelist.use-case';
-import { toWhitelistEntry } from 'src/domain/anonymization-settings/domain/global-word-whitelist-entry';
+import { orgWhitelist } from 'src/domain/anonymization-settings/domain/org-whitelist';
 import type { AnonymizeTextForOrgCommand } from './anonymize-text-for-org.command';
 
 /**
@@ -33,15 +32,12 @@ export class AnonymizeTextForOrgUseCase {
     try {
       const entries = await this.repository.findByOrgId(command.orgId);
       const globalWords = await this.getGlobalPiiWhitelistUseCase.execute();
-      const whitelist = [
-        ...entries.map(
-          (entry) => new PiiWhitelistEntry(entry.category, entry.pattern),
-        ),
-        ...globalWords.map(toWhitelistEntry),
-      ];
-
       return await this.anonymizeTextUseCase.execute(
-        new AnonymizeTextCommand(command.text, undefined, whitelist),
+        new AnonymizeTextCommand(
+          command.text,
+          undefined,
+          orgWhitelist(entries, globalWords),
+        ),
       );
     } catch (error) {
       if (error instanceof ApplicationError) throw error;

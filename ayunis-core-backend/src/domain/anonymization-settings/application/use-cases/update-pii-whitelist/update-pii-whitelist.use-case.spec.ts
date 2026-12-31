@@ -5,7 +5,7 @@ import type { AnonymizationWhitelistRepository } from 'src/domain/anonymization-
 import {
   DuplicateCategoryError,
   InvalidPatternError,
-} from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
+} from 'src/domain/anonymization-settings/domain/anonymization-settings.errors';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import type { AnonymizationWhitelistEntry } from 'src/domain/anonymization-settings/domain/anonymization-whitelist-entry.entity';
 

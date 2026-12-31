@@ -1,17 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { AnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/anonymization-whitelist.repository.port';
-import {
-  DuplicateCategoryError,
-  InvalidPatternError,
-  UnexpectedAnonymizationSettingsError,
-} from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
+import { UnexpectedAnonymizationSettingsError } from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
 import type {
   UpdatePiiWhitelistCommand,
   UpdatePiiWhitelistEntryInput,
 } from './update-pii-whitelist.command';
 import { AnonymizationWhitelistEntry } from 'src/domain/anonymization-settings/domain/anonymization-whitelist-entry.entity';
-import { validatePattern } from 'src/domain/anonymization-settings/domain/validate-pattern';
+import { assertValidWhitelist } from 'src/domain/anonymization-settings/domain/valid-whitelist';
 import type { UUID } from 'crypto';
 
 @Injectable()
@@ -32,7 +28,7 @@ export class UpdatePiiWhitelistUseCase {
     );
 
     try {
-      this.validateEntries(command.entries);
+      assertValidWhitelist(command.entries);
       const entities = command.entries.map((entry) =>
         this.toEntity(command.orgId, entry),
       );
@@ -52,23 +48,6 @@ export class UpdatePiiWhitelistUseCase {
         orgId: command.orgId,
         ...(error instanceof Error && { originalError: error.message }),
       });
-    }
-  }
-
-  private validateEntries(entries: UpdatePiiWhitelistEntryInput[]): void {
-    const seen = new Set<string>();
-    for (const entry of entries) {
-      if (seen.has(entry.category)) {
-        throw new DuplicateCategoryError(entry.category);
-      }
-      seen.add(entry.category);
-
-      if (entry.pattern !== null) {
-        const validationError = validatePattern(entry.pattern);
-        if (validationError) {
-          throw new InvalidPatternError(entry.category, validationError);
-        }
-      }
     }
   }
 

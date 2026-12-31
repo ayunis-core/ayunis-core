@@ -35,4 +35,9 @@ export class GlobalAnonymizationWhitelistWord {
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }
+
+  /** Two words of one category with the same key are the same word. */
+  get key(): string {
+    return this.word.toLowerCase();
+  }
 }
