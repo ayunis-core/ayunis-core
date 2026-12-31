@@ -72,11 +72,10 @@ export class CompleteOrgSsoLoginUseCase {
     if (!identity.emailVerified) {
       throw new InvalidSsoBrokerResponseError('email_verified');
     }
-    const identityEmailDomain = emailDomainFromAddress(identity.email);
-    if (!identityEmailDomain) {
+    if (!emailDomainFromAddress(identity.email)) {
       throw new InvalidSsoBrokerResponseError('email');
     }
-    if (!connection.hasEmailDomain(identityEmailDomain)) {
+    if (!connection.admitsIdentity(identity.zitadelOrgId, identity.email)) {
       throw new SsoOrganizationMismatchError();
     }
     return {

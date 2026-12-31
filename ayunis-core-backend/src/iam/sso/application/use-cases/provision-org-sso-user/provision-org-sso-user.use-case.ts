@@ -40,7 +40,6 @@ import { UserRole } from 'src/common/context/role.object';
 import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
 import type { Invite } from 'src/iam/invites/domain/invite.entity';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
-import { emailDomainFromAddress } from 'src/iam/sso/domain/sso-connection-values';
 import { AssignUserToTeamsCommand } from 'src/iam/teams/application/use-cases/assign-user-to-teams/assign-user-to-teams.command';
 import { AssignUserToTeamsUseCase } from 'src/iam/teams/application/use-cases/assign-user-to-teams/assign-user-to-teams.use-case';
 
@@ -148,21 +147,10 @@ export class ProvisionOrgSsoUserUseCase {
     const { login } = command;
     const connection = await this.connections.findByOrgId(login.orgId);
     if (!connection?.enabled) throw new SsoConnectionNotAvailableError();
-    if (
-      connection.zitadelOrgId !== login.zitadelOrgId ||
-      !this.connectionAllowsEmail(connection, login.email)
-    ) {
+    if (!connection.admitsIdentity(login.zitadelOrgId, login.email)) {
       throw new SsoOrganizationMismatchError();
     }
     return connection;
-  }
-
-  private connectionAllowsEmail(
-    connection: OrgSsoConnection,
-    email: string,
-  ): boolean {
-    const emailDomain = emailDomainFromAddress(email);
-    return emailDomain !== null && connection.hasEmailDomain(emailDomain);
   }
 
   private existingResult(user: User | null): ProvisioningResult | null {
