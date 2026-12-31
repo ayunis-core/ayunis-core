@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import {
   InviteResponseDto,
-  InviteStatus,
   InviteDetailResponseDto,
   AcceptInviteResponseDto,
   PaginatedInvitesListResponseDto,
@@ -13,13 +12,11 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 @Injectable()
 export class InviteResponseMapper {
   toDto(invite: Invite): InviteResponseDto {
-    const status = this.calculateStatus(invite);
-
     return {
       id: invite.id,
       email: invite.email,
       role: invite.role,
-      status,
+      status: invite.status(new Date()),
       sentDate: invite.createdAt,
       expiresAt: invite.expiresAt,
       acceptedAt: invite.acceptedAt,
@@ -67,15 +64,5 @@ export class InviteResponseMapper {
       email: data.email,
       orgId: data.orgId,
     };
-  }
-
-  private calculateStatus(invite: Invite): InviteStatus {
-    if (invite.acceptedAt) {
-      return InviteStatus.ACCEPTED;
-    } else if (invite.expiresAt < new Date()) {
-      return InviteStatus.EXPIRED;
-    } else {
-      return InviteStatus.PENDING;
-    }
   }
 }

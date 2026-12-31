@@ -10,6 +10,7 @@ import {
 } from 'src/iam/users/application/ports/org-members-export.repository.port';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import { UserRole } from 'src/common/context/role.object';
+import { isInviteExpired } from 'src/iam/invites/domain/invite-expiry';
 
 const CSV_HEADERS = ['Name', 'E-Mail', 'Rolle', 'Teams', 'Status'];
 
@@ -76,5 +77,7 @@ function statusLabel(row: OrgMembersExportRow, now: Date): string {
   if (row.kind === 'member') {
     return row.isLocked ? 'Gesperrt' : 'Aktiv';
   }
-  return row.expiresAt < now ? 'Einladung abgelaufen' : 'Eingeladen';
+  return isInviteExpired(row.expiresAt, now)
+    ? 'Einladung abgelaufen'
+    : 'Eingeladen';
 }

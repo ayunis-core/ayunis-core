@@ -11,7 +11,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 
 import { randomUUID } from 'crypto';
-import { InviteAlreadyAcceptedError } from 'src/iam/invites/application/invites.errors';
+import { InviteAlreadyAcceptedError } from 'src/iam/invites/domain/invite.errors';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { anOrgSsoConnection } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { ProvisionOrgSsoUserCommand } from 'src/iam/sso/application/use-cases/provision-org-sso-user/provision-org-sso-user.command';

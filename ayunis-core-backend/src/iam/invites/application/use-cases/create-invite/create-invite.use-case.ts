@@ -22,10 +22,8 @@ import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find
 import { FindUserByEmailQuery } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.query';
 import { UserEmailProviderBlacklistedError } from 'src/iam/users/application/users.errors';
 import { findBlockedEmailProvider } from 'src/iam/users/domain/email-provider';
-import {
-  InsufficientSeatsError,
-  SubscriptionNotFoundError,
-} from 'src/iam/subscriptions/domain/subscription.errors';
+import { assertSeatsAvailable } from 'src/iam/subscriptions/domain/seat-allocation';
+import { SubscriptionNotFoundError } from 'src/iam/subscriptions/domain/subscription.errors';
 import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 
 interface CreateInviteResult {
@@ -160,23 +158,15 @@ export class CreateInviteUseCase {
     }
 
     // Seat management only applies to seat-based subscriptions
-    const sub = subscription.subscription;
-    if (!isSeatBased(sub)) {
+    const { subscription: sub, availableSeats } = subscription;
+    if (!isSeatBased(sub) || availableSeats === null) {
       return;
     }
 
-    if (
-      subscription.availableSeats !== null &&
-      subscription.availableSeats < 0
-    ) {
-      throw new InvalidSeatsError({
-        orgId,
-        availableSeats: subscription.availableSeats,
-      });
+    if (availableSeats < 0) {
+      throw new InvalidSeatsError({ orgId, availableSeats });
     }
-    if (subscription.availableSeats === 0) {
-      throw new InsufficientSeatsError(1, subscription.availableSeats);
-    }
+    assertSeatsAvailable(availableSeats, 1);
   }
 
   private async fetchActiveSubscription(

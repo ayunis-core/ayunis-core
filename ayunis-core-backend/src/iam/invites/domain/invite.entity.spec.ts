@@ -1,5 +1,9 @@
 import type { UUID } from 'crypto';
 import { Invite } from './invite.entity';
+import {
+  InviteAlreadyAcceptedError,
+  InviteNotExpiredError,
+} from './invite.errors';
 import { UserRole } from 'src/common/context/role.object';
 
 describe(Invite.name, () => {
@@ -27,5 +31,32 @@ describe(Invite.name, () => {
     });
 
     expect(invite.teamIds).toEqual([]);
+  });
+
+  describe('assertCanBeResent', () => {
+    const now = new Date('2026-06-01T12:00:00.000Z');
+    const past = new Date('2026-05-01T12:00:00.000Z');
+    const future = new Date('2026-07-01T12:00:00.000Z');
+
+    function invite(dates: { expiresAt: Date; acceptedAt?: Date }): Invite {
+      return new Invite({
+        email: 'ada@example.com',
+        orgId: '33333333-3333-3333-3333-333333333333',
+        role: UserRole.USER,
+        ...dates,
+      });
+    }
+
+    it('refuses to replace an accepted invite, even after its expiry', () => {
+      expect(() =>
+        invite({ expiresAt: past, acceptedAt: past }).assertCanBeResent(now),
+      ).toThrow(InviteAlreadyAcceptedError);
+    });
+
+    it('refuses to replace an invite that is still valid', () => {
+      expect(() =>
+        invite({ expiresAt: future }).assertCanBeResent(now),
+      ).toThrow(InviteNotExpiredError);
+    });
   });
 });

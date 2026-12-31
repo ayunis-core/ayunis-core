@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import {
+  InsufficientSeatsError,
   InvalidSubscriptionDataError,
   TooManyUsedSeatsError,
 } from './subscription.errors';
@@ -12,6 +13,15 @@ export interface SeatUsage {
 
 export function occupiedSeats({ users, openInvites }: SeatUsage): number {
   return users + openInvites;
+}
+
+export function assertSeatsAvailable(
+  available: number,
+  required: number,
+): void {
+  if (available < required) {
+    throw new InsufficientSeatsError(required, available);
+  }
 }
 
 export function assertPositiveSeatCount(noOfSeats: number): void {

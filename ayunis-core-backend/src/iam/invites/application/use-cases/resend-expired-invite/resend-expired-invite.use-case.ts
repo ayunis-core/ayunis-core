@@ -8,8 +8,6 @@ import { ConfigService } from '@nestjs/config';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import {
   InviteNotFoundError,
-  InviteNotExpiredError,
-  InviteAlreadyAcceptedError,
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -68,7 +66,7 @@ export class ResendExpiredInviteUseCase {
     this.validateExistingInvite(existingInvite, command);
 
     await this.invitesRepository.delete(command.inviteId);
-    const newInvite = this.createReplacementInvite(existingInvite);
+    const newInvite = existingInvite.renew(this.newExpiry());
     await this.invitesRepository.create(newInvite);
 
     this.logger.debug(
@@ -96,27 +94,12 @@ export class ResendExpiredInviteUseCase {
     if (invite?.orgId !== orgId) {
       throw new InviteNotFoundError(inviteId);
     }
-    if (invite.acceptedAt) {
-      throw new InviteAlreadyAcceptedError();
-    }
-    if (invite.expiresAt >= new Date()) {
-      throw new InviteNotExpiredError(inviteId);
-    }
+    invite.assertCanBeResent(new Date());
   }
 
-  private createReplacementInvite(existingInvite: Invite): Invite {
-    const validDuration = this.configService.get<string>(
-      'auth.jwt.inviteExpiresIn',
-      '7d',
+  private newExpiry(): Date {
+    return getInviteExpiresAt(
+      this.configService.get<string>('auth.jwt.inviteExpiresIn', '7d'),
     );
-
-    return new Invite({
-      email: existingInvite.email,
-      orgId: existingInvite.orgId,
-      role: existingInvite.role,
-      inviterId: existingInvite.inviterId,
-      expiresAt: getInviteExpiresAt(validDuration),
-      teamIds: existingInvite.teamIds,
-    });
   }
 }
