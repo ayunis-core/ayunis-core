@@ -23,4 +23,9 @@ export class TextMessageContent extends MessageContent {
     this.isSkillInstruction = isSkillInstruction;
     this.isNudge = isNudge;
   }
+
+  /** Written by the user or the assistant, not injected by the system. */
+  get isConversationText(): boolean {
+    return !this.isSkillInstruction && !this.isNudge;
+  }
 }

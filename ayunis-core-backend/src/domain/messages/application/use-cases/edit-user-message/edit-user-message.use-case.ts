@@ -8,11 +8,11 @@ import {
   MessagesRepository,
 } from 'src/domain/messages/application/ports/messages.repository.port';
 import {
-  MessageContentInvalidError,
   MessageNotEditableError,
   MessageNotFoundError,
   UnexpectedMessageEditError,
 } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';

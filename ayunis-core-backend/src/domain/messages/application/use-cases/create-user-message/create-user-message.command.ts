@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
-import { validateImageUploads } from 'src/domain/messages/application/util/validate-image-uploads.util';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
+import { assertValidImageUploads } from 'src/domain/messages/domain/image-upload';
 
 /**
  * Application-layer data structure for image uploads.
@@ -33,6 +33,6 @@ export class CreateUserMessageCommand {
         'Message must contain text, at least one image, or skill instructions',
       );
     }
-    validateImageUploads(this.pendingImages);
+    assertValidImageUploads(this.pendingImages);
   }
 }

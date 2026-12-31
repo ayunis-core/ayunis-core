@@ -7,10 +7,8 @@ import type { ImageUploadData } from './create-user-message.command';
 import { CreateUserMessageCommand } from './create-user-message.command';
 
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import {
-  MessageContentInvalidError,
-  MessageCreationError,
-} from 'src/domain/messages/application/messages.errors';
+import { MessageCreationError } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import { ImageNormalizerPort } from 'src/domain/messages/application/ports/image-normalizer.port';
 import { ImageUploadNormalizer } from 'src/domain/messages/application/services/image-upload-normalizer.service';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';

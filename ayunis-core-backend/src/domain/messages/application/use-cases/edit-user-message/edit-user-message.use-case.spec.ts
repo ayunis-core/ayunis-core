@@ -7,10 +7,10 @@ import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-
 import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';
 import {
-  MessageContentInvalidError,
   MessageNotEditableError,
   MessageNotFoundError,
 } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import { EditUserMessageUseCase } from './edit-user-message.use-case';
 import {
   EditUserMessageCommand,

@@ -5,7 +5,7 @@ import {
   ImageNormalizerPort,
   type NormalizableImage,
 } from 'src/domain/messages/application/ports/image-normalizer.port';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import {
   MAX_IMAGE_INPUT_PIXELS,
   MAX_IMAGE_LONG_EDGE_PX,

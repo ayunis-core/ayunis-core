@@ -3,9 +3,9 @@ import {
   ImageNormalizerPort,
   type NormalizableImage,
 } from 'src/domain/messages/application/ports/image-normalizer.port';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
+import { MessageContentInvalidError } from 'src/domain/messages/domain/messages.errors';
 import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
-import type { ImageUpload } from 'src/domain/messages/application/util/validate-image-uploads.util';
+import type { ImageUpload } from 'src/domain/messages/domain/image-upload';
 import { sniffAllowedImageContentType } from 'src/common/util/content-type.util';
 
 /** Fits validated uploads within the image upload policy before a model sees them. */
