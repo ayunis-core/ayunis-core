@@ -170,6 +170,21 @@ describe('LocalInvitesRepository expired invite renewal', () => {
     expect(invites[0].teamIds).toEqual([teamId]);
   });
 
+  it('treats an invite as expired from its exact expiry instant on, like Invite.isExpired', async () => {
+    const expiringNowId = await insertInvite({
+      email: 'now@example.com',
+      expiresAt: now,
+    });
+    await insertInvite({
+      email: 'in-1-ms@example.com',
+      expiresAt: new Date(now.getTime() + 1),
+    });
+
+    const invites = await repository.findExpiredPendingByOrg(orgId, now);
+
+    expect(invites.map((invite) => invite.id)).toEqual([expiringNowId]);
+  });
+
   it('deletes only the given invites that are still pending', async () => {
     const pendingId = await insertInvite({
       email: 'expired@example.com',

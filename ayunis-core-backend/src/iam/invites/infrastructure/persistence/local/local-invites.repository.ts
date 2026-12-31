@@ -1,7 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { EntityManager, Repository, In, IsNull, LessThan } from 'typeorm';
+import {
+  EntityManager,
+  Repository,
+  In,
+  IsNull,
+  LessThanOrEqual,
+} from 'typeorm';
 import { UUID } from 'crypto';
 import {
   InvitesRepository,
@@ -219,7 +225,7 @@ export class LocalInvitesRepository implements InvitesRepository {
   async findExpiredPendingByOrg(orgId: UUID, now: Date): Promise<Invite[]> {
     this.logger.log({ orgId }, 'findExpiredPendingByOrg');
     const entities = await this.invites.find({
-      where: { orgId, acceptedAt: IsNull(), expiresAt: LessThan(now) },
+      where: { orgId, acceptedAt: IsNull(), expiresAt: LessThanOrEqual(now) },
       relations: { inviteTeams: true },
     });
     return entities.map((entity) => this.inviteMapper.toDomain(entity));

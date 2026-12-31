@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import { InviteStatus } from './invite-status.enum';
 import { Invite } from './invite.entity';
 import {
   InviteAlreadyAcceptedError,
@@ -31,6 +32,21 @@ describe(Invite.name, () => {
     });
 
     expect(invite.teamIds).toEqual([]);
+  });
+
+  it('is still pending 1 ms before expiresAt and expired from that instant on', () => {
+    const expiresAt = new Date('2026-06-01T12:00:00.000Z');
+    const invite = new Invite({
+      email: 'ada@example.com',
+      orgId: '33333333-3333-3333-3333-333333333333',
+      role: UserRole.USER,
+      expiresAt,
+    });
+
+    expect(invite.status(new Date(expiresAt.getTime() - 1))).toBe(
+      InviteStatus.PENDING,
+    );
+    expect(invite.status(expiresAt)).toBe(InviteStatus.EXPIRED);
   });
 
   describe('assertCanBeResent', () => {
