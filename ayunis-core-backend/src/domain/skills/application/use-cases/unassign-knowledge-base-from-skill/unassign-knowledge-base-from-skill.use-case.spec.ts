@@ -5,7 +5,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import { randomUUID } from 'crypto';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
-import { SkillKnowledgeBaseNotAssignedError } from 'src/domain/skills/application/skills.errors';
+import { SkillKnowledgeBaseNotAssignedError } from 'src/domain/skills/domain/skills.errors';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { UnassignKnowledgeBaseFromSkillCommand } from './unassign-knowledge-base-from-skill.command';
 import { UnassignKnowledgeBaseFromSkillUseCase } from './unassign-knowledge-base-from-skill.use-case';

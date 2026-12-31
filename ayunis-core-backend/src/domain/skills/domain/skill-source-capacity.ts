@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
-import { SkillsConstants } from 'src/domain/skills/domain/skills.constants';
-import { SkillSourceLimitExceededError } from 'src/domain/skills/application/skills.errors';
+import { SkillsConstants } from './skills.constants';
+import { SkillSourceLimitExceededError } from './skills.errors';
 
-export function assertSkillHasSourceCapacity(
+export function assertSourceCapacity(
   sourceIds: UUID[],
   additionalCount = 1,
 ): void {

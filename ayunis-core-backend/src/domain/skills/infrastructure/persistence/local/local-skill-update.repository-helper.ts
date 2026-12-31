@@ -3,7 +3,7 @@ import type { EntityManager, Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
+import { assertSourceCapacity } from 'src/domain/skills/domain/skill-source-capacity';
 import { SkillRecord } from './schema/skill.record';
 import type { SkillMapper } from './mappers/skill.mapper';
 import {
@@ -51,10 +51,7 @@ async function updateRelations(
     const currentIds = current[relation]?.map(({ id }) => id) ?? [];
     const desired = mergeIds(currentIds, previous[field], skill[field]);
     if (relation === 'sources' && desired.length > currentIds.length) {
-      assertSkillHasSourceCapacity(
-        currentIds,
-        desired.length - currentIds.length,
-      );
+      assertSourceCapacity(currentIds, desired.length - currentIds.length);
     }
     await syncSkillRelation(manager, skill.id, relation, currentIds, desired);
   }

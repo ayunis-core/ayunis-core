@@ -8,10 +8,8 @@ import type { FindKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/applic
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
-import {
-  SkillKnowledgeBaseAlreadyAssignedError,
-  SkillKnowledgeBaseNotFoundError,
-} from 'src/domain/skills/application/skills.errors';
+import { SkillKnowledgeBaseNotFoundError } from 'src/domain/skills/application/skills.errors';
+import { SkillKnowledgeBaseAlreadyAssignedError } from 'src/domain/skills/domain/skills.errors';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
