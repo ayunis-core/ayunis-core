@@ -17,6 +17,7 @@ Business rules are in `domain/` (AYC-2744):
 - `permitted-model-rules.ts`: how many models an org or team must keep and may have. The team image limit is applied under the team's lock in `LocalPermittedModelsRepository`.
 - `PermittedLanguageModel`: which grant can be an org's or team's default or summarize recordings (`canBeOrgDefault`, `canBeTeamDefault`, `canSummarizeRecordings`).
 - `token-costs.ts`: what an omitted or `null` token cost does to the stored price, and that both costs are set together. The request DTOs use the latter.
+- `EmbeddingModel.changedVectorFields`: which changes make stored vectors unusable.
 
 Errors the domain throws are in `domain/models.errors.ts` and `domain/team-permitted-model.errors.ts`.
 
