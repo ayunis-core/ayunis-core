@@ -2,10 +2,7 @@ import { UpdateEmbeddingModelCommand } from './update-embedding-model.command';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
-import {
-  EmbeddingModelInUseError,
-  type EmbeddingModelVectorField,
-} from 'src/domain/models/application/embedding-model-catalog.errors';
+import { EmbeddingModelInUseError } from 'src/domain/models/application/embedding-model-catalog.errors';
 import {
   ModelAlreadyExistsError,
   ModelNotFoundByIdError,
@@ -81,16 +78,11 @@ export class UpdateEmbeddingModelUseCase {
     }
   }
 
-  // A provider change reaches the same model another way and stays allowed.
   private async assertVectorsStayValid(
     existingModel: EmbeddingModel,
     command: UpdateEmbeddingModelCommand,
   ): Promise<void> {
-    const changedFields: EmbeddingModelVectorField[] = [];
-    if (command.name !== existingModel.name) changedFields.push('name');
-    if (command.dimensions !== existingModel.dimensions) {
-      changedFields.push('dimensions');
-    }
+    const changedFields = existingModel.changedVectorFields(command);
     if (changedFields.length === 0) return;
 
     const permits =

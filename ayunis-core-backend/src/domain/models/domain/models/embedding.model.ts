@@ -1,8 +1,10 @@
-import type { ModelProvider } from '../value-objects/model-provider.enum';
-import { Model } from '../model.entity';
-import { ModelType } from '../value-objects/model-type.enum';
+import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { Model } from 'src/domain/models/domain/model.entity';
+import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import type { UUID } from 'crypto';
-import type { EmbeddingDimensions } from '../value-objects/embedding-dimensions.enum';
+import type { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
+
+export type EmbeddingModelVectorField = 'name' | 'dimensions';
 
 export class EmbeddingModel extends Model {
   public readonly dimensions: EmbeddingDimensions;
@@ -27,5 +29,17 @@ export class EmbeddingModel extends Model {
     this.dimensions = params.dimensions;
     this.inputTokenCost = params.inputTokenCost;
     this.outputTokenCost = params.outputTokenCost;
+  }
+
+  /**
+   * The changed fields that make stored vectors unusable, because they would
+   * come from a different model. A provider change reaches the same model
+   * another way, so it isn't one of them.
+   */
+  changedVectorFields(
+    changes: Pick<EmbeddingModel, EmbeddingModelVectorField>,
+  ): EmbeddingModelVectorField[] {
+    const fields: EmbeddingModelVectorField[] = ['name', 'dimensions'];
+    return fields.filter((field) => changes[field] !== this[field]);
   }
 }
