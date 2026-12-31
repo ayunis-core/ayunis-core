@@ -194,6 +194,10 @@ export class OrgSsoConnection {
     }
   }
 
+  canLinkAccount(isLinked: boolean): boolean {
+    return this.localPasswordLoginEnabled && !isLinked;
+  }
+
   private isDomainAddition(routing: SsoRouting): boolean {
     return (
       this.zitadelOrgId === routing.zitadelOrgId &&

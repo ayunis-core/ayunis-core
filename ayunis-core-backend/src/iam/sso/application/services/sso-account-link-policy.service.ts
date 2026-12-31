@@ -34,7 +34,7 @@ export class SsoAccountLinkPolicyService {
       issuer,
     );
     return {
-      canLink: connection.localPasswordLoginEnabled && !isLinked,
+      canLink: connection.canLinkAccount(isLinked),
       isLinked,
       connection,
     };
