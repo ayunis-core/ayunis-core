@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details.model';
 import {
+  isTranscribed,
   recordingStatusOf,
-  type RecordingDetails,
-} from 'src/domain/recordings/application/models/recording-details.model';
+} from 'src/domain/recordings/domain/recording-status';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingStatus } from 'src/domain/recordings/domain/recording-status.enum';
@@ -26,9 +27,6 @@ export class RecordingDtoMapper {
     summaries,
   }: RecordingDetails): RecordingResponseDto {
     const status = recordingStatusOf({ audio, summaries });
-    const transcribed =
-      status === RecordingStatus.SUMMARIZING ||
-      status === RecordingStatus.READY;
     return {
       id: recording.id,
       name: recording.name,
@@ -38,7 +36,7 @@ export class RecordingDtoMapper {
       ...(status === RecordingStatus.FAILED && {
         failureCode: audio?.failureCode ?? undefined,
       }),
-      summaries: transcribed
+      summaries: isTranscribed(audio)
         ? summaries.map((summary) => this.toSummaryState(summary))
         : [],
       createdAt: recording.createdAt,

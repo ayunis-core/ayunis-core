@@ -17,7 +17,6 @@ import {
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
-import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -86,10 +85,7 @@ export class GenerateRecordingSummaryUseCase {
       run.summaryId,
       { lock: true },
     );
-    if (
-      current?.runId !== run.runId ||
-      current.status !== RecordingSummaryStatus.RUNNING
-    ) {
+    if (!current?.isCurrentRun(run.runId)) {
       this.logger.log(run, 'Run superseded, finished or deleted');
       return;
     }

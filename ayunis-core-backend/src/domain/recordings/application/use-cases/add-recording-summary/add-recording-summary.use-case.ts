@@ -16,8 +16,8 @@ import { RecordingAccessService } from 'src/domain/recordings/application/servic
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
 import { RecordingSummaryTemplateService } from 'src/domain/recordings/application/services/recording-summary-template.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
+import { isTranscribed } from 'src/domain/recordings/domain/recording-status';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
-import { hasUsableContent } from 'src/domain/sources/domain/source-availability';
 import { AddRecordingSummaryCommand } from './add-recording-summary.command';
 
 /**
@@ -73,7 +73,7 @@ export class AddRecordingSummaryUseCase {
     const audio = (await this.recordings.findAudio([recording.id])).get(
       recording.id,
     );
-    if (!audio || !hasUsableContent(audio.sourceStatus)) {
+    if (!isTranscribed(audio)) {
       throw new RecordingTranscriptNotReadyError(recording.id);
     }
     const summary = await this.summaries.createAdded(

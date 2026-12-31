@@ -9,7 +9,7 @@ import {
 import {
   nameOfSpeaker,
   resolveSpeakerNames,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
   RecordingSummaryNotFoundError,

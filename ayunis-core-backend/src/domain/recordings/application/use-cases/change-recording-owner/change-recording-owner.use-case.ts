@@ -3,10 +3,8 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import {
-  isOwnedBy,
-  recordingOwnedBy,
-} from 'src/domain/recordings/application/models/recording-owner.model';
+import { toResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
+import { recordingMovedTo } from 'src/domain/recordings/domain/recording-owner';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import {
   RecordingNotFoundError,
@@ -38,27 +36,18 @@ export class ChangeRecordingOwnerUseCase {
       { recordingId: command.recordingId, ownerType: command.owner.type },
       'Changing recording owner',
     );
-    const { userId } = getRequiredUserContext(this.context);
+    const user = getRequiredUserContext(this.context);
     // The lock keeps a concurrent rename from undoing the move.
     const recording = await this.repository.findById(command.recordingId, {
       lock: true,
     });
     if (!recording) throw new RecordingNotFoundError(command.recordingId);
     const movable = await this.access.requireMovable(recording);
-    if (isOwnedBy(movable, command.owner, userId)) return recording;
+    if (movable.isOwnedBy(toResourceOwnerRef(command.owner, user))) {
+      return recording;
+    }
 
-    const moved = recordingOwnedBy(
-      command.owner,
-      {
-        id: recording.id,
-        name: recording.name,
-        namePending: recording.namePending,
-        orgId: recording.orgId,
-        createdByUserId: recording.createdByUserId,
-        createdAt: recording.createdAt,
-      },
-      userId,
-    );
+    const moved = recordingMovedTo(movable, command.owner, user.userId);
     await this.access.requireCreate(moved);
     return this.repository.save(moved);
   }

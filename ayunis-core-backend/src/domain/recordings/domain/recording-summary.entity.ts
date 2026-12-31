@@ -93,4 +93,15 @@ export class RecordingSummary {
       this.status === RecordingSummaryStatus.RUNNING
     );
   }
+
+  isGenerated(): boolean {
+    return this.status === RecordingSummaryStatus.READY;
+  }
+
+  /** Whether this is the run under way, the only one that may write its result. */
+  isCurrentRun(runId: UUID): boolean {
+    return (
+      this.runId === runId && this.status === RecordingSummaryStatus.RUNNING
+    );
+  }
 }

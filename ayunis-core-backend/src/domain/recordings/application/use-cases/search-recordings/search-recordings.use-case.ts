@@ -12,7 +12,7 @@ import {
   resolveSpeakerNames,
   speakerName,
   type RecordingSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';

@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker.model';
+import type { SpeakerName } from 'src/domain/recordings/domain/recording-speaker';
 
 export abstract class RecordingSpeakerNameRepository {
   /** The names of the recording's named speakers, by speaker label. */

@@ -1,7 +1,7 @@
 import {
   resolveSpeakerNames,
   type RecordingSpeaker,
-} from './recording-speaker.model';
+} from './recording-speaker';
 
 describe(resolveSpeakerNames.name, () => {
   const speakers: RecordingSpeaker[] = [

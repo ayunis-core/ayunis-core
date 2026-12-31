@@ -3,7 +3,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search.model';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
-import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker.model';
+import type { RecordingSpeaker } from 'src/domain/recordings/domain/recording-speaker';
 import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';

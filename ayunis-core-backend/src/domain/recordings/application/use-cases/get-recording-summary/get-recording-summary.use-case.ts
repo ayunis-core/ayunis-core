@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker.model';
+import type { RecordingSpeaker } from 'src/domain/recordings/domain/recording-speaker';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
@@ -10,7 +10,6 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
-import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { GetRecordingSummaryQuery } from './get-recording-summary.query';
 
@@ -45,7 +44,7 @@ export class GetRecordingSummaryUseCase {
       recording.id,
       summaryId,
     );
-    if (summary?.status !== RecordingSummaryStatus.READY) {
+    if (!summary?.isGenerated()) {
       throw new RecordingSummaryNotFoundError(summaryId);
     }
     return {

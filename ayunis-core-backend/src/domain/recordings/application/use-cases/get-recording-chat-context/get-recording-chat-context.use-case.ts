@@ -11,13 +11,12 @@ import {
   resolveSpeakerNames,
   speakerName,
   type RecordingSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';
 import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
-import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { formatTurn } from 'src/domain/transcriptions/domain/transcript-turns';
 import { GetRecordingChatContextQuery } from './get-recording-chat-context.query';
@@ -85,7 +84,7 @@ function generatedSummaries(
   speakers: RecordingSpeaker[],
 ): RecordingChatContextSummary[] {
   return summaries.flatMap((summary) =>
-    summary.status === RecordingSummaryStatus.READY && summary.content
+    summary.isGenerated() && summary.content
       ? [
           {
             templateName: citedRecordingSummary(summary).templateName,

@@ -1,19 +1,11 @@
-import { randomUUID } from 'crypto';
 import { RecordingStatus } from 'src/domain/recordings/domain/recording-status.enum';
 import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import type { RecordingAudio } from './recording-audio.model';
-import { recordingStatusOf } from './recording-details.model';
+import { recordingStatusOf } from './recording-status';
 
 describe(recordingStatusOf.name, () => {
-  const audio = (sourceStatus: SourceStatus): RecordingAudio => ({
-    sourceId: randomUUID(),
-    fileName: 'sitzung.mp3',
-    storageKey: null,
-    sourceStatus,
-    failureCode: null,
-  });
+  const audio = (sourceStatus: SourceStatus) => ({ sourceStatus });
   const summary = (status: RecordingSummaryStatus) =>
     recordingSummary({ status });
   const ready = summary(RecordingSummaryStatus.READY);

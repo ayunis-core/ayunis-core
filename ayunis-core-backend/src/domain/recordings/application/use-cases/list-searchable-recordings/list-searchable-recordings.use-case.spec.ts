@@ -3,7 +3,7 @@ import type { SearchableRecording } from 'src/domain/recordings/application/mode
 import type {
   RecordingSpeaker,
   SpeakerName,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import type { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';

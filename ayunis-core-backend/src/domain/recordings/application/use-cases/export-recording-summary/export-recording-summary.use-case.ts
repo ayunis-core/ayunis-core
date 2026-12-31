@@ -12,7 +12,6 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
-import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { ExportRecordingSummaryQuery } from './export-recording-summary.query';
 
 export interface RecordingSummaryFile {
@@ -59,7 +58,7 @@ export class ExportRecordingSummaryUseCase {
       recordingId,
       summaryId,
     );
-    if (summary?.status !== RecordingSummaryStatus.READY || !summary.content) {
+    if (!summary?.isGenerated() || !summary.content) {
       throw new RecordingSummaryNotFoundError(summaryId);
     }
     const buffer = await this.exportDocument.execute(

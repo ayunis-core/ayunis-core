@@ -8,7 +8,7 @@ import type {
 import {
   recordingSpeakers,
   speakerName,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';

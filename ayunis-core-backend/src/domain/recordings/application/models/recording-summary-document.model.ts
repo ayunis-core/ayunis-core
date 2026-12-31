@@ -2,7 +2,7 @@ import { marked } from 'marked';
 import {
   resolveSpeakerNames,
   type RecordingSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 
 const HTML_ESCAPES: Record<string, string> = {
   '&': '&amp;',

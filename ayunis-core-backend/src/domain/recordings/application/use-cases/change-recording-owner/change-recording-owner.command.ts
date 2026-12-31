@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { RecordingTransferOwner } from 'src/domain/recordings/application/models/recording-owner.model';
+import type { RecordingTransferOwner } from 'src/domain/recordings/domain/recording-owner';
 
 export class ChangeRecordingOwnerCommand {
   constructor(

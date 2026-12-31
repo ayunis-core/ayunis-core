@@ -3,7 +3,7 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import type {
   RecordingSpeaker,
   SuggestedSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker.model';
+} from 'src/domain/recordings/domain/recording-speaker';
 import {
   parseSpeakerSuggestions,
   RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,

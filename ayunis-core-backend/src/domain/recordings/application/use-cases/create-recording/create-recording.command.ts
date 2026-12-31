@@ -1,4 +1,4 @@
-import type { RecordingOwner } from 'src/domain/recordings/application/models/recording-owner.model';
+import type { RecordingOwner } from 'src/domain/recordings/domain/recording-owner';
 
 export class CreateRecordingCommand {
   constructor(
