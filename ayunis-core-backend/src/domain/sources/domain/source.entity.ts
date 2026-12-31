@@ -8,7 +8,7 @@ import {
 import type { SourceType } from './source-type.enum';
 import { SourceCreator } from './source-creator.enum';
 import { SourceStatus } from './source-status.enum';
-import type { SourceProcessingErrorCode } from './source-processing-error-code.enum';
+import { SourceProcessingErrorCode } from './source-processing-error-code.enum';
 import { uploadObjectFileName } from './upload/source-upload.constants';
 
 export interface StoredOriginal {
@@ -71,6 +71,17 @@ export abstract class Source {
 
   assignToKnowledgeBase(knowledgeBaseId: UUID): void {
     this.knowledgeBaseId = knowledgeBaseId;
+  }
+
+  /**
+   * Processing took too long or its worker died, so trying again may
+   * succeed.
+   */
+  timedOut(): boolean {
+    return (
+      this.status === SourceStatus.FAILED &&
+      this.processingErrorCode === SourceProcessingErrorCode.PROCESSING_TIMEOUT
+    );
   }
 
   /** The uploaded file this source was read from, or null without one. */

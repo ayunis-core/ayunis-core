@@ -8,7 +8,6 @@ import {
 import {
   SyncSourceOutcome,
   type SyncChanges,
-  type SyncItem,
 } from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import {
@@ -18,6 +17,7 @@ import {
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { SyncSources } from 'src/domain/knowledge-base-sync/application/services/sync-sources.service';
 import { SyncedLocationCreditPause } from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
+import type { SyncItem } from 'src/domain/knowledge-base-sync/domain/sync-item';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';

@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
+import type { SyncItem } from './sync-item';
 import { SyncedFileState } from './synced-file-state.enum';
 import type { SyncedFileSkipReason } from './synced-file-skip-reason.enum';
 
@@ -99,6 +100,27 @@ export class SyncedFile {
   /** Has a document that is not yet processed at the current version. */
   needsProcessing(): boolean {
     return this.sourceId !== null && this.documentVersion !== this.version;
+  }
+
+  /**
+   * Still has the document and version a job was queued with. A job for
+   * anything else is outdated and must not change the file.
+   */
+  isAt(sourceId: UUID, version: string): boolean {
+    return this.sourceId === sourceId && this.version === version;
+  }
+
+  /** Takes everything the listing says about the file but its version. */
+  relabel(item: SyncItem): void {
+    this.name = item.name;
+    this.path = item.path;
+    this.fileName = item.fileName ?? null;
+    this.url = item.url ?? null;
+    this.size = item.size;
+  }
+
+  takeVersion(version: string): void {
+    this.version = version;
   }
 
   skip(reason: SyncedFileSkipReason): void {

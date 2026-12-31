@@ -14,7 +14,6 @@ import {
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import type { SyncedFileJobData } from 'src/domain/knowledge-base-sync/application/ports/synced-file-jobs.port';
 import type { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
-import { SyncReconciler } from 'src/domain/knowledge-base-sync/application/services/sync-reconciler.service';
 import { SyncPlanApplier } from 'src/domain/knowledge-base-sync/application/services/sync-plan-applier.service';
 import { ConnectorSyncSource } from 'src/domain/knowledge-base-sync/application/services/connector-sync-source.service';
 import type { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
@@ -381,7 +380,6 @@ function syncLocationUseCase(
     new SyncPlanApplier(
       repository,
       syncedLocationLocks(repository),
-      new SyncReconciler(),
       knowledgeBase.addSyncedDocuments as never,
       knowledgeBase.renameSources as never,
       knowledgeBase.deleteSources as never,

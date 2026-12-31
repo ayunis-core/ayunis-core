@@ -27,9 +27,6 @@ import { CreateReplacementSourceCommand } from 'src/domain/sources/application/u
 import { CreateReplacementSourceUseCase } from 'src/domain/sources/application/use-cases/create-replacement-source/create-replacement-source.use-case';
 import { GetSourcesByIdsQuery } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.query';
 import { GetSourcesByIdsUseCase } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
-import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
-import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import type { Source } from 'src/domain/sources/domain/source.entity';
 import { buildSyncedOriginalKey } from 'src/domain/sources/domain/upload/source-upload.constants';
 import { GetObjectInfoCommand } from 'src/domain/storage/application/use-cases/get-object-info/get-object-info.command';
 import { GetObjectInfoUseCase } from 'src/domain/storage/application/use-cases/get-object-info/get-object-info.use-case';
@@ -114,8 +111,7 @@ export class StartSyncedFileProcessingUseCase {
     const file = await this.repository.findFileById(job.syncedFileId);
     if (
       file?.state !== SyncedFileState.IMPORTED ||
-      file.sourceId !== job.sourceId ||
-      file.version !== job.version ||
+      !file.isAt(job.sourceId, job.version) ||
       file.documentVersion === job.version
     )
       return null;
@@ -139,7 +135,7 @@ export class StartSyncedFileProcessingUseCase {
         new GetSourcesByIdsQuery([replacementIdOf(job)]),
       )
     ).at(0);
-    if (!replacement?.storageKey || timedOut(replacement)) return null;
+    if (!replacement?.storageKey || replacement.timedOut()) return null;
     const stored = await this.getObjectInfo.execute(
       new GetObjectInfoCommand(replacement.storageKey),
     );
@@ -251,11 +247,4 @@ function replacementIdOf(job: SyncedFileJobData): UUID {
     .digest('hex');
   const variant = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-${variant}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
-}
-
-function timedOut(source: Source): boolean {
-  return (
-    source.status === SourceStatus.FAILED &&
-    source.processingErrorCode === SourceProcessingErrorCode.PROCESSING_TIMEOUT
-  );
 }
