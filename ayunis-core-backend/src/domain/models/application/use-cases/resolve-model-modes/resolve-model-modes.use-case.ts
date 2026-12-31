@@ -4,11 +4,13 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
 import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
-import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import type { ModelModeResolution } from 'src/domain/models/domain/model-mode-resolution';
+import {
+  createModelModeResolution,
+  type ModelModeResolution,
+} from 'src/domain/models/domain/model-mode-resolution';
 
 @Injectable()
 export class ResolveModelModesUseCase {
@@ -33,16 +35,7 @@ export class ResolveModelModesUseCase {
     return Promise.all(
       Object.values(ModelMode).map(async (mode) => {
         const entries = await this.modelModeEntriesRepository.findByMode(mode);
-        return {
-          mode,
-          permittedModel: resolveModelMode(mode, entries, permits, false),
-          anonymousPermittedModel: resolveModelMode(
-            mode,
-            entries,
-            permits,
-            true,
-          ),
-        };
+        return createModelModeResolution(mode, entries, permits);
       }),
     );
   }

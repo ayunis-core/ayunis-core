@@ -10,9 +10,8 @@ import {
 } from 'src/domain/models/application/models.errors';
 import { ModelTierNotAllowedForModeError } from 'src/domain/models/application/model-modes.errors';
 import { ModelModeEntry } from 'src/domain/models/domain/model-mode-entry.entity';
+import { isModelAllowedInMode } from 'src/domain/models/domain/model-mode-resolution';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
-import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { ReplaceModelModeEntriesCommand } from './replace-model-mode-entries.command';
 
 @Injectable()
@@ -42,7 +41,7 @@ export class ReplaceModelModeEntriesUseCase {
       if (!(model instanceof LanguageModel)) {
         throw new NotALanguageModelError(modelId);
       }
-      if (command.mode === ModelMode.MAX && model.tier !== ModelTier.HIGH) {
+      if (!isModelAllowedInMode(model, command.mode)) {
         throw new ModelTierNotAllowedForModeError(modelId, command.mode);
       }
       return new ModelModeEntry({

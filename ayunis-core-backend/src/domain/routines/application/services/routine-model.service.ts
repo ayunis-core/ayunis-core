@@ -8,6 +8,7 @@ import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/ge
 import { GetPermittedLanguageModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-model/get-permitted-language-model.use-case';
 import { GetPermittedLanguageModelQuery } from 'src/domain/models/application/use-cases/get-permitted-language-model/get-permitted-language-model.query';
 import { ResolveModelModesUseCase } from 'src/domain/models/application/use-cases/resolve-model-modes/resolve-model-modes.use-case';
+import { selectModeModel } from 'src/domain/models/domain/model-mode-resolution';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import {
@@ -98,7 +99,7 @@ export class RoutineModelService {
     const resolution = (await this.resolveModelModesUseCase.execute()).find(
       (r) => r.mode === mode,
     );
-    if (!resolution?.permittedModel && !resolution?.anonymousPermittedModel) {
+    if (!resolution || !selectModeModel(resolution, false)) {
       throw new RoutineModelModeUnavailableError(mode);
     }
   }

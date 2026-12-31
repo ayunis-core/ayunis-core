@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
+import {
+  createModelModeResolution,
+  selectModeModel,
+} from 'src/domain/models/domain/model-mode-resolution';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { DefaultModelSelection as StoredSelection } from 'src/domain/models/domain/default-model-selection';
@@ -9,7 +13,6 @@ import {
 } from 'src/domain/models/application/models.errors';
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
-import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.query';
@@ -146,12 +149,12 @@ export class DefaultModelSelectionService {
     { allowAnonymousOnly = false } = {},
   ): Promise<DefaultModelSelection | null> {
     const entries = await this.modelModeEntriesRepository.findByMode(mode);
-    const permits = [...effective.values()];
-    const permittedModel =
-      resolveModelMode(mode, entries, permits, false) ??
-      (allowAnonymousOnly
-        ? resolveModelMode(mode, entries, permits, true)
-        : null);
+    const resolution = createModelModeResolution(mode, entries, [
+      ...effective.values(),
+    ]);
+    const permittedModel = allowAnonymousOnly
+      ? selectModeModel(resolution, false)
+      : resolution.permittedModel;
     return permittedModel ? { permittedModel, mode } : null;
   }
 
