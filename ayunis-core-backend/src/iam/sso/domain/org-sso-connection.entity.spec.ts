@@ -53,6 +53,14 @@ describe(OrgSsoConnection.name, () => {
     expect(connection.hasEmailDomain('other.example')).toBe(false);
   });
 
+  it('admits an identity whatever the case of its address', () => {
+    const connection = connectionWithDomains('stadt.example');
+
+    expect(
+      connection.admitsIdentity('zitadel-org-1', 'Erika@Stadt.Example'),
+    ).toBe(true);
+  });
+
   it('matches only the complete normalized domain set', () => {
     const connection = connectionWithDomains(
       'bit.bremerhaven.de',

@@ -3,7 +3,6 @@ import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
-import { emailDomainFromAddress } from 'src/iam/sso/domain/sso-connection-values';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 
@@ -22,13 +21,11 @@ export class SsoAccountLinkPolicyService {
       this.connections.findByOrgId(orgId),
     ]);
     const issuer = this.config.get<string>('ssoOidc.issuer');
-    const domain = emailDomainFromAddress(user.email);
     if (
       user.orgId !== orgId ||
       !connection?.isAvailable() ||
       !issuer ||
-      !domain ||
-      !connection.hasEmailDomain(domain)
+      !connection.admitsEmail(user.email)
     ) {
       return { canLink: false, isLinked: false, connection: null };
     }

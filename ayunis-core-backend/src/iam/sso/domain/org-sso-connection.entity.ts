@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import {
+  emailDomainFromAddress,
   normalizeEmailDomain,
   normalizeEmailDomains,
   normalizeZitadelIdpId,
@@ -102,6 +103,15 @@ export class OrgSsoConnection {
 
   isAvailable(): this is OrgSsoConnection & { zitadelOrgId: string } {
     return this.enabled && this.zitadelOrgId !== null;
+  }
+
+  admitsIdentity(zitadelOrgId: string, email: string): boolean {
+    return this.zitadelOrgId === zitadelOrgId && this.admitsEmail(email);
+  }
+
+  admitsEmail(email: string): boolean {
+    const emailDomain = emailDomainFromAddress(email);
+    return emailDomain !== null && this.hasEmailDomain(emailDomain);
   }
 
   hasEmailDomain(value: string): boolean {
