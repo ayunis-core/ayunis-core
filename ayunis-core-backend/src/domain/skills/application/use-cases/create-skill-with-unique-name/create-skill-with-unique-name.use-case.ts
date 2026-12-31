@@ -2,6 +2,7 @@ import { UnexpectedSkillError } from 'src/domain/skills/application/skills.error
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
+import { nameCandidate } from 'src/domain/skills/domain/skill-name';
 import { initialSkillState } from 'src/domain/skills/domain/skill-pinning';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -112,18 +113,20 @@ export class CreateSkillWithUniqueNameUseCase {
   }
 
   private async withUniqueName(skill: Skill): Promise<Skill> {
-    let name = skill.name;
-    let suffix = 2;
-    while (await findSkillByNameForOwner(this.skillRepository, skill, name)) {
-      if (suffix > MAX_NAME_RESOLUTION_ATTEMPTS) {
-        throw new SkillNameResolutionError(
-          skill.name,
-          MAX_NAME_RESOLUTION_ATTEMPTS,
-        );
+    for (let attempt = 1; attempt <= MAX_NAME_RESOLUTION_ATTEMPTS; attempt++) {
+      const name = nameCandidate(skill.name, attempt);
+      const holder = await findSkillByNameForOwner(
+        this.skillRepository,
+        skill,
+        name,
+      );
+      if (!holder) {
+        return name === skill.name ? skill : skill.withUpdates({ name });
       }
-      name = `${skill.name} ${suffix}`;
-      suffix++;
     }
-    return name === skill.name ? skill : skill.withUpdates({ name });
+    throw new SkillNameResolutionError(
+      skill.name,
+      MAX_NAME_RESOLUTION_ATTEMPTS,
+    );
   }
 }

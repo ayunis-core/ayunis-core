@@ -7,10 +7,8 @@ import type { SkillRepository } from 'src/domain/skills/application/ports/skill.
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import {
-  DuplicateSkillNameError,
-  SkillEnvironmentNotAccessibleError,
-} from 'src/domain/skills/application/skills.errors';
+import { SkillEnvironmentNotAccessibleError } from 'src/domain/skills/application/skills.errors';
+import { DuplicateSkillNameError } from 'src/domain/skills/domain/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
 import type { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';

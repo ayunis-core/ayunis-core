@@ -11,7 +11,7 @@ import type { DeleteSkillNotificationsUseCase } from 'src/domain/notifications/a
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import type { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import type { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
-import { DuplicateSkillNameError } from 'src/domain/skills/application/skills.errors';
+import { DuplicateSkillNameError } from 'src/domain/skills/domain/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
