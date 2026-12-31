@@ -13,7 +13,7 @@ import {
   InvalidWorkspaceAppearanceError,
   InvalidWorkspaceDescriptionError,
   InvalidWorkspaceNameError,
-} from 'src/domain/workspaces/application/workspaces.errors';
+} from 'src/domain/workspaces/domain/workspaces.errors';
 import {
   WORKSPACE_DESCRIPTION_MAX_LENGTH,
   WORKSPACE_NAME_MAX_LENGTH,

@@ -12,7 +12,6 @@ import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.e
 import { WorkspacesRepository } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
 import { UnexpectedWorkspaceError } from 'src/domain/workspaces/application/workspaces.errors';
-import { assertValidWorkspaceFields } from 'src/domain/workspaces/application/util/workspace-fields.util';
 import { UserRole } from 'src/common/context/role.object';
 import { CreateWorkspaceCommand } from './create-workspace.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -31,15 +30,8 @@ export class CreateWorkspaceUseCase {
   async execute(command: CreateWorkspaceCommand): Promise<AccessibleWorkspace> {
     this.logger.log('Creating workspace');
 
-    assertValidWorkspaceFields({
-      name: command.name,
-      description: command.description ?? null,
-      icon: command.icon,
-      color: command.color,
-    });
-
     const { userId, orgId } = getRequiredUserContext(this.contextService);
-    const workspace = new Workspace({
+    const workspace = Workspace.create({
       orgId,
       name: command.name,
       description: command.description,

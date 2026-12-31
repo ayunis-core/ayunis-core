@@ -1,9 +1,9 @@
-import { assertValidWorkspaceFields } from './workspace-fields.util';
+import { assertValidWorkspaceFields } from './workspace-fields';
 import {
   InvalidWorkspaceAppearanceError,
   InvalidWorkspaceDescriptionError,
   InvalidWorkspaceNameError,
-} from 'src/domain/workspaces/application/workspaces.errors';
+} from './workspaces.errors';
 
 describe('assertValidWorkspaceFields', () => {
   it('accepts a fully valid field set', () => {
@@ -43,7 +43,7 @@ describe('assertValidWorkspaceFields', () => {
   });
 
   // @IsOptional() on the update DTO waves null through class-validator, so
-  // the application-layer guard is the last line of defence against it.
+  // the domain guard is the last line of defence against it.
   it('rejects null for the non-nullable fields', () => {
     expect(() => assertValidWorkspaceFields({ name: null })).toThrow(
       InvalidWorkspaceNameError,

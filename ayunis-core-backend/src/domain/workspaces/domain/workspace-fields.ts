@@ -2,13 +2,13 @@ import {
   InvalidWorkspaceAppearanceError,
   InvalidWorkspaceDescriptionError,
   InvalidWorkspaceNameError,
-} from 'src/domain/workspaces/application/workspaces.errors';
+} from './workspaces.errors';
 import {
   WORKSPACE_COLOR_PATTERN,
   WORKSPACE_DESCRIPTION_MAX_LENGTH,
   WORKSPACE_ICON_PATTERN,
   WORKSPACE_NAME_MAX_LENGTH,
-} from 'src/domain/workspaces/domain/workspaces.constants';
+} from './workspaces.constants';
 
 const CONTROL_CHARS = /\p{Cc}/u;
 
@@ -54,9 +54,8 @@ function assertAppearance(
 }
 
 /**
- * Validates every provided field; `undefined` means "not part of this
- * request" and is skipped, so the same helper serves create (all fields
- * present) and partial update.
+ * Validates every provided field; `undefined` means "not provided" and is
+ * skipped, so the same rule serves a new workspace and a partial edit.
  */
 export function assertValidWorkspaceFields(fields: {
   name?: string | null;

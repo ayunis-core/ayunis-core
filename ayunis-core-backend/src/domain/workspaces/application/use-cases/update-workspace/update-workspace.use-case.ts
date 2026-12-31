@@ -8,7 +8,6 @@ import {
   UnexpectedWorkspaceError,
   WorkspaceNotFoundError,
 } from 'src/domain/workspaces/application/workspaces.errors';
-import { assertValidWorkspaceFields } from 'src/domain/workspaces/application/util/workspace-fields.util';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { UpdateWorkspaceCommand } from './update-workspace.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -39,8 +38,6 @@ export class UpdateWorkspaceUseCase {
     if (!workspace) {
       throw new WorkspaceNotFoundError(command.id);
     }
-
-    assertValidWorkspaceFields(command);
 
     if (command.name !== undefined) {
       workspace.rename(command.name);

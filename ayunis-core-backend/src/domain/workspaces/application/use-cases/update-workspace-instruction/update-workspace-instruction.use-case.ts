@@ -44,7 +44,7 @@ export class UpdateWorkspaceInstructionUseCase {
     );
     if (!workspace) throw new WorkspaceNotFoundError(command.workspaceId);
 
-    workspace.instruct(command.instruction?.trim() || null);
+    workspace.instruct(command.instruction);
     return {
       workspace: await this.workspacesRepository.save(workspace),
       access,

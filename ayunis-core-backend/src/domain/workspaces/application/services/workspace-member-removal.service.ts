@@ -11,10 +11,8 @@ import { WorkspaceMemberRemovedEvent } from 'src/domain/workspaces/application/e
 import type { WorkspaceAccess } from 'src/domain/workspaces/application/models/workspace-access.model';
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
-import {
-  WorkspaceLastAdminError,
-  WorkspaceMemberNotFoundError,
-} from 'src/domain/workspaces/application/workspaces.errors';
+import { WorkspaceMemberNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
+import { assertAnotherAdminRemains } from 'src/domain/workspaces/domain/workspace-last-admin';
 import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { UserRole } from 'src/common/context/role.object';
@@ -81,7 +79,10 @@ export class WorkspaceMemberRemovalService {
     if (!member) throw new WorkspaceMemberNotFoundError(workspaceId, userId);
 
     this.assertMayRemove(access, member);
-    await this.assertAnotherAdminRemains(member);
+    if (member.role === UserRole.ADMIN) {
+      const admins = await this.membersRepository.countAdmins(workspaceId);
+      assertAnotherAdminRemains(member, admins);
+    }
     await this.membersRepository.delete(workspaceId, userId);
   }
 
@@ -93,14 +94,5 @@ export class WorkspaceMemberRemovalService {
         ? access.isAdmin
         : access.can(Permission.MANAGE_WORKSPACE_MEMBERS);
     if (!allowed) throw new UnauthorizedAccessError();
-  }
-
-  private async assertAnotherAdminRemains(
-    member: WorkspaceMember,
-  ): Promise<void> {
-    if (member.role !== UserRole.ADMIN) return;
-    const admins = await this.membersRepository.countAdmins(member.workspaceId);
-    if (admins > 1) return;
-    throw new WorkspaceLastAdminError(member.workspaceId);
   }
 }

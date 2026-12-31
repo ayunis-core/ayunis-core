@@ -19,10 +19,10 @@ import {
   TEST_WORKSPACE_ID,
 } from 'src/domain/workspaces/testing/workspace.fixtures';
 import {
-  WorkspaceLastAdminError,
   WorkspaceMemberNotFoundError,
   WorkspaceNotFoundError,
 } from 'src/domain/workspaces/application/workspaces.errors';
+import { WorkspaceLastAdminError } from 'src/domain/workspaces/domain/workspaces.errors';
 import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
 import { UserRole } from 'src/common/context/role.object';
 import { WorkspaceMemberRemovalService } from './workspace-member-removal.service';
