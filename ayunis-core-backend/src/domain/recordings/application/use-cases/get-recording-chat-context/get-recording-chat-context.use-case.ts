@@ -84,7 +84,7 @@ function generatedSummaries(
   speakers: RecordingSpeaker[],
 ): RecordingChatContextSummary[] {
   return summaries.flatMap((summary) =>
-    summary.isGenerated() && summary.content
+    summary.isGenerated()
       ? [
           {
             templateName: citedRecordingSummary(summary).templateName,

@@ -94,8 +94,12 @@ export class RecordingSummary {
     );
   }
 
-  isGenerated(): boolean {
-    return this.status === RecordingSummaryStatus.READY;
+  /**
+   * Finished minutes without content count as not generated. Not for minutes
+   * listed with `findByRecordingIds`, which are loaded without their content.
+   */
+  isGenerated(): this is this & { readonly content: string } {
+    return this.status === RecordingSummaryStatus.READY && !!this.content;
   }
 
   /** Whether this is the run under way, the only one that may write its result. */
