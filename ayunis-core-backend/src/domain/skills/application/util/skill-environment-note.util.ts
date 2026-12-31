@@ -1,14 +1,4 @@
-/**
- * What activating a skill tells the model about the remote environment the
- * skill works with, when the chat doesn't use that environment yet.
- * `requestable` names it by its catalog key, so the model can pass it to
- * `request_environment` exactly as that tool offers it.
- */
-export type SkillEnvironmentRequirement =
-  | { status: 'requestable'; key: string }
-  | { status: 'offline'; name: string }
-  | { status: 'not_accessible' }
-  | { status: 'other_attached' };
+import type { SkillEnvironmentRequirement } from 'src/domain/skills/domain/skill-environment';
 
 export function renderSkillEnvironmentNote(
   requirement: SkillEnvironmentRequirement,

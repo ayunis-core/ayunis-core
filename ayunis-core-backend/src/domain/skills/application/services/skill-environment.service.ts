@@ -7,9 +7,11 @@ import { GetEnvironmentAvailabilityQuery } from 'src/domain/environments/applica
 import { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';
 import type { TransferableResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import { SkillEnvironmentNotAccessibleError } from 'src/domain/skills/application/skills.errors';
-import type { SkillEnvironmentRequirement } from 'src/domain/skills/application/util/skill-environment-note.util';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { requestableEnvironmentKey } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
+import {
+  environmentRequirement,
+  type SkillEnvironmentRequirement,
+} from 'src/domain/skills/domain/skill-environment';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 
 /**
@@ -48,10 +50,7 @@ export class SkillEnvironmentService {
     );
   }
 
-  /**
-   * `null` when there is nothing to tell: the skill names no environment,
-   * remote environments are off, or the chat already uses it.
-   */
+  /** `null` when there is nothing to tell the model. */
   async requirementOnActivation(
     skill: Skill,
     thread: Thread,
@@ -61,22 +60,11 @@ export class SkillEnvironmentService {
     const availability = await this.getEnvironmentAvailability.execute(
       new GetEnvironmentAvailabilityQuery(environmentId),
     );
-    if (availability.status === 'disabled') return null;
-    if (thread.environmentId === environmentId) return null;
-    if (thread.environmentId) return { status: 'other_attached' };
-    switch (availability.status) {
-      case 'not_accessible':
-        return { status: 'not_accessible' };
-      case 'offline':
-        return { status: 'offline', name: availability.environment.name };
-      case 'online': {
-        const { name, id } = availability.environment;
-        return {
-          status: 'requestable',
-          key: requestableEnvironmentKey(name, id),
-        };
-      }
-    }
+    return environmentRequirement(
+      environmentId,
+      thread.environmentId,
+      availability,
+    );
   }
 }
 

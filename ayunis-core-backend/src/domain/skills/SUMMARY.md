@@ -16,6 +16,7 @@ The other rules are functions in `domain/`:
 
 - `skill-owner-change.ts` (`planOwnerChange`): what a skill keeps when it moves, which state it takes over and which links it loses.
 - `skill-pinning.ts` (`assertPinnable`, `initialSkillState`): only active skills can be pinned, and a skill pinned on creation starts active. The repository repeats the check in its atomic update.
+- `skill-environment.ts` (`environmentRequirement`): what the skill's remote environment means for a chat (already attached, another one attached, not accessible, offline or requestable).
 - `skill-name.ts` (`assertNameAvailable`, `nameCandidate`): names are unique per owner, and a taken one gets the suffix " 2", " 3" and so on where a number is allowed.
 - `skill-source-capacity.ts` (`assertSourceCapacity`): at most 20 sources. `withSource` uses it, uploads check it before any processing starts, and the repository repeats it under the row lock.
 
@@ -81,7 +82,7 @@ Activation is represented by `skill_activations`; pinning is stored on the same 
 
 ## Remote environment
 
-A skill can name the remote environment it works with (`skills.required_environment_id`, FK to `environments`, `ON DELETE SET NULL`, so deleting the environment clears it and keeps the skill). `PUT /skills/:id` takes it as `requiredEnvironmentId`: omitted keeps it, `null` removes it, and a newly chosen one must be an environment the editing user may use now (`SKILL_ENVIRONMENT_NOT_ACCESSIBLE`, 400; offline is fine). Re-sending an unchanged one isn't checked, so a user who may not use a colleague's choice can still edit the rest. `SkillEnvironmentService` holds these rules and reads the environments module's exported `GetEnvironmentAvailabilityUseCase` and `CanAudienceUseEnvironmentUseCase`.
+A skill can name the remote environment it works with (`skills.required_environment_id`, FK to `environments`, `ON DELETE SET NULL`, so deleting the environment clears it and keeps the skill). `PUT /skills/:id` takes it as `requiredEnvironmentId`: omitted keeps it, `null` removes it, and a newly chosen one must be an environment the editing user may use now (`SKILL_ENVIRONMENT_NOT_ACCESSIBLE`, 400; offline is fine). Re-sending an unchanged one isn't checked, so a user who may not use a colleague's choice can still edit the rest. `SkillEnvironmentService` checks this and reads the environments module's exported `GetEnvironmentAvailabilityUseCase` and `CanAudienceUseEnvironmentUseCase`.
 
 On activation, `ActivateSkillOnThreadUseCase` appends a `<skill_remote_environment>` note to the instructions when the chat doesn't use the skill's environment: with the environment's catalog key (name plus 8-character id prefix, as `request_environment` offers it) and the request to call `request_environment`, so confirmation always goes through that tool's card; or why it can't be requested (the user may not use it, without naming it; it is offline; the chat already uses a different one). Nothing is appended while remote environments are off for the organization or the chat already uses the environment. The note reaches the model through the `activate_skill` result and through the skill instructions of a user-picked skill alike.
 
