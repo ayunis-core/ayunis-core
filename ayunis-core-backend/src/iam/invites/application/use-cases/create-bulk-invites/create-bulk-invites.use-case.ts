@@ -10,7 +10,6 @@ import { BulkInviteValidatorService } from 'src/iam/invites/application/services
 import { BulkInviteTeamResolverService } from 'src/iam/invites/application/services/bulk-invite-team-resolver.service';
 import {
   BulkInviteValidationFailedError,
-  InvalidSeatsError,
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
 import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
@@ -145,16 +144,13 @@ export class CreateBulkInvitesUseCase {
     }
 
     const active = await this.activeSubscription(command);
-    if (!active || !isSeatBased(active.subscription)) {
+    if (!active) {
       return;
     }
 
-    const { availableSeats } = active;
-    if (availableSeats === null) {
+    const { subscription, availableSeats } = active;
+    if (!isSeatBased(subscription) || availableSeats === null) {
       return;
-    }
-    if (availableSeats < 0) {
-      throw new InvalidSeatsError({ orgId: command.orgId, availableSeats });
     }
     assertSeatsAvailable(availableSeats, command.invites.length);
   }

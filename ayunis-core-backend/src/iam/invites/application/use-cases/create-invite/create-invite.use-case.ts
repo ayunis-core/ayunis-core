@@ -13,7 +13,6 @@ import { GetActiveSubscriptionQuery } from 'src/iam/subscriptions/application/us
 import { isSeatBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import {
   EmailNotAvailableError,
-  InvalidSeatsError,
   UnexpectedInviteError,
   UserAlreadyExistsError,
 } from 'src/iam/invites/application/invites.errors';
@@ -163,9 +162,6 @@ export class CreateInviteUseCase {
       return;
     }
 
-    if (availableSeats < 0) {
-      throw new InvalidSeatsError({ orgId, availableSeats });
-    }
     assertSeatsAvailable(availableSeats, 1);
   }
 

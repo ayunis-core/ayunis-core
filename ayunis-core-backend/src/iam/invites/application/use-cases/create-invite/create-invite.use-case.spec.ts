@@ -22,7 +22,6 @@ import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscripti
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import {
   EmailNotAvailableError,
-  InvalidSeatsError,
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
 import { UserEmailProviderBlacklistedError } from 'src/iam/users/application/users.errors';
@@ -447,7 +446,7 @@ describe('CreateInviteUseCase', () => {
       expect(invitesRepository.create).not.toHaveBeenCalled();
     });
 
-    it('should throw InvalidSeatsError when subscription has negative available seats', async () => {
+    it('should report INSUFFICIENT_SEATS, the code clients translate, when the organization is overbooked', async () => {
       // Arrange
       const command = new CreateInviteCommand({
         email: mockEmail,
@@ -487,7 +486,10 @@ describe('CreateInviteUseCase', () => {
       getActiveSubscriptionUseCase.execute.mockResolvedValue(mockSubscription);
 
       // Act & Assert
-      await expect(useCase.execute(command)).rejects.toThrow(InvalidSeatsError);
+      await expect(useCase.execute(command)).rejects.toMatchObject({
+        code: 'INSUFFICIENT_SEATS',
+        metadata: { requiredSeats: 1, availableSeats: -1 },
+      });
       expect(invitesRepository.create).not.toHaveBeenCalled();
     });
 
