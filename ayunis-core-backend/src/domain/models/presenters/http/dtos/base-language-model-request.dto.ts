@@ -20,7 +20,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { MAX_CONTEXT_WINDOW_SIZE } from 'src/domain/models/domain/models/language.model';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { nullToUndefined } from 'src/common/util/null-to-undefined';
-import { mustValidateTokenCosts } from 'src/domain/models/presenters/http/validation/token-cost-validation';
+import { setsTokenPrice } from 'src/domain/models/domain/token-costs';
 
 function trimEach({ value }: { value: unknown }): unknown {
   return Array.isArray(value)
@@ -132,7 +132,7 @@ export abstract class BaseLanguageModelRequestDto {
     example: 3,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   inputTokenCost?: number | null;
@@ -145,7 +145,7 @@ export abstract class BaseLanguageModelRequestDto {
     example: 15,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   outputTokenCost?: number | null;

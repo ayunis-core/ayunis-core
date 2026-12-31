@@ -9,6 +9,17 @@ interface TokenCostChanges {
 }
 
 /**
+ * A price is set or cleared as a pair: a change that sets one needs a number
+ * for both costs, while `null` for both clears it and omitting both keeps it.
+ */
+export function setsTokenPrice(changes: TokenCostChanges): boolean {
+  const { inputTokenCost, outputTokenCost } = changes;
+  const isSent = inputTokenCost !== undefined || outputTokenCost !== undefined;
+  const isCleared = inputTokenCost === null && outputTokenCost === null;
+  return isSent && !isCleared;
+}
+
+/**
  * Applies the token costs of a catalog model update: an omitted cost keeps the
  * stored one and `null` removes it, leaving the model unpriced.
  */

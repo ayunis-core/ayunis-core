@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import { mustValidateTokenCosts } from 'src/domain/models/presenters/http/validation/token-cost-validation';
+import { setsTokenPrice } from 'src/domain/models/domain/token-costs';
 
 export abstract class BaseEmbeddingModelRequestDto {
   @ApiProperty({
@@ -60,7 +60,7 @@ export abstract class BaseEmbeddingModelRequestDto {
     example: 0.13,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   inputTokenCost?: number | null;
@@ -73,7 +73,7 @@ export abstract class BaseEmbeddingModelRequestDto {
     example: 0,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   outputTokenCost?: number | null;

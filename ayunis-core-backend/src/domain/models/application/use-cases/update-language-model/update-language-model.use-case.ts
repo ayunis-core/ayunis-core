@@ -7,7 +7,7 @@ import {
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { resolveTokenCosts } from 'src/domain/models/application/util/resolve-token-costs.util';
+import { resolveTokenCosts } from 'src/domain/models/domain/token-costs';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClearDefaultsByCatalogModelIdUseCase } from 'src/domain/models/application/use-cases/clear-defaults-by-catalog-model-id/clear-defaults-by-catalog-model-id.use-case';

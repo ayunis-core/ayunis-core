@@ -8,7 +8,7 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { mustValidateTokenCosts } from 'src/domain/models/presenters/http/validation/token-cost-validation';
+import { setsTokenPrice } from 'src/domain/models/domain/token-costs';
 import { SUPPORTED_IMAGE_GENERATION_PROVIDERS } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
@@ -53,7 +53,7 @@ export abstract class BaseImageGenerationModelRequestDto {
     example: 5,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   inputTokenCost?: number | null;
@@ -66,7 +66,7 @@ export abstract class BaseImageGenerationModelRequestDto {
     example: 40,
     minimum: 0,
   })
-  @ValidateIf(mustValidateTokenCosts)
+  @ValidateIf(setsTokenPrice)
   @IsNumber()
   @Min(0)
   outputTokenCost?: number | null;
