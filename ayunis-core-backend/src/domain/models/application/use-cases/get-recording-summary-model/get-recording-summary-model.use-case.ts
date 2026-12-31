@@ -27,13 +27,6 @@ export class GetRecordingSummaryModelUseCase {
 
     const permittedModel =
       await this.recordingSummaryModelsRepository.find(orgId);
-    if (
-      !permittedModel ||
-      permittedModel.model.isArchived ||
-      permittedModel.anonymousOnly
-    ) {
-      return null;
-    }
-    return permittedModel;
+    return permittedModel?.canSummarizeRecordings() ? permittedModel : null;
   }
 }
