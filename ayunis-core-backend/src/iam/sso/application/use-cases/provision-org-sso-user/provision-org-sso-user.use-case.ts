@@ -13,12 +13,11 @@ import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/applicat
 import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock.port';
+import { decideSsoAdmission } from 'src/iam/sso/domain/sso-admission';
 import {
   SsoAccountLinkRequiredError,
   SsoConnectionNotAvailableError,
-  SsoInviteExpiredError,
   SsoOrganizationMismatchError,
-  SsoJitProvisioningDisabledError,
   UnexpectedSsoError,
 } from 'src/iam/sso/application/sso.errors';
 import { ProvisionOrgSsoUserCommand } from 'src/iam/sso/application/use-cases/provision-org-sso-user/provision-org-sso-user.command';
@@ -36,7 +35,7 @@ import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/p
 import { PublishUserUpdatedCommand } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.command';
 import { PublishUserUpdatedUseCase } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.use-case';
 import type { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/common/context/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
 import type { Invite } from 'src/iam/invites/domain/invite.entity';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
@@ -133,9 +132,9 @@ export class ProvisionOrgSsoUserUseCase {
       localPasswordLoginEnabled,
     );
     if (existingAfterAllocation) return existingAfterAllocation;
-    const invite = await this.admissionInvite(command, lockedConnection);
+    const { invite, role } = await this.admit(command, lockedConnection);
     await this.consumeInvite(invite);
-    const user = await this.createUserAndIdentity(command, invite);
+    const user = await this.createUserAndIdentity(command, role);
     await this.assignInviteTeams(invite, user.id);
     this.logProvisionedUser(user, invite);
     return { user, created: true, emailVerifiedChanged: false };
@@ -215,30 +214,32 @@ export class ProvisionOrgSsoUserUseCase {
     return expired ? null : invite;
   }
 
-  private async admissionInvite(
+  private async admit(
     command: ProvisionOrgSsoUserCommand,
     connection: OrgSsoConnection,
-  ): Promise<Invite | null> {
+  ): Promise<{ invite: Invite | null; role: UserRole }> {
     const { login } = command;
     const invite = await this.findInvite.execute(
       new FindPendingInviteByEmailAndOrgQuery(login.email, login.orgId),
     );
-    if (invite?.isExpired(new Date())) {
-      throw new SsoInviteExpiredError();
+    const { role, needsFreeSeat } = decideSsoAdmission({
+      invite: invite && {
+        role: invite.role,
+        expired: invite.isExpired(new Date()),
+      },
+      jitProvisioningEnabled: connection.jitProvisioningEnabled,
+    });
+    if (needsFreeSeat) {
+      await this.assertSeatAvailable.execute(
+        new AssertSeatAvailableCommand(login.orgId),
+      );
     }
-    if (invite) return invite;
-    if (!connection.jitProvisioningEnabled) {
-      throw new SsoJitProvisioningDisabledError();
-    }
-    await this.assertSeatAvailable.execute(
-      new AssertSeatAvailableCommand(login.orgId),
-    );
-    return null;
+    return { invite, role };
   }
 
   private async createUserAndIdentity(
     command: ProvisionOrgSsoUserCommand,
-    invite: Invite | null,
+    role: UserRole,
   ): Promise<User> {
     const { login } = command;
     const user = await this.createFederatedUser.execute(
@@ -246,7 +247,7 @@ export class ProvisionOrgSsoUserUseCase {
         email: login.email,
         name: login.name,
         orgId: login.orgId,
-        role: invite?.role ?? UserRole.USER,
+        role,
       }),
     );
     await this.identities.create(
