@@ -3,11 +3,9 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import {
-  DefaultModelSelection,
-  DefaultModelSelectionService,
-} from 'src/domain/models/application/services/default-model-selection.service';
+import { DefaultModelSelectionService } from 'src/domain/models/application/services/default-model-selection.service';
 import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.query';
+import type { SelectedDefaultModel } from 'src/domain/models/domain/default-model-selection';
 
 /** What the composer preselects for a new chat: a mode or a concrete model. */
 @Injectable()
@@ -20,7 +18,7 @@ export class GetDefaultModelSelectionUseCase {
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedModelError)
-  async execute(): Promise<DefaultModelSelection> {
+  async execute(): Promise<SelectedDefaultModel> {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
     this.logger.log({ userId, orgId }, 'Getting default model selection');
     return this.defaultModelSelectionService.select(
