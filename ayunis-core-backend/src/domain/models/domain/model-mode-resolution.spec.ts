@@ -5,7 +5,11 @@ import { ModelModeEntry } from 'src/domain/models/domain/model-mode-entry.entity
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
-import { resolveModelMode } from './resolve-model-mode.util';
+import {
+  createModelModeResolution,
+  resolveModelMode,
+  selectModePreviewModel,
+} from './model-mode-resolution';
 
 const orgId = randomUUID();
 
@@ -177,12 +181,12 @@ describe('resolveModelMode', () => {
 
   it('skips the faulted fallback when a healthy-only preview is requested', () => {
     const faulty = model('faulty', { hasProviderFault: true });
-    const result = resolveModelMode(
-      ModelMode.AUTO,
-      entries(ModelMode.AUTO, [faulty]),
-      [permit(faulty)],
-      false,
-      { allowFaultedFallback: false },
+    const result = selectModePreviewModel(
+      createModelModeResolution(
+        ModelMode.AUTO,
+        entries(ModelMode.AUTO, [faulty]),
+        [permit(faulty)],
+      ),
     );
     expect(result).toBeNull();
   });

@@ -4,7 +4,11 @@ import { UnexpectedModelError } from 'src/domain/models/application/models.error
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { ModelModeDefaultScopeService } from 'src/domain/models/application/services/model-mode-default-scope.service';
-import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
+import {
+  createModelModeResolution,
+  selectModeModel,
+  selectModePreviewModel,
+} from 'src/domain/models/domain/model-mode-resolution';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { GetModelModeDefaultQuery } from './get-model-mode-default.query';
@@ -42,23 +46,18 @@ export class GetModelModeDefaultUseCase {
         modes.map((m) => this.modelModeEntriesRepository.findByMode(m)),
       ),
     ]);
-    const entriesOf = (m: ModelMode) => entriesByMode[modes.indexOf(m)];
-    // Mirrors chat creation: a regular resolution (Auto may fall back to a
-    // faulted model) wins; only a mode with none binds anonymous-only models.
-    const isAnonymousOnly = (m: ModelMode) =>
-      resolveModelMode(m, entriesOf(m), grants, false) === null;
-    const resolve = (
-      m: ModelMode,
-      options?: { allowFaultedFallback: boolean },
-    ) => resolveModelMode(m, entriesOf(m), grants, isAnonymousOnly(m), options);
+    const resolutions = modes.map((m, i) =>
+      createModelModeResolution(m, entriesByMode[i], grants),
+    );
     const mode = selection?.kind === 'mode' ? selection.mode : null;
+    const current = resolutions.find((r) => r.mode === mode);
 
     return {
       mode,
-      currentPermittedModel: mode
-        ? resolve(mode, { allowFaultedFallback: false })
-        : null,
-      availableModes: modes.filter((m) => resolve(m) !== null),
+      currentPermittedModel: current ? selectModePreviewModel(current) : null,
+      availableModes: resolutions
+        .filter((r) => selectModeModel(r, false) !== null)
+        .map((r) => r.mode),
     };
   }
 }
