@@ -17,7 +17,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UserRole } from 'src/common/context/role.object';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { CannotDeleteLastTeamModelError } from 'src/domain/models/application/team-permitted-model.errors';
+import { CannotDeleteLastTeamModelError } from 'src/domain/models/domain/team-permitted-model.errors';
 import {
   PermittedModelNotFoundError,
   PermittedModelNotInTeamError,

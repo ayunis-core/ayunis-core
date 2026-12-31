@@ -21,11 +21,9 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { LanguageModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
-import {
-  DuplicatePermittedModelError,
-  DuplicateTeamPermittedModelError,
-  MultipleTeamImageGenerationModelsNotAllowedError,
-} from 'src/domain/models/application/models.errors';
+import { DuplicatePermittedModelError } from 'src/domain/models/application/models.errors';
+import { DuplicateTeamPermittedModelError } from 'src/domain/models/domain/models.errors';
+import { assertTeamImageGrantAllowed } from 'src/domain/models/domain/permitted-model-rules';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { PermittedModelFinder } from './permitted-model-finder';
 import { isUniqueViolation } from './is-unique-violation';
@@ -213,15 +211,11 @@ export class LocalPermittedModelsRepository extends PermittedModelsRepository {
       } as FindOptionsWhere<PermittedModelRecord>,
       relations: { model: true },
     });
-    if (existing?.modelId === permittedModel.model.id) {
-      throw new DuplicateTeamPermittedModelError(
-        teamId,
-        permittedModel.model.id,
-      );
-    }
-    if (existing) {
-      throw new MultipleTeamImageGenerationModelsNotAllowedError(teamId);
-    }
+    assertTeamImageGrantAllowed(
+      teamId,
+      permittedModel.model.id,
+      existing?.modelId,
+    );
     return this.persist(permittedModel, repository);
   }
 

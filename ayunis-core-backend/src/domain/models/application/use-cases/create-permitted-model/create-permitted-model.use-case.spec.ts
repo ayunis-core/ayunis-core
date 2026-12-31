@@ -24,10 +24,12 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import {
   ImageGenerationModelProviderNotSupportedError,
   ModelNotFoundError,
-  MultipleEmbeddingModelsNotAllowedError,
-  MultipleImageGenerationModelsNotAllowedError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import {
+  MultipleEmbeddingModelsNotAllowedError,
+  MultipleImageGenerationModelsNotAllowedError,
+} from 'src/domain/models/domain/models.errors';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';

@@ -4,15 +4,17 @@ import { randomUUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import {
-  DuplicateTeamPermittedModelError,
   ModelArchivedError,
   ModelNotConfiguredError,
   ModelNotFoundError,
   ModelNotRestrictableForTeamError,
-  MultipleTeamImageGenerationModelsNotAllowedError,
   TeamNotFoundInOrgError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import {
+  DuplicateTeamPermittedModelError,
+  MultipleTeamImageGenerationModelsNotAllowedError,
+} from 'src/domain/models/domain/models.errors';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';

@@ -4,8 +4,6 @@ import { DeletePermittedModelCommand } from './delete-permitted-model.command';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   PermittedModelDeletionFailedError,
-  CannotDeleteDefaultModelError,
-  CannotDeleteLastModelError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
 import { PermittedLanguageModelDeletingEvent } from 'src/domain/models/application/events/permitted-language-model-deleting.event';
@@ -19,6 +17,7 @@ import {
   PermittedLanguageModel,
   PermittedModel,
 } from 'src/domain/models/domain/permitted-model.entity';
+import { assertRemovableFromOrg } from 'src/domain/models/domain/permitted-model-rules';
 import { UUID } from 'crypto';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -121,26 +120,18 @@ export class DeletePermittedModelUseCase {
     orgId: UUID,
     model: PermittedLanguageModel,
   ): Promise<void> {
-    // Check if the model is the last language model in the organization
     const permittedModels = (
       await this.getPermittedModelsUseCase.execute(
         new GetPermittedModelsQuery(orgId),
       )
     ).filter((m) => m instanceof PermittedLanguageModel);
-    if (permittedModels.length === 1 && permittedModels[0].id === model.id) {
-      throw new CannotDeleteLastModelError();
-    }
-
-    // Check if the model is the default model in the organization
     const modelToDelete = permittedModels.find((m) => m.id === model.id);
     if (!modelToDelete) {
       throw new PermittedModelDeletionFailedError('Model not found', {
         modelId: model.id,
       });
     }
-    if (modelToDelete.isDefault) {
-      throw new CannotDeleteDefaultModelError(model.id);
-    }
+    assertRemovableFromOrg(modelToDelete, permittedModels);
     this.logLanguageModelCleanup(model.id);
 
     // Delete all user default models that reference this model
