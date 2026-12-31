@@ -49,7 +49,7 @@ export class SyncedFileDocuments {
   async settle(job: SyncedFileJobData, replacement: Source): Promise<boolean> {
     const replaced = await this.txHost.withTransaction(async () => {
       const file = await this.lockedFile(job, [replacement.id]);
-      if (file?.sourceId !== job.sourceId || file.version !== job.version) {
+      if (!file?.isAt(job.sourceId, job.version)) {
         await this.discard(job.orgId, replacement.id);
         return null;
       }
@@ -76,8 +76,7 @@ export class SyncedFileDocuments {
   ): Promise<void> {
     await this.txHost.withTransaction(async () => {
       const file = await this.lockedFile(job);
-      if (file?.sourceId !== job.sourceId || file.version !== job.version)
-        return;
+      if (!file?.isAt(job.sourceId, job.version)) return;
       const document = (
         await this.getSources.execute(new GetSourcesByIdsQuery([job.sourceId]))
       ).at(0);
@@ -118,8 +117,7 @@ export class SyncedFileDocuments {
   ): Promise<void> {
     await this.txHost.withTransaction(async () => {
       const file = await this.lockedFile(job);
-      if (file?.sourceId !== job.sourceId || file.version !== job.version)
-        return;
+      if (!file?.isAt(job.sourceId, job.version)) return;
       await this.deleteSources.execute(
         new DeleteSourcesCommand([job.sourceId], job.orgId),
       );

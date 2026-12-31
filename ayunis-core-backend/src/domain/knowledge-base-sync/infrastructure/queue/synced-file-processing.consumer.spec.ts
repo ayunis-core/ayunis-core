@@ -17,6 +17,8 @@ import { ClassifySourceProcessingErrorUseCase } from 'src/domain/sources/applica
 import type { ProcessDocumentCommand } from 'src/domain/sources/application/use-cases/process-document/process-document.command';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
+import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
@@ -224,12 +226,15 @@ function fakeReplacements(knowledgeBase: FakeKnowledgeBase) {
             const source = documents.get(id);
             return source
               ? [
-                  {
+                  new FileSource({
                     id,
-                    status: source.status ?? SourceStatus.READY,
-                    processingErrorCode: source.processingErrorCode ?? null,
-                    storageKey: source.storageKey ?? null,
-                  },
+                    name: source.name,
+                    type: TextType.FILE,
+                    fileType: FileType.PDF,
+                    status: source.status,
+                    processingErrorCode: source.processingErrorCode,
+                    storageKey: source.storageKey,
+                  }),
                 ]
               : [];
           }),

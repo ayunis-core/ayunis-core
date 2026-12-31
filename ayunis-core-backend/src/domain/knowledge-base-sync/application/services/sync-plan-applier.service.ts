@@ -6,6 +6,12 @@ import { AddSyncedDocumentsToKnowledgeBaseCommand } from 'src/domain/knowledge-b
 import { AddSyncedDocumentsToKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/application/use-cases/add-synced-documents-to-knowledge-base/add-synced-documents-to-knowledge-base.use-case';
 import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import { SyncedLocationNotFoundError } from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
+import type { ListedChanges } from 'src/domain/knowledge-base-sync/domain/sync-item';
+import {
+  assignDocuments,
+  planSync,
+  type SyncPlan,
+} from 'src/domain/knowledge-base-sync/domain/sync-plan';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import type { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';
@@ -13,11 +19,6 @@ import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/d
 import { RenameSourcesCommand } from 'src/domain/sources/application/use-cases/rename-sources/rename-sources.command';
 import { RenameSourcesUseCase } from 'src/domain/sources/application/use-cases/rename-sources/rename-sources.use-case';
 import { SyncedLocationLocks } from './synced-location-locks.service';
-import {
-  SyncReconciler,
-  type ListedChanges,
-  type SyncPlan,
-} from './sync-reconciler.service';
 
 export interface AppliedSync {
   plan: SyncPlan;
@@ -38,7 +39,6 @@ export class SyncPlanApplier {
   constructor(
     private readonly repository: SyncedLocationsRepository,
     private readonly locks: SyncedLocationLocks,
-    private readonly reconciler: SyncReconciler,
     private readonly addDocuments: AddSyncedDocumentsToKnowledgeBaseUseCase,
     private readonly renameSources: RenameSourcesUseCase,
     private readonly deleteSources: DeleteSourcesUseCase,
@@ -57,12 +57,7 @@ export class SyncPlanApplier {
       const { lastSyncedAt } = locked.location;
       if (lastSyncedAt?.getTime() !== location.lastSyncedAt?.getTime())
         return null;
-      const plan = this.reconciler.plan(
-        location.id,
-        locked.files,
-        changes,
-        rejections,
-      );
+      const plan = planSync(location.id, locked.files, changes, rejections);
       await this.repository.deleteFiles(plan.removed.map(({ id }) => id));
       await this.deleteSources.execute(
         new DeleteSourcesCommand(plan.documentsToRemove, location.orgId),
@@ -80,7 +75,7 @@ export class SyncPlanApplier {
         ),
       );
       const createdSourceIds = created.map(({ id }) => id);
-      this.reconciler.assignDocuments(plan, createdSourceIds);
+      assignDocuments(plan, createdSourceIds);
       await this.repository.saveFiles([...plan.changed]);
       await this.repository.recordSync(location.id, changes.cursor, new Date());
       return { plan, createdSourceIds };

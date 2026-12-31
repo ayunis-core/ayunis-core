@@ -1,14 +1,7 @@
 import type { UUID } from 'crypto';
 import type { ErrorMetadata } from 'src/common/errors/base.error';
 import { ApplicationError } from 'src/common/errors/base.error';
-
-export enum KnowledgeBaseSyncErrorCode {
-  KNOWLEDGE_BASE_SYNC_DISABLED = 'KNOWLEDGE_BASE_SYNC_DISABLED',
-  SYNCED_LOCATION_NOT_FOUND = 'SYNCED_LOCATION_NOT_FOUND',
-  SYNCED_LOCATION_ALREADY_EXISTS = 'SYNCED_LOCATION_ALREADY_EXISTS',
-  INVALID_SYNCED_LOCATION = 'INVALID_SYNCED_LOCATION',
-  UNEXPECTED_KNOWLEDGE_BASE_SYNC_ERROR = 'UNEXPECTED_KNOWLEDGE_BASE_SYNC_ERROR',
-}
+import { KnowledgeBaseSyncErrorCode } from 'src/domain/knowledge-base-sync/domain/knowledge-base-sync.errors';
 
 /**
  * The provider of the location is switched off for the organization, e.g.
@@ -42,17 +35,6 @@ export class SyncedLocationAlreadyExistsError extends ApplicationError {
       KnowledgeBaseSyncErrorCode.SYNCED_LOCATION_ALREADY_EXISTS,
       409,
       { knowledgeBaseId },
-    );
-  }
-}
-
-/** Not a location that can be synced, e.g. a website's URL without http(s). */
-export class InvalidSyncedLocationError extends ApplicationError {
-  constructor(reason: string) {
-    super(
-      `Invalid synced location: ${reason}`,
-      KnowledgeBaseSyncErrorCode.INVALID_SYNCED_LOCATION,
-      400,
     );
   }
 }

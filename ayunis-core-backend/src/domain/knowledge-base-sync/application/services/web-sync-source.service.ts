@@ -33,12 +33,13 @@ import {
 import {
   SyncSourceOutcome,
   type SyncChangesResult,
-  type SyncItem,
   type SyncItemContentResult,
 } from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncSource } from 'src/domain/knowledge-base-sync/application/ports/sync-source.port';
+import type { SyncItem } from 'src/domain/knowledge-base-sync/domain/sync-item';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
+import { webItemId } from 'src/domain/knowledge-base-sync/domain/web-item-id';
 import type { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
 import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
@@ -48,7 +49,7 @@ const PDF_EXTENSION = '.pdf';
  * Websites, through the URL crawler (`domain/retrievers/url-retrievers`).
  * Every listing is a full crawl to the location's depth without the page
  * and PDF caps; a file is a page or a linked PDF, identified by its URL
- * (`itemIdOf`) and read from the URL it was served from. A page's version
+ * (`webItemId`) and read from the URL it was served from. A page's version
  * is a hash of its extracted text, which is also its content; a PDF's is
  * the crawler's (validator headers, else a hash of the download), and its
  * content the PDF as served.
@@ -91,7 +92,7 @@ export class WebSyncSource extends SyncSource<WebSyncedLocation> {
       // A gone page or PDF is just not listed, and so removed.
       keptItemIds: crawl.failures
         .filter(({ kind }) => kind === UrlCrawlFailureKind.TRANSIENT)
-        .map(({ url }) => itemIdOf(url)),
+        .map(({ url }) => webItemId(url)),
       cursor: '',
       fullListing: true,
     };
@@ -138,23 +139,6 @@ export class WebSyncSource extends SyncSource<WebSyncedLocation> {
   }
 }
 
-/**
- * A page's or PDF's identity: its URL without scheme, `www.`, trailing
- * slash and fragment. The crawler lists a page under the URL it was served
- * from but reports a failure under the URL as linked, so the redirects
- * sites commonly answer (to https, to or from `www.`, to a trailing slash)
- * must not make a failed page look like a different one, whose document
- * would then be removed.
- */
-function itemIdOf(url: string): string {
-  const parsed = new URL(url);
-  const host = parsed.host.toLowerCase().replace(/^www\./, '');
-  const path = parsed.pathname.endsWith('/')
-    ? parsed.pathname.slice(0, -1)
-    : parsed.pathname;
-  return `${host}${path}${parsed.search}`;
-}
-
 /** The URL as served, without its fragment. */
 function servedUrlOf(url: string): string {
   const parsed = new URL(url);
@@ -166,7 +150,7 @@ function pageItem(page: UrlCrawlPage): SyncItem {
   const url = servedUrlOf(page.url);
   const name = page.websiteTitle.trim() || url;
   return {
-    id: itemIdOf(url),
+    id: webItemId(url),
     path: url,
     name,
     // Pages are stored as the text the crawler extracts.
@@ -183,7 +167,7 @@ function pdfItem(pdf: UrlCrawlPdf): SyncItem[] {
   const name = pdf.name.trim() || url;
   return [
     {
-      id: itemIdOf(url),
+      id: webItemId(url),
       path: url,
       name,
       fileName: name.toLowerCase().endsWith(PDF_EXTENSION)

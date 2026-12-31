@@ -3,12 +3,6 @@
   "folder-names": [],
   "file-suffixes": [],
   "entity-state": [
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.fileName",
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.name",
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.path",
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.size",
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.url",
-    "src/domain/knowledge-base-sync/application/services/sync-reconciler.service.ts sets SyncedFile.version",
     "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.contextTokens",
     "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.messages",
     "src/domain/runs/application/services/artifact-tool-assembler.service.ts sets Tool.descriptionLong",

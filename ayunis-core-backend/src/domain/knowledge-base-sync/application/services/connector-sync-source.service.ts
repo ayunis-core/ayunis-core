@@ -16,13 +16,15 @@ import {
   SyncSourceOutcome,
   type SyncAccessLost,
   type SyncChangesResult,
-  type SyncItem,
   type SyncItemContentResult,
-  type SyncItemSkipReason,
   type SyncThrottled,
 } from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncSource } from 'src/domain/knowledge-base-sync/application/ports/sync-source.port';
 import type { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
+import type {
+  SyncItem,
+  SyncItemSkipReason,
+} from 'src/domain/knowledge-base-sync/domain/sync-item';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 

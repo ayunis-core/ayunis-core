@@ -3,10 +3,8 @@ import { CrawlDomainAccessDeniedError } from 'src/domain/crawl-domain-grants/app
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
-import {
-  InvalidSyncedLocationError,
-  SyncedLocationAlreadyExistsError,
-} from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
+import { SyncedLocationAlreadyExistsError } from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
+import { InvalidSyncedLocationError } from 'src/domain/knowledge-base-sync/domain/knowledge-base-sync.errors';
 import type { SyncRunRequest } from 'src/domain/knowledge-base-sync/application/ports/sync-runs.port';
 import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/application/services/synced-location-registrar.service';
 import {

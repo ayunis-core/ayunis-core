@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { isURL } from 'class-validator';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -7,15 +6,10 @@ import { AssertCrawlDomainAccessCommand } from 'src/domain/crawl-domain-grants/a
 import { AssertCrawlDomainAccessUseCase } from 'src/domain/crawl-domain-grants/application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.use-case';
 import { AssertKnowledgeBaseWriteAccessQuery } from 'src/domain/knowledge-bases/application/use-cases/assert-knowledge-base-write-access/assert-knowledge-base-write-access.query';
 import { AssertKnowledgeBaseWriteAccessUseCase } from 'src/domain/knowledge-bases/application/use-cases/assert-knowledge-base-write-access/assert-knowledge-base-write-access.use-case';
-import {
-  InvalidSyncedLocationError,
-  UnexpectedKnowledgeBaseSyncError,
-} from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
+import { UnexpectedKnowledgeBaseSyncError } from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
 import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/application/services/synced-location-registrar.service';
-import {
-  WEB_SYNC_MAX_DEPTH,
-  WebSyncedLocation,
-} from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
+import { webSyncTarget } from 'src/domain/knowledge-base-sync/domain/web-sync-target';
+import { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
 import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
@@ -48,20 +42,12 @@ export class AddWebSyncedLocationUseCase {
       { knowledgeBaseId: command.knowledgeBaseId, depth: command.depth },
       'execute',
     );
-    const url = websiteUrl(command.url);
-    if (
-      !Number.isInteger(command.depth) ||
-      command.depth < 0 ||
-      command.depth > WEB_SYNC_MAX_DEPTH
-    )
-      throw new InvalidSyncedLocationError(
-        `depth must be 0 to ${WEB_SYNC_MAX_DEPTH}`,
-      );
+    const target = webSyncTarget(command.url, command.depth);
     const knowledgeBase = await this.writeAccess.execute(
       new AssertKnowledgeBaseWriteAccessQuery(command.knowledgeBaseId),
     );
     await this.assertCrawlDomainAccess.execute(
-      new AssertCrawlDomainAccessCommand(url, knowledgeBase.orgId),
+      new AssertCrawlDomainAccessCommand(target.location, knowledgeBase.orgId),
     );
     const { userId } = getRequiredUserContext(this.context);
     await this.ensureCreditsAvailable.execute(
@@ -71,19 +57,8 @@ export class AddWebSyncedLocationUseCase {
       new WebSyncedLocation({
         orgId: knowledgeBase.orgId,
         knowledgeBaseId: knowledgeBase.id,
-        location: url,
-        depth: command.depth,
+        ...target,
       }),
     );
   }
-}
-
-/** The URL as the crawler requests it, so a duplicate is found as such. */
-function websiteUrl(value: string): string {
-  const trimmed = value.trim();
-  if (!isURL(trimmed, { require_protocol: true, protocols: ['http', 'https'] }))
-    throw new InvalidSyncedLocationError('not an http(s) URL');
-  const url = new URL(trimmed);
-  url.hash = '';
-  return url.toString();
 }

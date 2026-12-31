@@ -9,7 +9,6 @@ import { StorageModule } from 'src/domain/storage/storage.module';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
-import { SyncReconciler } from './application/services/sync-reconciler.service';
 import { SyncPlanApplier } from './application/services/sync-plan-applier.service';
 import { SyncedLocationLocks } from './application/services/synced-location-locks.service';
 import { SyncedFileDocuments } from './application/services/synced-file-documents.service';
@@ -55,7 +54,6 @@ import { OrgSyncDeletionListener } from './infrastructure/queue/org-deletion-req
   ],
   controllers: [KnowledgeBaseSyncedLocationsController],
   providers: [
-    SyncReconciler,
     SyncPlanApplier,
     SyncedLocationLocks,
     SyncedFileDocuments,
