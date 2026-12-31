@@ -9,7 +9,6 @@ import { FindKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-bases/appli
 import type { SkillTransferOwner } from 'src/domain/skills/application/models/skill-owner.model';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillEnvironmentService } from 'src/domain/skills/application/services/skill-environment.service';
-import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import {
   AbstractCollectiveSkill,
   type CollectiveSkillState,
@@ -56,7 +55,7 @@ export class SkillOwnerChangeService {
     });
     const keptIds = new Set(
       knowledgeBases
-        .filter((knowledgeBase) => isSameOwner(moved, knowledgeBase))
+        .filter((knowledgeBase) => moved.isOwnedBy(knowledgeBase.owner))
         .map(({ id }) => id),
     );
     const keepsEnvironment =

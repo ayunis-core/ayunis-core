@@ -8,11 +8,8 @@ import {
   SkillNotFoundError,
   SkillOwnerChangeNotAllowedError,
 } from 'src/domain/skills/application/skills.errors';
-import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
-import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import { AbstractSkill } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill, TransferableSkill } from 'src/domain/skills/domain/skill';
-import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
@@ -64,19 +61,11 @@ export class SkillAuthorizationService extends ResourceAccessService<
   }
 
   ownerOf(skill: Skill): ResourceOwnerRef {
-    if (skill instanceof PersonalSkill) {
-      return { type: 'personal', userId: skill.userId };
+    // A plain copy has lost its class and with it its owner: deny access.
+    if (!(skill instanceof AbstractSkill)) {
+      throw new SkillNotFoundError((skill as Skill).id);
     }
-    if (skill instanceof WorkspaceSkill) {
-      return { type: 'workspace', workspaceId: skill.workspaceId };
-    }
-    if (skill instanceof TeamSkill) {
-      return { type: 'team', teamId: skill.teamId };
-    }
-    if (skill instanceof OrgSkill) {
-      return { type: 'org', orgId: skill.orgId };
-    }
-    throw new SkillNotFoundError((skill as Skill).id);
+    return skill.owner;
   }
 
   /**

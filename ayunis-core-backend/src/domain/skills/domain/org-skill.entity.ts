@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { ResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import {
   AbstractCollectiveSkill,
   type CollectiveSkillParams,
@@ -10,6 +11,10 @@ export class OrgSkill extends AbstractCollectiveSkill {
   constructor(params: CollectiveSkillParams & { orgId: UUID }) {
     super(params);
     this.orgId = params.orgId;
+  }
+
+  get owner(): ResourceOwnerRef {
+    return { type: 'org', orgId: this.orgId };
   }
 
   withUpdates(params: Partial<CollectiveSkillParams>): OrgSkill {

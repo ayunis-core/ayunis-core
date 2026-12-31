@@ -1,5 +1,9 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
+import {
+  isSameResourceOwner,
+  type ResourceOwnerRef,
+} from 'src/domain/ownership/domain/resource-owner';
 
 /**
  * Valid skill names: any printable characters (no control characters).
@@ -73,5 +77,17 @@ export abstract class AbstractSkill {
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }
+
+  abstract get owner(): ResourceOwnerRef;
+
+  isOwnedBy(owner: ResourceOwnerRef): boolean {
+    return isSameResourceOwner(this.owner, owner);
+  }
+
+  /** Expects that the user may read the knowledge base. */
+  canLinkKnowledgeBase(knowledgeBaseOwner: ResourceOwnerRef): boolean {
+    return this.isOwnedBy(knowledgeBaseOwner);
+  }
+
   abstract withUpdates(params: Partial<SkillParams>): AbstractSkill;
 }

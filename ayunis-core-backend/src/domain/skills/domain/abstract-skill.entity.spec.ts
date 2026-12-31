@@ -1,5 +1,8 @@
+import type { ResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
+import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 
 import type { UUID } from 'crypto';
@@ -131,6 +134,47 @@ describe('Skill Entity', () => {
 
     expect(skill.knowledgeBaseIds).toEqual(knowledgeBaseIds);
     expect(skill.knowledgeBaseIds).toHaveLength(2);
+  });
+
+  describe('linking knowledge bases', () => {
+    const id = '555e4567-e89b-12d3-a456-426614174000' as UUID;
+    const otherId = '666e4567-e89b-12d3-a456-426614174000' as UUID;
+    const params = { name: 'Skill', shortDescription: '', instructions: '' };
+    const owners: Record<string, ResourceOwnerRef> = {
+      user: { type: 'personal', userId: id },
+      'other user': { type: 'personal', userId: otherId },
+      workspace: { type: 'workspace', workspaceId: id },
+      'other workspace': { type: 'workspace', workspaceId: otherId },
+      team: { type: 'team', teamId: id },
+      'other team': { type: 'team', teamId: otherId },
+      org: { type: 'org', orgId: id },
+      'other org': { type: 'org', orgId: otherId },
+    };
+
+    it.each([
+      {
+        skill: new PersonalSkill({ ...params, userId: id }),
+        linkable: ['user', 'other user'],
+      },
+      {
+        skill: new WorkspaceSkill({ ...params, workspaceId: id }),
+        linkable: ['workspace'],
+      },
+      {
+        skill: new TeamSkill({ ...params, teamId: id }),
+        linkable: ['team'],
+      },
+      { skill: new OrgSkill({ ...params, orgId: id }), linkable: ['org'] },
+    ])(
+      'lets a skill use only knowledge bases of these owners: $linkable',
+      ({ skill, linkable }) => {
+        expect(
+          Object.keys(owners).filter((key) =>
+            skill.canLinkKnowledgeBase(owners[key]),
+          ),
+        ).toEqual(linkable);
+      },
+    );
   });
 
   describe('name validation', () => {
