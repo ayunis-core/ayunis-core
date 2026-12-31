@@ -14,8 +14,9 @@ Business rules are in `domain/` (AYC-2744):
 - `model-mode-resolution.ts`: which models a mode accepts (`isModelAllowedInMode`), which one it resolves to, and which one a chat binds or settings show.
 - `default-model-selection.ts`: the order of the default levels and of several teams' defaults, what a stored default selects, and the Auto and alphabetical fallback.
 - `team-grants.ts`: how the grants of several override teams combine (`mergeTeamGrants`, `selectTeamImageModel`).
+- `permitted-model-rules.ts`: how many models an org or team must keep and may have. The team image limit is applied under the team's lock in `LocalPermittedModelsRepository`.
 
-Errors the domain throws are in `domain/models.errors.ts`.
+Errors the domain throws are in `domain/models.errors.ts` and `domain/team-permitted-model.errors.ts`.
 
 ## Terms
 
@@ -40,7 +41,7 @@ Errors the domain throws are in `domain/models.errors.ts`.
 
 ## Application Services
 
-- **ModelPolicyService** (`application/services/model-policy.service.ts`): Enforces permitted-model policy invariants. Validates that image-generation models only use supported providers (Azure), and enforces at most one org-scoped permitted embedding model and one org-scoped image-generation model per org via `assertSingleModelPerOrg` (invoked by `CreatePermittedModelUseCase` before persisting; team-scoped grants are exempt).
+- **ModelPolicyService** (`application/services/model-policy.service.ts`): Enforces permitted-model policy invariants. Validates that image-generation models only use supported providers (Azure), and loads what `domain/permitted-model-rules.ts` needs to allow at most one org-scoped permitted embedding model and one org-scoped image-generation model per org (`assertSingleModelPerOrg`, invoked by `CreatePermittedModelUseCase` before persisting; team-scoped grants are exempt).
 - **ModelConfigurationService** (`application/services/model-configuration.service.ts`): Centralizes whether a catalog model is active and its provider credentials are configured. The admin model lists and team-grant creation use the same policy. An embedding model counts as configured when the embeddings module can embed with its provider (`GetAvailableProvidersUseCase`), since embeddings handlers have their own configuration (Ayunis embeds through ayunis-inference, not the chat models' `AYUNIS_BASE_URL`).
 - **TeamPermittedModelValidatorService** (`application/services/team-permitted-model-validator.service.ts`): Validates team ownership and org-scoping for team-scoped permitted model operations.
 - **DefaultModelSelectionService** (`application/services/default-model-selection.service.ts`): Loads the default chain user → team → org → Auto → alphabetical level by level, each level being one stored model or mode, and stops at the first usable one; `domain/default-model-selection.ts` decides; used by `GetDefaultModelUseCase` and `GetDefaultModelSelectionUseCase`.

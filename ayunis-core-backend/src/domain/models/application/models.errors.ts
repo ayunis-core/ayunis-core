@@ -98,28 +98,6 @@ export class PermittedModelDeletionFailedError extends ModelError {
   }
 }
 
-export class CannotDeleteDefaultModelError extends ModelError {
-  constructor(modelId?: string, metadata?: ErrorMetadata) {
-    super(
-      `Cannot delete the default model. Please set another model as default first.`,
-      ModelErrorCode.CANNOT_DELETE_DEFAULT_MODEL,
-      400,
-      { ...metadata, modelId },
-    );
-  }
-}
-
-export class CannotDeleteLastModelError extends ModelError {
-  constructor(metadata?: ErrorMetadata) {
-    super(
-      `Cannot delete the last permitted language model in an organization.`,
-      ModelErrorCode.CANNOT_DELETE_LAST_MODEL,
-      400,
-      metadata,
-    );
-  }
-}
-
 export class ModelInvalidInputError extends ModelError {
   constructor(reason: string, metadata?: ErrorMetadata) {
     super(
@@ -297,26 +275,6 @@ export class ModelStillPermittedError extends ModelError {
     );
   }
 }
-export class MultipleEmbeddingModelsNotAllowedError extends ModelError {
-  constructor(metadata?: ErrorMetadata) {
-    super(
-      'Multiple embedding models are not allowed',
-      ModelErrorCode.MULTIPLE_EMBEDDING_MODELS_NOT_ALLOWED,
-      400,
-      metadata,
-    );
-  }
-}
-export class MultipleImageGenerationModelsNotAllowedError extends ModelError {
-  constructor(metadata?: ErrorMetadata) {
-    super(
-      'Multiple image-generation models are not allowed',
-      ModelErrorCode.MULTIPLE_IMAGE_GENERATION_MODELS_NOT_ALLOWED,
-      400,
-      metadata,
-    );
-  }
-}
 export class ImageGenerationModelProviderNotSupportedError extends ModelError {
   constructor(provider: ModelProvider, metadata?: ErrorMetadata) {
     super(
@@ -332,26 +290,6 @@ export class DuplicatePermittedModelError extends ModelError {
     super(
       `Model '${modelId}' is already permitted for org '${orgId}'`,
       ModelErrorCode.DUPLICATE_PERMITTED_MODEL,
-      409,
-      metadata,
-    );
-  }
-}
-export class DuplicateTeamPermittedModelError extends ModelError {
-  constructor(teamId: UUID, modelId: UUID, metadata?: ErrorMetadata) {
-    super(
-      `Model '${modelId}' is already permitted for team '${teamId}'`,
-      ModelErrorCode.DUPLICATE_TEAM_PERMITTED_MODEL,
-      409,
-      metadata,
-    );
-  }
-}
-export class MultipleTeamImageGenerationModelsNotAllowedError extends ModelError {
-  constructor(teamId: UUID, metadata?: ErrorMetadata) {
-    super(
-      `Team '${teamId}' can only be granted one image-generation model`,
-      ModelErrorCode.MULTIPLE_TEAM_IMAGE_GENERATION_MODELS_NOT_ALLOWED,
       409,
       metadata,
     );

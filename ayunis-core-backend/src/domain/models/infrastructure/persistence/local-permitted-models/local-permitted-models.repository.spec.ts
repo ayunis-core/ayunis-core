@@ -4,7 +4,7 @@ import { QueryFailedError, type EntityManager, type Repository } from 'typeorm';
 import {
   DuplicateTeamPermittedModelError,
   MultipleTeamImageGenerationModelsNotAllowedError,
-} from 'src/domain/models/application/models.errors';
+} from 'src/domain/models/domain/models.errors';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import {
