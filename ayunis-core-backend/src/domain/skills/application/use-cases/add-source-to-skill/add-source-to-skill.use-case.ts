@@ -4,11 +4,9 @@ import { SkillRepository } from 'src/domain/skills/application/ports/skill.repos
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
   SkillNotFoundError,
-  SkillSourceAlreadyAssignedError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
 import { AddSourceToSkillCommand } from './add-source-to-skill.command';
 
 @Injectable()
@@ -26,15 +24,6 @@ export class AddSourceToSkillUseCase {
     const skill = await this.repository.findById(command.skillId);
     if (!skill) throw new SkillNotFoundError(command.skillId);
     await this.authorization.requireWrite(skill);
-    if (skill.sourceIds.includes(command.sourceId)) {
-      throw new SkillSourceAlreadyAssignedError(command.sourceId);
-    }
-    assertSkillHasSourceCapacity(skill.sourceIds);
-    return this.repository.update(
-      skill.withUpdates({
-        sourceIds: [...skill.sourceIds, command.sourceId],
-      }),
-      skill,
-    );
+    return this.repository.update(skill.withSource(command.sourceId), skill);
   }
 }

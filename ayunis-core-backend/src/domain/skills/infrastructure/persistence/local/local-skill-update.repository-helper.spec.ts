@@ -4,10 +4,8 @@ import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity'
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import {
-  SkillSourceLimitExceededError,
-  SkillNotFoundError,
-} from 'src/domain/skills/application/skills.errors';
+import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
+import { SkillSourceLimitExceededError } from 'src/domain/skills/domain/skills.errors';
 import { SkillsConstants } from 'src/domain/skills/domain/skills.constants';
 import { SkillMapper } from './mappers/skill.mapper';
 import { updateSkill } from './local-skill-update.repository-helper';

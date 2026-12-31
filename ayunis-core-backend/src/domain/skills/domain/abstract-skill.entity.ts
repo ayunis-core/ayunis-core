@@ -4,6 +4,14 @@ import {
   isSameResourceOwner,
   type ResourceOwnerRef,
 } from 'src/domain/ownership/domain/resource-owner';
+import { assertSourceCapacity } from './skill-source-capacity';
+import {
+  SkillKnowledgeBaseAlreadyAssignedError,
+  SkillKnowledgeBaseNotAssignedError,
+  SkillMcpIntegrationAlreadyAssignedError,
+  SkillMcpIntegrationNotAssignedError,
+  SkillSourceAlreadyAssignedError,
+} from './skills.errors';
 
 /**
  * Valid skill names: any printable characters (no control characters).
@@ -90,4 +98,57 @@ export abstract class AbstractSkill {
   }
 
   abstract withUpdates(params: Partial<SkillParams>): AbstractSkill;
+
+  withSource(sourceId: UUID): this {
+    if (this.sourceIds.includes(sourceId)) {
+      throw new SkillSourceAlreadyAssignedError(sourceId);
+    }
+    assertSourceCapacity(this.sourceIds);
+    return this.withUpdates({
+      sourceIds: [...this.sourceIds, sourceId],
+    }) as this;
+  }
+
+  /** Expects that `canLinkKnowledgeBase` allowed the link. */
+  withKnowledgeBase(knowledgeBaseId: UUID): this {
+    if (this.knowledgeBaseIds.includes(knowledgeBaseId)) {
+      throw new SkillKnowledgeBaseAlreadyAssignedError(knowledgeBaseId);
+    }
+    return this.withUpdates({
+      knowledgeBaseIds: [...this.knowledgeBaseIds, knowledgeBaseId],
+      updatedAt: new Date(),
+    }) as this;
+  }
+
+  withoutKnowledgeBase(knowledgeBaseId: UUID): this {
+    if (!this.knowledgeBaseIds.includes(knowledgeBaseId)) {
+      throw new SkillKnowledgeBaseNotAssignedError(knowledgeBaseId);
+    }
+    return this.withUpdates({
+      knowledgeBaseIds: this.knowledgeBaseIds.filter(
+        (id) => id !== knowledgeBaseId,
+      ),
+      updatedAt: new Date(),
+    }) as this;
+  }
+
+  withMcpIntegration(integrationId: UUID): this {
+    if (this.mcpIntegrationIds.includes(integrationId)) {
+      throw new SkillMcpIntegrationAlreadyAssignedError(integrationId);
+    }
+    return this.withUpdates({
+      mcpIntegrationIds: [...this.mcpIntegrationIds, integrationId],
+    }) as this;
+  }
+
+  withoutMcpIntegration(integrationId: UUID): this {
+    if (!this.mcpIntegrationIds.includes(integrationId)) {
+      throw new SkillMcpIntegrationNotAssignedError(integrationId);
+    }
+    return this.withUpdates({
+      mcpIntegrationIds: this.mcpIntegrationIds.filter(
+        (id) => id !== integrationId,
+      ),
+    }) as this;
+  }
 }

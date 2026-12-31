@@ -9,7 +9,6 @@ import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
-  SkillKnowledgeBaseAlreadyAssignedError,
   SkillKnowledgeBaseNotFoundError,
   SkillNotFoundError,
   UnexpectedSkillError,
@@ -35,14 +34,10 @@ export class AssignKnowledgeBaseToSkillUseCase {
     if (!skill) throw new SkillNotFoundError(command.skillId);
     await this.authorization.requireWrite(skill);
     await this.assertKnowledgeBaseCanBeAssigned(skill, command.knowledgeBaseId);
-    if (skill.knowledgeBaseIds.includes(command.knowledgeBaseId)) {
-      throw new SkillKnowledgeBaseAlreadyAssignedError(command.knowledgeBaseId);
-    }
-    const updated = skill.withUpdates({
-      knowledgeBaseIds: [...skill.knowledgeBaseIds, command.knowledgeBaseId],
-      updatedAt: new Date(),
-    });
-    return this.repository.update(updated, skill);
+    return this.repository.update(
+      skill.withKnowledgeBase(command.knowledgeBaseId),
+      skill,
+    );
   }
 
   private async assertKnowledgeBaseCanBeAssigned(

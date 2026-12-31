@@ -12,7 +12,6 @@ import { ContextService } from 'src/common/context/services/context.service';
 
 import {
   SkillMcpIntegrationNotFoundError,
-  SkillMcpIntegrationAlreadyAssignedError,
   SkillMcpIntegrationDisabledError,
   SkillMcpIntegrationWrongOrganizationError,
   UnexpectedSkillError,
@@ -53,15 +52,10 @@ export class AssignMcpIntegrationToSkillUseCase {
 
     await this.assertIntegrationCanBeAssigned(command.integrationId, orgId);
 
-    if (skill.mcpIntegrationIds.includes(command.integrationId)) {
-      throw new SkillMcpIntegrationAlreadyAssignedError(command.integrationId);
-    }
-
-    const updatedSkill = skill.withUpdates({
-      mcpIntegrationIds: [...skill.mcpIntegrationIds, command.integrationId],
-    });
-
-    return await this.skillRepository.update(updatedSkill, skill);
+    return await this.skillRepository.update(
+      skill.withMcpIntegration(command.integrationId),
+      skill,
+    );
   }
 
   private async assertIntegrationCanBeAssigned(

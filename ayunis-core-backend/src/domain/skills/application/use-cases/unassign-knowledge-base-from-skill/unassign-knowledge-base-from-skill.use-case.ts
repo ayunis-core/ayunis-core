@@ -4,7 +4,6 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
-  SkillKnowledgeBaseNotAssignedError,
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
@@ -31,15 +30,9 @@ export class UnassignKnowledgeBaseFromSkillUseCase {
     const skill = await this.repository.findById(command.skillId);
     if (!skill) throw new SkillNotFoundError(command.skillId);
     await this.authorization.requireWrite(skill);
-    if (!skill.knowledgeBaseIds.includes(command.knowledgeBaseId)) {
-      throw new SkillKnowledgeBaseNotAssignedError(command.knowledgeBaseId);
-    }
-    const updated = skill.withUpdates({
-      knowledgeBaseIds: skill.knowledgeBaseIds.filter(
-        (id) => id !== command.knowledgeBaseId,
-      ),
-      updatedAt: new Date(),
-    });
-    return this.repository.update(updated, skill);
+    return this.repository.update(
+      skill.withoutKnowledgeBase(command.knowledgeBaseId),
+      skill,
+    );
   }
 }

@@ -13,7 +13,7 @@ import {
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
+import { assertSourceCapacity } from 'src/domain/skills/domain/skill-source-capacity';
 import { CreateSkillSourceUploadCommand } from './create-skill-source-upload.command';
 
 @Injectable()
@@ -37,7 +37,7 @@ export class CreateSkillSourceUploadUseCase {
     const skill = await this.skillRepository.findById(command.skillId);
     if (!skill) throw new SkillNotFoundError(command.skillId);
     await this.authorization.requireWrite(skill);
-    assertSkillHasSourceCapacity(skill.sourceIds);
+    assertSourceCapacity(skill.sourceIds);
     return this.createSession.execute(
       new CreateSourceUploadSessionCommand({
         targetType: SourceUploadTargetType.SKILL,

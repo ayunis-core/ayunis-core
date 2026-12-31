@@ -11,7 +11,7 @@ import {
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
+import { assertSourceCapacity } from 'src/domain/skills/domain/skill-source-capacity';
 import { AddSourceToSkillUseCase } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.use-case';
 import { AddSourceToSkillCommand } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.command';
 import { CompleteSkillSourceUploadCommand } from './complete-skill-source-upload.command';
@@ -45,7 +45,7 @@ export class CompleteSkillSourceUploadUseCase {
         targetType: SourceUploadTargetType.SKILL,
         targetId: skill.id,
         ensureCapacityFor: (sourceCount) =>
-          assertSkillHasSourceCapacity(skill.sourceIds, sourceCount),
+          assertSourceCapacity(skill.sourceIds, sourceCount),
         attach: async (sources) => {
           updatedSkill = await this.attachSources(skill, sources);
         },

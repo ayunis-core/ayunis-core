@@ -10,11 +10,13 @@ Rules about one skill are methods on it:
 
 - `owner` (a `ResourceOwnerRef`, defined per subclass) and `isOwnedBy`.
 - `canLinkKnowledgeBase`: only knowledge bases of the same owner; a personal skill may use any personal knowledge base the user can read.
+- `withSource`, `withKnowledgeBase` and `withMcpIntegration` (nothing is linked twice), `withoutKnowledgeBase` and `withoutMcpIntegration` (only linked ones can be removed). Like `withUpdates` they return a changed copy.
 
 The other rules are functions in `domain/`:
 
 - `skill-owner-change.ts` (`planOwnerChange`): what a skill keeps when it moves, which state it takes over and which links it loses.
 - `skill-pinning.ts` (`assertPinnable`, `initialSkillState`): only active skills can be pinned, and a skill pinned on creation starts active. The repository repeats the check in its atomic update.
+- `skill-source-capacity.ts` (`assertSourceCapacity`): at most 20 sources. `withSource` uses it, uploads check it before any processing starts, and the repository repeats it under the row lock.
 
 Errors these rules throw live in `domain/skills.errors.ts`, the others in `application/skills.errors.ts`.
 

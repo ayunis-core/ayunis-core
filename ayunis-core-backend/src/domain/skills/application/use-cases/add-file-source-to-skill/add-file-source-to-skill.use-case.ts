@@ -31,7 +31,7 @@ import {
   UnsupportedFileTypeError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
+import { assertSourceCapacity } from 'src/domain/skills/domain/skill-source-capacity';
 import { AddSourceToSkillUseCase } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.use-case';
 import { AddSourceToSkillCommand } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.command';
 import { AddFileSourceToSkillCommand } from './add-file-source-to-skill.command';
@@ -69,7 +69,7 @@ export class AddFileSourceToSkillUseCase {
     file: UploadedFileRef,
   ): Promise<Skill> {
     const detectedType = detectFileType(file.mimetype, file.originalname);
-    assertSkillHasSourceCapacity(skill.sourceIds);
+    assertSourceCapacity(skill.sourceIds);
 
     if (isDocumentSourceFile(detectedType)) {
       return this.addDocumentSource(skill, file, detectedType);
@@ -121,7 +121,7 @@ export class AddFileSourceToSkillUseCase {
         // the real count so an oversized upload is rejected before any
         // sources, storage objects, or jobs exist.
         ensureCapacityFor: (sourceCount) =>
-          assertSkillHasSourceCapacity(skill.sourceIds, sourceCount),
+          assertSourceCapacity(skill.sourceIds, sourceCount),
       }),
     );
     return this.attachOrCompensate(skill, sources);

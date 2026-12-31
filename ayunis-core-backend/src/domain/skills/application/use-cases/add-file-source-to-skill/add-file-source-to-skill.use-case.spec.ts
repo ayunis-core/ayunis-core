@@ -17,10 +17,8 @@ import type { StartDataSourceProcessingUseCase } from 'src/domain/sources/applic
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
-import {
-  SkillSourceLimitExceededError,
-  UnsupportedFileTypeError,
-} from 'src/domain/skills/application/skills.errors';
+import { UnsupportedFileTypeError } from 'src/domain/skills/application/skills.errors';
+import { SkillSourceLimitExceededError } from 'src/domain/skills/domain/skills.errors';
 import { SkillsConstants } from 'src/domain/skills/domain/skills.constants';
 
 import type { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
