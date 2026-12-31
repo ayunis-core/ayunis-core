@@ -42,7 +42,7 @@ export class SetTeamDefaultModelUseCase {
       if (!(permittedModel instanceof PermittedLanguageModel)) {
         throw new NotALanguageModelError(permittedModel.model.id);
       }
-      if (permittedModel.model.isArchived) {
+      if (!permittedModel.canBeTeamDefault(command.teamId)) {
         throw new PermittedModelNotFoundError(command.permittedModelId);
       }
 

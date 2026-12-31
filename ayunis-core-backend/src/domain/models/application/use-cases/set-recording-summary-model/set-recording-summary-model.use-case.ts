@@ -11,7 +11,6 @@ import { AnonymousOnlySummaryModelError } from 'src/domain/models/application/re
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository.port';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { SetRecordingSummaryModelCommand } from './set-recording-summary-model.command';
 
 @Injectable()
@@ -46,7 +45,6 @@ export class SetRecordingSummaryModelUseCase {
     return permittedModel;
   }
 
-  /** Summaries are org-wide, so team grants are not selectable. */
   private async findSelectable(
     orgId: UUID,
     permittedModelId: UUID,
@@ -54,10 +52,10 @@ export class SetRecordingSummaryModelUseCase {
     const permittedModel = await this.permittedModelsRepository.findOneLanguage(
       { id: permittedModelId, orgId },
     );
-    if (permittedModel?.scope !== PermittedModelScope.ORG) {
+    if (!permittedModel?.canBeOrgDefault()) {
       throw new PermittedModelNotFoundError(permittedModelId);
     }
-    if (permittedModel.anonymousOnly) {
+    if (!permittedModel.canSummarizeRecordings()) {
       throw new AnonymousOnlySummaryModelError(permittedModelId);
     }
     return permittedModel;

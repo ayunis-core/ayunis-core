@@ -1,5 +1,4 @@
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
-import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { Injectable, Logger } from '@nestjs/common';
 import { SetOrgDefaultLanguageModelCommand } from './set-org-default-language-model.command';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
@@ -74,10 +73,7 @@ export class SetOrgDefaultLanguageModelUseCase {
       id: command.permittedModelId,
       orgId: command.orgId,
     });
-    // An org default must be an active, organization-wide grant.
-    if (model?.scope === PermittedModelScope.ORG && !model.model.isArchived) {
-      return model;
-    }
+    if (model?.canBeOrgDefault()) return model;
     this.logger.error(
       { permittedModelId: command.permittedModelId, orgId: command.orgId },
       'Permitted model not found',

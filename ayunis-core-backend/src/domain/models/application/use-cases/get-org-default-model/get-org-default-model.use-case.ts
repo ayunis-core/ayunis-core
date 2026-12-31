@@ -28,7 +28,7 @@ export class GetOrgDefaultModelUseCase {
       orgId: query.orgId,
     });
     const orgDefaultModel =
-      selection?.kind === 'model' && !selection.permittedModel.model.isArchived
+      selection?.kind === 'model' && selection.permittedModel.canBeOrgDefault()
         ? selection.permittedModel
         : null;
 

@@ -92,6 +92,22 @@ export class PermittedLanguageModel extends PermittedModel {
     super(params);
     this.model = params.model;
   }
+
+  canBeOrgDefault(): boolean {
+    return this.scope === PermittedModelScope.ORG && !this.model.isArchived;
+  }
+
+  canBeTeamDefault(teamId: UUID): boolean {
+    return this.scopeId === teamId && !this.model.isArchived;
+  }
+
+  /**
+   * Summaries are org-wide, and transcripts are not anonymized, so an
+   * anonymous-only model must not receive them.
+   */
+  canSummarizeRecordings(): boolean {
+    return this.canBeOrgDefault() && !this.anonymousOnly;
+  }
 }
 
 export class PermittedEmbeddingModel extends PermittedModel {
