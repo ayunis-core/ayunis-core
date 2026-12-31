@@ -1,10 +1,5 @@
-import type { UUID } from 'crypto';
+import type { UserCreditAllowance } from 'src/iam/credit-limits/domain/effective-user-limit';
 import type { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
-
-export interface UserCreditAllowance {
-  userId: UUID;
-  monthlyCredits: number;
-}
 
 export function selectUserCreditLimits(
   limits: UserCreditLimit[],

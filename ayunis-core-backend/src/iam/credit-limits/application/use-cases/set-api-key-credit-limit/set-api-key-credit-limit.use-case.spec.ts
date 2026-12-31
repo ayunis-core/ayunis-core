@@ -3,10 +3,8 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { ListApiKeysByOrgUseCase } from 'src/iam/api-keys/application/use-cases/list-api-keys-by-org/list-api-keys-by-org.use-case';
 import { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
-import {
-  CreditLimitTargetNotFoundError,
-  InvalidCreditLimitError,
-} from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditLimitTargetNotFoundError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import { InvalidCreditLimitError } from 'src/iam/credit-limits/domain/credit-limit.errors';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import {
   anApiKeyCreditLimit,

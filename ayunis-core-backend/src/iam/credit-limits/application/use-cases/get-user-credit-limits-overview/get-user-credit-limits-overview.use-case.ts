@@ -13,7 +13,8 @@ import { GetMonthlyCreditUsageForUsersQuery } from 'src/domain/usage/application
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import type { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
 import { selectUserCreditLimits } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';
-import type { UserCreditAllowance } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';
+import type { UserCreditAllowance } from 'src/iam/credit-limits/domain/effective-user-limit';
+import { defaultLimitedUsers } from 'src/iam/credit-limits/domain/effective-user-limit';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetUserCreditLimitsOverviewQuery } from './get-user-credit-limits-overview.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';
@@ -56,18 +57,10 @@ export class GetUserCreditLimitsOverviewUseCase {
       return [];
     }
 
-    const individuallyLimited = new Set(
-      individualLimits.map((limit) => limit.userId),
-    );
     const userIds = await this.findAllUserIdsByOrgIdUseCase.execute(
       new FindAllUserIdsByOrgIdQuery(orgId),
     );
-    return userIds
-      .filter((userId) => !individuallyLimited.has(userId))
-      .map((userId) => ({
-        userId,
-        monthlyCredits: defaultLimit.monthlyCredits,
-      }));
+    return defaultLimitedUsers(userIds, individualLimits, defaultLimit);
   }
 
   private async enrich(

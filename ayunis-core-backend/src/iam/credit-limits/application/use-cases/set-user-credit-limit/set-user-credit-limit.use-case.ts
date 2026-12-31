@@ -2,13 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
+import { assertMonthlyCredits } from 'src/iam/credit-limits/domain/credit-limit.entity';
 import { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
 import {
   CreditLimitTargetNotFoundError,
-  InvalidCreditLimitError,
   UnexpectedCreditLimitError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { isNonNegativeFinite } from 'src/common/util/number.util';
 import { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';
 import { FindUsersByIdsQuery } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.query';
 import { SetUserCreditLimitCommand } from './set-user-credit-limit.command';
@@ -26,12 +25,7 @@ export class SetUserCreditLimitUseCase {
 
   async execute(command: SetUserCreditLimitCommand): Promise<UserCreditLimit> {
     const orgId = getRequiredOrgId(this.contextService);
-    if (!isNonNegativeFinite(command.monthlyCredits)) {
-      throw new InvalidCreditLimitError(
-        'monthlyCredits must be a number greater than or equal to 0',
-        { monthlyCredits: command.monthlyCredits },
-      );
-    }
+    assertMonthlyCredits(command.monthlyCredits);
 
     this.logger.log(
       {

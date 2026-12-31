@@ -2,12 +2,9 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { Injectable, Logger } from '@nestjs/common';
 import { ContextService } from 'src/common/context/services/context.service';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
+import { assertMonthlyCredits } from 'src/iam/credit-limits/domain/credit-limit.entity';
 import { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';
-import {
-  InvalidCreditLimitError,
-  UnexpectedCreditLimitError,
-} from 'src/iam/credit-limits/application/credit-limits.errors';
-import { isNonNegativeFinite } from 'src/common/util/number.util';
+import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get-team.use-case';
 import { GetTeamQuery } from 'src/iam/teams/application/use-cases/get-team/get-team.query';
 import { SetTeamCreditLimitCommand } from './set-team-credit-limit.command';
@@ -26,12 +23,7 @@ export class SetTeamCreditLimitUseCase {
   @HandleUnexpectedErrors(UnexpectedCreditLimitError)
   async execute(command: SetTeamCreditLimitCommand): Promise<TeamCreditLimit> {
     const orgId = getRequiredOrgId(this.contextService, command.orgId);
-    if (!isNonNegativeFinite(command.monthlyCredits)) {
-      throw new InvalidCreditLimitError(
-        'monthlyCredits must be a number greater than or equal to 0',
-        { monthlyCredits: command.monthlyCredits },
-      );
-    }
+    assertMonthlyCredits(command.monthlyCredits);
 
     this.logger.log(
       {
