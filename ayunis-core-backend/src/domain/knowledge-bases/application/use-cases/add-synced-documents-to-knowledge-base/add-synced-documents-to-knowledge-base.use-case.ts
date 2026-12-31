@@ -7,7 +7,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
-import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
+import { remainingCapacity } from 'src/domain/knowledge-bases/domain/knowledge-base-capacity';
 import { CreateProcessingFileSourcesCommand } from 'src/domain/sources/application/use-cases/create-processing-file-sources/create-processing-file-sources.command';
 import { CreateProcessingFileSourcesUseCase } from 'src/domain/sources/application/use-cases/create-processing-file-sources/create-processing-file-sources.use-case';
 import type { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
@@ -48,7 +48,7 @@ export class AddSyncedDocumentsToKnowledgeBaseUseCase {
       if (!knowledgeBase) throw new KnowledgeBaseNotFoundError(knowledgeBaseId);
       const count =
         await this.repository.countSourcesByKnowledgeBaseId(knowledgeBaseId);
-      const room = Math.max(0, KnowledgeBasesConstants.MAX_SOURCES - count);
+      const room = remainingCapacity(count);
       if (room === 0) return [];
       return this.createSources.execute(
         new CreateProcessingFileSourcesCommand(

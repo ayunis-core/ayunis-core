@@ -1,3 +1,4 @@
+import type { ResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import {
   AbstractCollectiveKnowledgeBase,
   type CollectiveKnowledgeBaseParams,
@@ -7,5 +8,9 @@ import {
 export class OrgKnowledgeBase extends AbstractCollectiveKnowledgeBase {
   constructor(params: CollectiveKnowledgeBaseParams) {
     super(params);
+  }
+
+  get owner(): ResourceOwnerRef {
+    return { type: 'org', orgId: this.orgId };
   }
 }

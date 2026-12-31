@@ -4,15 +4,12 @@ import {
   KnowledgeBaseNotFoundError,
   KnowledgeBaseOwnerChangeNotAllowedError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { AbstractKnowledgeBase } from 'src/domain/knowledge-bases/domain/abstract-knowledge-base.entity';
 import type {
   KnowledgeBase,
   NonWorkspaceKnowledgeBase,
 } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
-import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
-import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
-import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner.model';
+import type { ResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
 import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
@@ -68,18 +65,10 @@ export class KnowledgeBaseAccessService extends ResourceAccessService<
   }
 
   ownerOf(knowledgeBase: KnowledgeBase): ResourceOwnerRef {
-    if (knowledgeBase instanceof PersonalKnowledgeBase) {
-      return { type: 'personal', userId: knowledgeBase.userId };
+    // A plain copy has lost its class and with it its owner: deny access.
+    if (!(knowledgeBase instanceof AbstractKnowledgeBase)) {
+      throw new KnowledgeBaseNotFoundError((knowledgeBase as KnowledgeBase).id);
     }
-    if (knowledgeBase instanceof WorkspaceKnowledgeBase) {
-      return { type: 'workspace', workspaceId: knowledgeBase.workspaceId };
-    }
-    if (knowledgeBase instanceof TeamKnowledgeBase) {
-      return { type: 'team', teamId: knowledgeBase.teamId };
-    }
-    if (knowledgeBase instanceof OrgKnowledgeBase) {
-      return { type: 'org', orgId: knowledgeBase.orgId };
-    }
-    throw new KnowledgeBaseNotFoundError((knowledgeBase as KnowledgeBase).id);
+    return knowledgeBase.owner;
   }
 }

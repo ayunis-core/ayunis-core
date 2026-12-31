@@ -6,9 +6,9 @@ import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   KnowledgeBaseNotFoundError,
-  KnowledgeBaseSourceLimitExceededError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { assertCapacityFor } from 'src/domain/knowledge-bases/domain/knowledge-base-capacity';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import {
   type CreatedSourceUpload,
@@ -60,10 +60,6 @@ export class CreateKnowledgeBaseUploadUseCase {
     await this.access.requireWrite(knowledgeBase);
     const count =
       await this.repository.countSourcesByKnowledgeBaseId(knowledgeBaseId);
-    if (count >= KnowledgeBasesConstants.MAX_SOURCES) {
-      throw new KnowledgeBaseSourceLimitExceededError(
-        KnowledgeBasesConstants.MAX_SOURCES,
-      );
-    }
+    assertCapacityFor(count, 1);
   }
 }

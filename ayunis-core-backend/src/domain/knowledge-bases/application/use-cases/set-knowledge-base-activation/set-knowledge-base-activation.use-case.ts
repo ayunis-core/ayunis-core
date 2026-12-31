@@ -48,8 +48,7 @@ export class SetKnowledgeBaseActivationUseCase {
 
     if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) {
       await this.access.requireWrite(knowledgeBase);
-      knowledgeBase.isActive = command.isActive;
-      knowledgeBase.updatedAt = new Date();
+      knowledgeBase.setActive(command.isActive);
       return this.repository.save(knowledgeBase);
     }
     if (knowledgeBase instanceof PersonalKnowledgeBase) {

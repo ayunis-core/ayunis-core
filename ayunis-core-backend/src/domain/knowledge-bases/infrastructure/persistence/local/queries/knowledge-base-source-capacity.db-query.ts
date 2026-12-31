@@ -1,10 +1,7 @@
 import type { UUID } from 'crypto';
 import { Not, type EntityManager } from 'typeorm';
-import {
-  KnowledgeBaseNotFoundError,
-  KnowledgeBaseSourceLimitExceededError,
-} from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
+import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { assertCapacityFor } from 'src/domain/knowledge-bases/domain/knowledge-base-capacity';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
 import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 
@@ -25,9 +22,6 @@ export async function assignSourceWithinCapacity(
   const count = await sources.count({
     where: { knowledgeBaseId, id: Not(sourceId) },
   });
-  if (count >= KnowledgeBasesConstants.MAX_SOURCES)
-    throw new KnowledgeBaseSourceLimitExceededError(
-      KnowledgeBasesConstants.MAX_SOURCES,
-    );
+  assertCapacityFor(count, 1);
   await sources.update(sourceId, { knowledgeBaseId });
 }

@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import type { Source } from 'src/domain/sources/domain/source.entity';
 import {
   FileSource,
@@ -9,8 +8,6 @@ import {
 } from 'src/domain/sources/domain/sources/text-source.entity';
 import type { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
 import type { KnowledgeBaseDocumentResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-document-response.dto';
-import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
-import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 
 @Injectable()
 export class KnowledgeBaseDtoMapper {
@@ -33,18 +30,21 @@ export class KnowledgeBaseDtoMapper {
     };
   }
 
-  private toOwner(
-    entity: KnowledgeBase,
-  ): Pick<KnowledgeBaseResponseDto, 'ownerType' | 'workspaceId' | 'teamId'> {
-    if (entity instanceof PersonalKnowledgeBase)
-      return { ownerType: 'personal' };
-    if (entity instanceof WorkspaceKnowledgeBase) {
-      return { ownerType: 'workspace', workspaceId: entity.workspaceId };
+  private toOwner({
+    owner,
+  }: KnowledgeBase): Pick<
+    KnowledgeBaseResponseDto,
+    'ownerType' | 'workspaceId' | 'teamId'
+  > {
+    switch (owner.type) {
+      case 'workspace':
+        return { ownerType: 'workspace', workspaceId: owner.workspaceId };
+      case 'team':
+        return { ownerType: 'team', teamId: owner.teamId };
+      case 'personal':
+      case 'org':
+        return { ownerType: owner.type };
     }
-    if (entity instanceof TeamKnowledgeBase) {
-      return { ownerType: 'team', teamId: entity.teamId };
-    }
-    return { ownerType: 'org' };
   }
 
   toDocumentDto(source: Source): KnowledgeBaseDocumentResponseDto {

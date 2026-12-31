@@ -9,6 +9,7 @@ import {
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
+import { isKnowledgeBaseActive } from 'src/domain/knowledge-bases/domain/knowledge-base-activation';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { FindKnowledgeBaseQuery } from './find-knowledge-base.query';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -30,21 +31,19 @@ export class FindKnowledgeBaseUseCase {
     const knowledgeBase = await this.repository.findById(query.id);
     if (!knowledgeBase) throw new KnowledgeBaseNotFoundError(query.id);
     await this.readAccess.requireRead(knowledgeBase);
-    const [isActive, counts] = await Promise.all([
-      this.isActive(knowledgeBase),
+    const [hasActivation, counts] = await Promise.all([
+      this.hasActivation(knowledgeBase),
       this.repository.countSourcesByKnowledgeBaseIds([knowledgeBase.id]),
     ]);
     return {
       knowledgeBase,
-      isActive,
+      isActive: isKnowledgeBaseActive(knowledgeBase, hasActivation),
       documentCount: counts.get(knowledgeBase.id) ?? 0,
     };
   }
 
-  private async isActive(knowledgeBase: KnowledgeBase): Promise<boolean> {
-    if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) {
-      return knowledgeBase.isActive;
-    }
+  private async hasActivation(knowledgeBase: KnowledgeBase): Promise<boolean> {
+    if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) return false;
     if (knowledgeBase instanceof PersonalKnowledgeBase) {
       const { userId } = getRequiredUserContext(this.context);
       return this.repository.isActive(knowledgeBase.id, userId);

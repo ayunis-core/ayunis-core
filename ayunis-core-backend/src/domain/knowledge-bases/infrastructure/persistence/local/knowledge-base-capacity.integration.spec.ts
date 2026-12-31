@@ -10,7 +10,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
-import { KnowledgeBaseSourceLimitExceededError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { KnowledgeBaseSourceLimitExceededError } from 'src/domain/knowledge-bases/domain/knowledge-bases.errors';
 import { KnowledgeBaseRecord } from './schema/knowledge-base.record';
 import { LocalKnowledgeBaseRepository } from './local-knowledge-base.repository';
 

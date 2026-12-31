@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { ResourceOwner } from 'src/domain/ownership/application/models/resource-owner.model';
+import type { ResourceOwner } from 'src/domain/ownership/domain/resource-owner';
 import type { AbstractRecordingTemplateParams } from 'src/domain/recording-templates/domain/abstract-recording-template.entity';
 import type { BuiltInRecordingTemplate } from 'src/domain/recording-templates/domain/built-in-recording-template';
 import { OrgRecordingTemplate } from 'src/domain/recording-templates/domain/org-recording-template.entity';

@@ -10,9 +10,9 @@ import type { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/applica
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   KnowledgeBaseNotFoundError,
-  KnowledgeBaseSourceLimitExceededError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { KnowledgeBaseSourceLimitExceededError } from 'src/domain/knowledge-bases/domain/knowledge-bases.errors';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import type { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';

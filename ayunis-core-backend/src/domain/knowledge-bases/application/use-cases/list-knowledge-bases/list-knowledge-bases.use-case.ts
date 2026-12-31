@@ -17,8 +17,8 @@ import type { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/w
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { ListKnowledgeBasesQuery } from './list-knowledge-bases.query';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { AbstractCollectiveKnowledgeBase } from 'src/domain/knowledge-bases/domain/collective-knowledge-base.entity';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
+import { isKnowledgeBaseActive } from 'src/domain/knowledge-bases/domain/knowledge-base-activation';
 import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 
 const DEFAULT_OFFSET = 0;
@@ -87,16 +87,11 @@ export class ListKnowledgeBasesUseCase {
         .execute()
         .then((owners) => this.repository.findAllCollective(owners)),
     ]);
-    return this.unpaginated([
-      ...owned.map((knowledgeBase) => ({
-        knowledgeBase,
-        isActive: activeIds.has(knowledgeBase.id),
-      })),
-      ...collective.map((knowledgeBase) => ({
-        knowledgeBase,
-        isActive: knowledgeBase.isActive,
-      })),
-    ]);
+    return this.unpaginated(
+      [...owned, ...collective].map((knowledgeBase) =>
+        this.withActiveState(knowledgeBase, activeIds.has(knowledgeBase.id)),
+      ),
+    );
   }
 
   private async findPersonalPaginated(
@@ -113,13 +108,9 @@ export class ListKnowledgeBasesUseCase {
       options,
       owners,
     );
-    return this.mapPage(page, (knowledgeBase) => ({
-      knowledgeBase,
-      isActive:
-        knowledgeBase instanceof AbstractCollectiveKnowledgeBase
-          ? knowledgeBase.isActive
-          : activeIds.has(knowledgeBase.id),
-    }));
+    return this.mapPage(page, (knowledgeBase) =>
+      this.withActiveState(knowledgeBase, activeIds.has(knowledgeBase.id)),
+    );
   }
 
   private async findAllWorkspace(
@@ -132,10 +123,12 @@ export class ListKnowledgeBasesUseCase {
       workspaceId,
     );
     return this.unpaginated(
-      knowledgeBases.map((knowledgeBase) => ({
-        knowledgeBase,
-        isActive: states.get(knowledgeBase.id)?.isActive ?? false,
-      })),
+      knowledgeBases.map((knowledgeBase) =>
+        this.withActiveState(
+          knowledgeBase,
+          states.get(knowledgeBase.id)?.isActive ?? false,
+        ),
+      ),
     );
   }
 
@@ -153,10 +146,22 @@ export class ListKnowledgeBasesUseCase {
       page.data.map(({ id }) => id),
       workspaceId,
     );
-    return this.mapPage(page, (knowledgeBase) => ({
+    return this.mapPage(page, (knowledgeBase) =>
+      this.withActiveState(
+        knowledgeBase,
+        states.get(knowledgeBase.id)?.isActive ?? false,
+      ),
+    );
+  }
+
+  private withActiveState<T extends KnowledgeBase>(
+    knowledgeBase: T,
+    hasActivation: boolean,
+  ): KnowledgeBaseWithUserContext<T> {
+    return {
       knowledgeBase,
-      isActive: states.get(knowledgeBase.id)?.isActive ?? false,
-    }));
+      isActive: isKnowledgeBaseActive(knowledgeBase, hasActivation),
+    };
   }
 
   private unpaginated<T extends KnowledgeBaseWithUserContext>(

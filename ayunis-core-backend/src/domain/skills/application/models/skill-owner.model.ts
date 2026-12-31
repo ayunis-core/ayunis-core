@@ -1,7 +1,7 @@
 import type {
   ResourceOwner,
   TransferableResourceOwner,
-} from 'src/domain/ownership/application/models/resource-owner.model';
+} from 'src/domain/ownership/domain/resource-owner';
 import type { ReadableCollectiveOwners } from 'src/iam/teams/application/models/collective-owner.model';
 
 export type SkillOwner = ResourceOwner;

@@ -283,9 +283,9 @@ describe(KnowledgeBaseAccessService.name, () => {
     });
     it('denies objects that are not a supported ownership class', async () => {
       const { policy, personal, workspaceAccess } = setup();
-      await expect(policy.requireWrite({ ...personal })).rejects.toBeInstanceOf(
-        KnowledgeBaseNotFoundError,
-      );
+      await expect(
+        policy.requireWrite({ ...personal } as PersonalKnowledgeBase),
+      ).rejects.toBeInstanceOf(KnowledgeBaseNotFoundError);
       expect(workspaceAccess.execute).not.toHaveBeenCalled();
     });
     it('gates workspace writes on the workspace, not on manage_knowledge_bases', async () => {
