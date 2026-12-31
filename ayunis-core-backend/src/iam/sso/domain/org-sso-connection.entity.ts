@@ -6,6 +6,7 @@ import {
   normalizeZitadelIdpId,
   normalizeZitadelOrgId,
 } from 'src/iam/sso/domain/sso-connection-values';
+import { SsoConnectionMustBeDisabledError } from 'src/iam/sso/domain/sso.errors';
 
 export interface OrgSsoConnectionParams {
   id?: UUID;
@@ -25,6 +26,12 @@ export interface OrgSsoConnectionParams {
 export interface SsoEmailDomain {
   emailDomain: string;
   verifiedAt: Date;
+}
+
+export interface SsoRouting {
+  emailDomains: string[];
+  zitadelOrgId: string | null;
+  zitadelIdpId: string | null;
 }
 
 export class OrgSsoConnection {
@@ -60,12 +67,33 @@ export class OrgSsoConnection {
     this.updatedAt = params.updatedAt ?? new Date();
   }
 
+  static create(orgId: UUID, routing: SsoRouting, now: Date): OrgSsoConnection {
+    return new OrgSsoConnection({
+      ...routing,
+      orgId,
+      emailDomains: routing.emailDomains.map((emailDomain) => ({
+        emailDomain,
+        verifiedAt: now,
+      })),
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
   get emailDomain(): string {
     return this.emailDomains[0].emailDomain;
   }
 
   get domainVerifiedAt(): Date {
     return this.emailDomains[0].verifiedAt;
+  }
+
+  get routing(): SsoRouting {
+    return {
+      emailDomains: this.emailDomains.map(({ emailDomain }) => emailDomain),
+      zitadelOrgId: this.zitadelOrgId,
+      zitadelIdpId: this.zitadelIdpId,
+    };
   }
 
   hasEmailDomain(value: string): boolean {
@@ -81,6 +109,49 @@ export class OrgSsoConnection {
       this.emailDomains.length === normalized.length &&
       this.emailDomains.every(
         ({ emailDomain }, index) => emailDomain === normalized[index],
+      )
+    );
+  }
+
+  matchesRouting(routing: SsoRouting): boolean {
+    return (
+      this.matchesEmailDomains(routing.emailDomains) &&
+      this.zitadelOrgId === routing.zitadelOrgId &&
+      this.zitadelIdpId === routing.zitadelIdpId
+    );
+  }
+
+  assertCanReconfigure(routing: SsoRouting): void {
+    if (this.enabled && !this.isDomainAddition(routing)) {
+      throw new SsoConnectionMustBeDisabledError(this.orgId);
+    }
+  }
+
+  reconfigure(routing: SsoRouting, now: Date): OrgSsoConnection {
+    this.assertCanReconfigure(routing);
+    const verifiedAtByDomain = new Map(
+      this.emailDomains.map(({ emailDomain, verifiedAt }) => [
+        emailDomain,
+        verifiedAt,
+      ]),
+    );
+    return new OrgSsoConnection({
+      ...this,
+      ...routing,
+      emailDomains: routing.emailDomains.map((emailDomain) => ({
+        emailDomain,
+        verifiedAt: verifiedAtByDomain.get(emailDomain) ?? now,
+      })),
+      updatedAt: now,
+    });
+  }
+
+  private isDomainAddition(routing: SsoRouting): boolean {
+    return (
+      this.zitadelOrgId === routing.zitadelOrgId &&
+      this.zitadelIdpId === routing.zitadelIdpId &&
+      this.emailDomains.every(({ emailDomain }) =>
+        routing.emailDomains.includes(emailDomain),
       )
     );
   }

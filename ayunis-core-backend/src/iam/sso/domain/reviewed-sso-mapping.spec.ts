@@ -1,5 +1,5 @@
-import { InvalidSsoConfigurationError } from 'src/iam/sso/application/sso.errors';
-import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
+import { ReviewedSsoMapping } from 'src/iam/sso/domain/reviewed-sso-mapping';
 import { anOrgSsoConnection } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 
 describe(ReviewedSsoMapping.name, () => {

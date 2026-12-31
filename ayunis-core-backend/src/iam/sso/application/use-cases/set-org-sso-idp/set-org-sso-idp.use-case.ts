@@ -2,11 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
   UnexpectedSsoError,
 } from 'src/iam/sso/application/sso.errors';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import { SetOrgSsoIdpCommand } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.command';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 import { InvalidSsoConnectionValueError } from 'src/iam/sso/domain/invalid-sso-connection-value.error';

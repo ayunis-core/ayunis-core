@@ -12,15 +12,15 @@ import {
   createMockOrgSsoConnectionsRepository,
 } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
   SsoMustRemainEnabledError,
   SsoPasswordlessUsersExistError,
 } from 'src/iam/sso/application/sso.errors';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
 import { SetOrgSsoEnabledUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.use-case';
-import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
+import { ReviewedSsoMapping } from 'src/iam/sso/domain/reviewed-sso-mapping';
 
 describe(SetOrgSsoEnabledUseCase.name, () => {
   let repository: ReturnType<typeof createMockOrgSsoConnectionsRepository>;

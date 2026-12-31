@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
+import type { ReviewedSsoMapping } from 'src/iam/sso/domain/reviewed-sso-mapping';
 
 export class SetOrgLocalPasswordLoginEnabledCommand {
   constructor(

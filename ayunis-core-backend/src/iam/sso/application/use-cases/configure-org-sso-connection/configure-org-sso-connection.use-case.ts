@@ -9,10 +9,8 @@ import {
   type OrgSsoConnectionDomainState,
 } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionConflictError,
-  SsoConnectionMustBeDisabledError,
   SsoConnectionNotFoundError,
   SsoDomainAccountConflictError,
   UnexpectedSsoError,
@@ -20,8 +18,16 @@ import {
 import { ConfigureOrgSsoConnectionCommand } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.command';
 import {
   OrgSsoConnection,
-  type SsoEmailDomain,
+  type SsoRouting,
 } from 'src/iam/sso/domain/org-sso-connection.entity';
+import {
+  InvalidSsoConfigurationError,
+  SsoConnectionMustBeDisabledError,
+} from 'src/iam/sso/domain/sso.errors';
+import {
+  resolveSsoRouting,
+  type RequestedSsoRouting,
+} from 'src/iam/sso/domain/sso-routing';
 import { InvalidSsoConnectionValueError } from 'src/iam/sso/domain/invalid-sso-connection-value.error';
 import {
   normalizeEmailDomains,
@@ -30,17 +36,6 @@ import {
 } from 'src/iam/sso/domain/sso-connection-values';
 import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/application/use-cases/has-users-outside-org-with-email-domains/has-users-outside-org-with-email-domains.use-case';
 import { HasUsersOutsideOrgWithEmailDomainsQuery } from 'src/iam/users/application/use-cases/has-users-outside-org-with-email-domains/has-users-outside-org-with-email-domains.query';
-
-interface SsoRoutingConfiguration {
-  emailDomains: string[];
-  zitadelOrgId: string;
-  zitadelIdpId: string | null;
-}
-
-type SsoRoutingConfigurationInput = Omit<
-  SsoRoutingConfiguration,
-  'zitadelIdpId'
-> & { zitadelIdpId: string | null | undefined };
 
 @Injectable()
 export class ConfigureOrgSsoConnectionUseCase {
@@ -68,37 +63,34 @@ export class ConfigureOrgSsoConnectionUseCase {
     ]);
     const existing = existingState?.connection ?? null;
     this.assertDomainsAvailable(command.orgId, domainOwnerOrgIds);
-    const configuration = this.resolveConfiguration(existing, input);
-    const current = this.currentConfiguration(existingState, configuration);
+    const routing = resolveSsoRouting(existing, input);
+    const current = this.currentConfiguration(existingState, routing);
     if (current) return current;
-    await this.assertChangeAllowed(existing, configuration);
-    const connection = this.updatedConnection(
-      existing,
-      command.orgId,
-      configuration,
-    );
+    existing?.assertCanReconfigure(routing);
+    await this.assertNoForeignAccounts(existing, routing);
+    const now = new Date();
+    const connection = existing
+      ? existing.reconfigure(routing, now)
+      : OrgSsoConnection.create(command.orgId, routing, now);
     return this.persistConfiguration(
       connection,
       existing,
-      configuration,
+      routing,
       this.requiresDomainRepair(existingState),
     );
   }
 
-  private async assertChangeAllowed(
+  private async assertNoForeignAccounts(
     existing: OrgSsoConnection | null,
-    configuration: SsoRoutingConfiguration,
+    routing: SsoRouting,
   ): Promise<void> {
-    if (!existing) return;
-    if (existing.enabled && !this.isDomainAddition(existing, configuration)) {
-      throw new SsoConnectionMustBeDisabledError(existing.orgId);
-    }
     if (
+      existing &&
       !existing.localPasswordLoginEnabled &&
       (await this.domainAccounts.execute(
         new HasUsersOutsideOrgWithEmailDomainsQuery(
           existing.orgId,
-          configuration.emailDomains,
+          routing.emailDomains,
         ),
       ))
     )
@@ -107,25 +99,10 @@ export class ConfigureOrgSsoConnectionUseCase {
 
   private currentConfiguration(
     state: OrgSsoConnectionDomainState | null,
-    configuration: SsoRoutingConfiguration,
+    routing: SsoRouting,
   ): OrgSsoConnection | null {
     if (!state?.hasCanonicalEmailDomains) return null;
-    return this.matches(state.connection, configuration)
-      ? state.connection
-      : null;
-  }
-
-  private isDomainAddition(
-    existing: OrgSsoConnection,
-    configuration: SsoRoutingConfiguration,
-  ): boolean {
-    return (
-      existing.zitadelOrgId === configuration.zitadelOrgId &&
-      existing.zitadelIdpId === configuration.zitadelIdpId &&
-      existing.emailDomains.every(({ emailDomain }) =>
-        configuration.emailDomains.includes(emailDomain),
-      )
-    );
+    return state.connection.matchesRouting(routing) ? state.connection : null;
   }
 
   private requiresDomainRepair(
@@ -137,7 +114,7 @@ export class ConfigureOrgSsoConnectionUseCase {
   private async persistConfiguration(
     connection: OrgSsoConnection,
     existing: OrgSsoConnection | null,
-    configuration: SsoRoutingConfiguration,
+    routing: SsoRouting,
     requiresDomainRepair: boolean,
   ): Promise<OrgSsoConnection> {
     if (!existing) return this.createConnection(connection);
@@ -146,7 +123,7 @@ export class ConfigureOrgSsoConnectionUseCase {
       updated ??
       this.handleConcurrentChange(
         connection.orgId,
-        configuration,
+        routing,
         requiresDomainRepair,
       )
     );
@@ -162,7 +139,7 @@ export class ConfigureOrgSsoConnectionUseCase {
       const currentState = await this.repository.findByOrgIdWithDomainState(
         connection.orgId,
       );
-      if (currentState && this.matches(currentState.connection, connection)) {
+      if (currentState?.connection.matchesRouting(connection.routing)) {
         return this.resolveConcurrentCreate(currentState, connection);
       }
       throw new SsoConnectionConflictError(
@@ -182,7 +159,8 @@ export class ConfigureOrgSsoConnectionUseCase {
     }
     const repaired = await this.updateConnection(current, current);
     return (
-      repaired ?? this.handleConcurrentChange(current.orgId, expected, true)
+      repaired ??
+      this.handleConcurrentChange(current.orgId, expected.routing, true)
     );
   }
 
@@ -210,14 +188,14 @@ export class ConfigureOrgSsoConnectionUseCase {
 
   private async handleConcurrentChange(
     orgId: ConfigureOrgSsoConnectionCommand['orgId'],
-    configuration: SsoRoutingConfiguration | OrgSsoConnection,
+    routing: SsoRouting,
     requiresDomainRepair: boolean,
   ): Promise<OrgSsoConnection> {
     const currentState =
       await this.repository.findByOrgIdWithDomainState(orgId);
     if (!currentState) throw new SsoConnectionNotFoundError(orgId);
     if (
-      this.matches(currentState.connection, configuration) &&
+      currentState.connection.matchesRouting(routing) &&
       (!requiresDomainRepair || currentState.hasCanonicalEmailDomains)
     ) {
       return currentState.connection;
@@ -227,7 +205,7 @@ export class ConfigureOrgSsoConnectionUseCase {
 
   private normalizeConfiguration(
     command: ConfigureOrgSsoConnectionCommand,
-  ): SsoRoutingConfigurationInput {
+  ): RequestedSsoRouting {
     try {
       return {
         emailDomains: normalizeEmailDomains(command.emailDomains),
@@ -245,23 +223,6 @@ export class ConfigureOrgSsoConnectionUseCase {
     }
   }
 
-  private resolveConfiguration(
-    existing: OrgSsoConnection | null,
-    input: SsoRoutingConfigurationInput,
-  ): SsoRoutingConfiguration {
-    if (input.zitadelIdpId !== undefined) {
-      return { ...input, zitadelIdpId: input.zitadelIdpId };
-    }
-    const mappingUnchanged =
-      existing !== null &&
-      (existing.enabled || existing.matchesEmailDomains(input.emailDomains)) &&
-      existing.zitadelOrgId === input.zitadelOrgId;
-    return {
-      ...input,
-      zitadelIdpId: mappingUnchanged ? existing.zitadelIdpId : null,
-    };
-  }
-
   private assertDomainsAvailable(
     orgId: ConfigureOrgSsoConnectionCommand['orgId'],
     domainOwnerOrgIds: ConfigureOrgSsoConnectionCommand['orgId'][],
@@ -269,55 +230,5 @@ export class ConfigureOrgSsoConnectionUseCase {
     if (domainOwnerOrgIds.some((ownerOrgId) => ownerOrgId !== orgId)) {
       throw new SsoConnectionConflictError('emailDomains');
     }
-  }
-
-  private matches(
-    existing: OrgSsoConnection,
-    configuration: SsoRoutingConfiguration | OrgSsoConnection,
-  ): boolean {
-    return (
-      existing.matchesEmailDomains(
-        configuration instanceof OrgSsoConnection
-          ? configuration.emailDomains.map(({ emailDomain }) => emailDomain)
-          : configuration.emailDomains,
-      ) &&
-      existing.zitadelOrgId === configuration.zitadelOrgId &&
-      existing.zitadelIdpId === configuration.zitadelIdpId
-    );
-  }
-
-  private updatedConnection(
-    existing: OrgSsoConnection | null,
-    orgId: ConfigureOrgSsoConnectionCommand['orgId'],
-    configuration: SsoRoutingConfiguration,
-  ): OrgSsoConnection {
-    return new OrgSsoConnection({
-      id: existing?.id,
-      orgId,
-      emailDomains: this.verifiedDomains(existing, configuration.emailDomains),
-      zitadelOrgId: configuration.zitadelOrgId,
-      zitadelIdpId: configuration.zitadelIdpId,
-      enabled: existing?.enabled ?? false,
-      jitProvisioningEnabled: existing?.jitProvisioningEnabled ?? false,
-      localPasswordLoginEnabled: existing?.localPasswordLoginEnabled ?? true,
-      createdAt: existing?.createdAt,
-    });
-  }
-
-  private verifiedDomains(
-    existing: OrgSsoConnection | null,
-    emailDomains: string[],
-  ): SsoEmailDomain[] {
-    const existingVerification = new Map(
-      existing?.emailDomains.map(({ emailDomain, verifiedAt }) => [
-        emailDomain,
-        verifiedAt,
-      ]),
-    );
-    const verifiedAt = new Date();
-    return emailDomains.map((emailDomain) => ({
-      emailDomain,
-      verifiedAt: existingVerification.get(emailDomain) ?? verifiedAt,
-    }));
   }
 }
