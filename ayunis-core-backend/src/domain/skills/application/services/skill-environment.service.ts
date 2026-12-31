@@ -5,11 +5,10 @@ import type { EnvironmentAudience } from 'src/domain/environments/application/us
 import { CanAudienceUseEnvironmentUseCase } from 'src/domain/environments/application/use-cases/can-audience-use-environment/can-audience-use-environment.use-case';
 import { GetEnvironmentAvailabilityQuery } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.query';
 import { GetEnvironmentAvailabilityUseCase } from 'src/domain/environments/application/use-cases/get-environment-availability/get-environment-availability.use-case';
+import type { TransferableResourceOwnerRef } from 'src/domain/ownership/domain/resource-owner';
 import { SkillEnvironmentNotAccessibleError } from 'src/domain/skills/application/skills.errors';
 import type { SkillEnvironmentRequirement } from 'src/domain/skills/application/util/skill-environment-note.util';
-import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { requestableEnvironmentKey } from 'src/domain/tools/domain/tools/request-environment-tool.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 
@@ -38,15 +37,14 @@ export class SkillEnvironmentService {
     }
   }
 
-  /**
-   * A skill keeps its environment through an owner change only when every
-   * user of the new owner may use it.
-   */
-  async keepsEnvironment(moved: Skill): Promise<boolean> {
-    const environmentId = moved.requiredEnvironmentId;
+  /** Whether every user of the owner a skill moves to may use its environment. */
+  async isUsableByOwner(
+    environmentId: UUID | null,
+    owner: TransferableResourceOwnerRef,
+  ): Promise<boolean> {
     if (!environmentId) return false;
     return this.canAudienceUseEnvironment.execute(
-      new CanAudienceUseEnvironmentQuery(environmentId, audienceOf(moved)),
+      new CanAudienceUseEnvironmentQuery(environmentId, audienceOf(owner)),
     );
   }
 
@@ -83,8 +81,13 @@ export class SkillEnvironmentService {
 }
 
 /** A moved personal skill belongs to the signed-in user who moved it. */
-function audienceOf(skill: Skill): EnvironmentAudience {
-  if (skill instanceof TeamSkill) return { type: 'team', teamId: skill.teamId };
-  if (skill instanceof OrgSkill) return { type: 'org' };
-  return { type: 'user' };
+function audienceOf(owner: TransferableResourceOwnerRef): EnvironmentAudience {
+  switch (owner.type) {
+    case 'team':
+      return { type: 'team', teamId: owner.teamId };
+    case 'org':
+      return { type: 'org' };
+    case 'personal':
+      return { type: 'user' };
+  }
 }

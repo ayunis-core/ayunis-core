@@ -16,10 +16,7 @@ import {
 } from 'src/domain/skills/application/skills.errors';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
 import { AbstractCollectiveSkill } from 'src/domain/skills/domain/collective-skill.entity';
-import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
-import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { DeleteSkillNotificationsCommand } from 'src/domain/notifications/application/use-cases/delete-skill-notifications/delete-skill-notifications.command';
 import { DeleteSkillNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-skill-notifications/delete-skill-notifications.use-case';
 import { RemoveKnowledgeBaseAssignmentsByOriginSkillCommand } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.command';
@@ -184,15 +181,15 @@ export class ChangeSkillOwnerUseCase {
   }
 
   private audienceOf(skill: Skill): ResourceAudience {
-    if (skill instanceof TeamSkill) {
-      return { type: 'team', teamId: skill.teamId };
+    const { owner } = skill;
+    switch (owner.type) {
+      case 'personal':
+        return { type: 'user', userId: owner.userId };
+      case 'team':
+      case 'org':
+        return owner;
+      case 'workspace':
+        throw new SkillOwnerChangeNotAllowedError(skill.id);
     }
-    if (skill instanceof OrgSkill) {
-      return { type: 'org', orgId: skill.orgId };
-    }
-    if (skill instanceof PersonalSkill) {
-      return { type: 'user', userId: skill.userId };
-    }
-    throw new SkillOwnerChangeNotAllowedError(skill.id);
   }
 }
