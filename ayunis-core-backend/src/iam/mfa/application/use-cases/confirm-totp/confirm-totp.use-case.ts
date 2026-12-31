@@ -12,7 +12,6 @@ import { RECOVERY_CODE_COUNT } from 'src/iam/mfa/domain/mfa.constants';
 import { generateRecoveryCode } from 'src/iam/mfa/domain/recovery-code.generator';
 import {
   InvalidMfaCodeError,
-  MfaAlreadyEnabledError,
   MfaNotEnabledError,
   UnexpectedMfaError,
 } from 'src/iam/mfa/application/mfa.errors';
@@ -41,9 +40,7 @@ export class ConfirmTotpUseCase {
     if (!totp) {
       throw new MfaNotEnabledError();
     }
-    if (totp.isConfirmed()) {
-      throw new MfaAlreadyEnabledError();
-    }
+    totp.assertPending();
 
     const secret = await this.totpSecretEncryption.decrypt(
       totp.encryptedSecret,
@@ -55,10 +52,7 @@ export class ConfirmTotpUseCase {
 
     const codes = await this.issueRecoveryCodes(command.userId);
 
-    totp.confirmedAt = new Date();
-    totp.lastUsedCounter = counter;
-    totp.failedAttempts = 0;
-    totp.lockedUntil = null;
+    totp.confirm(counter, new Date());
     await this.userTotpsRepository.upsert(totp);
 
     return codes;

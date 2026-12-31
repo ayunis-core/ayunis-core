@@ -13,7 +13,6 @@ import type { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash
 import type { HashTextCommand } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.command';
 import {
   InvalidMfaCodeError,
-  MfaAlreadyEnabledError,
   MfaLockedError,
   MfaNotEnabledError,
   UnexpectedMfaError,
@@ -35,6 +34,7 @@ import {
   MAX_FAILED_ATTEMPTS,
   RECOVERY_CODE_COUNT,
 } from 'src/iam/mfa/domain/mfa.constants';
+import { MfaAlreadyEnabledError } from 'src/iam/mfa/domain/mfa.errors';
 import { LocalMfaRecoveryCodesRepository } from 'src/iam/mfa/infrastructure/persistence/local/local-mfa-recovery-codes.repository';
 import { LocalUserTotpsRepository } from 'src/iam/mfa/infrastructure/persistence/local/local-user-totps.repository';
 import { MfaRecoveryCodeRecord } from 'src/iam/mfa/infrastructure/persistence/local/schema/mfa-recovery-code.record';

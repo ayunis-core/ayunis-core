@@ -6,10 +6,7 @@ import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.re
 import { TotpSecretEncryptionPort } from 'src/iam/mfa/application/ports/totp-secret-encryption.port';
 import { TotpPort } from 'src/iam/mfa/application/ports/totp.port';
 import { UserTotp } from 'src/iam/mfa/domain/user-totp.entity';
-import {
-  MfaAlreadyEnabledError,
-  UnexpectedMfaError,
-} from 'src/iam/mfa/application/mfa.errors';
+import { UnexpectedMfaError } from 'src/iam/mfa/application/mfa.errors';
 import { SetupTotpCommand } from './setup-totp.command';
 
 export interface SetupTotpResult {
@@ -47,9 +44,7 @@ export class SetupTotpUseCase {
   private async startEnrollment(userId: UUID): Promise<string> {
     await this.userTotpsRepository.lockEnrollment(userId);
     const existing = await this.userTotpsRepository.findByUserId(userId);
-    if (existing?.isConfirmed()) {
-      throw new MfaAlreadyEnabledError();
-    }
+    existing?.assertPending();
 
     const secret = this.totp.generateSecret();
     const encryptedSecret = await this.totpSecretEncryption.encrypt(secret);
