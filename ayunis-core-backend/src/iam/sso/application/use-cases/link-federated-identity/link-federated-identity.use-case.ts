@@ -13,6 +13,7 @@ import {
   UnexpectedSsoError,
 } from 'src/iam/sso/application/sso.errors';
 import { LinkFederatedIdentityCommand } from 'src/iam/sso/application/use-cases/link-federated-identity/link-federated-identity.command';
+import { identityMatchesUser } from 'src/iam/sso/domain/account-linking';
 import { FederatedIdentity } from 'src/iam/sso/domain/federated-identity.entity';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
@@ -48,11 +49,7 @@ export class LinkFederatedIdentityUseCase {
     const user = await this.findUserById.execute(
       new FindUserByIdQuery(command.userId),
     );
-    if (
-      !identity.emailVerified ||
-      user.orgId !== identity.orgId ||
-      this.normalizeEmail(user.email) !== this.normalizeEmail(identity.email)
-    ) {
+    if (!identityMatchesUser(identity, user)) {
       throw new SsoAccountLinkMismatchError();
     }
     const existing = await this.identities.findByIssuerAndSubject(
@@ -92,9 +89,5 @@ export class LinkFederatedIdentityUseCase {
   ): FederatedIdentity {
     if (identity.userId !== userId) throw new SsoAccountLinkConflictError();
     return identity;
-  }
-
-  private normalizeEmail(email: string): string {
-    return email.trim().toLowerCase();
   }
 }
