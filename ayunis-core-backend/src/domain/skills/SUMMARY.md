@@ -16,6 +16,7 @@ The other rules are functions in `domain/`:
 
 - `skill-owner-change.ts` (`planOwnerChange`): what a skill keeps when it moves, which state it takes over and which links it loses.
 - `skill-pinning.ts` (`assertPinnable`, `initialSkillState`): only active skills can be pinned, and a skill pinned on creation starts active. The repository repeats the check in its atomic update.
+- `skill-name.ts` (`assertNameAvailable`, `nameCandidate`): names are unique per owner, and a taken one gets the suffix " 2", " 3" and so on where a number is allowed.
 - `skill-source-capacity.ts` (`assertSourceCapacity`): at most 20 sources. `withSource` uses it, uploads check it before any processing starts, and the repository repeats it under the row lock.
 
 Errors these rules throw live in `domain/skills.errors.ts`, the others in `application/skills.errors.ts`.

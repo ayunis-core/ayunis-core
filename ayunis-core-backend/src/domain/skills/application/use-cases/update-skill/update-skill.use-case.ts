@@ -4,11 +4,11 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
-  DuplicateSkillNameError,
   SkillInvalidInputError,
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
+import { assertNameAvailable } from 'src/domain/skills/domain/skill-name';
 import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
@@ -72,13 +72,7 @@ export class UpdateSkillUseCase {
 
   private async assertUniqueName(skill: Skill, name: string): Promise<void> {
     if (name === skill.name) return;
-    const duplicate = await findSkillByNameForOwner(
-      this.repository,
-      skill,
-      name,
-    );
-    if (duplicate && duplicate.id !== skill.id) {
-      throw new DuplicateSkillNameError(name);
-    }
+    const holder = await findSkillByNameForOwner(this.repository, skill, name);
+    assertNameAvailable(name, skill.id, holder);
   }
 }

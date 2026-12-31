@@ -21,10 +21,8 @@ import { SkillAuthorizationService } from 'src/domain/skills/application/service
 
 import { ContextService } from 'src/common/context/services/context.service';
 import type { UUID } from 'crypto';
-import {
-  DuplicateSkillNameError,
-  SkillInvalidInputError,
-} from 'src/domain/skills/application/skills.errors';
+import { SkillInvalidInputError } from 'src/domain/skills/application/skills.errors';
+import { DuplicateSkillNameError } from 'src/domain/skills/domain/skills.errors';
 
 describe('CreateSkillUseCase', () => {
   let useCase: CreateSkillUseCase;

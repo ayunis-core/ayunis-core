@@ -6,10 +6,10 @@ import { SkillRepository } from 'src/domain/skills/application/ports/skill.repos
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import {
-  DuplicateSkillNameError,
   SkillInvalidInputError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
+import { assertNameAvailable } from 'src/domain/skills/domain/skill-name';
 import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
@@ -78,11 +78,11 @@ export class CreateSkillUseCase {
   }
 
   private async assertUniqueName(skill: Skill): Promise<void> {
-    const existing = await findSkillByNameForOwner(
+    const holder = await findSkillByNameForOwner(
       this.repository,
       skill,
       skill.name,
     );
-    if (existing) throw new DuplicateSkillNameError(skill.name);
+    assertNameAvailable(skill.name, skill.id, holder);
   }
 }

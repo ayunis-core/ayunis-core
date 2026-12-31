@@ -114,3 +114,14 @@ export class SkillKnowledgeBaseNotAssignedError extends SkillError {
     );
   }
 }
+
+export class DuplicateSkillNameError extends SkillError {
+  constructor(name: string, metadata?: ErrorMetadata) {
+    super(
+      `A skill with the name "${name}" already exists`,
+      SkillErrorCode.DUPLICATE_SKILL_NAME,
+      409,
+      metadata,
+    );
+  }
+}

@@ -9,11 +9,11 @@ import { SkillAuthorizationService } from 'src/domain/skills/application/service
 import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
 import {
-  DuplicateSkillNameError,
   SkillNotFoundError,
   SkillOwnerChangeNotAllowedError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
+import { assertNameAvailable } from 'src/domain/skills/domain/skill-name';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
 import { AbstractCollectiveSkill } from 'src/domain/skills/domain/collective-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
@@ -132,14 +132,12 @@ export class ChangeSkillOwnerUseCase {
   }
 
   private async assertUniqueName(target: Skill): Promise<void> {
-    const existing = await findSkillByNameForOwner(
+    const holder = await findSkillByNameForOwner(
       this.repository,
       target,
       target.name,
     );
-    if (existing && existing.id !== target.id) {
-      throw new DuplicateSkillNameError(target.name);
-    }
+    assertNameAvailable(target.name, target.id, holder);
   }
 
   /**
