@@ -6,11 +6,11 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
-  SkillNotActiveError,
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import { assertPinnable } from 'src/domain/skills/domain/skill-pinning';
 import { AbstractCollectiveSkill } from 'src/domain/skills/domain/collective-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import type { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
@@ -39,9 +39,7 @@ export class SetSkillPinUseCase {
     if (!skill) throw new SkillNotFoundError(command.skillId);
     if (skill instanceof AbstractCollectiveSkill) {
       await this.authorization.requireWrite(skill);
-      if (command.isPinned && !skill.isActive) {
-        throw new SkillNotActiveError(skill.id);
-      }
+      if (command.isPinned) assertPinnable(skill.id, skill.isActive);
       return this.repository.update(
         skill.withState({ isPinned: command.isPinned }),
         skill,
@@ -61,8 +59,11 @@ export class SetSkillPinUseCase {
   ): Promise<void> {
     await this.authorization.requireRead(skill);
     const userId = this.requireUserId();
-    if (isPinned && !(await this.repository.isSkillActive(skill.id, userId))) {
-      throw new SkillNotActiveError(skill.id);
+    if (isPinned) {
+      assertPinnable(
+        skill.id,
+        await this.repository.isSkillActive(skill.id, userId),
+      );
     }
     await this.repository.setSkillPinned(skill.id, userId, isPinned);
   }
@@ -76,8 +77,8 @@ export class SetSkillPinUseCase {
       [skill.id],
       skill.workspaceId,
     );
-    if (isPinned && !states.get(skill.id)?.isActive) {
-      throw new SkillNotActiveError(skill.id);
+    if (isPinned) {
+      assertPinnable(skill.id, states.get(skill.id)?.isActive ?? false);
     }
     await this.repository.setWorkspaceSkillPinned(
       skill.id,

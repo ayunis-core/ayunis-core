@@ -10,7 +10,7 @@ import type { LocalCollectiveSkillFinder } from './local-collective-skill.finder
 import { SkillRecord } from './schema/skill.record';
 import { SkillActivationRecord } from './schema/skill-activation.record';
 import type { SkillMapper } from './mappers/skill.mapper';
-import { SkillNotActiveError } from 'src/domain/skills/application/skills.errors';
+import { SkillNotActiveError } from 'src/domain/skills/domain/skills.errors';
 
 describe('LocalSkillRepository', () => {
   let repository: LocalSkillRepository;
