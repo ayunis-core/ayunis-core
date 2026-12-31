@@ -6,7 +6,6 @@ import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/applicati
 import { FindKnowledgeBaseQuery } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-base/find-knowledge-base.query';
 import { FindKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-base/find-knowledge-base.use-case';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
@@ -16,8 +15,6 @@ import {
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
-import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import { AssignKnowledgeBaseToSkillCommand } from './assign-knowledge-base-to-skill.command';
 
 @Injectable()
@@ -54,18 +51,9 @@ export class AssignKnowledgeBaseToSkillUseCase {
   ): Promise<void> {
     const knowledgeBase =
       await this.findAccessibleKnowledgeBase(knowledgeBaseId);
-    if (!this.isCompatible(skill, knowledgeBase)) {
+    if (!skill.canLinkKnowledgeBase(knowledgeBase.owner)) {
       throw new SkillKnowledgeBaseNotFoundError(knowledgeBaseId);
     }
-  }
-
-  private isCompatible(skill: Skill, knowledgeBase: KnowledgeBase): boolean {
-    // Personal skills may still use personal knowledge bases shared with the
-    // user; every other owner needs exactly the same owner.
-    if (skill instanceof PersonalSkill) {
-      return knowledgeBase instanceof PersonalKnowledgeBase;
-    }
-    return isSameOwner(skill, knowledgeBase);
   }
 
   private async findAccessibleKnowledgeBase(
