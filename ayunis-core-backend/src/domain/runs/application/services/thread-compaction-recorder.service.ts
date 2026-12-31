@@ -5,6 +5,7 @@ import { AppendThreadCompactionCommand } from 'src/domain/threads/application/us
 import { AppendThreadCompactionUseCase } from 'src/domain/threads/application/use-cases/append-thread-compaction/append-thread-compaction.use-case';
 import { UpdateThreadContextTokensCommand } from 'src/domain/threads/application/use-cases/update-thread-context-tokens/update-thread-context-tokens.command';
 import { UpdateThreadContextTokensUseCase } from 'src/domain/threads/application/use-cases/update-thread-context-tokens/update-thread-context-tokens.use-case';
+import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 
 /**
  * Stores a compaction a run finished. The thread's measured context size
@@ -24,7 +25,10 @@ export class ThreadCompactionRecorder {
       new AppendThreadCompactionCommand({ threadId, ...compaction }),
     );
     await this.updateThreadContextTokensUseCase.execute(
-      new UpdateThreadContextTokensCommand({ threadId, contextTokens: 0 }),
+      new UpdateThreadContextTokensCommand({
+        threadId,
+        contextTokens: ThreadsConstants.CONTEXT_NOT_MEASURED,
+      }),
     );
   }
 }

@@ -1,12 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
 import { Message } from 'src/domain/messages/domain/message.entity';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import { DeleteMessageUseCase } from 'src/domain/messages/application/use-cases/delete-message/delete-message.use-case';
 import { DeleteMessageCommand } from 'src/domain/messages/application/use-cases/delete-message/delete-message.command';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
+import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 
 /**
@@ -37,17 +36,12 @@ export class MessageCleanupService {
         new FindThreadQuery(threadId),
       );
 
-      const threadMessages = updatedThread.messages;
-      if (threadMessages.length === 0) {
+      if (updatedThread.messages.length === 0) {
         this.logger.warn({ threadId }, 'Thread has no messages after save');
         return;
       }
 
-      await this.deleteMessagesUntilAssistant(
-        threadId,
-        threadMessages,
-        ownedMessageIds,
-      );
+      await this.deleteUnfinishedTurn(updatedThread, ownedMessageIds);
     } catch (error) {
       // A run aborted by a thread deletion has nothing left to roll back.
       if (error instanceof ThreadNotFoundError) {
@@ -65,17 +59,14 @@ export class MessageCleanupService {
     }
   }
 
-  async deleteMessagesUntilAssistant(
-    threadId: UUID,
-    threadMessages: Message[],
+  async deleteUnfinishedTurn(
+    thread: Thread,
     ownedMessageIds: ReadonlySet<UUID>,
   ): Promise<void> {
-    await this.deleteTrailingMessages(
-      threadId,
-      findFailedTurnMessages(threadMessages).filter((message) =>
-        ownedMessageIds.has(message.id),
-      ),
-    );
+    const owned = thread
+      .unfinishedTurn()
+      .filter((message) => ownedMessageIds.has(message.id));
+    await this.deleteTrailingMessages(thread.id, owned.toReversed());
   }
 
   async deleteTrailingMessages(
@@ -126,16 +117,4 @@ export class MessageCleanupService {
       'Successfully cleaned up trailing messages',
     );
   }
-}
-
-function findFailedTurnMessages(messages: readonly Message[]): Message[] {
-  const completedTurnIndex = messages.findLastIndex(isCompletedAssistantTurn);
-  return messages.slice(completedTurnIndex + 1).reverse();
-}
-
-function isCompletedAssistantTurn(message: Message): boolean {
-  return (
-    message instanceof AssistantMessage &&
-    !message.content.some((content) => content instanceof ToolUseMessageContent)
-  );
 }

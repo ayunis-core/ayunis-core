@@ -8,11 +8,7 @@ import {
   type RunInput,
 } from 'src/domain/runs/domain/run-input.entity';
 
-/**
- * Readies the images of a client tool result for the model. A model without
- * vision gets the text alone, and so does an anonymous chat, because images
- * bypass anonymization.
- */
+/** Readies the images of a client tool result for the model. */
 @Injectable()
 export class ToolResultImagesService {
   private readonly logger = new Logger(ToolResultImagesService.name);
@@ -28,19 +24,17 @@ export class ToolResultImagesService {
     if (!(input instanceof RunToolResultInput)) return null;
     const imageCount = input.pendingImages.length;
     if (imageCount === 0) return null;
-    if (!prepared.model.canVision || prepared.isAnonymous) {
-      this.logger.log(
-        {
-          imageCount,
-          canVision: prepared.model.canVision,
-          isAnonymous: prepared.isAnonymous,
-        },
-        'Dropping tool result images',
-      );
+    const run = {
+      canVision: prepared.model.canVision,
+      isAnonymous: prepared.isAnonymous,
+    };
+    const pendingImages = input.imagesFor(run);
+    if (pendingImages.length === 0) {
+      this.logger.log({ imageCount, ...run }, 'Dropping tool result images');
       return null;
     }
     const images = await this.prepareImagesForInferenceUseCase.execute(
-      new PrepareImagesForInferenceCommand(input.pendingImages),
+      new PrepareImagesForInferenceCommand(pendingImages),
     );
     return { toolCallId: input.toolId, images };
   }

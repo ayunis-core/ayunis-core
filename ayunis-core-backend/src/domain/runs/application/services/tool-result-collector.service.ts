@@ -47,7 +47,6 @@ import {
 } from 'src/domain/runs/application/util/limit-tool-result.util';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { rejectedCallResult } from 'src/domain/runs/domain/tool-call-confirmation';
-import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-calls.util';
 
 const DISPLAY_ACK = 'Tool has been displayed successfully';
 const EXTERNAL_TOOL_RESULT = 'Tool execution is handled externally';
@@ -101,7 +100,7 @@ export class ToolResultCollectorService {
     const integrationWarnings: IntegrationWarning[] = [];
     let piiMasks: ThreadPiiMask[] | null = null;
 
-    for (const content of findOpenToolCalls(thread)) {
+    for (const content of thread.openToolCalls()) {
       const result = await this.settleToolUse(content, tools, input, {
         orgId,
         threadId: thread.id,

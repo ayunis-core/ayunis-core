@@ -3,9 +3,6 @@
   "folder-names": [],
   "file-suffixes": [],
   "entity-state": [
-    "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.contextTokens",
-    "src/domain/runs/application/services/answer-regeneration.service.ts sets Thread.messages",
-    "src/domain/runs/application/services/artifact-tool-assembler.service.ts sets Tool.descriptionLong",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.confirmedAt",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.failedAttempts",
     "src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case.ts sets UserTotp.lastUsedCounter",

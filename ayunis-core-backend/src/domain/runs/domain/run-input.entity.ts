@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import { RunInvalidInputError } from 'src/domain/runs/domain/runs.errors';
 import { ToolCallDecision } from 'src/domain/messages/domain/value-objects/tool-call-decision.object';
 
 /**
@@ -21,6 +22,28 @@ export class RunUserInput extends RunInput {
     private readonly onImagesReleased?: () => void,
   ) {
     super();
+  }
+
+  hasText(): boolean {
+    return !!this.text && this.text.trim().length > 0;
+  }
+
+  /** `skillInstructions` are those of a skill the message activated. */
+  assertAcceptedBy(run: {
+    canVision: boolean;
+    skillInstructions?: string;
+  }): void {
+    const hasImages = this.pendingImages.length > 0;
+    if (!this.hasText() && !hasImages && !run.skillInstructions?.trim()) {
+      throw new RunInvalidInputError(
+        'Message must contain non-empty text, at least one image, or skill instructions',
+      );
+    }
+    if (hasImages && !run.canVision) {
+      throw new RunInvalidInputError(
+        'The selected model does not support image inputs',
+      );
+    }
   }
 
   releaseImages(): void {
@@ -55,6 +78,17 @@ export class RunToolResultInput extends RunToolContinuationInput {
     private readonly onImagesReleased?: () => void,
   ) {
     super();
+  }
+
+  /**
+   * The images the model may see. A model without vision gets the text alone,
+   * and so does an anonymous chat, because images bypass anonymization.
+   */
+  imagesFor(run: {
+    canVision: boolean;
+    isAnonymous: boolean;
+  }): ImageUploadData[] {
+    return run.canVision && !run.isAnonymous ? this.pendingImages : [];
   }
 
   /** The same images for another call and text; releasing either frees them. */

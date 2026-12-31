@@ -4,7 +4,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import type { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
 import { MessageContentType } from 'src/domain/messages/domain/value-objects/message-content-type.object';
-import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import type { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import type { ExecuteToolUseCase } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.use-case';
@@ -70,10 +70,7 @@ function toolUse(
 
 function threadWith(...contents: ToolUseMessageContent[]): Thread {
   const message = { content: contents } as AssistantMessage;
-  return {
-    id: randomUUID(),
-    getLastMessage: () => message,
-  } as unknown as Thread;
+  return new Thread({ userId: randomUUID(), messages: [message] });
 }
 
 function mcpTool(

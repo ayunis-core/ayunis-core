@@ -73,7 +73,6 @@ import { shouldPreserveTranscript } from 'src/domain/runs/application/util/rejec
 import { toRunError } from 'src/domain/runs/application/util/to-run-error.util';
 import { openThreadRun } from 'src/domain/runs/application/util/open-thread-run.util';
 import { prepareToolResultInput } from 'src/domain/runs/application/util/prepare-tool-result-input.util';
-import { validateUserInput } from 'src/domain/runs/application/util/validate-user-input.util';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
 import { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
 import { RunProfileAssembler } from 'src/domain/runs/application/services/run-profiles/run-profile-assembler.service';
@@ -349,10 +348,13 @@ export class ExecuteRunUseCase {
     input: RunUserInput,
     own: OwnMessage,
   ): Promise<SeededInput | null> {
-    const hasText = validateUserInput(prepared, input);
+    input.assertAcceptedBy({
+      canVision: prepared.model.canVision,
+      skillInstructions: prepared.skillInstructions,
+    });
     let text = input.text;
     let masks: ThreadPiiMask[] | null = null;
-    if (hasText && prepared.isAnonymous) {
+    if (input.hasText() && prepared.isAnonymous) {
       const anonymized = await this.anonymizeUserText(prepared, input.text);
       text = anonymized.anonymizedText;
       masks = anonymized.masks;
