@@ -63,3 +63,14 @@ export class SsoConnectionMustBeDisabledError extends SsoError {
     );
   }
 }
+
+export class SsoMustRemainEnabledError extends SsoError {
+  constructor(orgId: UUID) {
+    super(
+      `SSO must remain enabled for organization '${orgId}' while local password login is disabled`,
+      SsoErrorCode.MUST_REMAIN_ENABLED,
+      409,
+      { orgId },
+    );
+  }
+}

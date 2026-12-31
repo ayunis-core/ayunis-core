@@ -6,7 +6,11 @@ import {
   normalizeZitadelIdpId,
   normalizeZitadelOrgId,
 } from 'src/iam/sso/domain/sso-connection-values';
-import { SsoConnectionMustBeDisabledError } from 'src/iam/sso/domain/sso.errors';
+import {
+  InvalidSsoConfigurationError,
+  SsoConnectionMustBeDisabledError,
+  SsoMustRemainEnabledError,
+} from 'src/iam/sso/domain/sso.errors';
 
 export interface OrgSsoConnectionParams {
   id?: UUID;
@@ -144,6 +148,36 @@ export class OrgSsoConnection {
       })),
       updatedAt: now,
     });
+  }
+
+  assertCanEnable(hasCanonicalEmailDomains: boolean): void {
+    if (!this.zitadelOrgId) {
+      throw new InvalidSsoConfigurationError('zitadelOrgId');
+    }
+    if (!hasCanonicalEmailDomains) {
+      throw new InvalidSsoConfigurationError('emailDomains');
+    }
+  }
+
+  assertCanDisable(): void {
+    if (!this.localPasswordLoginEnabled) {
+      throw new SsoMustRemainEnabledError(this.orgId);
+    }
+  }
+
+  assertCanRequireSso(hasCanonicalEmailDomains: boolean): void {
+    if (!this.enabled || !this.zitadelOrgId) {
+      throw new InvalidSsoConfigurationError('enabled');
+    }
+    if (!hasCanonicalEmailDomains) {
+      throw new InvalidSsoConfigurationError('emailDomains');
+    }
+  }
+
+  assertCanChangeIdp(): void {
+    if (!this.localPasswordLoginEnabled) {
+      throw new InvalidSsoConfigurationError('localPasswordLoginEnabled');
+    }
   }
 
   private isDomainAddition(routing: SsoRouting): boolean {

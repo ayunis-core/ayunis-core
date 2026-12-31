@@ -5,11 +5,9 @@ import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-s
 import {
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
-  SsoMustRemainEnabledError,
   SsoPasswordlessUsersExistError,
   UnexpectedSsoError,
 } from 'src/iam/sso/application/sso.errors';
-import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import type { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 import { HasPasswordlessUsersByOrgIdQuery } from 'src/iam/users/application/use-cases/has-passwordless-users-by-org-id/has-passwordless-users-by-org-id.query';
@@ -23,19 +21,12 @@ function assertCanSetSsoState(
   command: SetOrgSsoEnabledCommand,
   state: ExistingState,
 ): void {
-  const connection = state.connection;
-  if (!command.enabled && !connection.localPasswordLoginEnabled) {
-    throw new SsoMustRemainEnabledError(command.orgId);
-  }
+  const { connection, hasCanonicalEmailDomains } = state;
+  if (!command.enabled) connection.assertCanDisable();
   if (command.reviewedMapping && !command.reviewedMapping.matches(connection)) {
     throw new SsoConnectionChangedError(command.orgId);
   }
-  if (command.enabled && !connection.zitadelOrgId) {
-    throw new InvalidSsoConfigurationError('zitadelOrgId');
-  }
-  if (command.enabled && !state.hasCanonicalEmailDomains) {
-    throw new InvalidSsoConfigurationError('emailDomains');
-  }
+  if (command.enabled) connection.assertCanEnable(hasCanonicalEmailDomains);
 }
 
 @Injectable()
