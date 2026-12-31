@@ -21,11 +21,13 @@ import {
 import { ConfigureOrgSsoConnectionCommand } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.command';
 import { ConfigureOrgSsoConnectionUseCase } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.use-case';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionConflictError,
-  SsoConnectionMustBeDisabledError,
 } from 'src/iam/sso/application/sso.errors';
+import {
+  InvalidSsoConfigurationError,
+  SsoConnectionMustBeDisabledError,
+} from 'src/iam/sso/domain/sso.errors';
 
 describe(ConfigureOrgSsoConnectionUseCase.name, () => {
   const command = new ConfigureOrgSsoConnectionCommand(

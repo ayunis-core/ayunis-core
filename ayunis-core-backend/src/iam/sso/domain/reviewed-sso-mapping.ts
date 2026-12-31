@@ -1,4 +1,4 @@
-import { InvalidSsoConfigurationError } from 'src/iam/sso/application/sso.errors';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 import { InvalidSsoConnectionValueError } from 'src/iam/sso/domain/invalid-sso-connection-value.error';
 import {

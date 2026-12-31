@@ -3,13 +3,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
   SsoMustRemainEnabledError,
   SsoPasswordlessUsersExistError,
   UnexpectedSsoError,
 } from 'src/iam/sso/application/sso.errors';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import type { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 import { HasPasswordlessUsersByOrgIdQuery } from 'src/iam/users/application/use-cases/has-passwordless-users-by-org-id/has-passwordless-users-by-org-id.query';

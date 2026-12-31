@@ -12,15 +12,15 @@ import {
   createMockOrgSsoConnectionsRepository,
 } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
-  InvalidSsoConfigurationError,
   SsoConnectionChangedError,
   SsoConnectionNotFoundError,
 } from 'src/iam/sso/application/sso.errors';
+import { InvalidSsoConfigurationError } from 'src/iam/sso/domain/sso.errors';
 import { SetOrgLocalPasswordLoginEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-local-password-login-enabled/set-org-local-password-login-enabled.command';
 import { SetOrgLocalPasswordLoginEnabledUseCase } from 'src/iam/sso/application/use-cases/set-org-local-password-login-enabled/set-org-local-password-login-enabled.use-case';
 import { createMockRefreshTokensRepository } from 'src/iam/sessions/testing/refresh-token.fixtures';
 import { RevokePasswordSessionsForOrgUseCase } from 'src/iam/sessions/application/use-cases/revoke-password-sessions-for-org/revoke-password-sessions-for-org.use-case';
-import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
+import { ReviewedSsoMapping } from 'src/iam/sso/domain/reviewed-sso-mapping';
 import type { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/application/use-cases/has-users-outside-org-with-email-domains/has-users-outside-org-with-email-domains.use-case';
 
 const REVIEWED_MAPPING = new ReviewedSsoMapping(

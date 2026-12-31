@@ -50,7 +50,7 @@ import { HandleSsoBackchannelLogoutCommand } from 'src/iam/sso/application/use-c
 import { HandleSsoBackchannelLogoutUseCase } from 'src/iam/sso/application/use-cases/handle-sso-backchannel-logout/handle-sso-backchannel-logout.use-case';
 import { SsoBackchannelLogoutRequestDto } from 'src/iam/sso/presenters/http/dtos/sso-backchannel-logout-request.dto';
 import { SsoDiscoveryResponseDto } from 'src/iam/sso/presenters/http/dtos/sso-discovery-response.dto';
-import { SsoErrorCode } from 'src/iam/sso/application/sso.errors';
+import { SsoErrorCode } from 'src/iam/sso/domain/sso.errors';
 
 const SSO_LOGIN_COOKIE_MAX_AGE_MS = 10 * 60 * 1000;
 
